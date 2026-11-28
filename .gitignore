@@ -207,3 +207,9 @@ playground.xcworkspace
 /Reports/
 /test-results.xml
 /test-results.junit.xml
+
+### Private show material
+# Event images, artist logos, paid fonts and other material that must not be public. Kept only on this machine.
+# See Assets/Krab/Docs/PrivateAssets.md.
+/Assets/StreamingAssets/Private/
+/Assets/StreamingAssets/Private.meta

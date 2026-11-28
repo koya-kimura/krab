@@ -45,7 +45,7 @@ CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI�
 ## Unity層
 
 - `TypeLayoutCanvas`：1つのCameraへ描くUCanvas（ScreenOverlay、Y下）。Editorでは、Scene Viewにフォーカスすると描画先がScene View Cameraへ切り替わり出力が変わるため、シリアライズ専用の `_drawInSceneView` をfalseにする。UCanvasのライフサイクル（`LateUpdate` でText拡張のアトラス更新を発行する）は置き換えない。置き換えるとTextが動かない。
-- `TypeLayoutFont`：StreamingAssetsのフォントをAwakeで同期読み込みし、OnDestroyでアトラスを解放する。デスクトップ向け（Android/WebGLでは非同期読み込みが必要）。
+- `TypeLayoutFont`：ファイル名で指定したフォントを `StreamingAssets/Private/TypeLayout/Fonts`（有料フォントなど、Git対象外）→ `Krab/TypeLayout/Fonts` の順に探し、Awakeで同期読み込みし、OnDestroyでアトラスを解放する。見つからなければ同梱のJostを使う。デスクトップ向け（Android/WebGLでは非同期読み込みが必要）。
 - `UniteGlyphMetrics`：`IGlyphMetrics` の実装。1文字ごとに一度だけ実測してキャッシュする。単一文字の送り幅はフォントの値を直接読む（行幅の計測では末尾の空白が除かれるため）。字形の範囲は `TextBounds`、キャップハイトは "H" の字形の上端で測る。
 - `UniteTextRenderer`：`GlyphPlacement` ごとに Push → Translate → Rotate → 左・ベースライン揃えで描画 → Pop。
 - `UniteGuideRenderer`：矩形・パス・基準点のガイド線（検証用）。`TypeLayoutDrawer` はCoreの配置を実行して1つのフォントで描く（バッファと計測キャッシュを再利用）。

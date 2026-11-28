@@ -108,7 +108,7 @@ CoreとUnity層は `Krab.Common`・TypeLayout・ShapeSynthを参照しない。P
 
 ### Unity層：読み込み
 
-`ImageLibraryLoader.LoadAsync(libraryName, options, onProgress, cancellationToken)`（`Awaitable`）が `StreamingAssets/Krab/ImageLayer/Libraries/<libraryName>` を走査し、`ManifestBuilder` で構成を作り、1フレームずつデコードする。デコードはメインスレッドなので、`FrameBudgetMilliseconds`（既定12ms）を使い切るたびに次のUnityフレームへ譲り、読み込み中も出力は止まらない。
+`ImageLibraryLoader.LoadAsync(libraryName, options, onProgress, cancellationToken)`（`Awaitable`）が `StreamingAssets/Krab/ImageLayer/Libraries/<libraryName>`（非公開のライブラリは `StreamingAssets/Private/ImageLayer/Libraries/<libraryName>`。[PrivateAssets.md](../../../Docs/PrivateAssets.md)）を走査し、`ManifestBuilder` で構成を作り、1フレームずつデコードする。デコードはメインスレッドなので、`FrameBudgetMilliseconds`（既定12ms）を使い切るたびに次のUnityフレームへ譲り、読み込み中も出力は止まらない。
 
 1フレームの処理（`FrameDecoder`）：PNGを読む → 不透明範囲を探す → その範囲だけを4の倍数に揃えたテクスチャへ写す（色はアルファで乗算済みにして、拡大縮小時に透明部分の黒がにじまないようにする）→ 既定でミップマップを作りDXT5に圧縮する。完全に透明なフレームはテクスチャを持たず、描画もしない。圧縮はUIの Compress でON/OFFできる（ライブラリ単位）。
 

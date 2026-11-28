@@ -14,7 +14,8 @@ Assets/Krab/
 ├── Modules/   機能モジュール：ShapeSynth / TypeLayout / ImageLayer（各READMEを参照）
 ├── Shows/     公演ごとのScene
 └── Docs/      プロジェクト全体の資料
-Assets/StreamingAssets/Krab/   フォント、画像ライブラリ、プリセット（Git管理）
+Assets/StreamingAssets/Krab/      フォント、画像ライブラリ、プリセット（Git管理・公開）
+Assets/StreamingAssets/Private/   イベントの画像やロゴ、有料フォントなど非公開の素材（Git対象外）
 ```
 
 ## 再生
@@ -33,4 +34,5 @@ Assets/StreamingAssets/Krab/   フォント、画像ライブラリ、プリセ�
 
 - 作業ルール：[AGENTS.md](AGENTS.md)
 - コーディングスタイル：[CodingStyle.md](Assets/Krab/Docs/CodingStyle.md)
+- 公開してよい素材と非公開の素材：[PrivateAssets.md](Assets/Krab/Docs/PrivateAssets.md)
 - テスト：Unity Test RunnerのEditModeで実行する。

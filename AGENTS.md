@@ -27,7 +27,8 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・公演・全体�
 | `Assets/Krab/Modules/<名前>/Editor/` / `Tests/` / `Samples/` / `Docs/` | Editorツール、テスト、検証Scene、設計資料と計画 |
 | `Assets/Krab/Shows/<公演>/` | 公演ごとのSceneと、その組み立て用Editorツール・検証Scene |
 | `Assets/Krab/Docs/` | プロジェクト全体の資料（`CodingStyle.md`、`WindowsSupport.md`、`VJ/`） |
-| `Assets/StreamingAssets/Krab/<名前>/` | モジュールが実行時に読み書きするデータ（フォント、画像ライブラリ、プリセット）。Git管理 |
+| `Assets/StreamingAssets/Krab/<名前>/` | モジュールが実行時に読み書きするデータ（フォント、画像ライブラリ、プリセット）。Git管理で公開される |
+| `Assets/StreamingAssets/Private/` | イベントの画像やロゴ、有料のフォントや素材など公開しない素材。Git対象外（`Assets/Krab/Docs/PrivateAssets.md`） |
 
 - namespaceはフォルダに対応させ、配置だけのための `Modules` と `Runtime` は含めない（例：`Modules/ShapeSynth/Runtime/Core/Voices/` → `Krab.ShapeSynth.Core.Voices`、`Shows/2612_shirt-meets-lausbub/Editor/` → `Krab.Shows.ShirtMeetsLausbub.Editor`）。
 - DIはUnitySimpleContainerを使用。既存のContainer・`[Inject]` による注入方式を確認して接続する。
@@ -79,4 +80,5 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・公演・全体�
 - 機能は `Assets/Krab/Modules/<名前>/` に置く。モジュールから `Shows/` を参照しない。
 - 設計・調査・計画は、モジュール固有なら `Modules/<名前>/Docs/`、Common固有なら `Common/Docs/`、全体に関わるものは `Assets/Krab/Docs/` に置き、Git管理する。
 - `Tests/` のテストコード・asmdef・meta、および `Samples/` の検証Scene・デモは、再現可能な検証に必要なソースとしてGit管理する。
+- このリポジトリは公開される。画像・フォント・映像などの素材を `Private/` 以外へ追加・コミットするときは、公開・再配布してよい素材かをユーザーに確かめる。非公開の素材やそれが写った画像を、資料・コミット・Issue・Pull Requestに含めない（`Assets/Krab/Docs/PrivateAssets.md`）。
 - 実行ごとのレポート・ログ・JSON/XML・画像はプロジェクト直下の `Reports/` に出力し、gitignore対象とする。長期参照する仕様や手順はDocsまたはSamplesのREADMEへ残す。

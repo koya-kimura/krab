@@ -5,27 +5,31 @@ using UnityEngine;
 
 namespace Krab.ImageLayer.Unity.Loading
 {
-    /// <summary>Locates image libraries: one folder per library under StreamingAssets/Krab/ImageLayer/Libraries.</summary>
+    /// <summary>
+    /// Locates image libraries: one folder per library under StreamingAssets/Krab/ImageLayer/Libraries (public, in
+    /// Git) or StreamingAssets/Private/ImageLayer/Libraries (local only, ignored by Git). A private library wins
+    /// over a public one of the same name.
+    /// </summary>
     public static class ImageLibraryPaths
     {
         public const string RelativeRoot = "Krab/ImageLayer/Libraries";
+        public const string PrivateRelativeRoot = "Private/ImageLayer/Libraries";
 
         public static string Root => Path.Combine(Application.streamingAssetsPath, RelativeRoot);
 
-        public static string LibraryFolder(string libraryName) => Path.Combine(Root, libraryName);
+        public static string PrivateRoot => Path.Combine(Application.streamingAssetsPath, PrivateRelativeRoot);
 
-        /// <summary>Library folder names in natural order. Empty when the root folder does not exist.</summary>
+        public static bool IsPrivate(string libraryName) => Directory.Exists(Path.Combine(PrivateRoot, libraryName));
+
+        public static string LibraryFolder(string libraryName) =>
+            Path.Combine(IsPrivate(libraryName) ? PrivateRoot : Root, libraryName);
+
+        /// <summary>Library folder names from both roots in natural order. Empty when neither root exists.</summary>
         public static IReadOnlyList<string> ListLibraries()
         {
             var names = new List<string>();
-            if (!Directory.Exists(Root)) return names;
-
-            foreach (var directory in Directory.GetDirectories(Root))
-            {
-                string name = Path.GetFileName(directory);
-                if (!name.StartsWith(".", StringComparison.Ordinal)) names.Add(name);
-            }
-
+            AddLibraries(PrivateRoot, names);
+            AddLibraries(Root, names);
             names.Sort(Core.Library.NaturalOrder.Instance);
             return names;
         }
@@ -39,6 +43,17 @@ namespace Krab.ImageLayer.Unity.Loading
                 files.Add(path.Substring(prefixLength).Replace('\\', '/'));
 
             return files;
+        }
+
+        private static void AddLibraries(string root, List<string> names)
+        {
+            if (!Directory.Exists(root)) return;
+
+            foreach (var directory in Directory.GetDirectories(root))
+            {
+                string name = Path.GetFileName(directory);
+                if (!name.StartsWith(".", StringComparison.Ordinal) && !names.Contains(name)) names.Add(name);
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Krab.ImageLayer.Core.Presets;
+using Krab.ImageLayer.Unity.Loading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -10,19 +11,23 @@ namespace Krab.ImageLayer.Performance
 {
     /// <summary>
     /// Layout presets and image entries as JSON under StreamingAssets/Krab/ImageLayer/Presets, kept in Git with the
-    /// performance. Beside the library root, because every folder inside it is read as a library.
+    /// performance. Beside the library root, because every folder inside it is read as a library. Entries of a private
+    /// library go under StreamingAssets/Private/ImageLayer/Presets instead, so they stay out of Git with its images.
     /// </summary>
     public sealed class ImageLayerPresetStore
     {
         public const string RelativeRoot = "Krab/ImageLayer/Presets";
+        public const string PrivateRelativeRoot = "Private/ImageLayer/Presets";
 
         private const int SchemaVersion = 1;
 
         private string _root;
+        private string _privateRoot;
 
-        public ImageLayerPresetStore(string root = null)
+        public ImageLayerPresetStore(string root = null, string privateRoot = null)
         {
             _root = root;
+            _privateRoot = privateRoot;
         }
 
         // Resolved on first use: Unity forbids reading streamingAssetsPath while constructing a MonoBehaviour.
@@ -30,7 +35,11 @@ namespace Krab.ImageLayer.Performance
 
         public string LayoutsPath => Path.Combine(Root, "Layouts.json");
 
-        public string ImagesPath(string libraryName) => Path.Combine(Root, "Images", libraryName + ".json");
+        public string PrivateRoot =>
+            _privateRoot ??= Path.Combine(Application.streamingAssetsPath, PrivateRelativeRoot);
+
+        public string ImagesPath(string libraryName) =>
+            Path.Combine(ImageLibraryPaths.IsPrivate(libraryName) ? PrivateRoot : Root, "Images", libraryName + ".json");
 
         /// <summary>False without an error when the file does not exist yet, with an error when unreadable.</summary>
         public bool TryLoadLayouts(out List<LayoutPreset> presets, out string error)

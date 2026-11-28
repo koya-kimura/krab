@@ -11,6 +11,6 @@
 | `Samples/` | 検証Scene（Performance、SmokeTest）。操作は [Samples/README.md](Samples/README.md) |
 | `Docs/` | [設計](Docs/TypeLayoutDesign.md) |
 
-- フォントは `Assets/StreamingAssets/Krab/TypeLayout/Fonts/`。
+- フォントは `TypeLayoutFont` にファイル名で指定し、`Assets/StreamingAssets/Private/TypeLayout/Fonts/`（有料フォントなど、Git対象外）→ `Assets/StreamingAssets/Krab/TypeLayout/Fonts/` の順に探す。見つからなければ同梱のJost。
 - レイヤーの表示・重なり順は [LayerMixer](../../Common/Docs/LayerMixer.md) で操作する。
 - 新しいパターンは `TypePattern` を継承し、`TypeLayoutPerformance` の一覧に加える。

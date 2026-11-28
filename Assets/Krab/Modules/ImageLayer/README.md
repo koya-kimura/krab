@@ -13,4 +13,5 @@
 | `Tools~/` | グリーンバック動画を透過PNG連番にする `convert_greenscreen.sh`（Unityには読み込まれない） |
 
 - 画像ライブラリは `Assets/StreamingAssets/Krab/ImageLayer/Libraries/<ライブラリ名>/`、プリセットは `.../ImageLayer/Presets/`（Git管理）。
+- 公開しない画像（イベントの画像、ロゴなど）は `Assets/StreamingAssets/Private/ImageLayer/Libraries/<ライブラリ名>/` に置く（Git対象外、[PrivateAssets.md](../../Docs/PrivateAssets.md)）。
 - レイヤーの表示・重なり順は [LayerMixer](../../Common/Docs/LayerMixer.md) で操作する。
