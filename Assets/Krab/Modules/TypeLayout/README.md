@@ -6,10 +6,11 @@
 | --- | --- |
 | `Runtime/Core/` | 配置計算（`Krab.TypeLayout.Core`、asmdef・`noEngineReferences`） |
 | `Runtime/Unity/` | `TypeLayoutCanvas`、フォント読み込み、描画（`Krab.TypeLayout.Unity`、asmdef） |
-| `Runtime/Performance/` | `TypeLayoutPerformance`、パターン、言葉の管理（`Krab.TypeLayout.Performance`） |
+| `Runtime/Performance/` | `TypeLayoutPerformance`、パターン、言葉の管理（Assembly-CSharp、namespace `Krab.TypeLayout.Performance`） |
 | `Tests/Editor/` | CoreのEditModeテスト |
 | `Samples/` | 検証Scene（Performance、SmokeTest）。操作は [Samples/README.md](Samples/README.md) |
-| `Docs/` | [TypeLayoutImplementationPlan.md](Docs/TypeLayoutImplementationPlan.md) |
+| `Docs/` | [設計](Docs/TypeLayoutDesign.md) |
 
 - フォントは `Assets/StreamingAssets/Krab/TypeLayout/Fonts/`。
+- レイヤーの表示・重なり順は [LayerMixer](../../Common/Docs/LayerMixer.md) で操作する。
 - 新しいパターンは `TypePattern` を継承し、`TypeLayoutPerformance` の一覧に加える。

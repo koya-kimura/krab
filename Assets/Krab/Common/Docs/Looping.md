@@ -1,6 +1,6 @@
 # イベントルーパーCore
 
-2026-11-22。ShapeSynthのルーパーから利用する、Unity非依存の記録・再生処理。
+ShapeSynthのルーパーから利用する、Unity非依存の記録・再生処理。
 
 ## 責務と依存
 
@@ -20,7 +20,7 @@ Common.Looping.Core  ←  ShapeSynth.Performance
 
 ## 8スロットのバンクとUI・MIDI
 
-- `LooperBank<T>`（Core）：複数のEventLooper。時計は全スロット共通の `Func<double>` か、スロットごとの `Func<int, double>` で渡す。スロットごとのグリッド長 `Func<int, double>`（0で自由長）を渡すと、録音停止時にそのグリッドへ合わせる（`GetGridLength(slot)`）。時計の単位を変えるスロットは先にClearする。`Cycle(slot)` で Idle → Recording → Playing → Idle（p5版の1ボタン操作）、`Clear(slot)`、`Record(payload)` は録音中の全スロットへ記録、`Advance(slot, output)` で再生。時計は `Func<double>` で受け取る。状態が変わると `StateChanged(slot)`。
+- `LooperBank<T>`（Core）：複数のEventLooper。時計は全スロット共通の `Func<double>` か、スロットごとの `Func<int, double>` で渡す。スロットごとのグリッド長 `Func<int, double>`（0で自由長）を渡すと、録音停止時にそのグリッドへ合わせる（`GetGridLength(slot)`）。時計の単位を変えるスロットは先にClearする。`Cycle(slot)` で Idle → Recording → Playing → Idle（p5版の1ボタン操作）、`Clear(slot)`、`Record(payload)` は録音中の全スロットへ記録、`Advance(slot, output)` で再生。状態が変わると `StateChanged(slot)`。
 - `ILooperBank`（Core）：Payloadに依存しない操作面。UIやMIDIなどの入力部品はこれだけを見る。
 - `LooperBankUi`（`Views/`、namespace `Krab.Common.Looping.Views`）：RosettaUIの行。MIDI学習ボタンなど入力系の部品は `Func<int, Element>` で外から差し込むため、MIDIを参照しない。
 - `LooperBankMidi`（`Midi/`、namespace `Krab.Common.Looping.Midi`）：任意。`MidiBindingManager` に、スロットごとの3状態Cycle（LED：灰／赤／緑）とClearのActionを `{接頭辞}.{番号}.Cycle|Clear` で登録する。保存されたState値は復元せず、常に実際のスロット状態へ揃える。Disposeで登録を解除する。
@@ -47,8 +47,8 @@ StateはIdle、Recording、Playing。Coreはクリック順や8スロットを�
 - 破棄数はDroppedEventCountに累積し、上限では飽和する。利用側で表示・計測に使える。
 - Coreはコールバックを実行しない。返却リストを利用側で処理し、再生が再録音されるか等も接続側で決める。
 
-## 検証
+## テスト
 
-`Assets/Krab/Common/Tests/Editor/Looping/` の専用EditModeテストアセンブリ `Krab.Common.Looping.Core.Tests`。2026-11-24にグリッド合わせの `GridLoopTests`（枠の丸め、折り返し、早い音、同時刻の順序、引数検証、スロットごとの時計）を追加し、全件成功。オフセット、同時刻・周回の順序、空・長さ0、再録、独立性、時刻不正、長い停止からの復帰を確認した。
+`Assets/Krab/Common/Tests/Editor/Looping/`（asmdef `Krab.Common.Looping.Core.Tests`）。グリッド合わせ、同時刻・周回の順序、空・長さ0、再録、時刻不正、長い停止からの復帰などを確かめる。
 
 ShapeSynth接続と使用手順は [ShapeSynth Looper](../../Modules/ShapeSynth/Docs/Looper.md) を参照。

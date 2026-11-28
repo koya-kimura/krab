@@ -12,8 +12,10 @@
 | 4 | Alignment：セーフエリアの各辺に揃えたラベル、縦の基準点の比較 | 字形がセーフエリアの線に接する。Hxgは左から Baseline / CapCenter / EmCenter / InkCenter |
 | G | ガイド線の表示切替 | 水色＝セーフエリア、黄＝パス、マゼンタ＝文字の基準点 |
 
-長さは高さ1080の基準ピクセルで書き、出力の高さに合わせて拡大縮小する。Sceneは `Krab/Type Layout/Create Smoke Test Scene` で再生成できる（既存ファイルがある場合は失敗する）。
+長さは高さ1080の基準ピクセルで書き、出力の高さに合わせて拡大縮小する。Sceneは メニュー Krab > Type Layout > Create Smoke Test Scene で再生成できる（既存ファイルがある場合は失敗する）。
 
 ## TypeLayoutPerformance
 
-`Assets/Krab/Modules/TypeLayout/Samples/TypeLayoutPerformance.unity` を開いてPlayする。設定UIの「TypeLayout」タブで、コードで書いた16のパターンをON/OFFし、各行のEditボタンで開く小ウインドウで、文字列・サイズ・速さなどのパラメータを変える。表示する文字列（単語リスト、Main/Sub、イベント名、時刻・日付の書式）はWordsタブで一括して変え、各パターンは `{main}` などの記号でそれを参照する。既定ではFrame Loopのみ表示する。スクロールと文字の入れ替えはBPM（Common/Timing）に同期する。Sceneは `Krab/Type Layout/Create Performance Scene` で再生成できる。
+`Assets/Krab/Modules/TypeLayout/Samples/TypeLayoutPerformance.unity` を開いてPlayする。設定UIの「TypeLayout」タブで、コードで書いた17のパターンをON/OFFし、各行のEditボタンで開く小ウインドウで、文字列・サイズ・速さなどのパラメータを変える。表示する文字列（単語リスト、Main/Sub、イベント名、時刻・日付の書式）はWordsタブで一括して変え、各パターンは `{main}` などの記号でそれを参照する。既定ではFrame Loopのみ表示する。スクロールと文字の入れ替えはBPMに同期する。Sceneは メニュー Krab > Type Layout > Create Performance Scene で再生成できる（既存ファイルがある場合は失敗する）。
+
+表示の切り替えと重なり順は、設定UIのLayersタブ（[LayerMixer](../../../Common/Docs/LayerMixer.md)）で行う。このSceneにLayerMixerは無い。

@@ -23,15 +23,11 @@ public class BPMManager : MonoBehaviour, IBPMManager, IUiTarget
 | Common | Timing | BPM, Tap Tempo |
 | Common | Application | Frame Rate |
 | Common | Output | Output Texture, Syphon, Spout |
+| Layers | — | Layers（描画レイヤーの重なり順と表示） |
 | MIDI | Devices | APC mini mk2 Simulator, MPD218 Simulator |
 | ShapeSynth | Performance | Performance |
+| ShapeSynth | Authoring | Preset Editor |
 | TypeLayout | Performance | Type Layout |
-| Samples | MIDI | Parameters |
+| ImageLayer | Performance | Image Layer |
 
-## 確認Scene
-
-`Assets/Krab/Modules/ShapeSynth/Samples/UiHierarchyValidation.unity`
-
-Performance SceneをEditor経由でコピーした専用Sceneです。開いてPlayすると、
-全8対象が4タブに表示されます。カテゴリを展開し、ボタンから設定ウィンドウを開けます。
-`D` でUI表示を切り替えます。サンプル操作・Saveは実際の設定に作用します。
+各タブの中身はScene内にある対象だけが出る。`Assets/Krab/Modules/ShapeSynth/Samples/UiHierarchyValidation.unity` は分類の確認用Scene。

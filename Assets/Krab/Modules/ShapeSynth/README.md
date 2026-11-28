@@ -10,8 +10,8 @@
 | `Runtime/PresetEditor/` | プリセット編集UI、Gallery（`Krab.ShapeSynth.PresetEditor`） |
 | `Editor/Scenes/` | 検証Sceneの構築ツール |
 | `Tests/Editor/` | CoreとAdapterのEditModeテスト |
-| `Samples/` | 検証Scene（Performance、PresetEditor、Looper、SmokeTestなど）。操作は [Samples/README.md](Samples/README.md) |
-| `Docs/` | 仕様と計画。入口は [Docs/README.md](Docs/README.md) |
+| `Samples/` | 検証Scene（PresetEditor、Performance、Looper、SmokeTestなど）。操作は [Samples/README.md](Samples/README.md) |
+| `Docs/` | 仕様と設計判断。入口は [Docs/README.md](Docs/README.md) |
 
 - プリセット・共通Value・評価は `Assets/StreamingAssets/Krab/ShapeSynth/`（Git管理）。
 - `Performance` と `PresetEditor` はCommonのBPM・MIDI・UI・Prefsに依存する（Assembly-CSharp）。

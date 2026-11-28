@@ -83,7 +83,7 @@ BPMを共有すればグルーブを作れる足場があり、その上はフ�
 - Circle、Rectangle、標準三角形とGroupの組み合わせ。頂点編集の新機能は追加していない。
 - 2026-11-25にVisualを作り直すため削除した。Valueは共通ライブラリとして残している。
 
-[追加計画](../../Modules/ShapeSynth/Docs/PresetCollectionPlan.md)と原本READMEに詳細・検証を残した。
+現在の同梱プリセットの方針は [Motionプリセット](../../Modules/ShapeSynth/Docs/MotionPresets.md) を参照。
 
 ### 赤い読込警告
 

@@ -33,11 +33,11 @@ Krabは macOS / Windows のEditorとStandalone Playerで動かすことを想定
 
 ## Windows実機での確認項目（未実施）
 
-2026-11-18時点では、Windows実機での確認を一度もしていない。Macでは、コンパイルが通ることと、Play ModeでSyphonServerだけが有効になりSpoutSenderは無効のままであることを確認した。
+Windows実機ではまだ確認していない。Macでは、Play ModeでSyphonServerだけが有効になりSpoutSenderは無効のままになる。
 
 - [ ] プロジェクトを開き、Packageの解決とコンパイルでエラーが出ない
 - [ ] EditModeテストがすべて成功する
-- [ ] 各Sample Sceneと本番ScenesをPlayしたとき、Syphon関連のエラーが出ない
+- [ ] 各Sample Sceneと本番SceneをPlayしたとき、Syphon関連のエラーが出ない
 - [ ] Spoutの受信側（Resolume、OBS、Spout Receiverなど）で、`krab` を選ぶと出力RTが見える
 - [ ] 出力解像度を変えたあともSpoutが追従する
 - [ ] APC mini mk2の入力（Pad / Fader）とLED出力が動く。`MidiOutput.PortName` が意図したポートになっている
