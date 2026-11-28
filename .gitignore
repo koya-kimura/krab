@@ -213,3 +213,8 @@ playground.xcworkspace
 # See Assets/Krab/Docs/PrivateAssets.md.
 /Assets/StreamingAssets/Private/
 /Assets/StreamingAssets/Private.meta
+
+### Local Discord posting
+# Webhook URLs and the agent skill for posting to Discord. Kept only on this machine.
+/Discord/
+/.claude/skills/discord/
