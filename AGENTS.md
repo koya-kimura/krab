@@ -12,7 +12,7 @@ KrabはUnity製の映像制作・ライブパフォーマンス用プロジェ�
 
 ## 構成と既存基盤
 
-Assets/Krab/ 直下は「共通基盤・機能モジュール・公演・全体資料」の4種類だけを置く。
+Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演・全体資料」の5種類だけを置く。
 
 | パス | 役割 |
 | --- | --- |
@@ -25,6 +25,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・公演・全体�
 | `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`ImageLayer`）。将来は別パッケージへ切り出す可能性がある |
 | `Assets/Krab/Modules/<名前>/Runtime/` | `Core/`（Unity非依存・`noEngineReferences`）、`Unity/`（Unity接続）、`Performance/`（演奏UI）など |
 | `Assets/Krab/Modules/<名前>/Editor/` / `Tests/` / `Samples/` / `Docs/` | Editorツール、テスト、検証Scene、設計資料と計画 |
+| `Assets/Krab/Labs/<名前>/` | 使い心地を試す試作モジュール。asmdef・Core分割・テストは不要。良ければ `Modules/` へ移す（`Assets/Krab/Labs/README.md`） |
 | `Assets/Krab/Shows/<公演>/` | 公演ごとのSceneと、その組み立て用Editorツール・検証Scene |
 | `Assets/Krab/Docs/` | プロジェクト全体の資料（`CodingStyle.md`、`WindowsSupport.md`、`VJ/`） |
 | `Assets/StreamingAssets/Krab/<名前>/` | モジュールが実行時に読み書きするデータ（フォント、画像ライブラリ、プリセット）。Git管理で公開される |
@@ -78,6 +79,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・公演・全体�
 ## ドキュメントと検証成果物の配置
 
 - 機能は `Assets/Krab/Modules/<名前>/` に置く。モジュールから `Shows/` を参照しない。
+- 試作は `Assets/Krab/Labs/<名前>/` に置く。LabsはCommon・Modulesを参照してよいが、Modules・Showsの本番SceneからLabsを参照しない。
 - 設計・調査・計画は、モジュール固有なら `Modules/<名前>/Docs/`、Common固有なら `Common/Docs/`、全体に関わるものは `Assets/Krab/Docs/` に置き、Git管理する。
 - `Tests/` のテストコード・asmdef・meta、および `Samples/` の検証Scene・デモは、再現可能な検証に必要なソースとしてGit管理する。
 - このリポジトリは公開される。画像・フォント・映像などの素材を `Private/` 以外へ追加・コミットするときは、公開・再配布してよい素材かをユーザーに確かめる。非公開の素材やそれが写った画像を、資料・コミット・Issue・Pull Requestに含めない（`Assets/Krab/Docs/PrivateAssets.md`）。

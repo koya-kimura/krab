@@ -12,6 +12,7 @@ Unity製の映像制作・ライブパフォーマンス用プロジェクト。
 Assets/Krab/
 ├── Common/    共通基盤（BPM、MIDI、出力、設定UI、ルーパー）
 ├── Modules/   機能モジュール：ShapeSynth / TypeLayout / ImageLayer（各READMEを参照）
+├── Labs/      使い心地を試す試作モジュール（Labs/README.md を参照）
 ├── Shows/     公演ごとのScene
 └── Docs/      プロジェクト全体の資料
 Assets/StreamingAssets/Krab/      フォント、画像ライブラリ、プリセット（Git管理・公開）
