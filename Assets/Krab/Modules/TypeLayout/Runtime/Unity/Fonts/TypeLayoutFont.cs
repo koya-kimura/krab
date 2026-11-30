@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Unite.Text.Fonts;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Krab.TypeLayout.Unity.Fonts
         public const string DefaultFileName = "Jost-Regular.ttf";
 
         private static readonly string[] FontFolders = { "Private/TypeLayout/Fonts", "Krab/TypeLayout/Fonts" };
+        private static readonly string[] FontPatterns = { "*.ttf", "*.otf" };
 
         [Tooltip("Font file name, looked up in StreamingAssets/Private/TypeLayout/Fonts, then Krab/TypeLayout/Fonts.")]
         [SerializeField] private string _fileName = DefaultFileName;
@@ -46,13 +48,60 @@ namespace Krab.TypeLayout.Unity.Fonts
             }
         }
 
+        /// <summary>The file name of <see cref="Face"/>, or null when nothing is loaded.</summary>
+        public string LoadedFileName { get; private set; }
+
+        /// <summary>Font file names found in the Private and Krab font folders, without duplicates.</summary>
+        public static IReadOnlyList<string> ListFonts()
+        {
+            var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var folder in FontFolders)
+            {
+                var directory = Path.Combine(Application.streamingAssetsPath, folder);
+                if (!Directory.Exists(directory)) continue;
+
+                foreach (var pattern in FontPatterns)
+                foreach (var path in Directory.EnumerateFiles(directory, pattern))
+                    names.Add(Path.GetFileName(path));
+            }
+
+            return new List<string>(names);
+        }
+
+        /// <summary>
+        /// Replaces <see cref="Face"/> with another font file and disposes the previous one, so callers must drop
+        /// anything built from the old face. Keeps the current font when the file is missing or unreadable.
+        /// </summary>
+        public bool Select(string fileName)
+        {
+            if (_face != null && fileName == LoadedFileName) return true;
+
+            var path = FindFont(fileName);
+            if (path == null)
+            {
+                Debug.LogWarning($"{nameof(TypeLayoutFont)} could not find '{fileName}'.", this);
+                return false;
+            }
+
+            var face = LoadFace(path, fileName);
+            if (face == null) return false;
+
+            _face?.Dispose();
+            _face = face;
+            _failed = false;
+            LoadedFileName = fileName;
+            return true;
+        }
+
         private void Load()
         {
-            var path = FindFont(_fileName);
-            if (path == null && _fileName != DefaultFileName)
+            var fileName = _fileName;
+            var path = FindFont(fileName);
+            if (path == null && fileName != DefaultFileName)
             {
-                Debug.LogWarning($"{nameof(TypeLayoutFont)} could not find '{_fileName}'; using {DefaultFileName}.", this);
-                path = FindFont(DefaultFileName);
+                Debug.LogWarning($"{nameof(TypeLayoutFont)} could not find '{fileName}'; using {DefaultFileName}.", this);
+                fileName = DefaultFileName;
+                path = FindFont(fileName);
             }
 
             if (path == null)
@@ -62,15 +111,22 @@ namespace Krab.TypeLayout.Unity.Fonts
                 return;
             }
 
+            _face = LoadFace(path, fileName);
+            _failed = _face == null;
+            LoadedFileName = _face == null ? null : fileName;
+        }
+
+        private FontFace LoadFace(string path, string fileName)
+        {
             try
             {
-                _face = FontFace.LoadFont(path);
+                return FontFace.LoadFont(path);
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException
                                                   or UnauthorizedAccessException or ArgumentException)
             {
-                _failed = true;
-                Debug.LogError($"{nameof(TypeLayoutFont)} could not load '{_fileName}': {exception.Message}", this);
+                Debug.LogError($"{nameof(TypeLayoutFont)} could not load '{fileName}': {exception.Message}", this);
+                return null;
             }
         }
 

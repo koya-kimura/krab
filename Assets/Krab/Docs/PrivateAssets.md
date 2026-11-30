@@ -40,7 +40,7 @@
 | 場所 | 中身 |
 | --- | --- |
 | `ImageLayer/Libraries/Sequences/` | 12セット。公開してよいことを確認済みの素材 |
-| `TypeLayout/Fonts/` | Jost（SIL Open Font License、`OFL.txt` 同梱） |
+| `TypeLayout/Fonts/` | Jost（`OFL.txt`）、Inter Display Bold（`OFL-Inter.txt`、rsms/inter v4.1）、Archivo Expanded Regular / Medium（`OFL-Archivo.txt`、Omnibus-Type/Archivo）。いずれもSIL Open Font License |
 | `ShapeSynth/` | プリセットと共通ValueのJSON。画像は含まない |
 
 Gitで管理している画像ファイルは、`Sequences/` の中だけ。

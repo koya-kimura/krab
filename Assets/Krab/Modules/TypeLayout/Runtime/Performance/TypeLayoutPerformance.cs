@@ -33,6 +33,9 @@ namespace Krab.TypeLayout.Performance
         private readonly PrefsColor _color = new("TypeLayout Color", Color.white);
         private readonly PrefsFloat _margin = new("TypeLayout Margin", 40);
 
+        // Empty keeps the file name set on TypeLayoutFont in the Inspector.
+        private readonly PrefsString _fontName = new("TypeLayout Font", string.Empty);
+
         private readonly TypePattern[] _patterns =
         {
             new FrameLoopPattern(),
@@ -57,8 +60,10 @@ namespace Krab.TypeLayout.Performance
         private readonly TypeWords _words = new();
 
         private TypeLayoutCanvas _canvas;
+        private TypeLayoutFont _font;
         private TypeLayoutDrawer _drawer;
         private IBPMManager _bpmManager;
+        private string _attemptedFontName;
 
         private void Start()
         {
@@ -69,6 +74,7 @@ namespace Krab.TypeLayout.Performance
         {
             // A script reload during Play clears the drawer without calling Start again.
             if (_drawer == null && !TryInitialize()) return;
+            if (ApplyFontSelection()) _drawer = new TypeLayoutDrawer(_canvas, _font.Face);
 
             var frame = new LayoutFrame(_outputCamera.pixelWidth, _outputCamera.pixelHeight);
             var margin = Mathf.Clamp(_margin.Get(), 0, (float)(frame.ReferenceHeight / 2 - 1));
@@ -102,8 +108,10 @@ namespace Krab.TypeLayout.Performance
 
         private bool TryInitialize()
         {
-            var font = GetComponent<TypeLayoutFont>();
-            if (!_outputCamera || font.Face == null)
+            _font = GetComponent<TypeLayoutFont>();
+            _attemptedFontName = null;
+            ApplyFontSelection();
+            if (!_outputCamera || _font.Face == null)
             {
                 Debug.LogError($"{nameof(TypeLayoutPerformance)} requires an output {nameof(Camera)} and a loaded font.",
                     this);
@@ -112,8 +120,27 @@ namespace Krab.TypeLayout.Performance
 
             _canvas = GetComponent<TypeLayoutCanvas>();
             _canvas.Initialize(_outputCamera);
-            _drawer = new TypeLayoutDrawer(_canvas, font.Face);
+            _drawer = new TypeLayoutDrawer(_canvas, _font.Face);
             return true;
+        }
+
+        // Tries each newly chosen font once, so a missing file keeps the current font without retrying every frame.
+        private bool ApplyFontSelection()
+        {
+            var fontName = _fontName.Get();
+            if (string.IsNullOrEmpty(fontName) || fontName == _attemptedFontName) return false;
+
+            _attemptedFontName = fontName;
+            var previous = _font.Face;
+            return _font.Select(fontName) && _font.Face != previous;
+        }
+
+        private string CurrentFontName()
+        {
+            var fontName = _fontName.Get();
+            if (!string.IsNullOrEmpty(fontName)) return fontName;
+
+            return _font ? _font.LoadedFileName ?? string.Empty : string.Empty;
         }
 
         private Element CreatePatternsTab()
@@ -133,7 +160,12 @@ namespace Krab.TypeLayout.Performance
 
         private Element CreateDisplayTab()
         {
+            var fonts = new List<string>(TypeLayoutFont.ListFonts());
+            var current = CurrentFontName();
+            if (current.Length > 0 && !fonts.Contains(current)) fonts.Insert(0, current);
+
             return UI.Column(
+                UI.Dropdown("Font", CurrentFontName, value => _fontName.Set(value), fonts),
                 _color.CreateElement("Color"),
                 _margin.CreateSlider("Safe Area Margin", 0f, 300f),
                 _showGuides.CreateElement("Guides"),
