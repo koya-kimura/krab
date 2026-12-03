@@ -232,6 +232,11 @@ namespace Krab.Labs.Arbor
 
         public int TreeCount => _placements.Count;
 
+        public IReadOnlyList<ArborLayout.Placement> Placements => _placements;
+
+        /// <summary>Goes up each time the trees and path are laid out again.</summary>
+        public int LayoutVersion { get; private set; }
+
         public long TriangleCount => _triangleCount;
 
         [Inject]
@@ -321,6 +326,7 @@ namespace Krab.Labs.Arbor
         {
             _layoutBuilt = true;
             _builtLayout = key;
+            LayoutVersion++;
 
             var random = new Random(key.Seed);
             ArborLayout.BuildPath(_path.Spline, AreaRadius * PathRadiusRatio, random);

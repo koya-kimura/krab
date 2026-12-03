@@ -1463,6 +1463,7 @@ GameObject:
   - component: {fileID: 1916023645}
   - component: {fileID: 1916023644}
   - component: {fileID: 1916023640}
+  - component: {fileID: 1916023653}
   - component: {fileID: 1916023650}
   - component: {fileID: 1916023651}
   - component: {fileID: 1916023649}
@@ -1739,6 +1740,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Arbor.ArborPostEffect
   _shader: {fileID: 4800000, guid: 714d2a870ae1e41219d8076011393330, type: 3}
+--- !u!114 &1916023653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916023639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a10311ec603546fc90929d85fdae7ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Arbor.ArborFauna
+  _shader: {fileID: 4800000, guid: 38b6329355f7a41ffb5fa27f94037c66, type: 3}
+  _compute: {fileID: 7200000, guid: 11f8ab3fc59e94ed29833e4c5f00cf24, type: 3}
+  _forest: {fileID: 1916023640}
 --- !u!1 &1929126701
 GameObject:
   m_ObjectHideFlags: 0
