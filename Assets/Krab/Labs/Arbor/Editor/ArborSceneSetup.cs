@@ -35,6 +35,7 @@ namespace Krab.Labs.Arbor.Editor
         private const string DustShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborDust.shader";
         private const string GrassShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborGrass.shader";
         private const string PathComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborPath.compute";
+        private const string GodRaysShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborGodRays.shader";
         private const string FaunaShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborFauna.shader";
         private const string FaunaComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborFauna.compute";
         private const string PostEffectShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborPostEffect.shader";
@@ -143,6 +144,7 @@ namespace Krab.Labs.Arbor.Editor
             layerObject.AddComponent<ArborWind>();
             layerObject.AddComponent<ArborGrade>();
             layerObject.AddComponent<ArborGrass>().Shader = Load<Shader>(GrassShaderPath);
+            layerObject.AddComponent<ArborGodRays>().Shader = Load<Shader>(GodRaysShaderPath);
             layerObject.AddComponent<ArborDust>().Shader = Load<Shader>(DustShaderPath);
 
             var volume = new GameObject("Arbor Volume").AddComponent<Volume>();
