@@ -12,6 +12,13 @@ float4 _ArborSkyParams;
 float4 _ArborFogParams;
 // x = ambient strength, y = key light strength.
 float4 _ArborLightParams;
+// Tint on the ambient light taken from the sky.
+float4 _ArborAmbientColor;
+// Color grading, set by ArborGrade. rgb = tint, a = strength.
+float4 _ArborGradeShadows;
+float4 _ArborGradeHighlights;
+// x = saturation, y = contrast, z = black lift, w = 1 while grading is on.
+float4 _ArborGradeParams;
 // x = 1 to draw the ground plane, y = ground mottling scale (per world unit).
 float4 _ArborGroundParams;
 // x = focus distance, y = blur strength, z = 1 while depth of field is on. Set by ArborFocus for the dust.
@@ -69,6 +76,13 @@ float3 ArborSkyColor(float3 direction)
     return color * (1.0 + mottling * _ArborSkyParams.y * 2.0);
 }
 
+// Ambient light from the sky: ground below, zenith above (upness 0..1), plus the horizon band, tinted.
+float3 ArborAmbient(float upness)
+{
+    float3 sky = lerp(_ArborSkyGround.rgb, _ArborSkyZenith.rgb, upness) + _ArborSkyHorizon.rgb * 0.5;
+    return sky * _ArborAmbientColor.rgb * _ArborLightParams.x;
+}
+
 // Exponential height fog integrated along the view ray: thick near the ground, thin above.
 float ArborFogAmount(float3 positionWS)
 {
@@ -87,6 +101,29 @@ float3 ArborApplyFog(float3 color, float3 positionWS)
     float3 direction = normalize(positionWS - _WorldSpaceCameraPos);
     float3 fogColor = ArborSkyGradient(normalize(float3(direction.x, max(direction.y, 0) * 0.5, direction.z)));
     return lerp(color, fogColor, ArborFogAmount(positionWS));
+}
+
+// Split toning in a gamma-like space: shadows and highlights each shift toward a hue without changing their
+// brightness, plus saturation, contrast around the middle and a lift of the blacks. Applied by every opaque Arbor
+// shader to its final color, so it grades this layer only.
+float3 ArborGrade(float3 color)
+{
+    if (_ArborGradeParams.w < 0.5) return color;
+
+    float3 g = sqrt(max(color, 0));
+    float luma = dot(g, float3(0.2126, 0.7152, 0.0722));
+    g = lerp(luma.xxx, g, _ArborGradeParams.x);
+    g = (g - 0.5) * _ArborGradeParams.y + 0.5;
+    g = _ArborGradeParams.z + g * (1.0 - _ArborGradeParams.z);
+
+    float shadow = 1.0 - smoothstep(0.0, 0.8, luma);
+    float highlight = smoothstep(0.35, 1.0, luma);
+    float3 shadowHue = _ArborGradeShadows.rgb - dot(_ArborGradeShadows.rgb, 1.0 / 3.0);
+    float3 highlightHue = _ArborGradeHighlights.rgb - dot(_ArborGradeHighlights.rgb, 1.0 / 3.0);
+    g += shadowHue * shadow * _ArborGradeShadows.a + highlightHue * highlight * _ArborGradeHighlights.a;
+
+    g = max(g, 0);
+    return g * g;
 }
 
 #endif

@@ -57,7 +57,7 @@ Shader "Hidden/Krab/Labs/ArborSky"
 
                 // Dither below one 8-bit step so the gradient does not band.
                 float dither = ArborHash(float3(input.positionCS.xy, _ArborSkyParams.w)) - 0.5;
-                return half4(color + dither / 255.0, 1);
+                return half4(ArborGrade(color) + dither / 255.0, 1);
             }
 
             ENDHLSL

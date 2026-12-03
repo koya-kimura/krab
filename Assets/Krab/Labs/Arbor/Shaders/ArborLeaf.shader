@@ -128,16 +128,14 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 float3 normal = normalize(input.normalWS);
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.6 + 0.4);
-                float3 ambient = lerp(_ArborSkyGround.rgb, _ArborSkyZenith.rgb, normal.y * 0.5 + 0.5) +
-                    _ArborSkyHorizon.rgb * 0.5;
-                float3 light = ambient * _ArborLightParams.x + mainLight.color * wrapped * _ArborLightParams.y;
+                float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
 
                 // Looking toward the light, thin outer leaves glow with light passing through them.
                 float3 view = normalize(input.positionWS - _WorldSpaceCameraPos);
                 float through = pow(saturate(dot(view, mainLight.direction)), 4.0) * input.leafInfo.y;
                 light += mainLight.color * through * _LeafLook.y * _ArborLightParams.y;
                 float3 color = _Color.rgb * input.shade * light;
-                return half4(ArborApplyFog(color, input.positionWS), 1);
+                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
 
             ENDHLSL

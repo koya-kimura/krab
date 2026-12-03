@@ -82,7 +82,7 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _maxScale = new("Arbor Max Scale", 1.3f);
         private readonly PrefsFloat _heightScale = new("Arbor Height Scale", 0.75f);
         private readonly PrefsInt _layoutSeed = new("Arbor Layout Seed", 1);
-        private readonly PrefsColor _color = new("Arbor Color", new Color(0.3f, 0.29f, 0.27f));
+        private readonly PrefsColor _color = new("Arbor Color", new Color(0.34f, 0.3f, 0.23f));
         private readonly PrefsBool _leavesOn = new("Arbor Leaves", true);
         private readonly PrefsInt _leavesPerTip = new("Arbor Leaves Per Tip", 8);
         private readonly PrefsFloat _leafSpread = new("Arbor Leaf Spread", 0.8f);
@@ -90,7 +90,7 @@ namespace Krab.Labs.Arbor
         private readonly PrefsInt _leafShape = new("Arbor Leaf Shape", 0);
         private readonly PrefsFloat _leafOpacity = new("Arbor Leaf Opacity", 0.6f);
         private readonly PrefsFloat _leafTranslucency = new("Arbor Leaf Translucency", 1.5f);
-        private readonly PrefsColor _leafColor = new("Arbor Leaf Color", new Color(0.62f, 0.6f, 0.55f));
+        private readonly PrefsColor _leafColor = new("Arbor Leaf Color", new Color(0.68f, 0.62f, 0.46f));
 
         private readonly List<ArborSegment> _segments = new();
         private readonly List<ArborSegment> _treeSegments = new();

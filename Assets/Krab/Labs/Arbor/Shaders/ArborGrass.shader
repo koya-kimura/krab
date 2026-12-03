@@ -108,10 +108,9 @@ Shader "Hidden/Krab/Labs/ArborGrass"
                 float3 normal = normalize(input.normalWS);
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.5 + 0.5);
-                float3 ambient = lerp(_ArborSkyGround.rgb, _ArborSkyZenith.rgb, 0.5) + _ArborSkyHorizon.rgb * 0.5;
-                float3 light = ambient * _ArborLightParams.x + mainLight.color * wrapped * _ArborLightParams.y;
+                float3 light = ArborAmbient(0.5) + mainLight.color * wrapped * _ArborLightParams.y;
                 float3 albedo = lerp(_Color.rgb, _TipColor.rgb, input.blade.x) * input.blade.y;
-                return half4(ArborApplyFog(albedo * light, input.positionWS), 1);
+                return half4(ArborGrade(ArborApplyFog(albedo * light, input.positionWS)), 1);
             }
 
             ENDHLSL

@@ -33,6 +33,7 @@ namespace Krab.Labs.Arbor
         private static readonly int SkyParamsId = Shader.PropertyToID("_ArborSkyParams");
         private static readonly int FogParamsId = Shader.PropertyToID("_ArborFogParams");
         private static readonly int LightParamsId = Shader.PropertyToID("_ArborLightParams");
+        private static readonly int AmbientColorId = Shader.PropertyToID("_ArborAmbientColor");
         private static readonly int GroundParamsId = Shader.PropertyToID("_ArborGroundParams");
 
         // Referenced so player builds include it.
@@ -55,6 +56,7 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _fogBaseHeight = new("Arbor Fog Base Height", 0f);
         private readonly PrefsFloat _fogFadeBeats = new("Arbor Fog Fade Beats", 4f);
         private readonly PrefsFloat _ambient = new("Arbor Ambient", 0.5f);
+        private readonly PrefsColor _ambientColor = new("Arbor Ambient Color", new Color(1f, 0.95f, 0.85f));
         private readonly PrefsFloat _keyLight = new("Arbor Key Light", 0.8f);
         private readonly PrefsFloat _lightYaw = new("Arbor Light Yaw", 30f);
         private readonly PrefsFloat _lightPitch = new("Arbor Light Pitch", 40f);
@@ -110,6 +112,7 @@ namespace Krab.Labs.Arbor
             Shader.SetGlobalVector(FogParamsId,
                 new Vector4(_fogDensity.Get(), _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
             Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get(), 0f, 0f));
+            Shader.SetGlobalColor(AmbientColorId, _ambientColor.Get());
             Shader.SetGlobalVector(GroundParamsId,
                 new Vector4(_groundPlane.Get() ? 1f : 0f, _groundMottlingScale.Get(), 0f, 0f));
             if (_light) _light.transform.rotation = Quaternion.Euler(_lightPitch.Get(), _lightYaw.Get(), 0f);
@@ -165,6 +168,7 @@ namespace Krab.Labs.Arbor
                     _driftPerBeat.CreateSlider("Drift Per Beat", 0f, 0.1f)),
                 UI.Fold("Light",
                     _ambient.CreateSlider("Ambient", 0f, 2f),
+                    _ambientColor.CreateElement("Ambient Color"),
                     _keyLight.CreateSlider("Key Light", 0f, 2f),
                     _lightYaw.CreateSlider("Yaw", -180f, 180f),
                     _lightPitch.CreateSlider("Pitch", 0f, 90f)));
