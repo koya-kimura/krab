@@ -47,6 +47,8 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
             uint _InstanceOffset;
             uint _LeafShape;
             float4 _Color;
+            // x = opacity (0..1, drawn as a dither), y = translucency (light through leaves seen against it).
+            float4 _LeafLook;
 
             static const float2 Corners[6] =
             {
@@ -61,6 +63,9 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 float shade : TEXCOORD3;
+                // x = dither offset, so overlapping leaves do not cut out the same pixels; y = how far out in the
+                // crown (outer leaves let more light through).
+                float2 leafInfo : TEXCOORD4;
             };
 
             // Each leaf is a quad facing the camera, spun by a per-leaf angle so the flecks do not line up.
@@ -90,7 +95,14 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 output.normalWS = mul((float3x3)instance.objectToWorld, normal);
                 output.uv = corner;
                 output.shade = leaf.shade * instance.options.x * lerp(0.45, 1.4, jitter.x);
+                output.leafInfo = float2(jitter.y, leaf.shade);
                 return output;
+            }
+
+            // Interleaved gradient noise: an even screen-space pattern for dithered transparency.
+            float InterleavedGradientNoise(float2 pixel)
+            {
+                return frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
             }
 
             half4 frag(Varyings input) : SV_Target
@@ -101,6 +113,12 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                     : _LeafShape == 2 ? 1.0 - abs(uv.x) - abs(uv.y) : 1.0;
                 clip(inside);
 
+                // Dithered transparency keeps depth writes, so there is no sorting and depth of field still works.
+                // Round shapes also thin out toward their edge.
+                float edge = _LeafShape == 1 ? 1.0 : saturate(inside * 3.0);
+                float dither = frac(InterleavedGradientNoise(input.positionCS.xy) + input.leafInfo.x);
+                clip(_LeafLook.x * edge - dither - 1e-4);
+
                 // Lit as one crown volume: the normal points out of the crown's center.
                 float3 normal = normalize(input.normalWS);
                 Light mainLight = GetMainLight();
@@ -108,6 +126,11 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 float3 ambient = lerp(_ArborSkyGround.rgb, _ArborSkyZenith.rgb, normal.y * 0.5 + 0.5) +
                     _ArborSkyHorizon.rgb * 0.5;
                 float3 light = ambient * _ArborLightParams.x + mainLight.color * wrapped * _ArborLightParams.y;
+
+                // Looking toward the light, thin outer leaves glow with light passing through them.
+                float3 view = normalize(input.positionWS - _WorldSpaceCameraPos);
+                float through = pow(saturate(dot(view, mainLight.direction)), 4.0) * input.leafInfo.y;
+                light += mainLight.color * through * _LeafLook.y * _ArborLightParams.y;
                 float3 color = _Color.rgb * input.shade * light;
                 return half4(ArborApplyFog(color, input.positionWS), 1);
             }

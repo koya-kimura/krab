@@ -54,6 +54,8 @@ namespace Krab.Labs.Arbor
                     _leafSpread.CreateSlider("Spread", 0f, 4f),
                     _leafSize.CreateSlider("Size", 0.02f, 2f),
                     _leafShape.CreateSlider("Shape (0 disc, 1 square, 2 diamond)", 0, 2),
+                    _leafOpacity.CreateSlider("Opacity (dithered)", 0f, 1f),
+                    _leafTranslucency.CreateSlider("Translucency (backlit glow)", 0f, 5f),
                     _leafColor.CreateElement("Color")));
         }
 

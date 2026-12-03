@@ -51,6 +51,7 @@ namespace Krab.Labs.Arbor
         private static readonly int LeavesId = Shader.PropertyToID("_Leaves");
         private static readonly int LeafOffsetId = Shader.PropertyToID("_LeafOffset");
         private static readonly int LeafShapeId = Shader.PropertyToID("_LeafShape");
+        private static readonly int LeafLookId = Shader.PropertyToID("_LeafLook");
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _shader;
@@ -87,6 +88,8 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _leafSpread = new("Arbor Leaf Spread", 0.8f);
         private readonly PrefsFloat _leafSize = new("Arbor Leaf Size", 0.12f);
         private readonly PrefsInt _leafShape = new("Arbor Leaf Shape", 0);
+        private readonly PrefsFloat _leafOpacity = new("Arbor Leaf Opacity", 0.6f);
+        private readonly PrefsFloat _leafTranslucency = new("Arbor Leaf Translucency", 1.5f);
         private readonly PrefsColor _leafColor = new("Arbor Leaf Color", new Color(0.62f, 0.6f, 0.55f));
 
         private readonly List<ArborSegment> _segments = new();
@@ -396,6 +399,8 @@ namespace Krab.Labs.Arbor
             _leafMaterial.SetBuffer(InstancesId, _instanceBuffer);
             _leafMaterial.SetColor(ColorId, _leafColor.Get());
             _leafMaterial.SetInteger(LeafShapeId, _leafShape.Get());
+            _leafMaterial.SetVector(LeafLookId,
+                new Vector4(Mathf.Clamp01(_leafOpacity.Get()), Mathf.Max(0f, _leafTranslucency.Get()), 0f, 0f));
             for (var variant = 0; variant < _variantInstanceCounts.Length; variant++)
             {
                 if (_variantInstanceCounts[variant] == 0 || _variantLeafCounts[variant] == 0) continue;
