@@ -1,0 +1,115 @@
+Shader "Hidden/Krab/Labs/ArborGrass"
+{
+    SubShader
+    {
+        Tags
+        {
+            "RenderPipeline"="UniversalPipeline"
+            "RenderType"="Opaque"
+            "Queue"="Geometry"
+        }
+
+        Pass
+        {
+            Name "ArborGrass"
+            ZWrite On
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "ArborAtmosphere.hlsl"
+
+            #define VERTICES_PER_BLADE 9
+
+            // x = blades per side of the grid, y = radius around the camera, z = blade height, w = height jitter.
+            float4 _GrassGrid;
+            // x = blade width, y = lean, z = patchiness (0 = even), w = patch scale (per world unit).
+            float4 _GrassShape;
+            // x = wind strength, y = time.
+            float4 _GrassWind;
+            float4 _Color;
+            float4 _TipColor;
+
+            // A blade is a tapered strip of two quads bending toward its tip: (side -1..1, height 0..1).
+            static const float2 Corners[VERTICES_PER_BLADE] =
+            {
+                float2(-1, 0), float2(1, 0), float2(-0.6, 0.5),
+                float2(-0.6, 0.5), float2(1, 0), float2(0.6, 0.5),
+                float2(-0.6, 0.5), float2(0.6, 0.5), float2(0, 1)
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                // x = height along the blade (0 root, 1 tip), y = brightness.
+                float2 blade : TEXCOORD2;
+            };
+
+            // Blades sit one per cell of a world-aligned grid centered on the camera, so they stay put while the
+            // camera moves and the grid only ever covers the ground nearby. Nothing is stored.
+            Varyings vert(uint vertexID : SV_VertexID)
+            {
+                uint id = vertexID / VERTICES_PER_BLADE;
+                float2 corner = Corners[vertexID % VERTICES_PER_BLADE];
+                float side = _GrassGrid.x;
+                float cellSize = 2.0 * _GrassGrid.y / side;
+                float2 cameraCell = floor(_WorldSpaceCameraPos.xz / cellSize);
+                float2 cell = cameraCell + float2(id % (uint)side, id / (uint)side) - floor(side * 0.5);
+
+                float3 seed = float3(ArborHash(float3(cell, 0.17)), ArborHash(float3(cell, 0.59)),
+                                     ArborHash(float3(cell, 0.83)));
+                float2 rootXZ = (cell + seed.xy) * cellSize;
+                float3 root = float3(rootXZ.x, 0, rootXZ.y);
+
+                // Patches of tall grass and bare ground, and a round edge that fades into the fog.
+                float distance = length(rootXZ - _WorldSpaceCameraPos.xz);
+                float edge = 1.0 - smoothstep(0.7, 1.0, distance / _GrassGrid.y);
+                float patch = ArborFbm(float3(rootXZ * _GrassShape.w, 3.1));
+                float patchHeight = lerp(1.0, smoothstep(0.3, 0.7, patch), _GrassShape.z);
+                float height = _GrassGrid.z * (1.0 + (seed.z - 0.5) * 2.0 * _GrassGrid.w) * patchHeight * edge;
+
+                // Each blade leans its own way and sways in the wind, more toward the tip.
+                float leanAngle = seed.x * 6.2831853;
+                float2 lean = float2(cos(leanAngle), sin(leanAngle)) * _GrassShape.y;
+                float sway = sin(_GrassWind.y * 1.7 + rootXZ.x * 0.35 + rootXZ.y * 0.21) * _GrassWind.x;
+                float bend = corner.y * corner.y;
+                float3 tipOffset = float3(lean.x + sway, 0, lean.y + sway * 0.4) * bend * height;
+
+                // The width faces the camera around the blade's own axis, so a blade never vanishes edge-on.
+                float3 toCamera = _WorldSpaceCameraPos - root;
+                float3 across = normalize(cross(float3(0, 1, 0), toCamera + float3(1e-4, 0, 0)));
+                float3 position = root + float3(0, corner.y * height, 0) + tipOffset +
+                    across * corner.x * _GrassShape.x * (0.5 + seed.y);
+
+                Varyings output;
+                output.positionWS = position;
+                output.positionCS = TransformWorldToHClip(position);
+                output.normalWS = normalize(float3(0, 1, 0) + normalize(toCamera) * 0.5);
+                output.blade = float2(corner.y, lerp(0.6, 1.3, seed.y));
+                return output;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 normal = normalize(input.normalWS);
+                Light mainLight = GetMainLight();
+                float wrapped = saturate(dot(normal, mainLight.direction) * 0.5 + 0.5);
+                float3 ambient = lerp(_ArborSkyGround.rgb, _ArborSkyZenith.rgb, 0.5) + _ArborSkyHorizon.rgb * 0.5;
+                float3 light = ambient * _ArborLightParams.x + mainLight.color * wrapped * _ArborLightParams.y;
+                float3 albedo = lerp(_Color.rgb, _TipColor.rgb, input.blade.x) * input.blade.y;
+                return half4(ArborApplyFog(albedo * light, input.positionWS), 1);
+            }
+
+            ENDHLSL
+        }
+    }
+}

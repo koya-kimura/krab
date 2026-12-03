@@ -33,6 +33,7 @@ namespace Krab.Labs.Arbor.Editor
         private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
         private const string LeafShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborLeaf.shader";
         private const string DustShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborDust.shader";
+        private const string GrassShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborGrass.shader";
         private const string VolumeProfilePath = "Assets/Krab/Labs/Arbor/Settings/ArborVolume.asset";
         private const string ComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.compute";
         private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";
@@ -126,6 +127,7 @@ namespace Krab.Labs.Arbor.Editor
             forest.Compute = Load<ComputeShader>(ComputePath);
             forest.Path = path;
 
+            layerObject.AddComponent<ArborGrass>().Shader = Load<Shader>(GrassShaderPath);
             layerObject.AddComponent<ArborDust>().Shader = Load<Shader>(DustShaderPath);
 
             var volume = new GameObject("Arbor Volume").AddComponent<Volume>();
