@@ -25,6 +25,7 @@ Shader "Hidden/Krab/Labs/ArborGrass"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArborAtmosphere.hlsl"
+            #include "ArborWind.hlsl"
 
             #define VERTICES_PER_BLADE 9
 
@@ -80,9 +81,13 @@ Shader "Hidden/Krab/Labs/ArborGrass"
                 // Each blade leans its own way and sways in the wind, more toward the tip.
                 float leanAngle = seed.x * 6.2831853;
                 float2 lean = float2(cos(leanAngle), sin(leanAngle)) * _GrassShape.y;
-                float sway = sin(_GrassWind.y * 1.7 + rootXZ.x * 0.35 + rootXZ.y * 0.21) * _GrassWind.x;
+                // With an ArborWind in the scene, the grass bends with the forest's wind and gusts.
+                float2 windDirection = _ArborWindParams.w > 0 ? _ArborWindDirection.xy : float2(0.93, 0.37);
+                float sway = (0.5 + 0.5 * sin(_GrassWind.y * 1.7 + rootXZ.x * 0.35 + rootXZ.y * 0.21)) *
+                    _GrassWind.x * ArborWindGust(rootXZ);
                 float bend = corner.y * corner.y;
-                float3 tipOffset = float3(lean.x + sway, 0, lean.y + sway * 0.4) * bend * height;
+                float2 tip = lean + windDirection * sway;
+                float3 tipOffset = float3(tip.x, 0, tip.y) * bend * height;
 
                 // The width faces the camera around the blade's own axis, so a blade never vanishes edge-on.
                 float3 toCamera = _WorldSpaceCameraPos - root;

@@ -25,6 +25,7 @@ Shader "Hidden/Krab/Labs/ArborTube"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArborAtmosphere.hlsl"
+            #include "ArborWind.hlsl"
 
             struct TubeVertex
             {
@@ -73,6 +74,7 @@ Shader "Hidden/Krab/Labs/ArborTube"
 
                 Varyings output;
                 output.positionWS = mul(instance.objectToWorld, float4(tubeVertex.position, 1)).xyz;
+                output.positionWS += ArborWindOffset(output.positionWS, instance.objectToWorld._m03_m13_m23);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;

@@ -127,6 +127,7 @@ namespace Krab.Labs.Arbor.Editor
             forest.Compute = Load<ComputeShader>(ComputePath);
             forest.Path = path;
 
+            layerObject.AddComponent<ArborWind>();
             layerObject.AddComponent<ArborGrass>().Shader = Load<Shader>(GrassShaderPath);
             layerObject.AddComponent<ArborDust>().Shader = Load<Shader>(DustShaderPath);
 

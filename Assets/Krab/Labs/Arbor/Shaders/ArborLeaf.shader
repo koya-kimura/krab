@@ -25,6 +25,7 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArborAtmosphere.hlsl"
+            #include "ArborWind.hlsl"
 
             struct Leaf
             {
@@ -76,11 +77,15 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 Instance instance = _Instances[_InstanceOffset + instanceID];
                 float2 corner = Corners[vertexID % 6];
 
-                float spin = ArborHash(float3(leafIndex, instanceID, 0.37)) * 6.2831853;
+                // Leaves ride on the swaying limbs and flutter: each one spins back and forth on its own beat.
+                float leafPhase = ArborHash(float3(leafIndex, instanceID, 4.1)) * 6.2831853;
+                float flutter = sin(_ArborWindParams.z * (5.0 + leafPhase) + leafPhase) * _ArborWindDirection.w;
+                float spin = ArborHash(float3(leafIndex, instanceID, 0.37)) * 6.2831853 + flutter;
                 float2 rotated = float2(corner.x * cos(spin) - corner.y * sin(spin),
                                         corner.x * sin(spin) + corner.y * cos(spin));
                 float scale = length(instance.objectToWorld._m00_m10_m20);
                 float3 center = mul(instance.objectToWorld, float4(leaf.position, 1)).xyz;
+                center += ArborWindOffset(center, instance.objectToWorld._m03_m13_m23);
                 float3 right = UNITY_MATRIX_V[0].xyz;
                 float3 up = UNITY_MATRIX_V[1].xyz;
 
