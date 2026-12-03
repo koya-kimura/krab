@@ -1468,6 +1468,7 @@ GameObject:
   - component: {fileID: 1916023649}
   - component: {fileID: 1916023643}
   - component: {fileID: 1916023642}
+  - component: {fileID: 1916023652}
   - component: {fileID: 1916023641}
   m_Layer: 0
   m_Name: Arbor
@@ -1725,6 +1726,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff989c67a90554c03859528d746d48f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Arbor.ArborGrade
+--- !u!114 &1916023652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916023639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39179a02c3d244aa0ac93524e13405cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Arbor.ArborPostEffect
+  _shader: {fileID: 4800000, guid: 714d2a870ae1e41219d8076011393330, type: 3}
 --- !u!1 &1929126701
 GameObject:
   m_ObjectHideFlags: 0
