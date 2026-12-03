@@ -14,6 +14,8 @@ float4 _ArborFogParams;
 float4 _ArborLightParams;
 // x = 1 to draw the ground plane, y = ground mottling scale (per world unit).
 float4 _ArborGroundParams;
+// x = focus distance, y = blur strength, z = 1 while depth of field is on. Set by ArborFocus for the dust.
+float4 _ArborFocusParams;
 
 float ArborHash(float3 p)
 {

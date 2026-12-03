@@ -13,6 +13,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
@@ -20,8 +21,9 @@ using UnityEngine.Splines;
 namespace Krab.Labs.Arbor.Editor
 {
     /// <summary>
-    /// Builds the Arbor sample Scene: the output camera with one overlay layer that draws the sky and the forest,
-    /// driven by a Cinemachine Brain and the shots under "Arbor Cameras".
+    /// Builds the Arbor sample Scene: the output camera with one overlay layer that draws the sky, the forest and the
+    /// dust, driven by a Cinemachine Brain and the shots under "Arbor Cameras". Depth of field runs as post-processing
+    /// on that layer's camera only.
     /// </summary>
     public static class ArborSceneSetup
     {
@@ -29,6 +31,9 @@ namespace Krab.Labs.Arbor.Editor
 
         private const string TubeShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.shader";
         private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
+        private const string LeafShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborLeaf.shader";
+        private const string DustShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborDust.shader";
+        private const string VolumeProfilePath = "Assets/Krab/Labs/Arbor/Settings/ArborVolume.asset";
         private const string ComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.compute";
         private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";
         private const float NearClip = 0.1f;
@@ -106,7 +111,9 @@ namespace Krab.Labs.Arbor.Editor
             var camera = layerObject.GetComponent<Camera>();
             camera.nearClipPlane = NearClip;
             camera.farClipPlane = FarClip;
-            camera.GetUniversalAdditionalCameraData().renderType = CameraRenderType.Overlay;
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderType = CameraRenderType.Overlay;
+            cameraData.renderPostProcessing = true;
             layerObject.AddComponent<OverlayLayerCamera>().BaseCamera = outputCamera;
 
             var atmosphere = layerObject.AddComponent<ArborAtmosphere>();
@@ -115,8 +122,16 @@ namespace Krab.Labs.Arbor.Editor
 
             var forest = layerObject.AddComponent<ArborForest>();
             forest.Shader = Load<Shader>(TubeShaderPath);
+            forest.LeafShader = Load<Shader>(LeafShaderPath);
             forest.Compute = Load<ComputeShader>(ComputePath);
             forest.Path = path;
+
+            layerObject.AddComponent<ArborDust>().Shader = Load<Shader>(DustShaderPath);
+
+            var volume = new GameObject("Arbor Volume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = LoadOrCreateVolumeProfile();
+            layerObject.AddComponent<ArborFocus>().Volume = volume;
 
             var brain = layerObject.AddComponent<CinemachineBrain>();
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
@@ -182,6 +197,22 @@ namespace Krab.Labs.Arbor.Editor
             _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager), typeof(ApcMiniMk2Simulator),
                 typeof(Mpd218Simulator), typeof(MidiBindingUi));
             _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+
+        // Only depth of field; ArborFocus overrides its values at runtime on a copy of this profile.
+        private static VolumeProfile LoadOrCreateVolumeProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (profile) return profile;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(VolumeProfilePath)!);
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            var depthOfField = profile.Add<DepthOfField>(true);
+            depthOfField.mode.Override(DepthOfFieldMode.Bokeh);
+            AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+            AssetDatabase.AddObjectToAsset(depthOfField, profile);
+            AssetDatabase.SaveAssets();
+            return profile;
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object

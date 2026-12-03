@@ -35,7 +35,7 @@ namespace Krab.Labs.Arbor
             new("Walk", 2.5f, 0f, 0f, 55f, 1f),
             new("Low", 0.6f, -22f, 0f, 75f, 0.7f),
             new("Truck", 4f, 0f, 90f, 40f, 0.6f),
-            new("Canopy", 45f, 30f, 0f, 50f, 0.5f),
+            new("Canopy", 32f, 30f, 0f, 50f, 0.5f),
             new("Orbit", 0f, 0f, 0f, 45f, 1f)
         };
 

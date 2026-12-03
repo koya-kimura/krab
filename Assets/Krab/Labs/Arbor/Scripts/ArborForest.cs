@@ -13,8 +13,8 @@ namespace Krab.Labs.Arbor
 {
     /// <summary>
     /// A forest of L-system trees. A few tree variants are grown on the CPU and turned into tube vertices by a
-    /// compute shader once; every variant is then drawn with one indirect, instanced call per frame. The forest also
-    /// lays out the camera path and keeps trees off it.
+    /// compute shader once; every variant is then drawn with indirect, instanced calls per frame (one for branches,
+    /// one for leaf quads). The forest also lays out the camera path and keeps trees off it.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
@@ -23,9 +23,12 @@ namespace Krab.Labs.Arbor
     public sealed partial class ArborForest : MonoBehaviour, IUiTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/ArborTube";
+        private const string LeafShaderName = "Hidden/Krab/Labs/ArborLeaf";
         private const string MidiPrefix = "Labs.Arbor.";
         private const int MaxSymbols = 2_000_000;
         private const int MaxSegmentsPerTree = 100_000;
+        private const int MaxLeavesPerTree = 200_000;
+        private const int MaxLeavesPerTip = 32;
         private const int MinSides = 3;
         private const int MaxSides = 12;
         private const int MaxVariants = 16;
@@ -45,9 +48,13 @@ namespace Krab.Labs.Arbor
         private static readonly int SegmentOffsetId = Shader.PropertyToID("_SegmentOffset");
         private static readonly int InstanceOffsetId = Shader.PropertyToID("_InstanceOffset");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int LeavesId = Shader.PropertyToID("_Leaves");
+        private static readonly int LeafOffsetId = Shader.PropertyToID("_LeafOffset");
+        private static readonly int LeafShapeId = Shader.PropertyToID("_LeafShape");
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _shader;
+        [SerializeField] private Shader _leafShader;
         [SerializeField] private ComputeShader _compute;
         [SerializeField] private SplineContainer _path;
 
@@ -55,9 +62,11 @@ namespace Krab.Labs.Arbor
         private readonly PrefsInt _iterations = new("Arbor Iterations", 6);
         private readonly PrefsInt _seed = new("Arbor Seed", 1);
         private readonly PrefsFloat _angle = new("Arbor Angle", 22.5f);
+        private readonly PrefsFloat _spread = new("Arbor Spread", 1.4f);
         private readonly PrefsFloat _angleJitter = new("Arbor Angle Jitter", 0.15f);
         private readonly PrefsFloat _twist = new("Arbor Twist", 0.2f);
         private readonly PrefsFloat _stepLength = new("Arbor Step Length", 1f);
+        private readonly PrefsFloat _lengthDecay = new("Arbor Length Decay", 0.8f);
         private readonly PrefsFloat _baseRadius = new("Arbor Base Radius", 0.3f);
         private readonly PrefsFloat _widthDecay = new("Arbor Width Decay", 0.7f);
         private readonly PrefsFloat _tipScale = new("Arbor Tip Scale", 0.25f);
@@ -70,24 +79,38 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _clearance = new("Arbor Path Clearance", 7f);
         private readonly PrefsFloat _minScale = new("Arbor Min Scale", 0.7f);
         private readonly PrefsFloat _maxScale = new("Arbor Max Scale", 1.3f);
+        private readonly PrefsFloat _heightScale = new("Arbor Height Scale", 0.75f);
         private readonly PrefsInt _layoutSeed = new("Arbor Layout Seed", 1);
         private readonly PrefsColor _color = new("Arbor Color", new Color(0.3f, 0.29f, 0.27f));
+        private readonly PrefsBool _leavesOn = new("Arbor Leaves", true);
+        private readonly PrefsInt _leavesPerTip = new("Arbor Leaves Per Tip", 8);
+        private readonly PrefsFloat _leafSpread = new("Arbor Leaf Spread", 0.8f);
+        private readonly PrefsFloat _leafSize = new("Arbor Leaf Size", 0.12f);
+        private readonly PrefsInt _leafShape = new("Arbor Leaf Shape", 0);
+        private readonly PrefsColor _leafColor = new("Arbor Leaf Color", new Color(0.62f, 0.6f, 0.55f));
 
         private readonly List<ArborSegment> _segments = new();
         private readonly List<ArborSegment> _treeSegments = new();
+        private readonly List<ArborLeaf> _leaves = new();
+        private readonly List<ArborLeaf> _treeLeaves = new();
         private readonly List<ArborLayout.Placement> _placements = new();
         private readonly List<string> _midiActionIds = new();
 
         private Camera _camera;
         private Material _material;
+        private Material _leafMaterial;
         private GraphicsBuffer _segmentBuffer;
         private GraphicsBuffer _vertexBuffer;
         private GraphicsBuffer _instanceBuffer;
         private GraphicsBuffer _argsBuffer;
+        private GraphicsBuffer _leafBuffer;
+        private GraphicsBuffer _leafArgsBuffer;
         private MaterialPropertyBlock[] _drawProperties = Array.Empty<MaterialPropertyBlock>();
         private int[] _variantSegmentCounts = Array.Empty<int>();
         private int[] _variantSegmentOffsets = Array.Empty<int>();
         private int[] _variantInstanceCounts = Array.Empty<int>();
+        private int[] _variantLeafCounts = Array.Empty<int>();
+        private int[] _variantLeafOffsets = Array.Empty<int>();
         private int _buildKernel;
         private TreeKey _builtTree;
         private LayoutKey _builtLayout;
@@ -95,6 +118,7 @@ namespace Krab.Labs.Arbor
         private bool _layoutBuilt;
         private int _builtSides;
         private long _triangleCount;
+        private long _leafTriangleCount;
         private MidiBindingManager _midiBindings;
         private IMidiBindingUi _midiUi;
 
@@ -121,6 +145,12 @@ namespace Krab.Labs.Arbor
             }
 
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            var leafShader = _leafShader ? _leafShader : Shader.Find(LeafShaderName);
+            if (leafShader)
+                _leafMaterial = new Material(leafShader) { hideFlags = HideFlags.HideAndDontSave };
+            else
+                Debug.LogError($"{nameof(ArborForest)} could not find the shader {LeafShaderName}.", this);
+
             _buildKernel = _compute.FindKernel("BuildTubes");
             RegisterMidi();
         }
@@ -154,6 +184,8 @@ namespace Krab.Labs.Arbor
                 };
                 Graphics.RenderPrimitivesIndirect(renderParams, MeshTopology.Triangles, _argsBuffer, 1, variant);
             }
+
+            DrawLeaves(bounds);
         }
 
         private void OnDestroy()
@@ -163,13 +195,22 @@ namespace Krab.Labs.Arbor
             _vertexBuffer?.Release();
             _instanceBuffer?.Release();
             _argsBuffer?.Release();
+            _leafBuffer?.Release();
+            _leafArgsBuffer?.Release();
             Destroy(_material);
+            Destroy(_leafMaterial);
         }
 
         public Shader Shader
         {
             get => _shader;
             set => _shader = value;
+        }
+
+        public Shader LeafShader
+        {
+            get => _leafShader;
+            set => _leafShader = value;
         }
 
         public ComputeShader Compute
@@ -199,8 +240,10 @@ namespace Krab.Labs.Arbor
 
         private TreeKey CurrentTreeKey()
         {
-            var settings = new ArborTurtle.Settings(_angle.Get(), _angleJitter.Get(), _twist.Get(), _stepLength.Get(),
-                _baseRadius.Get(), _widthDecay.Get(), _tipScale.Get(), _tropism.Get());
+            var settings = new ArborTurtle.Settings(_angle.Get(), _spread.Get(), _angleJitter.Get(), _twist.Get(),
+                _stepLength.Get(), _lengthDecay.Get(), _baseRadius.Get(), _widthDecay.Get(), _tipScale.Get(), _tropism.Get(),
+                Mathf.Clamp(_leavesPerTip.Get(), 0, MaxLeavesPerTip), Mathf.Max(0f, _leafSpread.Get()),
+                Mathf.Max(0f, _leafSize.Get()));
             return new TreeKey(Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1),
                 Mathf.Max(0, _iterations.Get()), _seed.Get(), Mathf.Clamp(_sides.Get(), MinSides, MaxSides),
                 Mathf.Clamp(_variants.Get(), 1, MaxVariants), settings);
@@ -212,7 +255,7 @@ namespace Krab.Labs.Arbor
             return new LayoutKey(new ArborLayout.Settings(Mathf.Clamp(_treeCount.Get(), 0, MaxTrees), 0, AreaRadius,
                     Mathf.Max(0.1f, _spacing.Get()), Mathf.Max(0f, _clearance.Get()), minScale,
                     Mathf.Max(minScale, _maxScale.Get())),
-                _layoutSeed.Get());
+                Mathf.Max(0.05f, _heightScale.Get()), _layoutSeed.Get());
         }
 
         // Each variant grows from its own seed; their segments sit back to back in one buffer.
@@ -222,18 +265,33 @@ namespace Krab.Labs.Arbor
             _builtTree = key;
             _builtSides = key.Sides;
             _segments.Clear();
+            _leaves.Clear();
             _variantSegmentCounts = new int[key.Variants];
             _variantSegmentOffsets = new int[key.Variants];
+            _variantLeafCounts = new int[key.Variants];
+            _variantLeafOffsets = new int[key.Variants];
 
             var preset = ArborPresets.All[key.Preset];
             for (var variant = 0; variant < key.Variants; variant++)
             {
                 var random = new Random(key.Seed * 7919 + variant);
                 var symbols = preset.Expand(key.Iterations, random, MaxSymbols);
-                ArborTurtle.Interpret(symbols, key.Settings, random, _treeSegments, MaxSegmentsPerTree);
+                ArborTurtle.Interpret(symbols, key.Settings, random, _treeSegments, _treeLeaves, MaxSegmentsPerTree,
+                    MaxLeavesPerTree);
                 _variantSegmentOffsets[variant] = _segments.Count;
                 _variantSegmentCounts[variant] = _treeSegments.Count;
                 _segments.AddRange(_treeSegments);
+                _variantLeafOffsets[variant] = _leaves.Count;
+                _variantLeafCounts[variant] = _treeLeaves.Count;
+                _leaves.AddRange(_treeLeaves);
+            }
+
+            _leafBuffer?.Release();
+            _leafBuffer = null;
+            if (_leaves.Count > 0)
+            {
+                _leafBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _leaves.Count, ArborLeaf.Stride);
+                _leafBuffer.SetData(_leaves);
             }
 
             if (_segments.Count == 0) return;
@@ -281,8 +339,9 @@ namespace Krab.Labs.Arbor
             var cursors = (int[])instanceOffsets.Clone();
             foreach (var placement in _placements)
             {
+                var scale = placement.Scale;
                 var matrix = Matrix4x4.TRS(placement.Position, Quaternion.Euler(0f, placement.YawDegrees, 0f),
-                    Vector3.one * placement.Scale);
+                    new Vector3(scale, scale * key.HeightScale, scale));
                 instances[cursors[placement.Variant]++] = new Instance(matrix, placement.Tint);
             }
 
@@ -299,24 +358,57 @@ namespace Krab.Labs.Arbor
         {
             var variants = _variantInstanceCounts.Length;
             var args = new uint[variants * ArgsPerDraw];
+            var leafArgs = new uint[variants * ArgsPerDraw];
             _drawProperties = new MaterialPropertyBlock[variants];
             _triangleCount = 0;
+            _leafTriangleCount = 0;
             for (var variant = 0; variant < variants; variant++)
             {
                 var vertexCount = _variantSegmentCounts[variant] * _builtSides * 6;
                 args[variant * ArgsPerDraw] = (uint)vertexCount;
                 args[variant * ArgsPerDraw + 1] = (uint)_variantInstanceCounts[variant];
                 _triangleCount += (long)vertexCount / 3 * _variantInstanceCounts[variant];
+                leafArgs[variant * ArgsPerDraw] = (uint)(_variantLeafCounts[variant] * 6);
+                leafArgs[variant * ArgsPerDraw + 1] = (uint)_variantInstanceCounts[variant];
+                _leafTriangleCount += (long)_variantLeafCounts[variant] * 2 * _variantInstanceCounts[variant];
 
                 _drawProperties[variant] = new MaterialPropertyBlock();
                 _drawProperties[variant].SetInteger(SegmentOffsetId, _variantSegmentOffsets[variant]);
                 _drawProperties[variant].SetInteger(InstanceOffsetId, instanceOffsets[variant]);
+                _drawProperties[variant].SetInteger(LeafOffsetId, _variantLeafOffsets[variant]);
             }
 
             _argsBuffer?.Release();
             _argsBuffer = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, variants,
                 GraphicsBuffer.IndirectDrawArgs.size);
             _argsBuffer.SetData(args);
+            _leafArgsBuffer?.Release();
+            _leafArgsBuffer = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, variants,
+                GraphicsBuffer.IndirectDrawArgs.size);
+            _leafArgsBuffer.SetData(leafArgs);
+        }
+
+        private void DrawLeaves(Bounds bounds)
+        {
+            if (!_leavesOn.Get() || !_leafMaterial || _leafBuffer == null || _leafArgsBuffer == null) return;
+
+            _leafMaterial.SetBuffer(LeavesId, _leafBuffer);
+            _leafMaterial.SetBuffer(InstancesId, _instanceBuffer);
+            _leafMaterial.SetColor(ColorId, _leafColor.Get());
+            _leafMaterial.SetInteger(LeafShapeId, _leafShape.Get());
+            for (var variant = 0; variant < _variantInstanceCounts.Length; variant++)
+            {
+                if (_variantInstanceCounts[variant] == 0 || _variantLeafCounts[variant] == 0) continue;
+
+                var renderParams = new RenderParams(_leafMaterial)
+                {
+                    camera = _camera,
+                    layer = gameObject.layer,
+                    worldBounds = bounds,
+                    matProps = _drawProperties[variant]
+                };
+                Graphics.RenderPrimitivesIndirect(renderParams, MeshTopology.Triangles, _leafArgsBuffer, 1, variant);
+            }
         }
 
         private readonly struct Instance
@@ -329,69 +421,6 @@ namespace Krab.Labs.Arbor
                 ObjectToWorld = objectToWorld;
                 Options = new Vector4(tint, 0f, 0f, 0f);
             }
-        }
-
-        private readonly struct TreeKey : IEquatable<TreeKey>
-        {
-            public TreeKey(int preset, int iterations, int seed, int sides, int variants,
-                ArborTurtle.Settings settings)
-            {
-                Preset = preset;
-                Iterations = iterations;
-                Seed = seed;
-                Sides = sides;
-                Variants = variants;
-                Settings = settings;
-            }
-
-            public int Preset { get; }
-
-            public int Iterations { get; }
-
-            public int Seed { get; }
-
-            public int Sides { get; }
-
-            public int Variants { get; }
-
-            public ArborTurtle.Settings Settings { get; }
-
-            public bool Equals(TreeKey other)
-            {
-                return Preset == other.Preset && Iterations == other.Iterations && Seed == other.Seed &&
-                       Sides == other.Sides && Variants == other.Variants && Settings.Equals(other.Settings);
-            }
-
-            public override bool Equals(object obj) => obj is TreeKey other && Equals(other);
-
-            public override int GetHashCode() => HashCode.Combine(Preset, Iterations, Seed, Sides, Variants, Settings);
-        }
-
-        private readonly struct LayoutKey : IEquatable<LayoutKey>
-        {
-            public LayoutKey(ArborLayout.Settings settings, int seed)
-            {
-                Settings = settings;
-                Seed = seed;
-            }
-
-            public ArborLayout.Settings Settings { get; }
-
-            public int Seed { get; }
-
-            public bool Equals(LayoutKey other)
-            {
-                return Seed == other.Seed && Settings.Count == other.Settings.Count &&
-                       Settings.AreaRadius.Equals(other.Settings.AreaRadius) &&
-                       Settings.Spacing.Equals(other.Settings.Spacing) &&
-                       Settings.Clearance.Equals(other.Settings.Clearance) &&
-                       Settings.MinScale.Equals(other.Settings.MinScale) &&
-                       Settings.MaxScale.Equals(other.Settings.MaxScale);
-            }
-
-            public override bool Equals(object obj) => obj is LayoutKey other && Equals(other);
-
-            public override int GetHashCode() => HashCode.Combine(Seed, Settings.Count, Settings.AreaRadius);
         }
     }
 }

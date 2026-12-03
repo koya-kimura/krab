@@ -28,10 +28,12 @@ namespace Krab.Labs.Arbor
                     _seed.CreateSlider("Seed", 0, 999),
                     _variants.CreateSlider("Variants", 1, MaxVariants),
                     _angle.CreateSlider("Angle", 0f, 90f),
+                    _spread.CreateSlider("Spread (x turn / pitch, not roll)", 0.5f, 3f),
                     _angleJitter.CreateSlider("Angle Jitter", 0f, 1f),
                     _twist.CreateSlider("Twist (roll each branch)", 0f, 1f),
                     _tropism.CreateSlider("Tropism (+ droop, - lift)", -0.3f, 0.3f),
                     _stepLength.CreateSlider("Step Length", 0.1f, 3f),
+                    _lengthDecay.CreateSlider("Length Decay (per fork)", 0.4f, 1f),
                     _baseRadius.CreateSlider("Base Radius", 0.01f, 1f),
                     _widthDecay.CreateSlider("Width Decay (!)", 0.3f, 1f),
                     _tipScale.CreateSlider("Tip Scale", 0f, 1f),
@@ -44,14 +46,23 @@ namespace Krab.Labs.Arbor
                     _clearance.CreateSlider("Path Clearance", 0f, 40f),
                     _minScale.CreateSlider("Min Scale", 0.1f, 3f),
                     _maxScale.CreateSlider("Max Scale", 0.1f, 3f),
-                    _layoutSeed.CreateSlider("Layout Seed", 0, 999)));
+                    _heightScale.CreateSlider("Height Scale", 0.3f, 1.5f),
+                    _layoutSeed.CreateSlider("Layout Seed", 0, 999)),
+                UI.Fold("Leaves",
+                    _leavesOn.CreateElement("Leaves"),
+                    _leavesPerTip.CreateSlider("Leaves Per Tip", 0, MaxLeavesPerTip),
+                    _leafSpread.CreateSlider("Spread", 0f, 4f),
+                    _leafSize.CreateSlider("Size", 0.02f, 2f),
+                    _leafShape.CreateSlider("Shape (0 disc, 1 square, 2 diamond)", 0, 2),
+                    _leafColor.CreateElement("Color")));
         }
 
         private string StatusText()
         {
             var preset = ArborPresets.All[Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1)];
-            return $"{preset.Name}: {TreeCount} trees, {_segments.Count:N0} segments in " +
-                   $"{_variantSegmentCounts.Length} variants, {_triangleCount / 1_000_000f:F1}M triangles";
+            return $"{preset.Name}: {TreeCount} trees in {_variantSegmentCounts.Length} variants, " +
+                   $"branches {_triangleCount / 1_000_000f:F1}M + leaves {_leafTriangleCount / 1_000_000f:F1}M " +
+                   "triangles";
         }
 
         private Element PresetButton(int index)
