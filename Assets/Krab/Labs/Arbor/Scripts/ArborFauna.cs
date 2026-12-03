@@ -26,7 +26,7 @@ namespace Krab.Labs.Arbor
     {
         private const string ShaderName = "Hidden/Krab/Labs/ArborFauna";
         private const string MidiPrefix = "Labs.Arbor.";
-        private const int VerticesPerPart = 8 * 5 * 6;
+        private const int VerticesPerPart = 6 * 4 * 6;
         private const int VertexStride = 48;
         private const int AgentStride = 64;
         private const int PathPointCount = 64;
@@ -279,8 +279,11 @@ namespace Krab.Labs.Arbor
                     if (motion.Gait == ArborSpecies.Fly)
                         position.y = Mathf.Lerp(motion.AltitudeMin, motion.AltitudeMax, (float)random.NextDouble());
 
-                    agents.Add(new Agent(position, (float)random.NextDouble() * Mathf.PI * 2f, s,
-                        0.85f + (float)random.NextDouble() * 0.3f, (float)random.NextDouble(),
+                    // Squaring the draw makes most individuals small and a few big.
+                    var sizeDraw = (float)random.NextDouble();
+                    var size = Mathf.Lerp(species[s].SizeMin, species[s].SizeMax, sizeDraw * sizeDraw);
+                    agents.Add(new Agent(position, (float)random.NextDouble() * Mathf.PI * 2f, s, size,
+                        (float)random.NextDouble(),
                         0.85f + (float)random.NextDouble() * 0.3f, (float)random.NextDouble() * 3f));
                 }
             }

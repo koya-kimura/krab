@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Krab.Labs.Arbor
 {
     /// <summary>
-    /// The animals of the forest, each built from a handful of low-poly ellipsoids. Object space: +Z forward, +Y up,
-    /// feet on y = 0 (flyers are centered on their body), sizes in meters. Each part hangs on a joint that the draw
-    /// shader swings by the gait (legs, head, tail, wings).
+    /// The animals of the forest, each built from a handful of flat-shaded low-poly ellipsoids, standing on box legs.
+    /// Object space: +Z forward, +Y up, feet on y = 0 (flyers are centered on their body), sizes in meters. Each part
+    /// hangs on a joint that the draw shader swings by the gait (legs, head, tail, wings).
     /// </summary>
     public static class ArborSpecies
     {
@@ -50,7 +50,7 @@ namespace Krab.Labs.Arbor
                     new Vector3(0f, 1.15f, -0.5f))
             };
             AddLegs(parts, 0.13f, 0.38f, -0.38f, 0.9f, 0.05f);
-            return new Species("Deer", 10, new Color(0.5f, 0.42f, 0.32f), parts,
+            return new Species("Deer", 10, 0.8f, 2.2f, new Color(0.5f, 0.42f, 0.32f), parts,
                 new Motion(Walk, speed: 1.2f, cadence: 5.2f, turnRate: 1f, swing: 0.45f, bob: 0.04f, idleChance: 0.45f,
                     wag: 0.3f, grazeAngle: 1.1f));
         }
@@ -73,7 +73,7 @@ namespace Krab.Labs.Arbor
                     new Vector3(0f, 0.7f, -0.6f))
             };
             AddLegs(parts, 0.17f, 0.36f, -0.36f, 0.4f, 0.07f);
-            return new Species("Boar", 12, new Color(0.4f, 0.34f, 0.27f), parts,
+            return new Species("Boar", 12, 0.8f, 2.4f, new Color(0.4f, 0.34f, 0.27f), parts,
                 new Motion(Walk, speed: 0.9f, cadence: 7.8f, turnRate: 0.8f, swing: 0.5f, bob: 0.03f,
                     idleChance: 0.5f, wag: 0.5f, grazeAngle: 0.6f));
         }
@@ -94,7 +94,7 @@ namespace Krab.Labs.Arbor
                     new Vector3(0f, 0.42f, -0.3f))
             };
             AddLegs(parts, 0.07f, 0.2f, -0.2f, 0.3f, 0.03f);
-            return new Species("Fox", 15, new Color(0.62f, 0.45f, 0.28f), parts,
+            return new Species("Fox", 15, 0.8f, 1.5f, new Color(0.62f, 0.45f, 0.28f), parts,
                 new Motion(Walk, speed: 1.6f, cadence: 10.5f, turnRate: 1.6f, swing: 0.6f, bob: 0.02f,
                     idleChance: 0.3f, wag: 0.4f, grazeAngle: 0.7f));
         }
@@ -114,15 +114,15 @@ namespace Krab.Labs.Arbor
                 new(Tail, new Vector3(0f, 0.22f, -0.15f), new Vector3(0.04f, 0.04f, 0.04f), Vector3.zero,
                     new Vector3(0f, 0.2f, -0.12f)),
                 new(LegFrontLeft, new Vector3(-0.04f, 0.06f, 0.1f), new Vector3(0.02f, 0.06f, 0.02f), Vector3.zero,
-                    new Vector3(-0.04f, 0.12f, 0.1f)),
+                    new Vector3(-0.04f, 0.12f, 0.1f), box: true, taper: LegTaper),
                 new(LegFrontRight, new Vector3(0.04f, 0.06f, 0.1f), new Vector3(0.02f, 0.06f, 0.02f), Vector3.zero,
-                    new Vector3(0.04f, 0.12f, 0.1f)),
+                    new Vector3(0.04f, 0.12f, 0.1f), box: true, taper: LegTaper),
                 new(LegBackLeft, new Vector3(-0.06f, 0.07f, -0.08f), new Vector3(0.03f, 0.07f, 0.07f), Vector3.zero,
-                    new Vector3(-0.06f, 0.14f, -0.06f)),
+                    new Vector3(-0.06f, 0.14f, -0.06f), box: true, taper: LegTaper),
                 new(LegBackRight, new Vector3(0.06f, 0.07f, -0.08f), new Vector3(0.03f, 0.07f, 0.07f), Vector3.zero,
-                    new Vector3(0.06f, 0.14f, -0.06f))
+                    new Vector3(0.06f, 0.14f, -0.06f), box: true, taper: LegTaper)
             };
-            return new Species("Rabbit", 20, new Color(0.7f, 0.66f, 0.58f), parts,
+            return new Species("Rabbit", 20, 0.6f, 1.1f, new Color(0.7f, 0.66f, 0.58f), parts,
                 new Motion(Hop, speed: 1.4f, cadence: 12.6f, turnRate: 2.5f, swing: 0.7f, bob: 0.18f,
                     idleChance: 0.55f, wag: 0.2f, grazeAngle: 0.5f));
         }
@@ -144,10 +144,13 @@ namespace Krab.Labs.Arbor
                 new(Tail, new Vector3(0f, 0f, -0.28f), new Vector3(0.07f, 0.01f, 0.1f), Vector3.zero,
                     new Vector3(0f, 0f, -0.18f))
             };
-            return new Species("Bird", 16, new Color(0.22f, 0.21f, 0.2f), parts,
+            return new Species("Bird", 16, 0.7f, 2.6f, new Color(0.22f, 0.21f, 0.2f), parts,
                 new Motion(Fly, speed: 6f, cadence: 9f, turnRate: 0.7f, swing: 0.9f, bob: 0.05f, idleChance: 0.5f,
                     wag: 0.1f, grazeAngle: 0f, altitudeMin: 6f, altitudeMax: 22f));
         }
+
+        // Legs are square posts narrowing toward the hoof.
+        private const float LegTaper = 0.6f;
 
         // Four legs hanging from hips at hipHeight; front legs at z = front, back legs at z = back.
         private static void AddLegs(List<Part> parts, float x, float front, float back, float hipHeight,
@@ -163,15 +166,18 @@ namespace Krab.Labs.Arbor
         private static void AddLeg(List<Part> parts, int joint, float x, float z, float hipHeight, Vector3 radii)
         {
             parts.Add(new Part(joint, new Vector3(x, hipHeight * 0.5f, z), radii, Vector3.zero,
-                new Vector3(x, hipHeight, z)));
+                new Vector3(x, hipHeight, z), box: true, taper: LegTaper));
         }
 
         public sealed class Species
         {
-            public Species(string name, int count, Color color, IReadOnlyList<Part> parts, Motion motion)
+            public Species(string name, int count, float sizeMin, float sizeMax, Color color, IReadOnlyList<Part> parts,
+                Motion motion)
             {
                 Name = name;
                 Count = count;
+                SizeMin = sizeMin;
+                SizeMax = sizeMax;
                 Color = color;
                 Parts = parts;
                 Motion = motion;
@@ -181,6 +187,11 @@ namespace Krab.Labs.Arbor
 
             /// <summary>How many live in the forest: fewer of the big ones.</summary>
             public int Count { get; }
+
+            /// <summary>Individuals range from SizeMin to SizeMax; most are small, a few are big.</summary>
+            public float SizeMin { get; }
+
+            public float SizeMax { get; }
 
             public Color Color { get; }
 
@@ -198,24 +209,30 @@ namespace Krab.Labs.Arbor
             public readonly Vector3 Center;
             public readonly float Joint;
             public readonly Vector3 Radii;
-            private readonly float _padding0;
+
+            /// <summary>0 = low-poly ellipsoid, 1 = box.</summary>
+            public readonly float Shape;
+
             public readonly Quaternion Rotation;
             public readonly Vector3 Pivot;
-            private readonly float _padding1;
+
+            /// <summary>Boxes: bottom width relative to the top.</summary>
+            public readonly float Taper;
 
             public Part(int joint, Vector3 center, Vector3 radii) : this(joint, center, radii, Vector3.zero, center)
             {
             }
 
-            public Part(int joint, Vector3 center, Vector3 radii, Vector3 eulerDegrees, Vector3 pivot)
+            public Part(int joint, Vector3 center, Vector3 radii, Vector3 eulerDegrees, Vector3 pivot,
+                bool box = false, float taper = 1f)
             {
                 Center = center;
                 Joint = joint;
                 Radii = radii;
-                _padding0 = 0f;
+                Shape = box ? 1f : 0f;
                 Rotation = Quaternion.Euler(eulerDegrees);
                 Pivot = pivot;
-                _padding1 = 0f;
+                Taper = taper;
             }
         }
 
