@@ -26,6 +26,7 @@ Shader "Hidden/Krab/Labs/ArborGrass"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ArborAtmosphere.hlsl"
             #include "ArborWind.hlsl"
+            #include "ArborPath.hlsl"
 
             #define VERTICES_PER_BLADE 9
 
@@ -77,6 +78,9 @@ Shader "Hidden/Krab/Labs/ArborGrass"
                 float patch = ArborFbm(float3(rootXZ * _GrassShape.w, 3.1));
                 float patchHeight = lerp(1.0, smoothstep(0.3, 0.7, patch), _GrassShape.z);
                 float height = _GrassGrid.z * (1.0 + (seed.z - 0.5) * 2.0 * _GrassGrid.w) * patchHeight * edge;
+
+                // None on the path.
+                height *= 1.0 - ArborPathMask(rootXZ, _ArborPathGrassMargin);
 
                 // Each blade leans its own way and sways in the wind, more toward the tip.
                 float leanAngle = seed.x * 6.2831853;

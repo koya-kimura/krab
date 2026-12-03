@@ -12,7 +12,7 @@ Shader "Hidden/Krab/Labs/ArborSky"
         Pass
         {
             Name "ArborSky"
-            ZWrite Off
+            ZWrite On
             ZTest Always
             Cull Off
 
@@ -23,6 +23,7 @@ Shader "Hidden/Krab/Labs/ArborSky"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "ArborAtmosphere.hlsl"
+            #include "ArborPath.hlsl"
 
             struct Varyings
             {
@@ -41,8 +42,11 @@ Shader "Hidden/Krab/Labs/ArborSky"
                 return output;
             }
 
-            half4 frag(Varyings input) : SV_Target
+            // The ground writes its real depth, so depth of field and the trees treat it as the floor it is; the sky
+            // stays at the far plane.
+            half4 frag(Varyings input, out float depth : SV_Depth) : SV_Target
             {
+                depth = UNITY_RAW_FAR_CLIP_VALUE;
                 float3 direction = normalize(input.nearWS.xyz / input.nearWS.w - _WorldSpaceCameraPos);
                 float3 color = ArborSkyColor(direction);
 
@@ -52,7 +56,24 @@ Shader "Hidden/Krab/Labs/ArborSky"
                     float3 ground = _WorldSpaceCameraPos + direction * (_WorldSpaceCameraPos.y / -direction.y);
                     float mottling = ArborFbm(float3(ground.xz * _ArborGroundParams.y, 0)) - 0.5;
                     float3 groundColor = _ArborSkyGround.rgb * (1.0 + mottling * _ArborSkyParams.y * 4.0);
+
+                    // Cobbles on the path, lit like the rest of the ground from above.
+                    float path = ArborPathMask(ground.xz, 0);
+                    if (path > 0)
+                    {
+                        float3 light = ArborAmbient(1.0) +
+                            _MainLightColor.rgb * saturate(_MainLightPosition.y) * _ArborLightParams.y;
+                        groundColor = lerp(groundColor, ArborStoneColor(ground.xz) * light, path);
+                    }
+
                     color = ArborApplyFog(groundColor, ground);
+
+                    float4 groundCS = TransformWorldToHClip(ground);
+                    #if UNITY_REVERSED_Z
+                    depth = max(groundCS.z / groundCS.w, UNITY_RAW_FAR_CLIP_VALUE);
+                    #else
+                    depth = min(groundCS.z / groundCS.w, UNITY_RAW_FAR_CLIP_VALUE);
+                    #endif
                 }
 
                 // Dither below one 8-bit step so the gradient does not band.
