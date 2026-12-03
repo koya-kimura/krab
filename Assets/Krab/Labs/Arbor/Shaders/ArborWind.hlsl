@@ -8,6 +8,8 @@
 float4 _ArborWindParams;
 // xy = wind direction on the ground (normalized), z = gustiness (0 steady .. 1 gusty), w = leaf flutter.
 float4 _ArborWindDirection;
+// How hard the wind blows now: 0 when stopped, 1 normally, more during a gust.
+float _ArborWindStrength;
 
 // Gusts roll across the forest downwind, so neighbouring trees bend together and the wave passes through.
 float ArborWindGust(float2 positionXZ)

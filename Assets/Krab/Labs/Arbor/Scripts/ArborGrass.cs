@@ -44,7 +44,7 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _lean = new("Arbor Grass Lean", 0.4f);
         private readonly PrefsFloat _patchiness = new("Arbor Grass Patchiness", 0.6f);
         private readonly PrefsFloat _patchScale = new("Arbor Grass Patch Scale", 0.08f);
-        private readonly PrefsFloat _wind = new("Arbor Grass Wind", 0.3f);
+        private readonly PrefsFloat _wind = new("Arbor Grass Wind", 0.7f);
         private readonly PrefsColor _color = new("Arbor Grass Color", new Color(0.28f, 0.26f, 0.21f));
         private readonly PrefsColor _tipColor = new("Arbor Grass Tip Color", new Color(0.56f, 0.5f, 0.38f));
 

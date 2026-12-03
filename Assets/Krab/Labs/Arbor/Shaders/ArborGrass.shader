@@ -81,12 +81,18 @@ Shader "Hidden/Krab/Labs/ArborGrass"
                 // Each blade leans its own way and sways in the wind, more toward the tip.
                 float leanAngle = seed.x * 6.2831853;
                 float2 lean = float2(cos(leanAngle), sin(leanAngle)) * _GrassShape.y;
-                // With an ArborWind in the scene, the grass bends with the forest's wind and gusts.
-                float2 windDirection = _ArborWindParams.w > 0 ? _ArborWindDirection.xy : float2(0.93, 0.37);
-                float sway = (0.5 + 0.5 * sin(_GrassWind.y * 1.7 + rootXZ.x * 0.35 + rootXZ.y * 0.21)) *
-                    _GrassWind.x * ArborWindGust(rootXZ);
+                // With an ArborWind in the scene, the grass follows its direction, strength and gusts: waves roll
+                // downwind across the field, and each blade flutters a little on its own.
+                bool forestWind = _ArborWindParams.w > 0;
+                float2 windDirection = forestWind ? _ArborWindDirection.xy : float2(0.93, 0.37);
+                float windTime = forestWind ? _ArborWindParams.z : _GrassWind.y;
+                float strength = _GrassWind.x * (forestWind ? _ArborWindStrength : 1.0) * ArborWindGust(rootXZ);
+                float wave = 0.5 + 0.5 * sin(dot(rootXZ, windDirection) * 0.45 - windTime * 2.4 + seed.y * 0.8);
+                float sway = (0.3 + 0.7 * wave * wave) * strength;
+                float2 flutter = float2(-windDirection.y, windDirection.x) *
+                    sin(windTime * 7.0 + seed.x * 40.0) * 0.12 * strength;
                 float bend = corner.y * corner.y;
-                float2 tip = lean + windDirection * sway;
+                float2 tip = lean + windDirection * sway + flutter;
                 float3 tipOffset = float3(tip.x, 0, tip.y) * bend * height;
 
                 // The width faces the camera around the blade's own axis, so a blade never vanishes edge-on.

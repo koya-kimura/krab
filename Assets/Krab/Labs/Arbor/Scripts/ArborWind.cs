@@ -27,6 +27,7 @@ namespace Krab.Labs.Arbor
 
         private static readonly int WindParamsId = Shader.PropertyToID("_ArborWindParams");
         private static readonly int WindDirectionId = Shader.PropertyToID("_ArborWindDirection");
+        private static readonly int WindStrengthId = Shader.PropertyToID("_ArborWindStrength");
 
         private readonly PrefsBool _on = new("Arbor Wind", true);
         private readonly PrefsFloat _fadeBeats = new("Arbor Wind Fade Beats", 4f);
@@ -80,6 +81,7 @@ namespace Krab.Labs.Arbor
                 new Vector4(_sway.Get() * strength, _limbs.Get() * strength, _time, Mathf.Max(1f, _treeHeight.Get())));
             Shader.SetGlobalVector(WindDirectionId,
                 new Vector4(Mathf.Sin(radians), Mathf.Cos(radians), _gustiness.Get(), _leafFlutter.Get() * strength));
+            Shader.SetGlobalFloat(WindStrengthId, strength);
         }
 
         private void OnDestroy()
@@ -87,6 +89,7 @@ namespace Krab.Labs.Arbor
             UnregisterMidi();
             Shader.SetGlobalVector(WindParamsId, Vector4.zero);
             Shader.SetGlobalVector(WindDirectionId, Vector4.zero);
+            Shader.SetGlobalFloat(WindStrengthId, 0f);
         }
 
         public Element CreateElement()
