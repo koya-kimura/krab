@@ -46,6 +46,8 @@ namespace Krab.Labs.Arbor.Editor
         private const float FarClip = 3000f;
         private const float MaxOrbitElevation = 85f;
         private const int DollyShots = 4;
+        private const int HudLayer = 5;
+        private const int HudOrder = 100;
 
         private static readonly string[] CommonPrefabs =
         {
@@ -76,7 +78,8 @@ namespace Krab.Labs.Arbor.Editor
                 var path = new GameObject("Arbor Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
                 var focus = new GameObject("Arbor Focus").transform;
                 var (brain, forest) = CreateLayer(outputCamera, light, path);
-                CreateShots(brain, forest, path, focus);
+                var rig = CreateShots(brain, forest, path, focus);
+                CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
 
                 Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
                 if (!EditorSceneManager.SaveScene(scene, SampleScenePath)) throw new IOException("Could not save Scene.");
@@ -159,7 +162,7 @@ namespace Krab.Labs.Arbor.Editor
         }
 
         // Dolly shots ride the forest path looking ahead; the orbit circles the focus at the forest center.
-        private static void CreateShots(CinemachineBrain brain, ArborForest forest, SplineContainer path,
+        private static ArborCameraRig CreateShots(CinemachineBrain brain, ArborForest forest, SplineContainer path,
             Transform focus)
         {
             var rig = new GameObject("Arbor Cameras").AddComponent<ArborCameraRig>();
@@ -199,6 +202,31 @@ namespace Krab.Labs.Arbor.Editor
             rig.Brain = brain;
             rig.Forest = forest;
             rig.Shots = shots;
+            return rig;
+        }
+
+        // The camera handle and minimap: UI only, stacked above Arbor so its screen effects leave the HUD sharp.
+        private static void CreateHud(Camera outputCamera, ArborCameraRig rig, ArborForest forest, ArborFauna fauna,
+            ArborFocus focus)
+        {
+            var hudObject = new GameObject("Arbor HUD", typeof(Camera));
+            var camera = hudObject.GetComponent<Camera>();
+            camera.cullingMask = 1 << HudLayer;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 10f;
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderType = CameraRenderType.Overlay;
+            cameraData.renderPostProcessing = false;
+            var layer = hudObject.AddComponent<OverlayLayerCamera>();
+            layer.BaseCamera = outputCamera;
+            layer.Order = HudOrder;
+            outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
+
+            var hud = hudObject.AddComponent<ArborHud>();
+            hud.Rig = rig;
+            hud.Forest = forest;
+            hud.Fauna = fauna;
+            hud.Focus = focus;
         }
 
         // Shared services, MIDI with on-screen pads, and an EventSystem for the settings UI.

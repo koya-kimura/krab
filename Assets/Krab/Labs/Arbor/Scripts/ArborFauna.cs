@@ -153,6 +153,10 @@ namespace Krab.Labs.Arbor
             set => _forest = value;
         }
 
+        /// <summary>The animals on the GPU (16 floats each: position at 0-2, size at 12, species at 13); null before
+        /// they are placed.</summary>
+        public GraphicsBuffer AgentBuffer => _agentBuffer;
+
         public Element CreateElement()
         {
             return UI.Column(
