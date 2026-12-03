@@ -7,6 +7,7 @@ using Krab.Common.Midi.Output;
 using Krab.Common.Midi.Views;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,18 +15,26 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.Splines;
 
 namespace Krab.Labs.Arbor.Editor
 {
-    /// <summary>Builds the Arbor sample Scene: the output camera with one overlay layer that orbits the tree.</summary>
+    /// <summary>
+    /// Builds the Arbor sample Scene: the output camera with one overlay layer that draws the sky and the forest,
+    /// driven by a Cinemachine Brain and the shots under "Arbor Cameras".
+    /// </summary>
     public static class ArborSceneSetup
     {
         public const string SampleScenePath = "Assets/Krab/Labs/Arbor/Samples/Arbor.unity";
 
-        private const string ShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.shader";
+        private const string TubeShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.shader";
+        private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
         private const string ComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.compute";
-        private const float NearClip = 0.05f;
-        private const float FarClip = 2000f;
+        private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";
+        private const float NearClip = 0.1f;
+        private const float FarClip = 3000f;
+        private const float MaxOrbitElevation = 85f;
+        private const int DollyShots = 4;
 
         private static readonly string[] CommonPrefabs =
         {
@@ -36,6 +45,8 @@ namespace Krab.Labs.Arbor.Editor
             "Assets/Krab/Common/Prefabs/ApplicationFrameSetting.prefab",
             "Assets/Krab/Common/Prefabs/BPMManager.prefab"
         };
+
+        private static readonly string[] ShotNames = { "Walk", "Low", "Truck", "Canopy", "Orbit" };
 
         [MenuItem("Krab/Labs/Arbor/Create Sample Scene")]
         public static void CreateSampleScene()
@@ -50,7 +61,11 @@ namespace Krab.Labs.Arbor.Editor
                 SceneManager.SetActiveScene(scene);
                 var outputCamera = CreateOutputCamera();
                 CreateCommon();
-                CreateLayer(outputCamera);
+                var light = CreateLight();
+                var path = new GameObject("Arbor Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
+                var focus = new GameObject("Arbor Focus").transform;
+                var (brain, forest) = CreateLayer(outputCamera, light, path);
+                CreateShots(brain, forest, path, focus);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
                 if (!EditorSceneManager.SaveScene(scene, SampleScenePath)) throw new IOException("Could not save Scene.");
@@ -74,7 +89,18 @@ namespace Krab.Labs.Arbor.Editor
             return camera;
         }
 
-        private static void CreateLayer(Camera outputCamera)
+        private static Light CreateLight()
+        {
+            var light = new GameObject("Directional Light", typeof(Light)).GetComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.97f, 0.92f);
+            light.shadows = LightShadows.None;
+            light.transform.rotation = Quaternion.Euler(40f, 30f, 0f);
+            return light;
+        }
+
+        private static (CinemachineBrain, ArborForest) CreateLayer(Camera outputCamera, Light light,
+            SplineContainer path)
         {
             var layerObject = new GameObject("Arbor", typeof(Camera));
             var camera = layerObject.GetComponent<Camera>();
@@ -83,15 +109,61 @@ namespace Krab.Labs.Arbor.Editor
             camera.GetUniversalAdditionalCameraData().renderType = CameraRenderType.Overlay;
             layerObject.AddComponent<OverlayLayerCamera>().BaseCamera = outputCamera;
 
-            var tree = layerObject.AddComponent<ArborTree>();
-            tree.Shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
-            if (!tree.Shader) throw new FileNotFoundException("Arbor shader is missing.", ShaderPath);
+            var atmosphere = layerObject.AddComponent<ArborAtmosphere>();
+            atmosphere.SkyShader = Load<Shader>(SkyShaderPath);
+            atmosphere.Light = light;
 
-            tree.Compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(ComputePath);
-            if (!tree.Compute) throw new FileNotFoundException("Arbor compute shader is missing.", ComputePath);
+            var forest = layerObject.AddComponent<ArborForest>();
+            forest.Shader = Load<Shader>(TubeShaderPath);
+            forest.Compute = Load<ComputeShader>(ComputePath);
+            forest.Path = path;
 
-            layerObject.AddComponent<ArborOrbit>().Tree = tree;
+            var brain = layerObject.AddComponent<CinemachineBrain>();
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
+            return (brain, forest);
+        }
+
+        // Dolly shots ride the forest path looking ahead; the orbit circles the focus at the forest center.
+        private static void CreateShots(CinemachineBrain brain, ArborForest forest, SplineContainer path,
+            Transform focus)
+        {
+            var rig = new GameObject("Arbor Cameras").AddComponent<ArborCameraRig>();
+            var noise = Load<NoiseSettings>(NoisePath);
+            var shots = new CinemachineCamera[ShotNames.Length];
+            for (var i = 0; i < ShotNames.Length; i++)
+            {
+                var shotObject = new GameObject(ShotNames[i]);
+                shotObject.transform.SetParent(rig.transform, false);
+                var shot = shotObject.AddComponent<CinemachineCamera>();
+                shot.Lens.NearClipPlane = NearClip;
+                shot.Lens.FarClipPlane = FarClip;
+
+                if (i < DollyShots)
+                {
+                    var dolly = shotObject.AddComponent<CinemachineSplineDolly>();
+                    dolly.Spline = path;
+                    dolly.PositionUnits = PathIndexUnit.Normalized;
+                    dolly.CameraRotation = CinemachineSplineDolly.RotationMode.SplineNoRoll;
+                    dolly.Damping.Enabled = false;
+                }
+                else
+                {
+                    shot.Target.TrackingTarget = focus;
+                    var orbit = shotObject.AddComponent<CinemachineOrbitalFollow>();
+                    orbit.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+                    orbit.VerticalAxis.Range = new Vector2(-10f, MaxOrbitElevation);
+                    shotObject.AddComponent<CinemachineRotationComposer>();
+                }
+
+                shotObject.AddComponent<CinemachineRecomposer>();
+                var perlin = shotObject.AddComponent<CinemachineBasicMultiChannelPerlin>();
+                perlin.NoiseProfile = noise;
+                shots[i] = shot;
+            }
+
+            rig.Brain = brain;
+            rig.Forest = forest;
+            rig.Shots = shots;
         }
 
         // Shared services, MIDI with on-screen pads, and an EventSystem for the settings UI.
@@ -110,6 +182,14 @@ namespace Krab.Labs.Arbor.Editor
             _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager), typeof(ApcMiniMk2Simulator),
                 typeof(Mpd218Simulator), typeof(MidiBindingUi));
             _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+
+        private static T Load<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (!asset) throw new FileNotFoundException($"{typeof(T).Name} is missing.", path);
+
+            return asset;
         }
     }
 }

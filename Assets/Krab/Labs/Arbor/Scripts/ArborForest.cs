@@ -2,48 +2,57 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Views;
-using Krab.Common.Timing;
 using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
+using UnityEngine.Splines;
 using UnitySimpleContainer;
 using Random = System.Random;
 
 namespace Krab.Labs.Arbor
 {
     /// <summary>
-    /// Grows one L-system tree. The CPU rewrites the grammar and walks it into segments; a compute shader turns the
-    /// grown part into tube vertices every frame and writes the vertex count for an indirect draw on this camera.
+    /// A forest of L-system trees. A few tree variants are grown on the CPU and turned into tube vertices by a
+    /// compute shader once; every variant is then drawn with one indirect, instanced call per frame. The forest also
+    /// lays out the camera path and keeps trees off it.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Arbor")]
-    public sealed partial class ArborTree : MonoBehaviour, IUiTarget
+    [DefaultExecutionOrder(-50)]
+    [UiTarget("Labs", "Arbor Forest")]
+    public sealed partial class ArborForest : MonoBehaviour, IUiTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/ArborTube";
         private const string MidiPrefix = "Labs.Arbor.";
-        private const int MaxSymbols = 4_000_000;
-        private const int MaxSegments = 300_000;
+        private const int MaxSymbols = 2_000_000;
+        private const int MaxSegmentsPerTree = 100_000;
         private const int MinSides = 3;
-        private const int MaxSides = 16;
+        private const int MaxSides = 12;
+        private const int MaxVariants = 16;
+        private const int MaxTrees = 2000;
         private const int ThreadGroupSize = 64;
         private const int VertexStride = 24;
-        private const float FallbackBeatsPerSecond = 2f;
+        private const int InstanceStride = 80;
+        private const int ArgsPerDraw = 4;
+        private const float PathRadiusRatio = 0.55f;
+        private const float BoundsHeight = 400f;
 
         private static readonly int SegmentsId = Shader.PropertyToID("_Segments");
         private static readonly int VerticesId = Shader.PropertyToID("_Vertices");
-        private static readonly int ArgsId = Shader.PropertyToID("_Args");
+        private static readonly int InstancesId = Shader.PropertyToID("_Instances");
         private static readonly int SegmentCountId = Shader.PropertyToID("_SegmentCount");
         private static readonly int SidesId = Shader.PropertyToID("_Sides");
-        private static readonly int GrowthId = Shader.PropertyToID("_Growth");
+        private static readonly int SegmentOffsetId = Shader.PropertyToID("_SegmentOffset");
+        private static readonly int InstanceOffsetId = Shader.PropertyToID("_InstanceOffset");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _shader;
         [SerializeField] private ComputeShader _compute;
+        [SerializeField] private SplineContainer _path;
 
         private readonly PrefsInt _preset = new("Arbor Preset", 0);
-        private readonly PrefsInt _iterations = new("Arbor Iterations", 7);
+        private readonly PrefsInt _iterations = new("Arbor Iterations", 6);
         private readonly PrefsInt _seed = new("Arbor Seed", 1);
         private readonly PrefsFloat _angle = new("Arbor Angle", 22.5f);
         private readonly PrefsFloat _angleJitter = new("Arbor Angle Jitter", 0.15f);
@@ -53,29 +62,39 @@ namespace Krab.Labs.Arbor
         private readonly PrefsFloat _widthDecay = new("Arbor Width Decay", 0.7f);
         private readonly PrefsFloat _tipScale = new("Arbor Tip Scale", 0.25f);
         private readonly PrefsFloat _tropism = new("Arbor Tropism", 0f);
-        private readonly PrefsInt _sides = new("Arbor Sides", 8);
-        private readonly PrefsFloat _growBeats = new("Arbor Grow Beats", 32f);
-        private readonly PrefsFloat _holdBeats = new("Arbor Hold Beats", 16f);
-        private readonly PrefsBool _loop = new("Arbor Loop", true);
-        private readonly PrefsBool _reseedOnRegrow = new("Arbor Reseed On Regrow", true);
-        private readonly PrefsColor _color = new("Arbor Color", new Color(0.85f, 0.8f, 0.72f));
+        private readonly PrefsInt _sides = new("Arbor Sides", 6);
+        private readonly PrefsInt _variants = new("Arbor Variants", 6);
+        private readonly PrefsInt _treeCount = new("Arbor Tree Count", 160);
+        private readonly PrefsFloat _areaRadius = new("Arbor Area Radius", 110f);
+        private readonly PrefsFloat _spacing = new("Arbor Spacing", 12f);
+        private readonly PrefsFloat _clearance = new("Arbor Path Clearance", 7f);
+        private readonly PrefsFloat _minScale = new("Arbor Min Scale", 0.7f);
+        private readonly PrefsFloat _maxScale = new("Arbor Max Scale", 1.3f);
+        private readonly PrefsInt _layoutSeed = new("Arbor Layout Seed", 1);
+        private readonly PrefsColor _color = new("Arbor Color", new Color(0.3f, 0.29f, 0.27f));
 
         private readonly List<ArborSegment> _segments = new();
+        private readonly List<ArborSegment> _treeSegments = new();
+        private readonly List<ArborLayout.Placement> _placements = new();
         private readonly List<string> _midiActionIds = new();
 
         private Camera _camera;
         private Material _material;
         private GraphicsBuffer _segmentBuffer;
         private GraphicsBuffer _vertexBuffer;
+        private GraphicsBuffer _instanceBuffer;
         private GraphicsBuffer _argsBuffer;
-        private int _resetKernel;
+        private MaterialPropertyBlock[] _drawProperties = Array.Empty<MaterialPropertyBlock>();
+        private int[] _variantSegmentCounts = Array.Empty<int>();
+        private int[] _variantSegmentOffsets = Array.Empty<int>();
+        private int[] _variantInstanceCounts = Array.Empty<int>();
         private int _buildKernel;
-        private BuildKey _builtKey;
-        private bool _built;
+        private TreeKey _builtTree;
+        private LayoutKey _builtLayout;
+        private bool _treesBuilt;
+        private bool _layoutBuilt;
         private int _builtSides;
-        private double _cycleStartBeat;
-        private float _growth;
-        private IBPMManager _bpmManager;
+        private long _triangleCount;
         private MidiBindingManager _midiBindings;
         private IMidiBindingUi _midiUi;
 
@@ -89,58 +108,52 @@ namespace Krab.Labs.Arbor
             var shader = _shader ? _shader : Shader.Find(ShaderName);
             if (!shader)
             {
-                Debug.LogError($"{nameof(ArborTree)} could not find the shader {ShaderName}.", this);
+                Debug.LogError($"{nameof(ArborForest)} could not find the shader {ShaderName}.", this);
                 enabled = false;
                 return;
             }
 
-            if (!_compute)
+            if (!_compute || !_path)
             {
-                Debug.LogError($"{nameof(ArborTree)} requires a {nameof(ComputeShader)}.", this);
+                Debug.LogError($"{nameof(ArborForest)} requires a {nameof(ComputeShader)} and a path.", this);
                 enabled = false;
                 return;
             }
 
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
-            _resetKernel = _compute.FindKernel("ResetArgs");
             _buildKernel = _compute.FindKernel("BuildTubes");
-            _argsBuffer = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, 1,
-                GraphicsBuffer.IndirectDrawArgs.size);
-            _cycleStartBeat = CurrentBeat();
             RegisterMidi();
         }
 
         private void Update()
         {
-            UpdateGrowth();
+            var tree = CurrentTreeKey();
+            var layout = CurrentLayoutKey();
+            if (!_treesBuilt || !tree.Equals(_builtTree)) BuildTrees(tree);
+            if (!_layoutBuilt || !layout.Equals(_builtLayout)) BuildLayout(layout, tree.Variants);
 
-            var key = CurrentKey();
-            if (!_built || !key.Equals(_builtKey)) Rebuild(key);
-
-            if (_segments.Count == 0) return;
-
-            var sides = _builtSides;
-            _compute.SetBuffer(_resetKernel, ArgsId, _argsBuffer);
-            _compute.SetBuffer(_buildKernel, SegmentsId, _segmentBuffer);
-            _compute.SetBuffer(_buildKernel, VerticesId, _vertexBuffer);
-            _compute.SetBuffer(_buildKernel, ArgsId, _argsBuffer);
-            _compute.SetInt(SegmentCountId, _segments.Count);
-            _compute.SetInt(SidesId, sides);
-            _compute.SetFloat(GrowthId, _growth);
-            _compute.Dispatch(_resetKernel, 1, 1, 1);
-            _compute.Dispatch(_buildKernel, Mathf.CeilToInt(_segments.Count / (float)ThreadGroupSize), 1, 1);
+            if (_segments.Count == 0 || _instanceBuffer == null) return;
 
             _material.SetBuffer(VerticesId, _vertexBuffer);
-            _material.SetInteger(SidesId, sides);
+            _material.SetBuffer(InstancesId, _instanceBuffer);
+            _material.SetInteger(SidesId, _builtSides);
             _material.SetColor(ColorId, _color.Get());
 
-            var renderParams = new RenderParams(_material)
+            var bounds = new Bounds(Vector3.up * BoundsHeight * 0.5f,
+                new Vector3(AreaRadius * 2f + BoundsHeight, BoundsHeight, AreaRadius * 2f + BoundsHeight));
+            for (var variant = 0; variant < _variantInstanceCounts.Length; variant++)
             {
-                camera = _camera,
-                layer = gameObject.layer,
-                worldBounds = Bounds
-            };
-            Graphics.RenderPrimitivesIndirect(renderParams, MeshTopology.Triangles, _argsBuffer);
+                if (_variantInstanceCounts[variant] == 0) continue;
+
+                var renderParams = new RenderParams(_material)
+                {
+                    camera = _camera,
+                    layer = gameObject.layer,
+                    worldBounds = bounds,
+                    matProps = _drawProperties[variant]
+                };
+                Graphics.RenderPrimitivesIndirect(renderParams, MeshTopology.Triangles, _argsBuffer, 1, variant);
+            }
         }
 
         private void OnDestroy()
@@ -148,6 +161,7 @@ namespace Krab.Labs.Arbor
             UnregisterMidi();
             _segmentBuffer?.Release();
             _vertexBuffer?.Release();
+            _instanceBuffer?.Release();
             _argsBuffer?.Release();
             Destroy(_material);
         }
@@ -164,118 +178,169 @@ namespace Krab.Labs.Arbor
             set => _compute = value;
         }
 
-        /// <summary>Bounds of the fully grown tree, in world space.</summary>
-        public Bounds Bounds { get; private set; } = new(Vector3.zero, Vector3.one);
+        public SplineContainer Path
+        {
+            get => _path;
+            set => _path = value;
+        }
 
-        public int SegmentCount => _segments.Count;
+        public float AreaRadius => Mathf.Max(1f, _areaRadius.Get());
 
-        public float Growth => _growth;
+        public int TreeCount => _placements.Count;
+
+        public long TriangleCount => _triangleCount;
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
         {
-            _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
             _midiUi = midiUi;
         }
 
-        /// <summary>Starts growing again from the root; with Reseed On Regrow the next tree differs.</summary>
-        public void Regrow()
-        {
-            _cycleStartBeat = CurrentBeat();
-            if (_reseedOnRegrow.Get()) _seed.Set(_seed.Get() + 1);
-        }
-
-        // Grows over Grow Beats with an ease-out, holds for Hold Beats, then regrows when Loop is on.
-        private void UpdateGrowth()
-        {
-            var beat = CurrentBeat();
-            if (beat < _cycleStartBeat) _cycleStartBeat = beat;
-
-            var growBeats = _growBeats.Get();
-            if (growBeats <= 0f)
-            {
-                _growth = 1f;
-                return;
-            }
-
-            var elapsed = beat - _cycleStartBeat;
-            if (_loop.Get() && elapsed >= growBeats + Mathf.Max(0f, _holdBeats.Get()))
-            {
-                Regrow();
-                elapsed = 0.0;
-            }
-
-            var progress = Mathf.Clamp01((float)(elapsed / growBeats));
-            _growth = 1f - (1f - progress) * (1f - progress);
-        }
-
-        private BuildKey CurrentKey()
+        private TreeKey CurrentTreeKey()
         {
             var settings = new ArborTurtle.Settings(_angle.Get(), _angleJitter.Get(), _twist.Get(), _stepLength.Get(),
                 _baseRadius.Get(), _widthDecay.Get(), _tipScale.Get(), _tropism.Get());
-            return new BuildKey(Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1),
+            return new TreeKey(Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1),
                 Mathf.Max(0, _iterations.Get()), _seed.Get(), Mathf.Clamp(_sides.Get(), MinSides, MaxSides),
-                settings);
+                Mathf.Clamp(_variants.Get(), 1, MaxVariants), settings);
         }
 
-        private void Rebuild(BuildKey key)
+        private LayoutKey CurrentLayoutKey()
         {
-            _built = true;
-            _builtKey = key;
-            _builtSides = key.Sides;
+            var minScale = Mathf.Max(0.05f, _minScale.Get());
+            return new LayoutKey(new ArborLayout.Settings(Mathf.Clamp(_treeCount.Get(), 0, MaxTrees), 0, AreaRadius,
+                    Mathf.Max(0.1f, _spacing.Get()), Mathf.Max(0f, _clearance.Get()), minScale,
+                    Mathf.Max(minScale, _maxScale.Get())),
+                _layoutSeed.Get());
+        }
 
-            var random = new Random(key.Seed);
-            var symbols = ArborPresets.All[key.Preset].Expand(key.Iterations, random, MaxSymbols);
-            ArborTurtle.Interpret(symbols, key.Settings, random, _segments, MaxSegments);
+        // Each variant grows from its own seed; their segments sit back to back in one buffer.
+        private void BuildTrees(TreeKey key)
+        {
+            _treesBuilt = true;
+            _builtTree = key;
+            _builtSides = key.Sides;
+            _segments.Clear();
+            _variantSegmentCounts = new int[key.Variants];
+            _variantSegmentOffsets = new int[key.Variants];
+
+            var preset = ArborPresets.All[key.Preset];
+            for (var variant = 0; variant < key.Variants; variant++)
+            {
+                var random = new Random(key.Seed * 7919 + variant);
+                var symbols = preset.Expand(key.Iterations, random, MaxSymbols);
+                ArborTurtle.Interpret(symbols, key.Settings, random, _treeSegments, MaxSegmentsPerTree);
+                _variantSegmentOffsets[variant] = _segments.Count;
+                _variantSegmentCounts[variant] = _treeSegments.Count;
+                _segments.AddRange(_treeSegments);
+            }
+
             if (_segments.Count == 0) return;
 
-            EnsureBuffers(_segments.Count, key.Sides);
-            _segmentBuffer.SetData(_segments);
-            Bounds = CalculateBounds(_segments);
-        }
-
-        private void EnsureBuffers(int segmentCount, int sides)
-        {
-            if (_segmentBuffer == null || _segmentBuffer.count < segmentCount)
-            {
-                _segmentBuffer?.Release();
-                _segmentBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, segmentCount,
-                    ArborSegment.Stride);
-            }
-
-            var vertexCount = segmentCount * sides * 2;
-            if (_vertexBuffer != null && _vertexBuffer.count >= vertexCount) return;
-
+            _segmentBuffer?.Release();
             _vertexBuffer?.Release();
-            _vertexBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, vertexCount, VertexStride);
+            _segmentBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _segments.Count,
+                ArborSegment.Stride);
+            _vertexBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _segments.Count * key.Sides * 2,
+                VertexStride);
+            _segmentBuffer.SetData(_segments);
+
+            _compute.SetBuffer(_buildKernel, SegmentsId, _segmentBuffer);
+            _compute.SetBuffer(_buildKernel, VerticesId, _vertexBuffer);
+            _compute.SetInt(SegmentCountId, _segments.Count);
+            _compute.SetInt(SidesId, key.Sides);
+            _compute.Dispatch(_buildKernel, Mathf.CeilToInt(_segments.Count / (float)ThreadGroupSize), 1, 1);
+
+            // Instance counts are per variant, so draws are rewritten for the new variants.
+            _layoutBuilt = false;
         }
 
-        // The tree is drawn at the world origin: this component sits on the camera, which moves around it.
-        private static Bounds CalculateBounds(List<ArborSegment> segments)
+        private void BuildLayout(LayoutKey key, int variants)
         {
-            var bounds = new Bounds(segments[0].Start, Vector3.zero);
-            foreach (var segment in segments)
+            _layoutBuilt = true;
+            _builtLayout = key;
+
+            var random = new Random(key.Seed);
+            ArborLayout.BuildPath(_path.Spline, AreaRadius * PathRadiusRatio, random);
+            var settings = key.Settings;
+            ArborLayout.PlaceTrees(_path.Spline, new ArborLayout.Settings(settings.Count, variants,
+                settings.AreaRadius, settings.Spacing, settings.Clearance, settings.MinScale, settings.MaxScale),
+                random, _placements);
+
+            // Instances are grouped by variant so each draw reads one contiguous range.
+            _variantInstanceCounts = new int[variants];
+            var instances = new Instance[_placements.Count];
+            var instanceOffsets = new int[variants];
+            foreach (var placement in _placements)
+                _variantInstanceCounts[placement.Variant]++;
+
+            for (var variant = 1; variant < variants; variant++)
+                instanceOffsets[variant] = instanceOffsets[variant - 1] + _variantInstanceCounts[variant - 1];
+
+            var cursors = (int[])instanceOffsets.Clone();
+            foreach (var placement in _placements)
             {
-                bounds.Encapsulate(segment.Start);
-                bounds.Encapsulate(segment.End);
+                var matrix = Matrix4x4.TRS(placement.Position, Quaternion.Euler(0f, placement.YawDegrees, 0f),
+                    Vector3.one * placement.Scale);
+                instances[cursors[placement.Variant]++] = new Instance(matrix, placement.Tint);
             }
 
-            bounds.Expand(segments[0].StartRadius * 2f);
-            return bounds;
+            _instanceBuffer?.Release();
+            _instanceBuffer = null;
+            if (instances.Length == 0) return;
+
+            _instanceBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, instances.Length, InstanceStride);
+            _instanceBuffer.SetData(instances);
+            WriteDraws(instanceOffsets);
         }
 
-        private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
-
-        private readonly struct BuildKey : IEquatable<BuildKey>
+        private void WriteDraws(int[] instanceOffsets)
         {
-            public BuildKey(int preset, int iterations, int seed, int sides, ArborTurtle.Settings settings)
+            var variants = _variantInstanceCounts.Length;
+            var args = new uint[variants * ArgsPerDraw];
+            _drawProperties = new MaterialPropertyBlock[variants];
+            _triangleCount = 0;
+            for (var variant = 0; variant < variants; variant++)
+            {
+                var vertexCount = _variantSegmentCounts[variant] * _builtSides * 6;
+                args[variant * ArgsPerDraw] = (uint)vertexCount;
+                args[variant * ArgsPerDraw + 1] = (uint)_variantInstanceCounts[variant];
+                _triangleCount += (long)vertexCount / 3 * _variantInstanceCounts[variant];
+
+                _drawProperties[variant] = new MaterialPropertyBlock();
+                _drawProperties[variant].SetInteger(SegmentOffsetId, _variantSegmentOffsets[variant]);
+                _drawProperties[variant].SetInteger(InstanceOffsetId, instanceOffsets[variant]);
+            }
+
+            _argsBuffer?.Release();
+            _argsBuffer = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, variants,
+                GraphicsBuffer.IndirectDrawArgs.size);
+            _argsBuffer.SetData(args);
+        }
+
+        private readonly struct Instance
+        {
+            public readonly Matrix4x4 ObjectToWorld;
+            public readonly Vector4 Options;
+
+            public Instance(Matrix4x4 objectToWorld, float tint)
+            {
+                ObjectToWorld = objectToWorld;
+                Options = new Vector4(tint, 0f, 0f, 0f);
+            }
+        }
+
+        private readonly struct TreeKey : IEquatable<TreeKey>
+        {
+            public TreeKey(int preset, int iterations, int seed, int sides, int variants,
+                ArborTurtle.Settings settings)
             {
                 Preset = preset;
                 Iterations = iterations;
                 Seed = seed;
                 Sides = sides;
+                Variants = variants;
                 Settings = settings;
             }
 
@@ -287,17 +352,46 @@ namespace Krab.Labs.Arbor
 
             public int Sides { get; }
 
+            public int Variants { get; }
+
             public ArborTurtle.Settings Settings { get; }
 
-            public bool Equals(BuildKey other)
+            public bool Equals(TreeKey other)
             {
                 return Preset == other.Preset && Iterations == other.Iterations && Seed == other.Seed &&
-                       Sides == other.Sides && Settings.Equals(other.Settings);
+                       Sides == other.Sides && Variants == other.Variants && Settings.Equals(other.Settings);
             }
 
-            public override bool Equals(object obj) => obj is BuildKey other && Equals(other);
+            public override bool Equals(object obj) => obj is TreeKey other && Equals(other);
 
-            public override int GetHashCode() => HashCode.Combine(Preset, Iterations, Seed, Sides, Settings);
+            public override int GetHashCode() => HashCode.Combine(Preset, Iterations, Seed, Sides, Variants, Settings);
+        }
+
+        private readonly struct LayoutKey : IEquatable<LayoutKey>
+        {
+            public LayoutKey(ArborLayout.Settings settings, int seed)
+            {
+                Settings = settings;
+                Seed = seed;
+            }
+
+            public ArborLayout.Settings Settings { get; }
+
+            public int Seed { get; }
+
+            public bool Equals(LayoutKey other)
+            {
+                return Seed == other.Seed && Settings.Count == other.Settings.Count &&
+                       Settings.AreaRadius.Equals(other.Settings.AreaRadius) &&
+                       Settings.Spacing.Equals(other.Settings.Spacing) &&
+                       Settings.Clearance.Equals(other.Settings.Clearance) &&
+                       Settings.MinScale.Equals(other.Settings.MinScale) &&
+                       Settings.MaxScale.Equals(other.Settings.MaxScale);
+            }
+
+            public override bool Equals(object obj) => obj is LayoutKey other && Equals(other);
+
+            public override int GetHashCode() => HashCode.Combine(Seed, Settings.Count, Settings.AreaRadius);
         }
     }
 }

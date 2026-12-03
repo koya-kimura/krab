@@ -1,7 +1,6 @@
-// Turns the grown part of the tree into tube vertices: two rings of _Sides vertices per segment.
-// Segments are sorted by birth, so the visible ones are a prefix; the last visible one writes the draw count.
+// Turns every tree segment into tube vertices: two rings of _Sides vertices per segment.
+// Runs once per tree rebuild; instances reuse the result.
 
-#pragma kernel ResetArgs
 #pragma kernel BuildTubes
 
 #define TWO_PI 6.28318530718
@@ -25,18 +24,9 @@ struct TubeVertex
 
 StructuredBuffer<Segment> _Segments;
 RWStructuredBuffer<TubeVertex> _Vertices;
-// IndirectDrawArgs: vertex count per instance, instance count, start vertex, start instance.
-RWStructuredBuffer<uint4> _Args;
 
 uint _SegmentCount;
 uint _Sides;
-float _Growth;
-
-[numthreads(1, 1, 1)]
-void ResetArgs()
-{
-    _Args[0] = uint4(0, 1, 0, 0);
-}
 
 [numthreads(64, 1, 1)]
 void BuildTubes(uint3 id : SV_DispatchThreadID)
@@ -45,17 +35,8 @@ void BuildTubes(uint3 id : SV_DispatchThreadID)
     if (index >= _SegmentCount) return;
 
     Segment segment = _Segments[index];
-    if (segment.birthStart >= _Growth) return;
-
-    if (index + 1 == _SegmentCount || _Segments[index + 1].birthStart >= _Growth)
-        _Args[0] = uint4((index + 1) * _Sides * 6, 1, 0, 0);
-
-    // The tip grows out of its start, so a branch extends instead of popping in.
-    float grown = saturate((_Growth - segment.birthStart) / max(segment.birthEnd - segment.birthStart, 1e-6));
     float3 axis = segment.end - segment.start;
     float3 direction = axis / max(length(axis), 1e-6);
-    float3 end = segment.start + axis * grown;
-
     float3 helper = abs(direction.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0);
     float3 side = normalize(cross(direction, helper));
     float3 up = cross(side, direction);
@@ -72,7 +53,7 @@ void BuildTubes(uint3 id : SV_DispatchThreadID)
         _Vertices[baseIndex + k] = startVertex;
 
         TubeVertex endVertex;
-        endVertex.position = end + normal * segment.endRadius;
+        endVertex.position = segment.end + normal * segment.endRadius;
         endVertex.normal = normal;
         _Vertices[baseIndex + _Sides + k] = endVertex;
     }

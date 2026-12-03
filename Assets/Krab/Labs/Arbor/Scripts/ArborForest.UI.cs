@@ -8,10 +8,10 @@ using UnityEngine;
 namespace Krab.Labs.Arbor
 {
     // Settings page and MIDI actions. Pads are assigned from the MIDI button beside each control.
-    public sealed partial class ArborTree
+    public sealed partial class ArborForest
     {
         private const float PresetButtonWidth = 90f;
-        private const int MaxIterations = 10;
+        private const int MaxIterations = 9;
 
         public Element CreateElement()
         {
@@ -19,35 +19,39 @@ namespace Krab.Labs.Arbor
                 UI.Label(StatusText),
                 UI.Row(ArborPresets.All.Select((_, index) => PresetButton(index)).ToArray()),
                 UI.Row(
-                    UI.Button("Regrow", Regrow),
-                    MidiButton("Regrow", "Regrow"),
-                    UI.Button("Next Preset", NextPreset),
-                    MidiButton("NextPreset", "Next Preset")),
-                UI.Fold("Grammar",
+                    UI.Button("Reseed Trees", ReseedTrees),
+                    MidiButton("ReseedTrees", "Reseed Trees"),
+                    UI.Button("Reseed Layout", ReseedLayout),
+                    MidiButton("ReseedLayout", "Reseed Layout")),
+                UI.Fold("Tree",
                     _iterations.CreateSlider("Iterations", 0, MaxIterations),
                     _seed.CreateSlider("Seed", 0, 999),
+                    _variants.CreateSlider("Variants", 1, MaxVariants),
                     _angle.CreateSlider("Angle", 0f, 90f),
                     _angleJitter.CreateSlider("Angle Jitter", 0f, 1f),
                     _twist.CreateSlider("Twist (roll each branch)", 0f, 1f),
-                    _tropism.CreateSlider("Tropism (+ droop, - lift)", -0.3f, 0.3f)),
-                UI.Fold("Shape",
+                    _tropism.CreateSlider("Tropism (+ droop, - lift)", -0.3f, 0.3f),
                     _stepLength.CreateSlider("Step Length", 0.1f, 3f),
                     _baseRadius.CreateSlider("Base Radius", 0.01f, 1f),
                     _widthDecay.CreateSlider("Width Decay (!)", 0.3f, 1f),
                     _tipScale.CreateSlider("Tip Scale", 0f, 1f),
                     _sides.CreateSlider("Sides", MinSides, MaxSides),
                     _color.CreateElement("Color")),
-                UI.Fold("Growth",
-                    _growBeats.CreateSlider("Grow Beats (0 = full)", 0f, 128f),
-                    _holdBeats.CreateSlider("Hold Beats", 0f, 64f),
-                    _loop.CreateElement("Loop"),
-                    _reseedOnRegrow.CreateElement("Reseed On Regrow")));
+                UI.Fold("Forest",
+                    _treeCount.CreateSlider("Tree Count", 0, MaxTrees),
+                    _areaRadius.CreateSlider("Area Radius", 10f, 400f),
+                    _spacing.CreateSlider("Spacing", 1f, 60f),
+                    _clearance.CreateSlider("Path Clearance", 0f, 40f),
+                    _minScale.CreateSlider("Min Scale", 0.1f, 3f),
+                    _maxScale.CreateSlider("Max Scale", 0.1f, 3f),
+                    _layoutSeed.CreateSlider("Layout Seed", 0, 999)));
         }
 
         private string StatusText()
         {
             var preset = ArborPresets.All[Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1)];
-            return $"{preset.Name}: {_segments.Count:N0} segments, growth {_growth:P0}";
+            return $"{preset.Name}: {TreeCount} trees, {_segments.Count:N0} segments in " +
+                   $"{_variantSegmentCounts.Length} variants, {_triangleCount / 1_000_000f:F1}M triangles";
         }
 
         private Element PresetButton(int index)
@@ -55,18 +59,19 @@ namespace Krab.Labs.Arbor
             return UI.Button(ArborPresets.All[index].Name, () => SelectPreset(index)).SetWidth(PresetButtonWidth);
         }
 
-        // A preset also loads its own iterations and angle, since grammars only look right near those.
+        // A preset also loads its angle, since grammars only look right near it. Iterations stay one below the
+        // preset's single-tree count to keep a forest light.
         private void SelectPreset(int index)
         {
             var preset = ArborPresets.All[index];
             _preset.Set(index);
-            _iterations.Set(preset.Iterations);
+            _iterations.Set(Mathf.Max(1, preset.Iterations - 1));
             _angle.Set(preset.AngleDegrees);
-            Regrow();
         }
 
-        private void NextPreset() => SelectPreset((Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1) + 1) %
-                                                  ArborPresets.All.Count);
+        private void ReseedTrees() => _seed.Set(_seed.Get() + 1);
+
+        private void ReseedLayout() => _layoutSeed.Set(_layoutSeed.Get() + 1);
 
         private Element MidiButton(string name, string displayName)
         {
@@ -77,8 +82,8 @@ namespace Krab.Labs.Arbor
         {
             if (_midiBindings == null) return;
 
-            RegisterPress("Regrow", Regrow);
-            RegisterPress("NextPreset", NextPreset);
+            RegisterPress("ReseedTrees", ReseedTrees);
+            RegisterPress("ReseedLayout", ReseedLayout);
         }
 
         private void RegisterPress(string name, Action onPress)
