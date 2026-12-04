@@ -28,6 +28,7 @@ namespace Krab.Labs.Arbor.Editor
     public static class ArborSceneSetup
     {
         public const string SampleScenePath = "Assets/Krab/Labs/Arbor/Samples/Arbor.unity";
+        public const string CutoutScenePath = "Assets/Krab/Labs/Arbor/Samples/ArborCutout.unity";
 
         private const string TubeShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.shader";
         private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
@@ -36,6 +37,9 @@ namespace Krab.Labs.Arbor.Editor
         private const string GrassShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborGrass.shader";
         private const string PathComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborPath.compute";
         private const string GodRaysShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborGodRays.shader";
+        private const string CutoutCutShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborCutoutCut.shader";
+        private const string CutoutCollageShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborCutoutCollage.shader";
+        private const string CutoutFillShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborCutoutFill.shader";
         private const string FaunaShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborFauna.shader";
         private const string FaunaComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborFauna.compute";
         private const string PostEffectShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborPostEffect.shader";
@@ -48,6 +52,7 @@ namespace Krab.Labs.Arbor.Editor
         private const int DollyShots = 4;
         private const int HudLayer = 5;
         private const int HudOrder = 100;
+        private const int CollageOrder = 50;
 
         private static readonly string[] CommonPrefabs =
         {
@@ -64,8 +69,20 @@ namespace Krab.Labs.Arbor.Editor
         [MenuItem("Krab/Labs/Arbor/Create Sample Scene")]
         public static void CreateSampleScene()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(SampleScenePath))
-                throw new InvalidOperationException($"{SampleScenePath} must not exist; create in Edit Mode.");
+            CreateScene(SampleScenePath, false);
+        }
+
+        // The same forest without the HUD, where the shutter cuts the animals out of the frame and pastes them on.
+        [MenuItem("Krab/Labs/Arbor/Create Cutout Sample Scene")]
+        public static void CreateCutoutSampleScene()
+        {
+            CreateScene(CutoutScenePath, true);
+        }
+
+        private static void CreateScene(string scenePath, bool cutout)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(scenePath))
+                throw new InvalidOperationException($"{scenePath} must not exist; create in Edit Mode.");
 
             var previous = SceneManager.GetActiveScene();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
@@ -79,10 +96,13 @@ namespace Krab.Labs.Arbor.Editor
                 var focus = new GameObject("Arbor Focus").transform;
                 var (brain, forest) = CreateLayer(outputCamera, light, path);
                 var rig = CreateShots(brain, forest, path, focus);
-                CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
+                if (cutout)
+                    CreateCutout(outputCamera, brain.GetComponent<ArborFauna>());
+                else
+                    CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
 
-                Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
-                if (!EditorSceneManager.SaveScene(scene, SampleScenePath)) throw new IOException("Could not save Scene.");
+                Directory.CreateDirectory(Path.GetDirectoryName(scenePath)!);
+                if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Could not save Scene.");
             }
             finally
             {
@@ -203,6 +223,35 @@ namespace Krab.Labs.Arbor.Editor
             rig.Forest = forest;
             rig.Shots = shots;
             return rig;
+        }
+
+        // The shutter rides the Arbor camera; the collage gets its own overlay camera above it, out of the effects.
+        private static void CreateCutout(Camera outputCamera, ArborFauna fauna)
+        {
+            var collageObject = new GameObject("Arbor Cutout Collage", typeof(Camera)) { layer = HudLayer };
+            var camera = collageObject.GetComponent<Camera>();
+            camera.cullingMask = 1 << HudLayer;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 10f;
+            var cameraData = camera.GetUniversalAdditionalCameraData();
+            cameraData.renderType = CameraRenderType.Overlay;
+            cameraData.renderPostProcessing = false;
+            var layer = collageObject.AddComponent<OverlayLayerCamera>();
+            layer.BaseCamera = outputCamera;
+            layer.Order = CollageOrder;
+            outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
+
+            var collage = collageObject.AddComponent<ArborCutoutCollage>();
+            collage.Shader = Load<Shader>(CutoutCollageShaderPath);
+
+            var shutter = fauna.gameObject.AddComponent<ArborCutoutShutter>();
+            shutter.Fauna = fauna;
+            shutter.Collage = collage;
+            shutter.CutShader = Load<Shader>(CutoutCutShaderPath);
+
+            var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
+            fill.Fauna = fauna;
+            fill.Shader = Load<Shader>(CutoutFillShaderPath);
         }
 
         // The camera handle and minimap: UI only, stacked above Arbor so its screen effects leave the HUD sharp.

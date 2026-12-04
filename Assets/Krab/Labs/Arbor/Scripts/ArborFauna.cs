@@ -8,6 +8,7 @@ using PrefsGUI;
 using PrefsGUI.RosettaUI;
 using RosettaUI;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Splines;
 using UnitySimpleContainer;
 using Random = System.Random;
@@ -156,6 +157,30 @@ namespace Krab.Labs.Arbor
         /// <summary>The animals on the GPU (16 floats each: position at 0-2, size at 12, species at 13); null before
         /// they are placed.</summary>
         public GraphicsBuffer AgentBuffer => _agentBuffer;
+
+        /// <summary>How many animals there are; 0 before they are placed.</summary>
+        public int AgentCount => _agentBuffer == null ? 0 : _agentCount;
+
+        /// <summary>
+        /// Draws every shown animal's index + 1 (in 1/65535 steps) with the camera's depth, into the bound target.
+        /// For ArborCutoutShutter, inside the camera's render graph after the opaques. False when nothing is shown.
+        /// </summary>
+        public bool DrawIds(RasterCommandBuffer commands)
+        {
+            if (!_material || !_on.Get() || _agentBuffer == null) return false;
+
+            var pass = _material.FindPass("ArborFaunaId");
+            for (var s = 0; s < _properties.Length; s++)
+            {
+                if (_agentCounts[s] == 0) continue;
+
+                // The blocks were filled by this frame's Draw, before the camera rendered.
+                commands.DrawProcedural(Matrix4x4.identity, _material, pass, MeshTopology.Triangles,
+                    _vertexOffsets[s + 1] - _vertexOffsets[s], _agentCounts[s], _properties[s]);
+            }
+
+            return true;
+        }
 
         public Element CreateElement()
         {

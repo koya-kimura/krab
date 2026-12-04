@@ -9,18 +9,9 @@ Shader "Hidden/Krab/Labs/ArborTube"
             "Queue"="Geometry"
         }
 
-        Pass
-        {
-            Name "ArborTube"
-            ZWrite On
-            ZTest LEqual
-            Cull Off
+        HLSLINCLUDE
 
-            HLSLPROGRAM
 
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma target 4.5
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -56,6 +47,8 @@ Shader "Hidden/Krab/Labs/ArborTube"
 
             struct Varyings
             {
+                // The tree's id (40000 + instance + 1), for ArborCutoutShutter's id pass.
+                nointerpolation float treeId : TEXCOORD3;
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
@@ -78,6 +71,7 @@ Shader "Hidden/Krab/Labs/ArborTube"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;
+                output.treeId = 40000 + _InstanceOffset + instanceID + 1;
                 return output;
             }
 
@@ -91,6 +85,44 @@ Shader "Hidden/Krab/Labs/ArborTube"
                 float3 color = _Color.rgb * input.tint * light;
                 return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
+
+            // Same shape as the colors, but the tree's id, tested against the depth the colors left.
+            float4 fragId(Varyings input) : SV_Target
+            {
+                return float4(input.treeId / 65535.0, 0, 0, 1);
+            }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "ArborTube"
+            ZWrite On
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ArborTubeId"
+            ZWrite Off
+            Offset -1, -1
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment fragId
+            #pragma target 4.5
 
             ENDHLSL
         }

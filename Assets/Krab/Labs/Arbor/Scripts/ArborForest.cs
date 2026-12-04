@@ -397,6 +397,30 @@ namespace Krab.Labs.Arbor
             _leafArgsBuffer.SetData(leafArgs);
         }
 
+        /// <summary>
+        /// Draws every tree's id (40000 + instance + 1, in 1/65535 steps), trunks and leaves, with the camera's depth,
+        /// into the bound target. For ArborCutoutShutter, inside the camera's render graph after the opaques.
+        /// </summary>
+        public void DrawIds(UnityEngine.Rendering.RasterCommandBuffer commands)
+        {
+            if (!_material || _drawProperties == null || _argsBuffer == null) return;
+
+            var stride = GraphicsBuffer.IndirectDrawArgs.size;
+            var tubePass = _material.FindPass("ArborTubeId");
+            var leafPass = _leafMaterial ? _leafMaterial.FindPass("ArborLeafId") : -1;
+            var leaves = _leavesOn.Get() && leafPass >= 0 && _leafBuffer != null && _leafArgsBuffer != null;
+            for (var variant = 0; variant < _variantInstanceCounts.Length; variant++)
+            {
+                if (_variantInstanceCounts[variant] == 0) continue;
+
+                commands.DrawProceduralIndirect(Matrix4x4.identity, _material, tubePass, MeshTopology.Triangles,
+                    _argsBuffer, variant * stride, _drawProperties[variant]);
+                if (leaves && _variantLeafCounts[variant] > 0)
+                    commands.DrawProceduralIndirect(Matrix4x4.identity, _leafMaterial, leafPass,
+                        MeshTopology.Triangles, _leafArgsBuffer, variant * stride, _drawProperties[variant]);
+            }
+        }
+
         private void DrawLeaves(Bounds bounds)
         {
             if (!_leavesOn.Get() || !_leafMaterial || _leafBuffer == null || _leafArgsBuffer == null) return;

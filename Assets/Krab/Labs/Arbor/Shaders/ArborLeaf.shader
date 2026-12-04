@@ -9,18 +9,9 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
             "Queue"="AlphaTest"
         }
 
-        Pass
-        {
-            Name "ArborLeaf"
-            ZWrite On
-            ZTest LEqual
-            Cull Off
+        HLSLINCLUDE
 
-            HLSLPROGRAM
 
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma target 4.5
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -59,6 +50,8 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
 
             struct Varyings
             {
+                // The tree's id (40000 + instance + 1), for ArborCutoutShutter's id pass.
+                nointerpolation float treeId : TEXCOORD5;
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
@@ -101,6 +94,7 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 output.uv = corner;
                 output.shade = leaf.shade * instance.options.x * lerp(0.45, 1.4, jitter.x);
                 output.leafInfo = float2(jitter.y, leaf.shade);
+                output.treeId = 40000 + _InstanceOffset + instanceID + 1;
                 return output;
             }
 
@@ -137,6 +131,45 @@ Shader "Hidden/Krab/Labs/ArborLeaf"
                 float3 color = _Color.rgb * input.shade * light;
                 return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
+
+            // Same shape and clipping as the colors, but the tree's id, tested against the depth the colors left.
+            float4 fragId(Varyings input) : SV_Target
+            {
+                frag(input);
+                return float4(input.treeId / 65535.0, 0, 0, 1);
+            }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "ArborLeaf"
+            ZWrite On
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ArborLeafId"
+            ZWrite Off
+            Offset -1, -1
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment fragId
+            #pragma target 4.5
 
             ENDHLSL
         }

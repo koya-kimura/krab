@@ -9,18 +9,7 @@ Shader "Hidden/Krab/Labs/ArborFauna"
             "Queue"="Geometry"
         }
 
-        Pass
-        {
-            Name "ArborFauna"
-            ZWrite On
-            ZTest LEqual
-            Cull Off
-
-            HLSLPROGRAM
-
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma target 4.5
+        HLSLINCLUDE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -97,6 +86,8 @@ Shader "Hidden/Krab/Labs/ArborFauna"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float tint : TEXCOORD2;
+                // The animal's index + 1, for ArborCutoutShutter's id pass.
+                nointerpolation float id : TEXCOORD3;
             };
 
             float3 RotateX(float3 v, float angle)
@@ -193,8 +184,24 @@ Shader "Hidden/Krab/Labs/ArborFauna"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = RotateY(normal, agent.heading);
                 output.tint = agent.tint;
+                output.id = _AgentOffset + instanceID + 1;
                 return output;
             }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "ArborFauna"
+            ZWrite On
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
 
             // The same light as the trees: a wrapped key light plus ambient from the sky.
             half4 frag(Varyings input) : SV_Target
@@ -205,6 +212,30 @@ Shader "Hidden/Krab/Labs/ArborFauna"
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
                 float3 color = _Color.rgb * input.tint * light;
                 return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
+            }
+
+            ENDHLSL
+        }
+
+        // Each visible animal's index + 1 (in 1/65535 steps), tested against the depth the colors pass left, so an
+        // animal behind a trunk is cut where the trunk covers it. Drawn by ArborCutoutShutter, not by the forest.
+        Pass
+        {
+            Name "ArborFaunaId"
+            ZWrite Off
+            ZTest LEqual
+            Offset -1, -1
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment fragId
+            #pragma target 4.5
+
+            float4 fragId(Varyings input) : SV_Target
+            {
+                return float4(input.id / 65535.0, 0, 0, 1);
             }
 
             ENDHLSL
