@@ -20,7 +20,7 @@ namespace Krab.Labs.Arbor
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-50)]
     [UiTarget("Labs", "Arbor Forest")]
-    public sealed partial class ArborForest : MonoBehaviour, IUiTarget
+    public sealed partial class ArborForest : MonoBehaviour, IUiTarget, IArborStage
     {
         private const string ShaderName = "Hidden/Krab/Labs/ArborTube";
         private const string LeafShaderName = "Hidden/Krab/Labs/ArborLeaf";

@@ -11,6 +11,7 @@ using PrefsGUI.RosettaUI;
 using RosettaUI;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnitySimpleContainer;
 
 namespace Krab.Labs.Arbor
@@ -40,7 +41,9 @@ namespace Krab.Labs.Arbor
         };
 
         [SerializeField] private CinemachineBrain _brain;
-        [SerializeField] private ArborForest _forest;
+        [Tooltip("The world being filmed: a component that is an IArborStage (the forest, the city).")]
+        [FormerlySerializedAs("_forest")]
+        [SerializeField] private MonoBehaviour _stage;
         [SerializeField] private CinemachineCamera[] _shots = Array.Empty<CinemachineCamera>();
 
         private readonly PrefsInt _shot = new("Arbor Camera Shot", 0);
@@ -68,10 +71,10 @@ namespace Krab.Labs.Arbor
 
         private void Start()
         {
-            if (!_brain || !_forest || _shots.Length != Styles.Length)
+            if (!_brain || _stage is not IArborStage || _shots.Length != Styles.Length)
             {
                 Debug.LogError($"{nameof(ArborCameraRig)} requires a {nameof(CinemachineBrain)}, an " +
-                               $"{nameof(ArborForest)} and {Styles.Length} shots.", this);
+                               $"{nameof(IArborStage)} and {Styles.Length} shots.", this);
                 enabled = false;
                 return;
             }
@@ -125,7 +128,7 @@ namespace Krab.Labs.Arbor
                 if (shot.TryGetComponent<CinemachineOrbitalFollow>(out var orbit))
                 {
                     _orbitDegrees = (_orbitDegrees + beatDelta * _orbitDegreesPerBeat.Get()) % 360f;
-                    orbit.Radius = _forest.AreaRadius * _orbitDistance.Get();
+                    orbit.Radius = ((IArborStage)_stage).AreaRadius * _orbitDistance.Get();
                     orbit.HorizontalAxis.Value = Mathf.Repeat(_orbitDegrees + 180f, 360f) - 180f;
                     orbit.VerticalAxis.Value = _orbitElevation.Get();
                 }
@@ -143,10 +146,11 @@ namespace Krab.Labs.Arbor
             set => _brain = value;
         }
 
-        public ArborForest Forest
+        /// <summary>The world being filmed; must be an <see cref="IArborStage"/>.</summary>
+        public MonoBehaviour Stage
         {
-            get => _forest;
-            set => _forest = value;
+            get => _stage;
+            set => _stage = value;
         }
 
         public CinemachineCamera[] Shots

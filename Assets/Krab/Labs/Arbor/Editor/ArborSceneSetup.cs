@@ -46,8 +46,8 @@ namespace Krab.Labs.Arbor.Editor
         private const string VolumeProfilePath = "Assets/Krab/Labs/Arbor/Settings/ArborVolume.asset";
         private const string ComputePath = "Assets/Krab/Labs/Arbor/Shaders/ArborTube.compute";
         private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";
-        private const float NearClip = 0.1f;
-        private const float FarClip = 3000f;
+        internal const float NearClip = 0.1f;
+        internal const float FarClip = 3000f;
         private const float MaxOrbitElevation = 85f;
         private const int DollyShots = 4;
         private const int HudLayer = 5;
@@ -112,7 +112,7 @@ namespace Krab.Labs.Arbor.Editor
             }
         }
 
-        private static Camera CreateOutputCamera()
+        internal static Camera CreateOutputCamera()
         {
             var outputObject = new GameObject("Main Camera", typeof(Camera));
             outputObject.tag = "MainCamera";
@@ -123,7 +123,7 @@ namespace Krab.Labs.Arbor.Editor
             return camera;
         }
 
-        private static Light CreateLight()
+        internal static Light CreateLight()
         {
             var light = new GameObject("Directional Light", typeof(Light)).GetComponent<Light>();
             light.type = LightType.Directional;
@@ -181,8 +181,8 @@ namespace Krab.Labs.Arbor.Editor
             return (brain, forest);
         }
 
-        // Dolly shots ride the forest path looking ahead; the orbit circles the focus at the forest center.
-        private static ArborCameraRig CreateShots(CinemachineBrain brain, ArborForest forest, SplineContainer path,
+        // Dolly shots ride the path looking ahead; the orbit circles the focus at the center of the stage.
+        internal static ArborCameraRig CreateShots(CinemachineBrain brain, MonoBehaviour stage, SplineContainer path,
             Transform focus)
         {
             var rig = new GameObject("Arbor Cameras").AddComponent<ArborCameraRig>();
@@ -220,7 +220,7 @@ namespace Krab.Labs.Arbor.Editor
             }
 
             rig.Brain = brain;
-            rig.Forest = forest;
+            rig.Stage = stage;
             rig.Shots = shots;
             return rig;
         }
@@ -279,7 +279,7 @@ namespace Krab.Labs.Arbor.Editor
         }
 
         // Shared services, MIDI with on-screen pads, and an EventSystem for the settings UI.
-        private static void CreateCommon()
+        internal static void CreateCommon()
         {
             var common = new GameObject("Common");
             foreach (var path in CommonPrefabs)
@@ -297,7 +297,7 @@ namespace Krab.Labs.Arbor.Editor
         }
 
         // Only depth of field; ArborFocus overrides its values at runtime on a copy of this profile.
-        private static VolumeProfile LoadOrCreateVolumeProfile()
+        internal static VolumeProfile LoadOrCreateVolumeProfile()
         {
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
             if (profile) return profile;
@@ -312,7 +312,7 @@ namespace Krab.Labs.Arbor.Editor
             return profile;
         }
 
-        private static T Load<T>(string path) where T : UnityEngine.Object
+        internal static T Load<T>(string path) where T : UnityEngine.Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (!asset) throw new FileNotFoundException($"{typeof(T).Name} is missing.", path);
