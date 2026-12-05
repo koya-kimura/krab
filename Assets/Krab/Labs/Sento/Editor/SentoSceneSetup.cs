@@ -26,25 +26,31 @@ namespace Krab.Labs.Sento.Editor
         private const string BuildingShaderPath = "Assets/Krab/Labs/Skyline/Shaders/SkylineBuilding.shader";
         private const string PieceShaderPath = "Assets/Krab/Labs/Skyline/Shaders/SkylinePiece.shader";
         private const string MirrorShaderPath = "Assets/Krab/Labs/Sento/Shaders/SentoMirror.shader";
+        private const string SeaLifeShaderPath = "Assets/Krab/Labs/Sento/Shaders/SentoSeaLife.shader";
+        private const string WaterShaderPath = "Assets/Krab/Labs/Sento/Shaders/SentoWater.shader";
         private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
         private const string DustShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborDust.shader";
         private const string PostEffectShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborPostEffect.shader";
         private const string Prefix = "Sento";
         private const float FocusHeight = 1.2f;
 
-        // A pale, warm room with almost no haze, the size of a room rather than a city. No ground plane: the floor is
-        // the bathhouse's own, and the sea will be below it.
+        // Warm lamplight inside.
+        public static readonly Color LightColor = new(1f, 0.82f, 0.62f);
+
+        // A warm room under a cold navy winter sky, with almost no haze, the size of a room rather than a city. The
+        // ambient is tinted strongly warm so the clay stays warm under the blue sky. No ground plane: the floor is
+        // the bathhouse's own, and the sea is below it.
         private static readonly (string key, string value)[] Defaults =
         {
-            ("Arbor Sky Zenith", "#D9D0C4"),
-            ("Arbor Sky Horizon", "#EEE5D9"),
-            ("Arbor Sky Ground", "#C4B8A8"),
+            ("Arbor Sky Zenith", "#18223A"),
+            ("Arbor Sky Horizon", "#3C4A68"),
+            ("Arbor Sky Ground", "#D8B48E"),
             ("Arbor Sky Mottling", "0.03"),
             ("Arbor Ground Plane", "false"),
             ("Arbor Fog Density", "0.004"),
             ("Arbor Fog Height Falloff", "0.05"),
-            ("Arbor Ambient", "0.9"),
-            ("Arbor Ambient Color", "#FFF1E2"),
+            ("Arbor Ambient", "3"),
+            ("Arbor Ambient Color", "#FFB070"),
             ("Arbor Key Light", "0.6"),
             ("Arbor Light Pitch", "55"),
             ("Arbor Light Yaw", "150"),
@@ -74,6 +80,7 @@ namespace Krab.Labs.Sento.Editor
                 var outputCamera = ArborSceneSetup.CreateOutputCamera();
                 ArborSceneSetup.CreateCommon();
                 var light = ArborSceneSetup.CreateLight();
+                light.color = LightColor;
                 var path = new GameObject("Sento Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
                 var focus = new GameObject("Sento Focus").transform;
                 focus.position = Vector3.up * FocusHeight;
@@ -113,6 +120,10 @@ namespace Krab.Labs.Sento.Editor
             bath.PieceShader = ArborSceneSetup.Load<Shader>(PieceShaderPath);
             bath.MirrorShader = ArborSceneSetup.Load<Shader>(MirrorShaderPath);
             bath.Path = path;
+
+            var sea = layerObject.AddComponent<SentoSea>();
+            sea.LifeShader = ArborSceneSetup.Load<Shader>(SeaLifeShaderPath);
+            sea.WaterShader = ArborSceneSetup.Load<Shader>(WaterShaderPath);
 
             layerObject.AddComponent<ArborGrade>();
             layerObject.AddComponent<ArborDust>().Shader = ArborSceneSetup.Load<Shader>(DustShaderPath);

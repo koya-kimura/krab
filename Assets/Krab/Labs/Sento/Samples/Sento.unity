@@ -542,7 +542,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.97, b: 0.92, a: 1}
+  m_Color: {r: 1, g: 0.82, b: 0.62, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
@@ -1397,6 +1397,7 @@ GameObject:
   - component: {fileID: 1428431256}
   - component: {fileID: 1428431255}
   - component: {fileID: 1428431254}
+  - component: {fileID: 1428431264}
   m_Layer: 0
   m_Name: Sento
   m_TagString: Untagged
@@ -1641,6 +1642,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1428431264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1428431252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08630b37857ca429e8ace22f2e8926a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Sento.SentoSea
+  _lifeShader: {fileID: 4800000, guid: d92f3537bd7564054bb80bf1857a15eb, type: 3}
+  _waterShader: {fileID: 4800000, guid: c082196c3aad542e9b7dfc1c01980c14, type: 3}
 --- !u!1 &1606650150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1814,12 +1829,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Labs.Arbor.ArborPrefsScope
   _prefix: Sento
   _defaults:
-  - _key: Arbor Sky Zenith
-    _value: '#D9D0C4'
-  - _key: Arbor Sky Horizon
-    _value: '#EEE5D9'
-  - _key: Arbor Sky Ground
-    _value: '#C4B8A8'
   - _key: Arbor Sky Mottling
     _value: 0.03
   - _key: Arbor Ground Plane
@@ -1828,10 +1837,6 @@ MonoBehaviour:
     _value: 0.004
   - _key: Arbor Fog Height Falloff
     _value: 0.05
-  - _key: Arbor Ambient
-    _value: 0.9
-  - _key: Arbor Ambient Color
-    _value: '#FFF1E2'
   - _key: Arbor Key Light
     _value: 0.6
   - _key: Arbor Light Pitch
@@ -1846,6 +1851,16 @@ MonoBehaviour:
     _value: false
   - _key: Arbor Camera Orbit Elevation
     _value: 45
+  - _key: Arbor Sky Zenith
+    _value: '#18223A'
+  - _key: Arbor Sky Horizon
+    _value: '#3C4A68'
+  - _key: Arbor Sky Ground
+    _value: '#D8B48E'
+  - _key: Arbor Ambient
+    _value: 3
+  - _key: Arbor Ambient Color
+    _value: '#FFB070'
 --- !u!4 &1680770037
 Transform:
   m_ObjectHideFlags: 0
