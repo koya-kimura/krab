@@ -16,7 +16,7 @@ namespace Krab.Labs.Skyline.Editor
 {
     /// <summary>
     /// Builds the Skyline sample Scene the way Arbor's is built: the output camera with one overlay layer that draws
-    /// the sky and the city, and the Arbor shots riding a loop through the streets. Arbor's settings get keys of their
+    /// the sky, the city and its traffic, and the Arbor shots riding a loop through the streets. Arbor's settings get keys of their
     /// own here ("Skyline.Arbor Fog") with pale clay starting values.
     /// </summary>
     public static class SkylineSceneSetup
@@ -24,6 +24,7 @@ namespace Krab.Labs.Skyline.Editor
         public const string SampleScenePath = "Assets/Krab/Labs/Skyline/Samples/Skyline.unity";
 
         private const string BuildingShaderPath = "Assets/Krab/Labs/Skyline/Shaders/SkylineBuilding.shader";
+        private const string PieceShaderPath = "Assets/Krab/Labs/Skyline/Shaders/SkylinePiece.shader";
         private const string SkyShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborSky.shader";
         private const string DustShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborDust.shader";
         private const string PostEffectShaderPath = "Assets/Krab/Labs/Arbor/Shaders/ArborPostEffect.shader";
@@ -105,6 +106,7 @@ namespace Krab.Labs.Skyline.Editor
             var city = layerObject.AddComponent<SkylineCity>();
             city.Shader = ArborSceneSetup.Load<Shader>(BuildingShaderPath);
             city.Path = path;
+            layerObject.AddComponent<SkylineTraffic>().Shader = ArborSceneSetup.Load<Shader>(PieceShaderPath);
 
             layerObject.AddComponent<ArborGrade>();
             layerObject.AddComponent<ArborDust>().Shader = ArborSceneSetup.Load<Shader>(DustShaderPath);

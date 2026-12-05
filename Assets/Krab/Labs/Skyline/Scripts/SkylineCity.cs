@@ -87,8 +87,7 @@ namespace Krab.Labs.Skyline
             if (_boxBuffer == null || _boxCount == 0) return;
 
             _material.SetBuffer(BoxesId, _boxBuffer);
-            _material.SetColor(ColorId, _color.Get());
-            _material.SetVector(ShadeId, new Vector4(_occlusion.Get(), _faceContrast.Get(), 0f, 0f));
+            ApplyLook(_material);
             var renderParams = new RenderParams(_material)
             {
                 camera = _camera,
@@ -109,6 +108,18 @@ namespace Krab.Labs.Skyline
 
         /// <summary>Increases each time the city is laid out again.</summary>
         public int LayoutVersion { get; private set; }
+
+        /// <summary>The road network of the current layout; null until the first layout.</summary>
+        public SkylineStreets Streets { get; private set; }
+
+        public int Seed => _seed.Get();
+
+        /// <summary>The clay color and shading, for other clay drawn with the city.</summary>
+        public void ApplyLook(Material material)
+        {
+            material.SetColor(ColorId, _color.Get());
+            material.SetVector(ShadeId, new Vector4(_occlusion.Get(), _faceContrast.Get(), 0f, 0f));
+        }
 
         public Shader Shader
         {
@@ -167,15 +178,19 @@ namespace Krab.Labs.Skyline
                 _boxBuffer.SetData(boxes);
             }
 
-            if (_path) BuildLoop(_path.Spline);
+            var xs = StreetCenters(_blocks.Select(block => (block.xMin, block.xMax)));
+            var zs = StreetCenters(_blocks.Select(block => (block.yMin, block.yMax)));
+            Streets = new SkylineStreets(xs, zs, AreaRadius - (settings.Block + settings.Street) * 0.5f);
+            if (_path) BuildLoop(_path.Spline, xs, zs);
             LayoutVersion++;
         }
 
         // A loop along the avenues nearest a ring around downtown, with its corners cut so the dolly turns smoothly.
-        private void BuildLoop(Spline spline)
+        private void BuildLoop(Spline spline, List<(float center, float width)> xLines,
+            List<(float center, float width)> zLines)
         {
-            var xs = Avenues(StreetCenters(_blocks.Select(block => (block.xMin, block.xMax))));
-            var zs = Avenues(StreetCenters(_blocks.Select(block => (block.yMin, block.yMax))));
+            var xs = Avenues(xLines);
+            var zs = Avenues(zLines);
             if (xs.Count < 2 || zs.Count < 2) return;
 
             var reach = AreaRadius * LoopRatio;
