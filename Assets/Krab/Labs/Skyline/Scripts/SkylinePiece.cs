@@ -52,6 +52,9 @@ namespace Krab.Labs.Skyline
         Box = 0,
         Plate = 1,
         Car = 2,
-        Bus = 3
+        Bus = 3,
+
+        /// <summary>A 12-sided tube open at both ends, like a bucket standing on something.</summary>
+        Tub = 4
     }
 }

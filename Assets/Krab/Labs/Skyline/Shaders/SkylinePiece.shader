@@ -14,7 +14,8 @@ Shader "Hidden/Krab/Labs/SkylinePiece"
             Name "SkylinePiece"
             ZWrite On
             ZTest LEqual
-            Cull Back
+            // Off for the open tubs, seen from inside too.
+            Cull Off
 
             HLSLPROGRAM
 
@@ -32,7 +33,7 @@ Shader "Hidden/Krab/Labs/SkylinePiece"
                 float yaw;
                 // Width (local X), height, length (local Z).
                 float3 size;
-                // 0 box, 1 round plate facing local Z, 2 car, 3 bus.
+                // 0 box, 1 round plate facing local Z, 2 car, 3 bus, 4 open tub (a 12-sided tube, no top or bottom).
                 float shape;
                 // rgb = brightness against the clay for a = 0, or a lamp's own color for a = 1.
                 float4 color;
@@ -81,6 +82,15 @@ Shader "Hidden/Krab/Labs/SkylinePiece"
                 float3 center, size;
                 Part(piece.shape, vertexID / 36, center, size);
                 float3 local = (center + unit * size * 0.5) * piece.size;
+                if (piece.shape >= 3.5)
+                {
+                    // One side of the tube per 6 vertices, wound like a box face so the outside is the front.
+                    float2 corner = SkylineCorners[vertexID % 6] * 0.5 + 0.5;
+                    float angle = (vertexID / 6 + 1 - corner.x) * (TWO_PI / 12.0);
+                    normal = float3(cos(angle), 0, sin(angle));
+                    local = float3(normal.x * 0.5, corner.y, normal.z * 0.5) * piece.size;
+                    unit = 0;
+                }
 
                 float s = sin(piece.yaw);
                 float c = cos(piece.yaw);
@@ -96,12 +106,14 @@ Shader "Hidden/Krab/Labs/SkylinePiece"
                 return output;
             }
 
-            half4 frag(Varyings input) : SV_Target
+            half4 frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                // The inside of a tub faces the other way.
+                float3 normalWS = front ? input.normalWS : -input.normalWS;
                 // Round plates: cut the square to a disc, sides included.
                 if (abs(input.shape - 1) < 0.5) clip(1.0 - length(input.plate));
 
-                float3 clay = _Color.rgb * input.color.rgb * SkylineClayLight(input.normalWS, input.positionWS);
+                float3 clay = _Color.rgb * input.color.rgb * SkylineClayLight(normalWS, input.positionWS);
                 float3 color = lerp(clay, input.color.rgb * 1.6, input.color.a);
                 return SkylineFinish(color, input.positionWS);
             }
