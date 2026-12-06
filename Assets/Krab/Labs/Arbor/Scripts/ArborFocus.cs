@@ -89,6 +89,13 @@ namespace Krab.Labs.Arbor
             UnregisterMidi();
         }
 
+        /// <summary>The f-number: lower blurs more outside the focus.</summary>
+        public float Aperture
+        {
+            get => _aperture.Get();
+            set => _aperture.Set(value);
+        }
+
         public Volume Volume
         {
             get => _volume;

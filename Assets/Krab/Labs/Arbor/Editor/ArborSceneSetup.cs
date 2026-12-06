@@ -79,7 +79,8 @@ namespace Krab.Labs.Arbor.Editor
             CreateScene(CutoutScenePath, true);
         }
 
-        private static void CreateScene(string scenePath, bool cutout)
+        /// <param name="extend">Adds to the Scene before it is saved, given the camera rig (for Labs built on the forest).</param>
+        internal static void CreateScene(string scenePath, bool cutout, Action<ArborCameraRig> extend = null)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(scenePath))
                 throw new InvalidOperationException($"{scenePath} must not exist; create in Edit Mode.");
@@ -100,6 +101,7 @@ namespace Krab.Labs.Arbor.Editor
                     CreateCutout(outputCamera, brain.GetComponent<ArborFauna>());
                 else
                     CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
+                extend?.Invoke(rig);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(scenePath)!);
                 if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Could not save Scene.");

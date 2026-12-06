@@ -159,6 +159,57 @@ namespace Krab.Labs.Arbor
             set => _shots = value;
         }
 
+        public int ShotCount => Styles.Length;
+        public int CurrentShot => ActiveShot;
+
+        public float Zoom
+        {
+            get => _zoom.Get();
+            set => _zoom.Set(value);
+        }
+
+        public float HeightOffset
+        {
+            get => _heightOffset.Get();
+            set => _heightOffset.Set(value);
+        }
+
+        public float TiltOffset
+        {
+            get => _tiltOffset.Get();
+            set => _tiltOffset.Set(value);
+        }
+
+        public float Dutch
+        {
+            get => _dutch.Get();
+            set => _dutch.Set(value);
+        }
+
+        public float Noise
+        {
+            get => _noise.Get();
+            set => _noise.Set(value);
+        }
+
+        public float BlendSeconds
+        {
+            get => _blendSeconds.Get();
+            set => _blendSeconds.Set(value);
+        }
+
+        public float LoopBeats
+        {
+            get => _loopBeats.Get();
+            set => _loopBeats.Set(value);
+        }
+
+        public string ShotName(int index) => Styles[index].Name;
+
+        public void Select(int index) => SelectShot(Mathf.Clamp(index, 0, Styles.Length - 1));
+
+        public void Next() => NextShot();
+
         public Element CreateElement()
         {
             return UI.Column(

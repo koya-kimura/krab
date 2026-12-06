@@ -20,6 +20,35 @@
 | カットのつなぎ方 | ロング→アップ（3秒ごとに切り替え）／マッチカット（木の幹と、同じ太さの柱を、画面の同じ位置で3秒ごとに切り替え）。「なし」で止める |
 | レンズと切り替え | 画角（縦）。「移り変わりの秒数」を0より大きくすると、設定を変えたときにカットせずになめらかに移る |
 
+## 森でMPD218を試す（`Samples/CameraworkForest.unity`）
+
+Labの森（Arbor）そのままのSceneに、森のカメラ（Arbor Camera）をMPD218で動かす試しの割り当てを載せたもの。本番VJの割り当てを決めるための叩き台。設定のキーは `CameraworkForest.` 付きで、Arborのサンプルとは別。
+
+Playして、MPD218をつなぐ（つながなくても `MIDI` タブのシミュレーターで押せる）。割り当ての一覧は設定UIの `Labs > Camerawork MIDI` にも出る。
+
+カメラは「決めてあるショットへ移る」か「カチッと切り替わる」かのどちらかだけ、という使い方に合わせた割り当て。ほかに触るのはズームとF値だけ。
+
+**パッド（バンクA、1が左下）**
+
+| | 1列目 | 2列目 | 3列目 | 4列目 |
+| --- | --- | --- | --- | --- |
+| 4段目 | 13 Orbitへカット | | | |
+| 3段目 | 9 Walkへカット | 10 Lowへカット | 11 Truckへカット | 12 Canopyへカット |
+| 2段目 | 5 Orbitへ移る | | | |
+| 1段目 | 1 Walkへ移る | 2 Lowへ移る | 3 Truckへ移る | 4 Canopyへ移る |
+
+- 「移る」は `Arbor Camera` の Blend Seconds（初期値2秒）をかけて移る。「カット」はその時だけ0秒にする。
+
+**つまみ（バンク1）**
+
+| つまみ | 内容 |
+| --- | --- |
+| 1-1 | ズーム（左：引き×2.3、真ん中：そのまま、右：寄り×0.44） |
+| 1-2 | F値（左：f/1 でよくぼける、右：f/22 でくっきり） |
+
+- つまみは一度回すまで効かない（Sceneの初期値のまま）。
+- パッドやつまみは `MIDI` タブで別のものに覚え直せる。
+
 ## 世界
 
 `Editor/CameraworkWorld.cs` が、Scene作成時にプリミティブを並べる。
@@ -37,7 +66,8 @@
 - `CameraworkShot` が計算だけを持つ。被写体の見せたい高さが画面に収まる距離を、画角から求める（`距離 = 高さ / 2 / tan(画角/2)`）。動きはそのショットからのずらしとして足す。
   - ドリーズームは、近づいた割合だけ画角を広げて、被写体の大きさを保つ。
 - `CameraworkTerms` が、UIに出す用語と説明を持つ。
+- `CameraworkMidi` が森のSceneでMPD218の割り当てを持つ。パッドで `ArborCameraRig` のショットを選び、つまみでズームと `ArborFocus` のF値を変える。
 
 ## Sceneを作り直す
 
-`Samples/Camerawork.unity` を消してから、メニュー `Krab/Labs/Camerawork/Create Sample Scene` を実行する。
+`Samples/Camerawork.unity` を消してから、メニュー `Krab/Labs/Camerawork/Create Sample Scene` を実行する。森のSceneは `Samples/CameraworkForest.unity` を消してから `Krab/Labs/Camerawork/Create Forest Sample Scene`（Arborのサンプルと同じ作り方に、割り当てを足す）。
