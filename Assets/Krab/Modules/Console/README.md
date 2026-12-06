@@ -9,7 +9,8 @@
 | フォルダ | 内容 |
 | --- | --- |
 | `Runtime/Core/` | Unity非依存のCore（`Krab.Console.Core`、`noEngineReferences`）。ドックのレイアウト（列・パネル・重み・折りたたみ・移動）とテキスト形式、共有パラメーター |
-| `Runtime/Unity/` | UI Toolkit側（`Krab.Console.Unity`）。`ConsoleRoot`、ドック（`Dock/`）、部品（`Controls/`）、テーマ（`Resources/KrabConsole/`） |
+| `Runtime/Unity/` | UI Toolkit側（`Krab.Console.Unity`）。`ConsoleRoot`（共通ログ `Log` と log パネル付き）、ドック（`Dock/`）、部品（`Controls/`）、テーマ（`Resources/KrabConsole/`） |
+| `Runtime/Midi/` | CommonのMIDIバインドへの橋渡し（`Krab.Console.Midi`、asmdefなし）。`ConsoleMidi`、MPD218パネル、割り当て一覧パネル |
 | `Editor/` | 検証Sceneの構築ツール |
 | `Tests/Editor/` | CoreのEditModeテスト |
 | `Samples/` | HTMLモックをこのライブラリで組み直した検証Scene |
@@ -20,6 +21,7 @@
 1. `Samples/ConsoleSample.unity` を開いてPlayする。
 2. パネルの見出しをドラッグして組み替える（別パネルの上半分・下半分へ落とすと上下に積む、列の左右の端へ落とすと新しい列）。すき間をドラッグで大きさを変える。見出しのダブルクリックか ▾ で折りたたみ、× で閉じる。View メニューで表示・非表示、Perform・Edit・Compact でレイアウトの切り替え。
 3. キー：`1`〜`4` 世界、`T` タップ、`B` ブラックアウト、`Space` 次のショットへカット。パッドはクリックで押せる。
+4. MPD218をつなぐと、パッド（バンクA・B）とつまみ（バンク1・2）がそのまま効く。Edit レイアウトの MIDI Bindings で Learn・ラベルの書き換え、MPD218 パネルの `✎ ラベル` でパッドの文字を書き換えられる。Log は Edit レイアウトにある。
 
 - 幅が820px未満になると、パネルが1列に積まれてスクロールする。
 - 並べたレイアウトは `PlayerPrefs` に保存され、次のPlayで復元される（`ConsoleRoot` の Layout Key ごと）。
@@ -28,4 +30,5 @@
 ## 依存
 
 - Coreは何にも依存しない。UnityはCoreとUI Toolkitだけに依存し、Common・RosettaUI・PrefsGUI・DIには依存しない（他のモジュールや公演と独立に使えるように）。
-- `Samples/` と `Editor/` は Assembly-CSharp。Samplesだけが Input System を使う。
+- `Runtime/Midi/` だけがCommonのMidiとDI（UnitySimpleContainer）を使う。Commonと同じAssembly-CSharpに入る。
+- `Samples/` と `Editor/` は Assembly-CSharp。Samplesだけが Input System を使う。検証SceneにはCommonの SceneContainer・BPMManager・MidiInputManager を置く。

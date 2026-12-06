@@ -40,7 +40,31 @@ Coreの `DockLayout` が「列の並び・各列のパネル・重み・折り�
 
 - 同じパラメーターに結んだつまみ・フェーダーは一緒に動く（パネルのつまみとMPDのつまみなど）。
 - `Changed` は値が実際に変わったときだけ、変えた側（`Ui` / `Midi` / `Code`）付きで来る。MIDIからの変更をデバイスへ送り返さない、ログに出す、などに使う。
-- MIDIのCC（0..127）は `SetMidi`。つまみの割り当て自体はCommonのMidi側で行い、ここでは値を受けるだけにする。
+- MIDIのCC（0..127）は `SetMidi`。つまみの割り当て自体はCommonのMidi側で行い、ここでは値を受けるだけにする（下の「MIDI」）。
+
+## ログ
+
+- `ConsoleRoot.Log`（Coreの `ConsoleLog`）が、MIDI・UI・キー・Unityなど出どころを問わない共通のログ。`Log.Add("ui", "matte → Join")`、警告やエラーは `ConsoleLogLevel` を付ける。新しい500件を持つ。
+- `ConsoleRoot` が `log` パネル（`LogView`）を自分で登録する（`Log Panel`）。閉じて開き直しても履歴から出し直す。Unityの `Debug.Log` も `unity` として流す（`Mirror Unity Log`、1行目だけ）。
+- 出どころの色は `SetLogColor(source, color)`。既定は midi・key・ui・unity。
+- 本番のレイアウト（Perform）には入れず、Editなどの準備用のレイアウトに置く想定。
+
+## MIDI（`Runtime/Midi/`）
+
+CommonのMidi（`MidiBindingManager`）に、コンソールの操作を割り当てる。`ConsoleRoot` と同じGameObjectに `ConsoleMidi` を付け、SceneにCommonの `SceneContainer`・`BPMManager` と `MidiInputManager` を置く。
+
+```csharp
+midi.RegisterTrigger("World.0", "街へ", ConsolePalette.Foreground, () => SetWorld(0), Mpd218.GetPadNote(0, 0));
+midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
+```
+
+- パッドは `OneShot`、つまみは `Float` のアクションとして登録する。IDは `Id Prefix` + 渡したID。LearnでつないだものはCommonの保存先に残り、まだ何もないときだけ既定のノート・CCをつなぐ（外した割り当ても次の起動で既定に戻る）。
+- `ConsoleMidi` は2つのパネルを登録する。
+  - `mpd`：MPD218。パッドのバンク（A–C）とつまみのバンク（1–3）を別々に切り替える（実機と同じ）。実機から届いたバンクへ表示が移る。`✎ ラベル` を点けている間は、パッドを押すとラベルの書き換え（Enterで確定、Escで取り消し）。
+  - `midi`：割り当て一覧。ラベルの書き換え、今の割り当て、Learn、外す（×）、既定に戻す（↺）。Editのレイアウトに置く想定。
+- ラベルは `PlayerPrefs` の `Krab.Console.Midi.Label.<ID>` に保存する。空にすると既定のラベルに戻る。
+- 画面のパッドは実機のノートとして `Mpd218InputAdapter` に流すので、Learn中に画面のパッドを押しても割り当てられる。MIDIがないSceneでは、そのノートを既定に持つトリガーを直接呼ぶ。
+- 入力欄を打っている間は `ConsoleRoot.IsTyping` がtrue。キーボードショートカットはこれを見て止める。
 
 ## 部品（`Runtime/Unity/Controls/`）
 
@@ -48,12 +72,12 @@ Coreの `DockLayout` が「列の並び・各列のパネル・重み・折り�
 | --- | --- |
 | `Knob` | パラメーターのつまみ。上下ドラッグ（Shiftで細かく）、ホイール、ダブルクリックで初期値 |
 | `Fader` | 横・縦のフェーダー。クリック・ドラッグで設定、ダブルクリックで初期値 |
-| `PadGrid` / `Pad` | パッド。番号は実機と同じく左下が1。押した瞬間（PointerDown）に発火、`Flash`・`SetLatched` |
+| `PadGrid` / `Pad` | パッド。番号は実機と同じく左下が1。押した瞬間（PointerDown）に発火、`Flash`・`SetLatched`・`BeginEdit`（ラベルの入力欄） |
 | `SegmentedControl` | 排他の切り替えボタン |
 | `SelectCard` | 色の帯付きのカード（世界・章・ショット）。`Selected`、`SetBadge`（LIVE/NEXT）、`SetProgress` |
 | `ToggleChip` / `SwatchRow` | ON/OFFの小さなチップ、色の選択 |
 | `TexturePreview` | RenderTextureの表示。隅のタグ、ブラックアウトの幕、`Tint` |
-| `BeatIndicator` / `LogView` / `StatusItem` | 拍の表示、新しい順のログ、ステータスバーの項目 |
+| `BeatIndicator` / `LogView` / `StatusItem` | 拍の表示、新しい順のログ（`ConsoleLog` に追従）、ステータスバーの項目 |
 | `ConsoleUi` | ボタン・ラベル・行・欄（`Field`）・つまみの列などの小さな生成関数 |
 
 ## テーマ
@@ -64,6 +88,7 @@ Coreの `DockLayout` が「列の並び・各列のパネル・重み・折り�
 
 ## 公演・モジュールから使うとき
 
-- 公演側（`Shows/<公演>/`）で、`IConsolePanel` を実装したMonoBehaviourを置くか、組み立て用のコンポーネントで `Register` する。Consoleから公演・Commonを参照しない。
-- BPM（`IBPMManager`）・MIDI・出力（`OutputTextureProvider`）などとの接続は公演側に書く。`TexturePreview.Texture` に出力のRenderTextureを渡し、`TextureChanged` で差し替える。
+- 公演側（`Shows/<公演>/`）で、`IConsolePanel` を実装したMonoBehaviourを置くか、組み立て用のコンポーネントで `Register` する。Consoleから公演を参照しない。
+- Commonを参照するのは asmdef のない `Runtime/Midi/` だけ（CommonがAssembly-CSharpにあるため）。Core・Unity（`Krab.Console.Core` / `Krab.Console.Unity`）はCommonを知らない。パッケージへ切り出すときは、Commonのasmdef化か、`Runtime/Midi/` を公演側へ移すかを決める。
+- BPM（`IBPMManager`）・出力（`OutputTextureProvider`）などとの接続は公演側に書く。`TexturePreview.Texture` に出力のRenderTextureを渡し、`TextureChanged` で差し替える。
 - 設定UI（RosettaUI）は今のまま `D` キーなどで出せる。2つの `UIDocument` が重なるときは `PanelSettings` の Sort Order で前後を決める。

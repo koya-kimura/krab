@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using Krab.Common.Midi.Input;
+using Krab.Common.Midi.Output;
+using Krab.Console.Midi;
 using Krab.Console.Samples;
 using Krab.Console.Unity;
 using UnityEditor;
@@ -21,9 +24,16 @@ namespace Krab.Console.Editor
 
         private static readonly (string Name, string Layout)[] Presets =
         {
-            ("Perform", "1.7;program:3,worlds:1.3|1;camera:1.3,cutout:1.2,master:0.8|1;mpd:2,layers:0.8,log:0.9"),
-            ("Edit", "1;worlds,layers,log|1.5;program:2,cutout|1;camera,mpd:1.6,master:0.7"),
+            ("Perform", "1.7;program:3,worlds:1.3|1;camera:1.3,cutout:1.2,master:0.8|1;mpd:2,layers:0.8"),
+            ("Edit", "1;worlds,layers,log|1.4;program:2,cutout,master:0.7|1.1;mpd:1.4,midi:1.6,camera"),
             ("Compact", "1.4;program:2,worlds|1;mpd:2,master:0.8"),
+        };
+
+        // DI, BPM for MidiInputManager, and MIDI input. The settings UI (UiBuilder) is left out: the console is the UI.
+        private static readonly string[] CommonPrefabs =
+        {
+            "Assets/Krab/Common/Prefabs/SceneContainer.prefab",
+            "Assets/Krab/Common/Prefabs/BPMManager.prefab",
         };
 
         [MenuItem("Krab/Console/Create Sample Scene")]
@@ -42,6 +52,7 @@ namespace Krab.Console.Editor
             try
             {
                 SceneManager.SetActiveScene(scene);
+                CreateCommon();
                 CreateMainCamera();
                 CreateLight();
                 var subject = CreateStage();
@@ -56,6 +67,21 @@ namespace Krab.Console.Editor
             }
 
             Debug.Log($"{nameof(ConsoleSampleSceneBuilder)}: created {ScenePath}.");
+        }
+
+        private static void CreateCommon()
+        {
+            var common = new GameObject("Common");
+            foreach (var path in CommonPrefabs)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab) throw new FileNotFoundException("Common prefab is missing.", path);
+
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                instance.transform.SetParent(common.transform, false);
+            }
+
+            _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager));
         }
 
         private static PanelSettings LoadOrCreatePanelSettings()
@@ -135,6 +161,7 @@ namespace Krab.Console.Editor
             var document = host.AddComponent<UIDocument>();
             document.panelSettings = settings;
             var root = host.AddComponent<ConsoleRoot>();
+            var midi = host.AddComponent<ConsoleMidi>();
             var sample = host.AddComponent<ConsoleSample>();
 
             var rootObject = new SerializedObject(root);
@@ -152,8 +179,14 @@ namespace Krab.Console.Editor
 
             rootObject.ApplyModifiedPropertiesWithoutUndo();
 
+            var midiObject = new SerializedObject(midi);
+            midiObject.FindProperty("_console").objectReferenceValue = root;
+            midiObject.FindProperty("_idPrefix").stringValue = "ConsoleSample.";
+            midiObject.ApplyModifiedPropertiesWithoutUndo();
+
             var sampleObject = new SerializedObject(sample);
             sampleObject.FindProperty("_console").objectReferenceValue = root;
+            sampleObject.FindProperty("_midi").objectReferenceValue = midi;
             sampleObject.FindProperty("_programCamera").objectReferenceValue = programCamera;
             sampleObject.FindProperty("_subject").objectReferenceValue = subject;
             sampleObject.ApplyModifiedPropertiesWithoutUndo();

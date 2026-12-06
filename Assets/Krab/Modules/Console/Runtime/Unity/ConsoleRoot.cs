@@ -29,6 +29,10 @@ namespace Krab.Console.Unity
         private StyleSheet _styleSheet;
         [SerializeField] private List<ConsoleLayoutPreset> _presets = new();
         [SerializeField] private bool _findPanelsInScene = true;
+        [SerializeField, Tooltip("Adds a 'log' panel showing Log.")]
+        private bool _logPanel = true;
+        [SerializeField, Tooltip("Also writes Unity's Debug.Log messages to Log.")]
+        private bool _mirrorUnityLog = true;
 
         private readonly List<IConsolePanel> _panels = new();
         private readonly Dictionary<string, PanelView> _views = new();
@@ -45,6 +49,7 @@ namespace Krab.Console.Unity
         private void Awake()
         {
             _document = GetComponent<UIDocument>();
+            RegisterLogPanel();
         }
 
         private void Start()
@@ -56,12 +61,14 @@ namespace Krab.Console.Unity
 
         private void OnEnable()
         {
+            FollowUnityLog(true);
             // UIDocument recreates its tree when re-enabled.
             if (_started) Build();
         }
 
         private void OnDisable()
         {
+            FollowUnityLog(false);
             SaveLayout();
         }
 
@@ -71,6 +78,11 @@ namespace Krab.Console.Unity
         public IReadOnlyList<IConsolePanel> Panels => _panels;
         public IReadOnlyList<ConsoleLayoutPreset> Presets => _presets;
         public DockLayout Layout => _dock?.Layout;
+
+        /// <summary>True while a text field has focus, so keyboard shortcuts can stay quiet.</summary>
+        public bool IsTyping =>
+            _document && _document.rootVisualElement?.focusController?.focusedElement is VisualElement focused &&
+            (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
 
         /// <summary>Adds a panel. Registered after the screen is built, it is shown right away.</summary>
         public void Register(IConsolePanel panel)

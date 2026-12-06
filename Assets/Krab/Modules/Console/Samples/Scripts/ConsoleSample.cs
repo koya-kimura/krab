@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Krab.Console.Core.Parameters;
+using Krab.Console.Midi;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using UnityEngine;
@@ -17,6 +17,7 @@ namespace Krab.Console.Samples
         private const float TapTimeoutSeconds = 2f;
 
         [SerializeField] private ConsoleRoot _console;
+        [SerializeField] private ConsoleMidi _midi;
         [SerializeField] private Camera _programCamera;
         [SerializeField] private Transform _subject;
         [SerializeField] private Vector2Int _programResolution = new(1280, 720);
@@ -52,6 +53,7 @@ namespace Krab.Console.Samples
 
             RegisterPanels();
             RegisterBarItems();
+            if (_midi) RegisterMidi();
         }
 
         private void Start()
@@ -59,6 +61,7 @@ namespace Krab.Console.Samples
             _beatOrigin = Time.timeAsDouble;
             SetWorld(0, "init");
             SetShot(0, true, "init");
+            Log("ui", "Console sample ready — drag panel headers to rearrange");
         }
 
         private void Update()
@@ -105,7 +108,7 @@ namespace Krab.Console.Samples
         private void UpdateKeyboard()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null) return;
+            if (keyboard == null || (_console && _console.IsTyping)) return;
 
             if (keyboard.digit1Key.wasPressedThisFrame) SetWorld(0, "key");
             if (keyboard.digit2Key.wasPressedThisFrame) SetWorld(1, "key");
@@ -225,13 +228,7 @@ namespace Krab.Console.Samples
 
         private void Log(string source, string message)
         {
-            var color = source switch
-            {
-                "midi" => ConsolePalette.Purple,
-                "key" => ConsolePalette.Blue,
-                _ => ConsolePalette.Teal,
-            };
-            _log?.Append(source, message, color);
+            if (_console) _console.Log.Add(source, message);
         }
     }
 }

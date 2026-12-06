@@ -16,6 +16,7 @@ namespace Krab.Console.Unity.Controls
         private readonly VisualElement _bar;
         private Color _color = ConsolePalette.Faint;
         private bool _latched;
+        private TextField _editor;
 
         public Pad(int index)
         {
@@ -46,6 +47,7 @@ namespace Krab.Console.Unity.Controls
         public event Action<Pad> Pressed;
 
         public int Index { get; }
+        public bool IsEditing => _editor != null;
 
         /// <summary>Label null or empty shows the pad as unassigned. Note is shown in the corner when given.</summary>
         public void SetAssignment(string label, Color? color, int? note = null)
@@ -77,6 +79,46 @@ namespace Krab.Console.Unity.Controls
             EnableInClassList("kc-pad--latched", latched);
             style.borderTopColor = style.borderBottomColor = style.borderLeftColor = style.borderRightColor =
                 latched ? new StyleColor(_color) : new StyleColor(StyleKeyword.Null);
+        }
+
+        /// <summary>
+        /// Replaces the label with a text field. Enter or leaving the field commits, Escape cancels.
+        /// </summary>
+        public void BeginEdit(string text, Action<string> commit)
+        {
+            if (_editor != null) return;
+
+            var editor = new TextField { value = text ?? string.Empty };
+            editor.AddToClassList("kc-pad__editor");
+            var finished = false;
+
+            void Finish(bool apply)
+            {
+                if (finished) return;
+
+                finished = true;
+                if (apply) commit?.Invoke(editor.value);
+                // Removing the field inside its own focus or key event confuses the focus controller; wait a frame.
+                schedule.Execute(() =>
+                {
+                    editor.RemoveFromHierarchy();
+                    _label.style.display = StyleKeyword.Null;
+                    if (_editor == editor) _editor = null;
+                });
+            }
+
+            editor.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode is KeyCode.Return or KeyCode.KeypadEnter) Finish(true);
+                else if (evt.keyCode == KeyCode.Escape) Finish(false);
+            }, TrickleDown.TrickleDown);
+            editor.RegisterCallback<FocusOutEvent>(_ => Finish(true));
+            editor.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
+
+            _editor = editor;
+            _label.style.display = DisplayStyle.None;
+            Insert(IndexOf(_label), editor);
+            schedule.Execute(() => editor.Focus());
         }
 
         private void OnPointerDown(PointerDownEvent evt)

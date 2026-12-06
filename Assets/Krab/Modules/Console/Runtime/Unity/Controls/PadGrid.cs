@@ -47,7 +47,7 @@ namespace Krab.Console.Unity.Controls
         public int Count => _pads.Count;
         public IReadOnlyList<Pad> Pads => _pads;
 
-        public Pad this[int index] => _pads[index];
+        public new Pad this[int index] => _pads[index];
 
         private void OnPadPressed(Pad pad) => PadPressed?.Invoke(pad.Index);
 

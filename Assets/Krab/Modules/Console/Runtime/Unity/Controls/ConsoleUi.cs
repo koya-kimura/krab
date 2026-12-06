@@ -56,6 +56,14 @@ namespace Krab.Console.Unity.Controls
 
         public static VisualElement Row(params VisualElement[] children) => Container("kc-row", children);
 
+        /// <summary>A row with a small gap between its children, for clusters such as − 128.0 BPM + TAP.</summary>
+        public static VisualElement Group(params VisualElement[] children)
+        {
+            var group = Container("kc-group", children);
+            if (children.Length > 0) children[^1].AddToClassList("kc-group__last");
+            return group;
+        }
+
         public static VisualElement Wrap(params VisualElement[] children) => Container("kc-wrap", children);
 
         public static VisualElement Stack(params VisualElement[] children) => Container("kc-stack", children);
@@ -68,7 +76,7 @@ namespace Krab.Console.Unity.Controls
         public static VisualElement Readout(out Label value, string unit = null)
         {
             value = Label(string.Empty, "kc-readout");
-            var row = Row(value);
+            var row = Container("kc-readout-row", new VisualElement[] { value });
             if (!string.IsNullOrEmpty(unit)) row.Add(Label(unit, "kc-readout__unit"));
             return row;
         }

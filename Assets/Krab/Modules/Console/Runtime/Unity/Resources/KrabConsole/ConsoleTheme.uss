@@ -45,7 +45,7 @@
 .kc-root .kc-dim { color: var(--kc-fg-dim); }
 .kc-root .kc-faint { color: var(--kc-fg-faint); }
 .kc-root .kc-mono { letter-spacing: 1px; }
-.kc-root .kc-caps { font-size: 10px; letter-spacing: 2px; color: var(--kc-fg-dim); }
+.kc-root .kc-caps { font-size: 10px; letter-spacing: 2px; color: var(--kc-fg-dim); margin-right: 6px; }
 .kc-root .kc-value { color: var(--kc-yellow); font-size: 11px; -unity-text-align: middle-right; min-width: 48px; }
 
 /* ===== Bars ===== */
@@ -122,7 +122,8 @@
 
 .kc-root Button.kc-button:hover { border-color: var(--kc-accent); color: var(--kc-accent); }
 .kc-root Button.kc-button:active { background-color: var(--kc-panel-3); }
-.kc-root Button.kc-button--icon { width: 24px; padding: 3px 0; }
+.kc-root Button.kc-button--icon { width: 24px; height: 22px; padding: 0; }
+.kc-root Button.kc-button--small { padding: 1px 6px; font-size: 10px; }
 .kc-root Button.kc-button--on { background-color: var(--kc-accent); border-color: var(--kc-accent); color: var(--kc-bg); }
 
 .kc-root Button.kc-button--big {
@@ -292,6 +293,9 @@
 
 /* ===== Layout helpers ===== */
 .kc-row { flex-direction: row; align-items: center; }
+.kc-group { flex-direction: row; align-items: center; }
+.kc-group > * { margin-right: 6px; }
+.kc-group > .kc-group__last { margin-right: 0; }
 .kc-wrap { flex-direction: row; flex-wrap: wrap; }
 .kc-stack > * { margin-bottom: 8px; }
 .kc-grow { flex-grow: 1; }
@@ -437,8 +441,9 @@
 .kc-beats__step--downbeat.kc-beats__step--on { background-color: var(--kc-orange); }
 
 /* ===== Readout ===== */
-.kc-root .kc-readout { font-size: 16px; color: var(--kc-yellow); -unity-text-align: middle-center; }
-.kc-root .kc-readout__unit { font-size: 9px; color: var(--kc-fg-dim); margin-left: 3px; }
+.kc-root .kc-readout { font-size: 16px; color: var(--kc-yellow); -unity-text-align: middle-right; min-width: 50px; }
+.kc-root .kc-readout__unit { font-size: 9px; color: var(--kc-fg-dim); margin-left: 4px; padding-top: 4px; }
+.kc-readout-row { flex-direction: row; align-items: center; }
 
 /* ===== List rows (layers etc.) ===== */
 .kc-list-row { flex-direction: row; align-items: center; padding: 3px 6px; border-radius: 3px; margin-bottom: 2px; }
@@ -457,3 +462,37 @@
 .kc-root .unity-scroller--vertical .unity-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .kc-root .unity-scroller--vertical .unity-slider__dragger { background-color: var(--kc-panel-3); border-width: 0; border-radius: 4px; width: 8px; left: 0; }
 .kc-root .unity-scroller__low-button, .kc-root .unity-scroller__high-button { display: none; }
+
+.kc-root .kc-log-row--warning .kc-log-row__message { color: var(--kc-yellow); }
+.kc-root .kc-log-row--error .kc-log-row__message { color: var(--kc-red); }
+
+/* ===== Text field ===== */
+.kc-root TextField { margin: 0; flex-grow: 1; }
+.kc-root TextField > .unity-text-field__input,
+.kc-root TextField > .unity-base-text-field__input {
+    background-color: var(--kc-bg);
+    border-width: 1px;
+    border-color: var(--kc-line);
+    border-radius: 3px;
+    color: var(--kc-fg);
+    padding: 1px 4px;
+    font-size: 11px;
+}
+.kc-root TextField:focus > .unity-text-field__input,
+.kc-root TextField:focus > .unity-base-text-field__input { border-color: var(--kc-accent); }
+
+.kc-pad .kc-pad__editor { margin: 0; flex-grow: 0; }
+.kc-pad-grid--editing .kc-pad { border-color: var(--kc-fg-faint); }
+.kc-pad-grid--editing .kc-pad:hover { border-color: var(--kc-accent); }
+
+.kc-knob--empty .kc-knob__value { color: var(--kc-fg-faint); }
+
+/* ===== Binding list ===== */
+.kc-binding { flex-direction: row; align-items: center; padding: 2px 0; }
+.kc-binding > * { margin-right: 6px; }
+.kc-binding TextField { min-width: 80px; }
+.kc-root .kc-binding__control { width: 132px; font-size: 11px; color: var(--kc-teal); }
+.kc-root .kc-binding__control--none { color: var(--kc-fg-faint); }
+.kc-root .kc-binding__kind { width: 34px; font-size: 9px; color: var(--kc-fg-dim); }
+.kc-root Button.kc-binding__learn--on { background-color: var(--kc-orange); border-color: var(--kc-orange); color: var(--kc-bg); }
+.kc-section-title { margin: 6px 0 4px 0; }

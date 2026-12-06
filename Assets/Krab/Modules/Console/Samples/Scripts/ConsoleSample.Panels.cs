@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Krab.Console.Core.Parameters;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
@@ -33,8 +32,6 @@ namespace Krab.Console.Samples
             ConsolePalette.Purple, ConsolePalette.Red, Color.white, Color.black,
         };
 
-        private static readonly Dictionary<string, int> BankFirstNote = new() { ["A"] = 36, ["B"] = 52, ["C"] = 68 };
-
         private readonly List<SelectCard> _worldCards = new();
         private readonly List<SelectCard> _shotCards = new();
         private readonly List<ToggleChip> _idChips = new();
@@ -55,15 +52,12 @@ namespace Krab.Console.Samples
         private Button _timerButton;
         private Button _blackoutButton;
         private BeatIndicator _beats;
-        private LogView _log;
-        private PadGrid _pads;
         private SegmentedControl _matteControl;
         private SwatchRow _swatches;
         private StatusItem _worldStatus;
         private StatusItem _fpsStatus;
         private string _joinMode = "歩いて移る";
         private bool _cameraCuts;
-        private string _bank = "A";
         private float _lastParameterLog;
         private ConsoleParameter _lastLoggedParameter;
 
@@ -89,15 +83,13 @@ namespace Krab.Console.Samples
             _console.Register(new ConsolePanel("worlds", "World / Chapters", CreateWorlds, "◎"));
             _console.Register(new ConsolePanel("camera", "Camera", CreateCamera, "◉"));
             _console.Register(new ConsolePanel("cutout", "Cutout / Matte", CreateCutout, "◧"));
-            _console.Register(new ConsolePanel("mpd", "MPD218", CreateMpd, "▦"));
             _console.Register(new ConsolePanel("layers", "Layers", CreateLayers, "≡"));
             _console.Register(new ConsolePanel("master", "Master", CreateMaster, "◆", false));
-            _console.Register(new ConsolePanel("log", "MIDI / Log", CreateLog, "›_"));
         }
 
         private void RegisterBarItems()
         {
-            _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleCenter, () => ConsoleUi.Row(
+            _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleCenter, () => ConsoleUi.Group(
                 ConsoleUi.IconButton("−", () => SetBpm(Mathf.Round(_bpm) - 1), "BPM −1"),
                 ConsoleUi.Readout(out _bpmLabel, "BPM"),
                 ConsoleUi.IconButton("+", () => SetBpm(Mathf.Round(_bpm) + 1), "BPM +1"),
@@ -121,7 +113,8 @@ namespace Krab.Console.Samples
             _timerLabel.style.color = ConsolePalette.Teal;
             _timerButton = ConsoleUi.IconButton("▶", ToggleTimer, "Start / Pause");
             SetBpm(_bpm);
-            return ConsoleUi.Row(ConsoleUi.Label("SHOW", "kc-caps"), _timerLabel, _timerButton);
+            _timerLabel.style.minWidth = 0;
+            return ConsoleUi.Group(ConsoleUi.Label("SHOW", "kc-caps"), _timerLabel, _timerButton);
         }
 
         private VisualElement CreateProgram()
@@ -222,25 +215,6 @@ namespace Krab.Console.Samples
                 ConsoleUi.KnobRow(new Knob(_fill), new Knob(_feather)));
         }
 
-        private VisualElement CreateMpd()
-        {
-            var bank = new SegmentedControl(new[] { ("A", "Bank A"), ("B", "Bank B"), ("C", "Bank C") });
-            bank.ValueChanged += value =>
-            {
-                _bank = value;
-                AssignPads();
-            };
-            _pads = new PadGrid();
-            _pads.PadPressed += index => HitPad(index, "ui");
-            AssignPads();
-
-            var knobs = new[] { _zoom, _fNumber, _blendSeconds, _handheld, _fill, _master }
-                .Select((parameter, index) => new Knob(parameter, $"K{index + 1} {parameter.Label}"))
-                .ToArray();
-            foreach (var knob in knobs) knob.AddToClassList("kc-knob--compact");
-            return ConsoleUi.Stack(bank, _pads, ConsoleUi.KnobRow(knobs));
-        }
-
         private VisualElement CreateLayers()
         {
             var list = new VisualElement();
@@ -311,13 +285,6 @@ namespace Krab.Console.Samples
             row.style.alignItems = Align.Stretch;
             row.style.minHeight = 120;
             return row;
-        }
-
-        private VisualElement CreateLog()
-        {
-            _log = new LogView();
-            Log("ui", "Console sample ready — drag panel headers to rearrange");
-            return _log;
         }
 
         private void OnParameterChanged(ConsoleParameter parameter, ParameterSource source)
