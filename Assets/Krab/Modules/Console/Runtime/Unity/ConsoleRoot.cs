@@ -267,7 +267,14 @@ namespace Krab.Console.Unity
         private (DockLayout Layout, string Preset) LoadInitialLayout()
         {
             var saved = PlayerPrefs.GetString(LayoutPrefsPrefix + _layoutKey, null);
-            if (DockLayoutText.TryParse(saved, out var layout)) return (layout, null);
+            if (DockLayoutText.TryParse(saved, out var layout))
+            {
+                // A saved layout still equal to a preset lights that preset's button.
+                var formatted = DockLayoutText.Format(layout);
+                var match = _presets.FirstOrDefault(preset =>
+                    DockLayoutText.TryParse(preset.Layout, out var presetLayout) && DockLayoutText.Format(presetLayout) == formatted);
+                return (layout, match?.Name);
+            }
 
             foreach (var preset in _presets)
             {

@@ -25,7 +25,7 @@ namespace Krab.Console.Editor
         private static readonly (string Name, string Layout)[] Presets =
         {
             ("Perform", "1.7;program:3,worlds:1.3|1;camera:1.3,cutout:1.2,master:0.8|1;mpd:2,layers:0.8"),
-            ("Edit", "1;worlds,layers,log|1.4;program:2,cutout,master:0.7|1.1;mpd:1.4,midi:1.6,camera"),
+            ("Edit", "1;worlds,layers,log|1.5;program:2,cutout,master:0.7|1;mpd:1.6,camera"),
             ("Compact", "1.4;program:2,worlds|1;mpd:2,master:0.8"),
         };
 

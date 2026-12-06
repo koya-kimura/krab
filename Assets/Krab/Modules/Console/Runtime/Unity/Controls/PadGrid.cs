@@ -26,6 +26,7 @@ namespace Krab.Console.Unity.Controls
             {
                 var pad = new Pad(index);
                 pad.Pressed += OnPadPressed;
+                pad.ContextRequested += (target, position) => PadContextRequested?.Invoke(target.Index, position);
                 _pads.Add(pad);
             }
 
@@ -41,6 +42,7 @@ namespace Krab.Console.Unity.Controls
         }
 
         public event Action<int> PadPressed;
+        public event Action<int, Vector2> PadContextRequested;
 
         public int Columns { get; }
         public int Rows { get; }

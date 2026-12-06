@@ -481,18 +481,33 @@
 .kc-root TextField:focus > .unity-text-field__input,
 .kc-root TextField:focus > .unity-base-text-field__input { border-color: var(--kc-accent); }
 
-.kc-pad .kc-pad__editor { margin: 0; flex-grow: 0; }
-.kc-pad-grid--editing .kc-pad { border-color: var(--kc-fg-faint); }
-.kc-pad-grid--editing .kc-pad:hover { border-color: var(--kc-accent); }
+.kc-root TextField.kc-inline-edit { margin: 0; flex-grow: 0; }
+.kc-root .kc-small { font-size: 10px; }
+
+/* ===== MIDI learn ===== */
+/* Only what the chosen pad or knob can take lights up; the double class outranks the controls' own colours. */
+.kc-root.kc-learning--trigger .kc-bindable--trigger,
+.kc-root.kc-learning--parameter .kc-bindable--parameter {
+    border-color: var(--kc-orange);
+    background-color: rgba(255, 143, 64, 0.14);
+    border-radius: 4px;
+}
+.kc-root.kc-learning--trigger .kc-bindable--trigger:hover,
+.kc-root.kc-learning--parameter .kc-bindable--parameter:hover { background-color: rgba(255, 143, 64, 0.32); }
+.kc-pad--learning, .kc-knob--learning { background-color: rgba(255, 143, 64, 0.35); border-color: var(--kc-orange); }
+.kc-learn-banner {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 6px 10px 6px 12px;
+    background-color: var(--kc-panel-2);
+    border-width: 1px;
+    border-color: var(--kc-orange);
+    border-radius: var(--kc-radius);
+}
+.kc-root .kc-learn-banner__tag { color: var(--kc-bg); background-color: var(--kc-orange); padding: 1px 6px; border-radius: 3px; font-size: 10px; }
+.kc-root .kc-learn-banner__text { color: var(--kc-fg); }
 
 .kc-knob--empty .kc-knob__value { color: var(--kc-fg-faint); }
 
-/* ===== Binding list ===== */
-.kc-binding { flex-direction: row; align-items: center; padding: 2px 0; }
-.kc-binding > * { margin-right: 6px; }
-.kc-binding TextField { min-width: 80px; }
-.kc-root .kc-binding__control { width: 132px; font-size: 11px; color: var(--kc-teal); }
-.kc-root .kc-binding__control--none { color: var(--kc-fg-faint); }
-.kc-root .kc-binding__kind { width: 34px; font-size: 9px; color: var(--kc-fg-dim); }
-.kc-root Button.kc-binding__learn--on { background-color: var(--kc-orange); border-color: var(--kc-orange); color: var(--kc-bg); }
-.kc-section-title { margin: 6px 0 4px 0; }

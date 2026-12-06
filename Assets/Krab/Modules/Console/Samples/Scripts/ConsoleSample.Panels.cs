@@ -93,7 +93,7 @@ namespace Krab.Console.Samples
                 ConsoleUi.IconButton("−", () => SetBpm(Mathf.Round(_bpm) - 1), "BPM −1"),
                 ConsoleUi.Readout(out _bpmLabel, "BPM"),
                 ConsoleUi.IconButton("+", () => SetBpm(Mathf.Round(_bpm) + 1), "BPM +1"),
-                ConsoleUi.Button("TAP", Tap))));
+                ConsoleBind.Trigger(ConsoleUi.Button("TAP", Tap), "Tap"))));
             _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleCenter, () => _beats = new BeatIndicator(), 1));
             _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleCenter, CreateTimer, 2));
             _console.Register(new ConsoleBarItem(ConsoleBarSlot.StatusLeft,
@@ -111,7 +111,7 @@ namespace Krab.Console.Samples
         {
             _timerLabel = ConsoleUi.Label("30:00", "kc-readout");
             _timerLabel.style.color = ConsolePalette.Teal;
-            _timerButton = ConsoleUi.IconButton("▶", ToggleTimer, "Start / Pause");
+            _timerButton = ConsoleBind.Trigger(ConsoleUi.IconButton("▶", ToggleTimer, "Start / Pause"), "Timer");
             SetBpm(_bpm);
             _timerLabel.style.minWidth = 0;
             return ConsoleUi.Group(ConsoleUi.Label("SHOW", "kc-caps"), _timerLabel, _timerButton);
@@ -152,6 +152,7 @@ namespace Krab.Console.Samples
                 var card = new SelectCard(world.Name, world.Accent, $"{index + 1:00} · {world.FromMinute}–{world.ToMinute}min", world.Sub);
                 var captured = index;
                 card.Clicked += _ => SetWorld(captured, "ui");
+                ConsoleBind.Trigger(card, $"World.{index}");
                 _worldCards.Add(card);
             }
 
@@ -181,6 +182,7 @@ namespace Krab.Console.Samples
                 var captured = index;
                 card.Clicked += _ => SetShot(captured, _cameraCuts, "ui");
                 card.Selected = index == _shot;
+                ConsoleBind.Trigger(card, $"Move.{index}");
                 _shotCards.Add(card);
             }
 
@@ -204,6 +206,7 @@ namespace Krab.Console.Samples
             {
                 var chip = new ToggleChip(Ids[index].Name, Ids[index].Color, $"#{index}", index == 0);
                 chip.ValueChanged += (target, on) => Log("ui", $"ID {Ids[_idChips.IndexOf(target)].Name} {(on ? "on" : "off")}");
+                ConsoleBind.Trigger(chip, $"Id.{index}");
                 _idChips.Add(chip);
                 chips.Add(chip);
             }
@@ -271,11 +274,12 @@ namespace Krab.Console.Samples
             fader.Add(vertical);
             fader.Add(value);
 
-            _blackoutButton = ConsoleUi.BigButton("BLACKOUT", () => ToggleBlackout("ui"), "kc-button--danger");
+            _blackoutButton = ConsoleBind.Trigger(
+                ConsoleUi.BigButton("BLACKOUT", () => ToggleBlackout("ui"), "kc-button--danger"), "Blackout");
             var buttons = ConsoleUi.Wrap(
                 _blackoutButton,
-                ConsoleUi.BigButton("WHITE FLASH", () => Log("ui", "white flash")),
-                ConsoleUi.BigButton("全消し", Panic, "kc-button--warn"));
+                ConsoleBind.Trigger(ConsoleUi.BigButton("WHITE FLASH", () => Log("ui", "white flash")), "White"),
+                ConsoleBind.Trigger(ConsoleUi.BigButton("全消し", Panic, "kc-button--warn"), "Panic"));
             buttons.style.flexGrow = 1;
             buttons.style.alignContent = Align.FlexStart;
             buttons.style.alignItems = Align.FlexStart;

@@ -16,6 +16,7 @@ namespace Krab.Console.Unity.Controls
 
         private readonly VisualElement _dial;
         private readonly Label _value;
+        private readonly Label _name;
         private readonly Color _color;
         private float _dragStartY;
         private double _dragStartValue;
@@ -32,11 +33,11 @@ namespace Krab.Console.Unity.Controls
             _value = new Label();
             _value.AddToClassList("kc-knob__value");
             _value.style.color = _color;
-            var name = new Label(label ?? parameter.Label);
-            name.AddToClassList("kc-knob__label");
+            _name = new Label(label ?? parameter.Label);
+            _name.AddToClassList("kc-knob__label");
             Add(_dial);
             Add(_value);
-            Add(name);
+            Add(_name);
 
             RegisterCallback<PointerDownEvent>(OnPointerDown);
             RegisterCallback<PointerMoveEvent>(OnPointerMove);
@@ -44,10 +45,14 @@ namespace Krab.Console.Unity.Controls
             RegisterCallback<WheelEvent>(OnWheel);
             RegisterCallback<ClickEvent>(OnClick);
             ParameterBinding.Bind(this, parameter, (_, _) => Refresh());
+            ConsoleBind.Parameter(this, parameter);
             Refresh();
         }
 
         public ConsoleParameter Parameter { get; }
+
+        /// <summary>Replaces the name under the knob with a text field (see InlineEdit).</summary>
+        public void BeginRename(string text, System.Action<string> commit) => InlineEdit.Begin(_name, text, commit);
 
         private void Refresh()
         {

@@ -13,15 +13,15 @@ namespace Krab.Console.Midi
 {
     /// <summary>
     /// Puts console actions on Common's MIDI bindings: triggers become OneShot actions and parameters Float actions,
-    /// so bindings are learned and saved by MidiBindingManager like any other. Adds an MPD218 panel (pad banks A–C and
-    /// knob banks 1–3 apart, as the hardware switches them separately) and a binding list for labels and Learn.
+    /// so bindings are saved by MidiBindingManager like any other. Adds an MPD218 panel (pad banks A–C and knob banks
+    /// 1–3 apart, as the hardware switches them separately). Right-click a pad or knob there to rename it or to learn:
+    /// the next UI element clicked (marked with ConsoleBind) is bound to it.
     /// Without MIDI in the scene the on-screen pads call the trigger registered with that default note.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ConsoleMidi : MonoBehaviour
+    public sealed partial class ConsoleMidi : MonoBehaviour
     {
         public const string PadsPanelId = "mpd";
-        public const string BindingsPanelId = "midi";
 
         private const string LabelPrefsPrefix = "Krab.Console.Midi.Label.";
         private const MidiDeviceKind Device = MidiDeviceKind.Mpd218;
@@ -42,13 +42,13 @@ namespace Krab.Console.Midi
             if (!_registerPanels || !_console) return;
 
             _console.Register(new Mpd218Panel(this));
-            _console.Register(new MidiBindingsPanel(this));
         }
 
         // Registered after Awake so actions added by other components' Awake are bound too.
         private void Start()
         {
             _attached = true;
+            ListenForLearn();
             if (_bindings == null) return;
 
             _bindings.BindingChanged += OnBindingChanged;
@@ -58,6 +58,7 @@ namespace Krab.Console.Midi
 
         private void OnDestroy()
         {
+            StopListeningForLearn();
             if (_bindings == null || !_attached) return;
 
             _bindings.BindingChanged -= OnBindingChanged;
@@ -101,6 +102,10 @@ namespace Krab.Console.Midi
         public MidiControl? GetControl(ConsoleMidiAction action) =>
             _bindings != null ? _bindings.GetControl(action.Id, Device) : action.DefaultControl;
 
+        /// <summary>The action now on the control, if any.</summary>
+        public ConsoleMidiAction Find(MidiControl control) =>
+            _actions.FirstOrDefault(action => GetControl(action) == control);
+
         public ConsoleMidiAction FindByNote(int note) => Find(Mpd218.CreateNoteControl(note));
 
         public ConsoleMidiAction FindByCc(int cc) => Find(Mpd218.CreateCcControl(cc));
@@ -139,18 +144,6 @@ namespace Krab.Console.Midi
             Changed?.Invoke();
         }
 
-        public bool IsLearning(ConsoleMidiAction action) => _bindings?.LearningParamId == action.Id;
-
-        /// <summary>The next pad or knob moved is bound to the action; calling it again cancels.</summary>
-        public void ToggleLearn(ConsoleMidiAction action)
-        {
-            if (_bindings == null) return;
-
-            if (IsLearning(action)) _bindings.CancelLearn();
-            else _bindings.Learn(action.Id);
-            Changed?.Invoke();
-        }
-
         public void Unbind(ConsoleMidiAction action) => _bindings?.Unbind(action.Id, Device);
 
         public void ResetBinding(ConsoleMidiAction action)
@@ -173,9 +166,6 @@ namespace Krab.Console.Midi
             Changed?.Invoke();
             return action;
         }
-
-        private ConsoleMidiAction Find(MidiControl control) =>
-            _actions.FirstOrDefault(action => GetControl(action) == control);
 
         private void Attach(ConsoleMidiAction action)
         {

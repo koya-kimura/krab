@@ -1,16 +1,18 @@
 using System.Linq;
+using Krab.Common.Midi.Core;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Console.Core.Parameters;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Krab.Console.Midi
 {
     /// <summary>
     /// The MPD218 as on the desk: 16 pads of one pad bank and 6 knobs of one knob bank, chosen apart because the
-    /// hardware switches them apart. It follows the hardware to the bank that last sent, and with ✎ on a pad press
-    /// renames the pad instead of firing it.
+    /// hardware switches them apart. It follows the hardware to the bank that last sent. Right-click a pad or knob to
+    /// rename it, learn it (then click the UI it should play) or clear it.
     /// </summary>
     public sealed class Mpd218Panel : IConsolePanel
     {
@@ -19,10 +21,8 @@ namespace Krab.Console.Midi
         private VisualElement _knobs;
         private SegmentedControl _padBanks;
         private SegmentedControl _knobBanks;
-        private Button _editButton;
         private int _padBank;
         private int _knobBank;
-        private bool _editing;
 
         public Mpd218Panel(ConsoleMidi midi)
         {
@@ -39,16 +39,15 @@ namespace Krab.Console.Midi
             _padBanks = new SegmentedControl(Enumerable.Range(0, Mpd218.PadBankCount)
                 .Select(bank => (bank.ToString(), "Pad " + Mpd218.GetPadBankName(bank))), _padBank.ToString());
             _padBanks.ValueChanged += value => SetPadBank(int.Parse(value));
-            _editButton = ConsoleUi.Button("✎ ラベル", ToggleEditing, "kc-button--small");
-            _editButton.tooltip = "オンの間はパッドを押すとラベルを書き換える（Enterで確定、Escで取り消し）";
             _pads = new PadGrid(Mpd218.PadGridSize, Mpd218.PadGridSize);
             _pads.PadPressed += OnPadPressed;
+            _pads.PadContextRequested += OnPadContext;
             _knobBanks = new SegmentedControl(Enumerable.Range(0, Mpd218.KnobBankCount)
                 .Select(bank => (bank.ToString(), $"Knob {bank + 1}")), _knobBank.ToString());
             _knobBanks.ValueChanged += value => SetKnobBank(int.Parse(value));
             _knobs = ConsoleUi.KnobRow();
 
-            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), _editButton);
+            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), ConsoleUi.Label("右クリックで名前・Learn", "kc-dim", "kc-small"));
             padHeader.style.marginBottom = 6;
             var knobHeader = ConsoleUi.Row(_knobBanks);
             knobHeader.style.marginTop = 8;
@@ -80,16 +79,26 @@ namespace Krab.Console.Midi
                 var note = Mpd218.GetPadNote(_padBank, index);
                 var action = _midi.FindByNote(note);
                 _pads[index].SetAssignment(action?.Label, action?.Color, note);
+                _pads[index].EnableInClassList("kc-pad--learning", _midi.LearningControl == Mpd218.CreateNoteControl(note));
             }
 
             _knobs.Clear();
             for (var index = 0; index < Mpd218.KnobsPerBank; index++)
             {
-                var action = _midi.FindByCc(Mpd218.GetKnobCc(_knobBank, index));
+                var control = Mpd218.CreateCcControl(Mpd218.GetKnobCc(_knobBank, index));
+                var action = _midi.Find(control);
                 var knob = action is { IsTrigger: false }
                     ? new Knob(action.Parameter, $"K{index + 1} {action.Label}")
                     : EmptyKnob(index);
                 knob.AddToClassList("kc-knob--compact");
+                knob.EnableInClassList("kc-knob--learning", _midi.LearningControl == control);
+                knob.RegisterCallback<PointerDownEvent>(evt =>
+                {
+                    if (evt.button != 1) return;
+
+                    ShowMenu(knob, evt.position, control, action, text => knob.BeginRename(text, label => _midi.SetLabel(action, label)));
+                    evt.StopPropagation();
+                });
                 _knobs.Add(knob);
             }
         }
@@ -98,7 +107,8 @@ namespace Krab.Console.Midi
         {
             var knob = new Knob(new ConsoleParameter($"empty{index}", "—", format: _ => "—"), $"K{index + 1}");
             knob.AddToClassList("kc-knob--empty");
-            knob.SetEnabled(false);
+            knob.pickingMode = PickingMode.Position;
+            ConsoleBind.Clear(knob);
             return knob;
         }
 
@@ -120,25 +130,30 @@ namespace Krab.Console.Midi
             Refresh();
         }
 
-        private void ToggleEditing()
-        {
-            _editing = !_editing;
-            ConsoleUi.SetOn(_editButton, _editing);
-            _pads.EnableInClassList("kc-pad-grid--editing", _editing);
-        }
-
         private void OnPadPressed(int index)
         {
-            var note = Mpd218.GetPadNote(_padBank, index);
-            if (!_editing)
-            {
-                _pads[index].Flash();
-                _midi.PressNote(note);
-                return;
-            }
+            _pads[index].Flash();
+            _midi.PressNote(Mpd218.GetPadNote(_padBank, index));
+        }
 
-            var action = _midi.FindByNote(note);
-            if (action != null) _pads[index].BeginEdit(action.Label, text => _midi.SetLabel(action, text));
+        private void OnPadContext(int index, Vector2 position)
+        {
+            var control = Mpd218.CreateNoteControl(Mpd218.GetPadNote(_padBank, index));
+            var action = _midi.Find(control);
+            ShowMenu(_pads[index], position, control, action,
+                text => _pads[index].BeginEdit(text, label => _midi.SetLabel(action, label)));
+        }
+
+        private void ShowMenu(VisualElement from, Vector2 position, MidiControl control, ConsoleMidiAction action,
+            System.Action<string> rename)
+        {
+            var assigned = action != null;
+            ConsoleMenu.Show(from, position, new[]
+            {
+                new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label), assigned),
+                new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
+                new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
+            });
         }
 
         // The hardware switches banks without telling; show the bank that just sent.

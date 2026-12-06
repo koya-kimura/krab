@@ -42,6 +42,11 @@ namespace Krab.Console.Samples
 
             Pad(1, 15, "White", "White", Color.white, () => Log("midi", "white flash"));
 
+            // On screen but not on a pad yet: right-click a pad, Learn, then click the button to put them there.
+            _midi.RegisterTrigger("Tap", "TAP", ConsolePalette.Yellow, Tap);
+            _midi.RegisterTrigger("Timer", "SHOW ▶ / ❚❚", ConsolePalette.Teal, ToggleTimer);
+            _midi.RegisterTrigger("Panic", "全消し", ConsolePalette.Orange, Panic);
+
             // Knob bank 1 plays the show; bank 2 holds the slower settings.
             var knobs = new[] { _zoom, _fNumber, _blendSeconds, _handheld, _fill, _master, _feather, _joinBeats };
             for (var index = 0; index < knobs.Length; index++)

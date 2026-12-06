@@ -37,6 +37,7 @@ namespace Krab.Console.Unity.Controls
             RegisterCallback<PointerUpEvent>(OnPointerUp);
             RegisterCallback<ClickEvent>(OnClick);
             ParameterBinding.Bind(this, parameter, (_, _) => Refresh());
+            ConsoleBind.Parameter(this, parameter);
             Refresh();
         }
 
