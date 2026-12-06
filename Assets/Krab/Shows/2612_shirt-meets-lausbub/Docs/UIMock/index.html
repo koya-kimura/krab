@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krab VJ — shirt meets lausbub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== Title bar ===== -->
+  <header class="titlebar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">krab</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-show">in the blue shirt</span>
+    </div>
+
+    <div class="transport">
+      <div class="bpm">
+        <button class="btn icon" data-act="bpm-down" title="BPM −1">−</button>
+        <div class="bpm-readout"><span id="bpmValue">128.0</span><small>BPM</small></div>
+        <button class="btn icon" data-act="bpm-up" title="BPM +1">＋</button>
+        <button class="btn" data-act="tap" title="Tap tempo (T)">TAP</button>
+      </div>
+      <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+      <div class="timer">
+        <span class="timer-label">SHOW</span>
+        <span id="showTimer">30:00</span>
+        <button class="btn icon" data-act="timer-toggle" id="timerBtn" title="Start / Pause">▶</button>
+      </div>
+    </div>
+
+    <div class="titlebar-right">
+      <div class="seg" id="layoutPresets">
+        <button data-layout="perform" class="on">Perform</button>
+        <button data-layout="edit">Edit</button>
+        <button data-layout="compact">Compact</button>
+      </div>
+      <div class="menu">
+        <button class="btn" id="viewMenuBtn">View ▾</button>
+        <div class="menu-pop" id="viewMenu"></div>
+      </div>
+      <button class="btn icon" data-act="theme" title="Theme (Dark / Mirage)">◐</button>
+    </div>
+  </header>
+
+  <!-- ===== Dock: panels are placed here by app.js ===== -->
+  <main class="dock" id="dock"></main>
+
+  <!-- ===== Status bar ===== -->
+  <footer class="statusbar">
+    <span class="sb-item accent">⎇ 2612_shirt-meets-lausbub</span>
+    <span class="sb-item"><i class="dot ok"></i>MPD218</span>
+    <span class="sb-item"><i class="dot ok"></i>Syphon: Krab Out</span>
+    <span class="sb-item" id="sbWorld">World: 街</span>
+    <span class="sb-spacer"></span>
+    <span class="sb-item dim">1–4 world · T tap · B blackout · Space cut</span>
+    <span class="sb-item" id="sbFps">60 fps</span>
+    <span class="sb-item" id="sbLayout">Layout: Perform</span>
+  </footer>
+
+  <!-- ===== Panel templates (moved into the dock by app.js) ===== -->
+  <template id="tpl-panels">
+
+    <section class="panel" data-panel="program" data-title="Program" data-icon="▣">
+      <div class="program">
+        <div class="monitor">
+          <canvas id="programCanvas" width="1280" height="720"></canvas>
+          <div class="monitor-tag pgm">PGM</div>
+          <div class="monitor-tag res">1920×1080 · Syphon</div>
+          <div class="monitor-blackout" id="blackoutVeil"></div>
+        </div>
+        <div class="program-meta">
+          <span><b class="k">world</b> <span id="pgmWorld">街</span></span>
+          <span><b class="k">shot</b> <span id="pgmShot">Walk</span></span>
+          <span><b class="k">matte</b> <span id="pgmMatte">Cutout</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="worlds" data-title="World / Chapters" data-icon="◎">
+      <div class="worlds" id="worldList"></div>
+      <div class="field">
+        <label>つなぎ</label>
+        <div class="seg small" id="joinMode">
+          <button class="on" data-v="walk">歩いて移る</button>
+          <button data-v="cut">カット</button>
+          <button data-v="matte">マットで抜く</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>移り変わり</label>
+        <input type="range" min="0" max="16" step="1" value="8" id="joinBeats">
+        <output id="joinBeatsOut">8 beats</output>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="camera" data-title="Camera" data-icon="◉">
+      <div class="seg small full" id="camMode">
+        <button class="on" data-v="move">移る</button>
+        <button data-v="cut">カット</button>
+      </div>
+      <div class="shots" id="shotList"></div>
+      <div class="knob-row" id="camKnobs"></div>
+    </section>
+
+    <section class="panel" data-panel="cutout" data-title="Cutout / Matte" data-icon="◧">
+      <div class="seg small full" id="matteMode">
+        <button class="on" data-v="Cutout">Cutout</button>
+        <button data-v="SplitMatte">SplitMatte</button>
+        <button data-v="Join">World Join</button>
+      </div>
+      <div class="field">
+        <label>Fill</label>
+        <div class="swatches" id="fillSwatches"></div>
+      </div>
+      <div class="ids" id="idList"></div>
+      <div class="knob-row" id="matteKnobs"></div>
+    </section>
+
+    <section class="panel" data-panel="mpd" data-title="MPD218" data-icon="▦">
+      <div class="mpd">
+        <div class="seg small" id="padBank">
+          <button class="on" data-v="A">Bank A</button>
+          <button data-v="B">Bank B</button>
+          <button data-v="C">Bank C</button>
+        </div>
+        <div class="pads" id="pads"></div>
+        <div class="knob-row six" id="mpdKnobs"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="layers" data-title="Layers" data-icon="≡">
+      <ul class="layers" id="layerList"></ul>
+    </section>
+
+    <section class="panel" data-panel="master" data-title="Master" data-icon="◆">
+      <div class="master">
+        <div class="fader-wrap">
+          <input type="range" class="vfader" min="0" max="100" value="100" id="masterFader">
+          <output id="masterOut">100</output>
+        </div>
+        <div class="master-btns">
+          <button class="big danger" data-act="blackout" id="blackoutBtn">BLACKOUT<small>B</small></button>
+          <button class="big" data-act="white">WHITE FLASH</button>
+          <button class="big warn" data-act="panic">全消し</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="monitor" data-title="MIDI / Log" data-icon="›_">
+      <ol class="log" id="log"></ol>
+    </section>
+
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
