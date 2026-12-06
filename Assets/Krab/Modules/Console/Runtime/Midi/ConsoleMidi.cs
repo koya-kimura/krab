@@ -62,7 +62,7 @@ namespace Krab.Console.Midi
             if (_bindings == null || !_attached) return;
 
             _bindings.BindingChanged -= OnBindingChanged;
-            foreach (var action in _actions) _bindings.UnregisterAction(action.Id);
+            foreach (var action in _actions.Where(action => !action.IsExternal)) _bindings.UnregisterAction(action.Id);
         }
 
         /// <summary>Raised when an action, label or binding changed.</summary>
@@ -86,6 +86,17 @@ namespace Krab.Console.Midi
         {
             var control = defaultNote.HasValue ? Mpd218.CreateNoteControl(defaultNote.Value) : (MidiControl?)null;
             return Add(new ConsoleMidiAction(_idPrefix + id, label, color, press, null, control));
+        }
+
+        /// <summary>
+        /// A pad action its owner already registered on Common's MIDI (a OneShot under bindingId, without prefix).
+        /// The console shows its label on the pads and lets Learn bind it; mark the UI with ConsoleBind.Trigger(element, bindingId).
+        /// </summary>
+        public ConsoleMidiAction RegisterExternalTrigger(string bindingId, string label, Color? color = null)
+        {
+            var existing = _actions.FirstOrDefault(action => action.IsExternal && action.Id == bindingId);
+            return existing ?? Add(new ConsoleMidiAction(bindingId, label, color ?? ConsolePalette.Foreground, null, null,
+                null, true));
         }
 
         /// <summary>A knob action. defaultCc is bound when nothing was learned yet (see Mpd218.GetKnobCc).</summary>
@@ -169,6 +180,8 @@ namespace Krab.Console.Midi
 
         private void Attach(ConsoleMidiAction action)
         {
+            if (action.IsExternal) return;
+
             if (action.IsTrigger)
             {
                 var pressed = new Param<bool>(false);

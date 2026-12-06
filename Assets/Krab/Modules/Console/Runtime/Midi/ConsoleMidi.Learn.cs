@@ -129,7 +129,10 @@ namespace Krab.Console.Midi
             problem = null;
             if (control.Type == MidiMessageType.Note)
             {
-                var trigger = triggerId == null ? null : _actions.FirstOrDefault(action => action.IsTrigger && action.Id == _idPrefix + triggerId);
+                var trigger = triggerId == null
+                    ? null
+                    : _actions.FirstOrDefault(action => action.IsTrigger && !action.IsExternal && action.Id == _idPrefix + triggerId) ??
+                      _actions.FirstOrDefault(action => action.IsExternal && action.Id == triggerId);
                 if (trigger == null)
                 {
                     problem = triggerId == null

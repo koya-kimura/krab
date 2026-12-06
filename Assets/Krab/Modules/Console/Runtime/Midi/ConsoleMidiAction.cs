@@ -9,8 +9,9 @@ namespace Krab.Console.Midi
     public sealed class ConsoleMidiAction
     {
         internal ConsoleMidiAction(string id, string defaultLabel, Color color, Action press, ConsoleParameter parameter,
-            MidiControl? defaultControl)
+            MidiControl? defaultControl, bool external = false)
         {
+            IsExternal = external;
             Id = id;
             DefaultLabel = defaultLabel ?? string.Empty;
             Label = DefaultLabel;
@@ -32,6 +33,9 @@ namespace Krab.Console.Midi
         public ConsoleParameter Parameter { get; }
         public MidiControl? DefaultControl { get; }
         public bool IsTrigger => Parameter == null;
+
+        /// <summary>True when the binding was registered on Common's MIDI by its owner; the console only shows it.</summary>
+        public bool IsExternal { get; }
 
         internal Action Press { get; }
     }

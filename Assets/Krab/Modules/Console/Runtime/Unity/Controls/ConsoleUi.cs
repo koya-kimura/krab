@@ -45,12 +45,28 @@ namespace Krab.Console.Unity.Controls
         {
             var field = new VisualElement();
             field.AddToClassList("kc-field");
-            field.Add(Label(label, "kc-field__label"));
+            var name = Label(label, "kc-field__label");
+            // The label is cut with an ellipsis when long; the full text stays in the tooltip.
+            name.tooltip = label;
+            field.Add(name);
             var holder = new VisualElement();
             holder.AddToClassList("kc-field__content");
             holder.Add(content);
             field.Add(holder);
             if (trailing != null) field.Add(trailing);
+            return field;
+        }
+
+        /// <summary>A small heading inside a panel, e.g. a group of settings.</summary>
+        public static Label Section(string text) => Label(text, "kc-section");
+
+        /// <summary>A text field that reports every edit, for filtering a list.</summary>
+        public static TextField SearchField(Action<string> changed, string placeholder = "検索")
+        {
+            var field = new TextField();
+            field.AddToClassList("kc-search");
+            field.textEdition.placeholder = placeholder;
+            field.RegisterValueChangedCallback(evt => changed?.Invoke(evt.newValue));
             return field;
         }
 

@@ -302,6 +302,23 @@
 
 .kc-field { flex-direction: row; align-items: center; margin-bottom: 8px; }
 .kc-root .kc-field__label { width: 72px; flex-shrink: 0; font-size: 11px; color: var(--kc-fg-dim); }
+.kc-root .kc-field__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-right: 6px; }
+/* Long setting names (a settings list) get a wider label column. */
+.kc-root .kc-field--wide .kc-field__label { width: 150px; }
+.kc-field__content > .kc-fader { flex-grow: 1; }
+
+/* ===== Section heading and search ===== */
+.kc-root .kc-section {
+    font-size: 10px;
+    color: var(--kc-fg-dim);
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin: 6px 0 4px 0;
+    padding-bottom: 2px;
+    border-bottom-width: 1px;
+    border-color: var(--kc-line);
+}
+.kc-root TextField.kc-search { flex-grow: 0; margin-bottom: 8px; }
 .kc-field__content { flex-grow: 1; flex-direction: row; align-items: center; }
 
 /* ===== Knob ===== */

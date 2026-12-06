@@ -58,6 +58,8 @@ midi.RegisterTrigger("World.0", "街へ", ConsolePalette.Foreground, () => SetWo
 midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 ```
 
+- 自分でCommonのMIDIへOneShotを登録しているコンポーネントのアクションは、`RegisterExternalTrigger(bindingId, label)` で加える（IDに `Id Prefix` を付けない）。コンソールはパッドへのラベル表示とLearnだけを受け持ち、登録・解除はしない。UIには `ConsoleBind.Trigger(element, bindingId)` で印を付ける。
+
 - パッドは `OneShot`、つまみは `Float` のアクションとして登録する。IDは `Id Prefix` + 渡したID。LearnでつないだものはCommonの保存先に残り、まだ何もないときだけ既定のノート・CCをつなぐ（外した割り当ても次の起動で既定に戻る）。
 - `ConsoleMidi` は `mpd` パネル（MPD218）を登録する。パッドのバンク（A–C）とつまみのバンク（1–3）を別々に切り替える（実機と同じ）。実機から届いたバンクへ表示が移る。
 - パッド・つまみを右クリックすると、メニュー（`ConsoleMenu`）が出る。
