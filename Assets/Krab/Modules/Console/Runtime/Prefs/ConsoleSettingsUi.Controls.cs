@@ -44,35 +44,61 @@ namespace Krab.Console.Prefs
             return Mark(Create(), label);
         }
 
-        /// <summary>One of several options, as a row of buttons (wraps when long). Follows get while shown.</summary>
-        public VisualElement Choice(string label, IReadOnlyList<string> options, Func<int> get, Action<int> set)
+        /// <summary>
+        /// One of several options, as a row of buttons (wraps when long). Follows get while shown. id names it for
+        /// Live (defaults to owner + label).
+        /// </summary>
+        public VisualElement Choice(string label, IReadOnlyList<string> options, Func<int> get, Action<int> set,
+            string id = null)
         {
-            var buttons = new List<Button>();
-            var row = ConsoleUi.Wrap();
-            for (var index = 0; index < options.Count; index++)
+            VisualElement Create()
             {
-                var option = index;
-                var button = ConsoleUi.Button(options[index], () => set(option), "kc-button--small");
-                buttons.Add(button);
-                row.Add(button);
+                var buttons = new List<Button>();
+                var row = ConsoleUi.Wrap();
+                for (var index = 0; index < options.Count; index++)
+                {
+                    var option = index;
+                    var button = ConsoleUi.Button(options[index], () => set(option), "kc-button--small");
+                    buttons.Add(button);
+                    row.Add(button);
+                }
+
+                var shown = -1;
+                Every(row, () =>
+                {
+                    var current = get();
+                    if (current == shown) return;
+
+                    shown = current;
+                    for (var index = 0; index < buttons.Count; index++) ConsoleUi.SetOn(buttons[index], index == current);
+                });
+                return ConsoleUi.Stack(ConsoleUi.Label(label, "kc-dim", "kc-small"), row);
             }
 
-            var shown = -1;
-            Every(row, () =>
-            {
-                var current = get();
-                if (current == shown) return;
-
-                shown = current;
-                for (var index = 0; index < buttons.Count; index++) ConsoleUi.SetOn(buttons[index], index == current);
-            });
-            return Mark(ConsoleUi.Stack(ConsoleUi.Label(label, "kc-dim", "kc-small"), row), label);
+            _views[id ?? $"{_owner}.{label}"] = Create;
+            return Mark(Create(), label);
         }
 
-        public VisualElement Choice(PrefsInt prefs, string label, IReadOnlyList<string> options)
+        public VisualElement Choice(PrefsInt prefs, string label, IReadOnlyList<string> options) =>
+            Choice(label, options, () => prefs.Get(), value => prefs.Set(value), Claim(prefs));
+
+        /// <summary>One of several values of a PrefsGUI setting (not indices), as a row of buttons.</summary>
+        public VisualElement Choice(PrefsInt prefs, string label, IReadOnlyList<int> values)
         {
-            _claimed.Add(prefs.key);
-            return Choice(label, options, () => prefs.Get(), value => prefs.Set(value));
+            var names = new List<string>();
+            foreach (var value in values) names.Add(value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return Choice(label, names, () => IndexOf(values, prefs.Get()), index => prefs.Set(values[index]),
+                Claim(prefs));
+        }
+
+        private static int IndexOf(IReadOnlyList<int> values, int value)
+        {
+            for (var index = 0; index < values.Count; index++)
+            {
+                if (values[index] == value) return index;
+            }
+
+            return -1;
         }
 
         /// <summary>A text field; set is called when the field loses focus or Enter is pressed.</summary>

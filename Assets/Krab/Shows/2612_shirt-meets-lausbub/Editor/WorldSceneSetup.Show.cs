@@ -5,6 +5,7 @@ using Krab.Common.Midi.Devices.ApcMiniMk2;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Views;
 using Krab.Common.Output;
+using Krab.Common.Timing;
 using Krab.Common.Output.Layers;
 using Krab.Console.Midi;
 using Krab.Console.Unity;
@@ -153,6 +154,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var root = host.AddComponent<ConsoleRoot>();
             var midi = host.AddComponent<ConsoleMidi>();
             var show = host.AddComponent<ShowConsole>();
+            host.AddComponent<ShowFrameRate>();
+
+            // The show fixes its own frame rate; Common's would set its saved (shared) value over it.
+            foreach (var common in UnityEngine.Object.FindObjectsByType<ApplicationFrameSettings>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var instance = PrefabUtility.GetOutermostPrefabInstanceRoot(common);
+                UnityEngine.Object.DestroyImmediate(instance ? instance : common.gameObject);
+            }
 
             var rootObject = new SerializedObject(root);
             rootObject.FindProperty("_title").stringValue = "krab";

@@ -41,11 +41,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private IOutputTextureContainer _output;
         private ConsoleSettingsUi _ui;
         private float _fps;
+        private ShowFrameRate _frameRate;
 
         private void Awake()
         {
             if (!_console) _console = GetComponent<ConsoleRoot>();
             if (!_midi) _midi = GetComponent<ConsoleMidi>();
+            _frameRate = GetComponent<ShowFrameRate>();
             _ui = new ConsoleSettingsUi(_midi);
             RegisterPanels();
         }
@@ -106,7 +108,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             var delta = Time.unscaledDeltaTime;
             if (delta > 0f) _fps = Mathf.Lerp(_fps <= 0f ? 1f / delta : _fps, 1f / delta, FpsSmoothing);
-            if (_fpsStatus != null) _fpsStatus.Text = $"{_fps:0} fps";
+            if (_fpsStatus != null)
+            {
+                var target = _frameRate ? _frameRate.FixedFrameRate : 0;
+                _fpsStatus.Text = target > 0 ? $"{_fps:0} / {target} fps" : $"{_fps:0} fps";
+            }
             if (_worldStatus != null && _zones && _zones.Zones.Length > 0)
                 _worldStatus.Text = ZoneName(_zones.Current);
         }

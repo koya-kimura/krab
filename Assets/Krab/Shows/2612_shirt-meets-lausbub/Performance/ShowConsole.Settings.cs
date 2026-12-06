@@ -19,7 +19,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 "Arbor Post Posterize", "Arbor Post Edge"
             }),
             ("切り抜き", new[] { "Arbor Collage", "Arbor Fill", "World.Arbor.Shutter", "World.Arbor.Collage Clear" }),
-            ("森", new[] { "Arbor Wind", "World.Arbor.Gust" })
+            ("森", new[] { "Arbor Wind", "World.Arbor.Gust" }),
+            ("フレームレート", new[] { "Show Frame Rate Fixed", "Show Frame Rate" })
         };
 
         private ConsoleSettingsPanels _settings;
