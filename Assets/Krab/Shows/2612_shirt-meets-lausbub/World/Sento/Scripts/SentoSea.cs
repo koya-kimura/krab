@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using Krab.Common.Views;
+using PrefsGUI;
+using PrefsGUI.RosettaUI;
+using RosettaUI;
+using UnityEngine;
+
+namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
+{
+    /// <summary>
+    /// The sea inside the bath: a wavy, see-through water surface over the bath's opening and the sea life of
+    /// <see cref="SentoSeaLife"/> below it, with caustics and the sea's blue haze. Two procedural draws.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    [DisallowMultipleComponent]
+    [UiTarget("World", "Sento Sea")]
+    public sealed class SentoSea : MonoBehaviour, IUiTarget
+    {
+        private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife";
+        private const string WaterShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater";
+        private const int Seed = 11;
+        private const float BoundsSize = 40f;
+
+        private static readonly int LifeId = Shader.PropertyToID("_Life");
+        private static readonly int SeaColorId = Shader.PropertyToID("_SeaColor");
+        private static readonly int SeaParamsId = Shader.PropertyToID("_SeaParams");
+        private static readonly int WaterRectId = Shader.PropertyToID("_WaterRect");
+        private static readonly int WaterParamsId = Shader.PropertyToID("_WaterParams");
+
+        // Referenced so player builds include them.
+        [SerializeField] private Shader _lifeShader;
+        [SerializeField] private Shader _waterShader;
+
+        private readonly PrefsColor _seaColor = new("Sento Sea Color", new Color(0.06f, 0.2f, 0.32f));
+        private readonly PrefsFloat _haze = new("Sento Sea Haze", 0.22f);
+        private readonly PrefsFloat _caustics = new("Sento Sea Caustics", 1f);
+        private readonly PrefsFloat _waves = new("Sento Water Waves", 0.25f);
+        private readonly PrefsFloat _clarity = new("Sento Water Clarity", 0.75f);
+        private readonly PrefsFloat _timeScale = new("Sento Sea Time Scale", 1f);
+
+        private Camera _camera;
+        private Material _lifeMaterial;
+        private Material _waterMaterial;
+        private GraphicsBuffer _lifeBuffer;
+        private int _lifeCount;
+        private float _time;
+
+        private void Awake()
+        {
+            _camera = GetComponent<Camera>();
+        }
+
+        private void Start()
+        {
+            _lifeMaterial = CreateMaterial(_lifeShader, LifeShaderName);
+            _waterMaterial = CreateMaterial(_waterShader, WaterShaderName);
+            if (!_lifeMaterial || !_waterMaterial)
+            {
+                enabled = false;
+                return;
+            }
+
+            List<SentoSeaLife.Life> life = SentoSeaLife.Build(Seed);
+            _lifeCount = life.Count;
+            _lifeBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _lifeCount, SentoSeaLife.Life.Stride);
+            _lifeBuffer.SetData(life);
+        }
+
+        private void Update()
+        {
+            if (_lifeBuffer == null) return;
+
+            _time += Time.deltaTime * _timeScale.Get();
+            var seaParams = new Vector4(SentoSeaLife.Surface, _haze.Get(), _caustics.Get(), _time);
+            var bounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize);
+
+            _lifeMaterial.SetColor(SeaColorId, _seaColor.Get());
+            _lifeMaterial.SetVector(SeaParamsId, seaParams);
+            _lifeMaterial.SetBuffer(LifeId, _lifeBuffer);
+            Graphics.RenderPrimitives(Params(_lifeMaterial, bounds), MeshTopology.Triangles,
+                SentoSeaLife.Life.VerticesPerLife, _lifeCount);
+
+            var bath = SentoLayout.Bath;
+            _waterMaterial.SetColor(SeaColorId, _seaColor.Get());
+            _waterMaterial.SetVector(SeaParamsId, seaParams);
+            _waterMaterial.SetVector(WaterRectId, new Vector4(bath.xMin, bath.yMin, bath.xMax, bath.yMax));
+            _waterMaterial.SetVector(WaterParamsId, new Vector4(_waves.Get(), _clarity.Get(), 0f, 0f));
+            Graphics.RenderPrimitives(Params(_waterMaterial, bounds), MeshTopology.Triangles, 6);
+        }
+
+        private void OnDestroy()
+        {
+            _lifeBuffer?.Release();
+            Destroy(_lifeMaterial);
+            Destroy(_waterMaterial);
+        }
+
+        public Shader LifeShader
+        {
+            get => _lifeShader;
+            set => _lifeShader = value;
+        }
+
+        public Shader WaterShader
+        {
+            get => _waterShader;
+            set => _waterShader = value;
+        }
+
+        public Element CreateElement()
+        {
+            return UI.Column(
+                UI.Label(() => $"{_lifeCount} things in the sea"),
+                _seaColor.CreateElement("Sea Color"),
+                _haze.CreateSlider("Haze", 0f, 1f),
+                _caustics.CreateSlider("Caustics", 0f, 3f),
+                _waves.CreateSlider("Waves", 0f, 1f),
+                _clarity.CreateSlider("Clarity", 0f, 1f),
+                _timeScale.CreateSlider("Time Scale", 0f, 3f));
+        }
+
+        private Material CreateMaterial(Shader assigned, string shaderName)
+        {
+            var shader = assigned ? assigned : Shader.Find(shaderName);
+            if (shader) return new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+
+            Debug.LogError($"{nameof(SentoSea)} could not find the shader {shaderName}.", this);
+            return null;
+        }
+
+        private RenderParams Params(Material material, Bounds bounds)
+        {
+            return new RenderParams(material) { camera = _camera, layer = gameObject.layer, worldBounds = bounds };
+        }
+    }
+}
