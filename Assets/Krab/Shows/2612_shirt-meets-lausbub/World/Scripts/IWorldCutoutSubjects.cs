@@ -43,8 +43,29 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         public static bool IsScenery(int id) => id >= Scenery;
 
+        public static WorldCutoutKind KindOf(int id) =>
+            id <= Animals ? WorldCutoutKind.None
+            : id < Sea ? WorldCutoutKind.Animal
+            : id < Vehicles ? WorldCutoutKind.SeaLife
+            : id < Bath ? WorldCutoutKind.Vehicle
+            : id < Scenery ? WorldCutoutKind.BathPiece
+            : id < Trees ? WorldCutoutKind.Building
+            : WorldCutoutKind.Tree;
+
         /// <summary>The largest count of a range starting at start, so its ids stay below next.</summary>
         public static int Capacity(int start, int next) => next - start - 1;
+    }
+
+    /// <summary>What a cutout id shows, by its range in <see cref="WorldCutoutIds"/>.</summary>
+    public enum WorldCutoutKind
+    {
+        None,
+        Animal,
+        SeaLife,
+        Vehicle,
+        BathPiece,
+        Building,
+        Tree
     }
 
     /// <summary>Finding and drawing the cutout subjects of a camera.</summary>

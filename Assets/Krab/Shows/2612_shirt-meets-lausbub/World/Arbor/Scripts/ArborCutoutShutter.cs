@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
@@ -53,6 +54,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsInt _burstFrames = new("Arbor Cutout Burst Frames", 6);
         private readonly PrefsInt _burstInterval = new("Arbor Cutout Burst Interval", 6);
         private readonly PrefsInt _maxResolution = new("Arbor Cutout Max Resolution", 768);
+        private readonly PrefsBool _allowEdge = new("Arbor Cutout Allow Edge", true);
+
+        // Which kinds of subject are cut, in WorldCutoutKind order (Animal first).
+        private readonly (WorldCutoutKind Kind, string Label, PrefsBool On)[] _kinds =
+        {
+            (WorldCutoutKind.Animal, "Animals", new PrefsBool("Arbor Cutout Animals", true)),
+            (WorldCutoutKind.SeaLife, "Sea Life", new PrefsBool("Arbor Cutout Sea Life", true)),
+            (WorldCutoutKind.Vehicle, "Cars", new PrefsBool("Arbor Cutout Cars", true)),
+            (WorldCutoutKind.BathPiece, "Buckets", new PrefsBool("Arbor Cutout Buckets", true)),
+            (WorldCutoutKind.Building, "Buildings", new PrefsBool("Arbor Cutout Buildings", true)),
+            (WorldCutoutKind.Tree, "Trees", new PrefsBool("Arbor Cutout Trees", true))
+        };
 
         private readonly List<string> _midiActionIds = new();
         private readonly Queue<int> _recent = new();
@@ -195,7 +208,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Slider(_minPixels, "Min Size (pixels shown)", 100, 10000),
                 ui.Slider(_margin, "Margin (px)", 0, 32),
                 ui.Slider(_maxResolution, "Max Resolution (px)", 128, 2048),
-                ui.Toggle(_studio, "Studio (draw the forest only for shots while the backdrop covers it)"));
+                ui.Toggle(_studio, "Studio (draw the forest only for shots while the backdrop covers it)"),
+                ui.Section("Subjects"),
+                ui.Toggle(_allowEdge, "Allow Edge (small subjects may be cut by the frame too)"),
+                ui.Row(_kinds.Select(entry => ui.Toggle(entry.On, entry.Label)).ToArray()));
         }
 
         [Inject]
@@ -332,12 +348,25 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             }
         }
 
-        // Small subjects must be wholly in the frame; scenery may run off it, cut straight like a photograph's edge.
+        // Only the kinds switched on. Scenery may run off the frame, cut straight like a photograph's edge; small
+        // subjects too with Allow Edge, else they must be wholly in it.
         private bool Usable(int id, int width, int height)
         {
+            if (_pixels[id] == 0 || !IsKindOn(WorldCutoutIds.KindOf(id))) return false;
+
             var b = _bounds[id];
             var whole = b.xMin > 0 && b.yMin > 0 && b.xMax < width && b.yMax < height;
-            return _pixels[id] > 0 && (whole || WorldCutoutIds.IsScenery(id));
+            return whole || _allowEdge.Get() || WorldCutoutIds.IsScenery(id);
+        }
+
+        private bool IsKindOn(WorldCutoutKind kind)
+        {
+            foreach (var entry in _kinds)
+            {
+                if (entry.Kind == kind) return entry.On.Get();
+            }
+
+            return false;
         }
 
         // The biggest subjects of the first shot, but ones cut a moment ago wait their turn.

@@ -63,8 +63,9 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 | 街のビル（歩道・銭湯の壁は除く） | 20000〜 | `SkylineCity`（`SkylineBuildingId` パス） |
 | 森の木 | 40000〜 | `ArborForest` |
 
-- 20000未満（小さいもの）は画面に収まっているときだけ切り抜く。20000以上（景色）は画面の端で切れてもよい。1回に切り抜く数は `Small per Shot` と `Scenery per Shot`、Fillの対象は `Small` と `Scenery`（設定のキーはもとの `Arbor Cutout Per Shot` などのまま）。
+- 切り抜く種類は `Animals`・`Sea Life`・`Cars`・`Buckets`・`Buildings`・`Trees` でオンオフする（Liveの「切り抜き」にもある）。景色（20000以上）は画面の端で切れてもよい。小さいもの（20000未満）も `Allow Edge`（初期値オン）なら端で切れてよく、オフなら画面に収まっているときだけ。1回に切り抜く数は `Small per Shot` と `Scenery per Shot`、Fillの対象は `Small` と `Scenery`（設定のキーはもとの `Arbor Cutout Per Shot` などのまま）。
 - 世界のコンポーネントが無効のときは描かない。
+- 単色の背景に切り抜きを並べ、文字（Type Layout）だけ前に出す：Live の「コラージュ」で `Backdrop`（紙 / 世界）を紙にし、色は `Backdrop Color`、残すレイヤーを `Layers … Visible` で選ぶ（Type Layoutは一番手前）。紙が画面を覆っている間は、世界はシャッターの瞬間だけ描かれる（`Studio`）。コラージュ自体は `Arbor Collage` がオンのときに出る。
 
 ## Labsからの変更
 

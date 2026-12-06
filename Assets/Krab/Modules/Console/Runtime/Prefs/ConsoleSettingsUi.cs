@@ -144,47 +144,54 @@ namespace Krab.Console.Prefs
         public VisualElement Color(PrefsColor prefs, string label)
         {
             _claimed.Add(prefs.key);
-            var swatch = new VisualElement();
-            swatch.style.width = SwatchSize;
-            swatch.style.height = SwatchSize;
-            UnityEngine.Color.RGBToHSV(prefs.Get(), out var h, out var s, out var v);
-            var hue = new ConsoleParameter(prefs.key + " Hue", "H", 0, 1, h);
-            var saturation = new ConsoleParameter(prefs.key + " Saturation", "S", 0, 1, s);
-            var value = new ConsoleParameter(prefs.key + " Value", "V", 0, 1, v);
 
-            UnityEngine.Color Current() =>
-                UnityEngine.Color.HSVToRGB((float)hue.Value, (float)saturation.Value, (float)value.Value);
-
-            void OnChanged(ConsoleParameter _, ParameterSource source)
+            // Each view has its own H / S / V faders, all following the setting.
+            VisualElement Create()
             {
-                if (source == ParameterSource.Code) return;
+                var swatch = new VisualElement();
+                swatch.style.width = SwatchSize;
+                swatch.style.height = SwatchSize;
+                UnityEngine.Color.RGBToHSV(prefs.Get(), out var h, out var s, out var v);
+                var hue = new ConsoleParameter(prefs.key + " Hue", "H", 0, 1, h);
+                var saturation = new ConsoleParameter(prefs.key + " Saturation", "S", 0, 1, s);
+                var value = new ConsoleParameter(prefs.key + " Value", "V", 0, 1, v);
 
-                var color = Current();
-                color.a = prefs.Get().a;
-                prefs.Set(color);
+                UnityEngine.Color Current() =>
+                    UnityEngine.Color.HSVToRGB((float)hue.Value, (float)saturation.Value, (float)value.Value);
+
+                void OnChanged(ConsoleParameter _, ParameterSource source)
+                {
+                    if (source == ParameterSource.Code) return;
+
+                    var color = Current();
+                    color.a = prefs.Get().a;
+                    prefs.Set(color);
+                }
+
+                hue.Changed += OnChanged;
+                saturation.Changed += OnChanged;
+                value.Changed += OnChanged;
+                Every(swatch, () =>
+                {
+                    var color = prefs.Get();
+                    swatch.style.backgroundColor = color;
+                    var shown = Current();
+                    if (Mathf.Abs(color.r - shown.r) + Mathf.Abs(color.g - shown.g) + Mathf.Abs(color.b - shown.b) < 0.01f)
+                        return;
+
+                    UnityEngine.Color.RGBToHSV(color, out var nextH, out var nextS, out var nextV);
+                    if (nextS > 0f && nextV > 0f) hue.SetValue(nextH, ParameterSource.Code);
+                    if (nextV > 0f) saturation.SetValue(nextS, ParameterSource.Code);
+                    value.SetValue(nextV, ParameterSource.Code);
+                });
+                swatch.style.backgroundColor = prefs.Get();
+                var (name, _) = Split(label);
+                return ConsoleUi.Stack(Wide(ConsoleUi.Field(name, swatch)), Wide(ConsoleUi.Field("    H", new Fader(hue))),
+                    Wide(ConsoleUi.Field("    S", new Fader(saturation))), Wide(ConsoleUi.Field("    V", new Fader(value))));
             }
 
-            hue.Changed += OnChanged;
-            saturation.Changed += OnChanged;
-            value.Changed += OnChanged;
-            Every(swatch, () =>
-            {
-                var color = prefs.Get();
-                swatch.style.backgroundColor = color;
-                var shown = Current();
-                if (Mathf.Abs(color.r - shown.r) + Mathf.Abs(color.g - shown.g) + Mathf.Abs(color.b - shown.b) < 0.01f)
-                    return;
-
-                UnityEngine.Color.RGBToHSV(color, out var nextH, out var nextS, out var nextV);
-                if (nextS > 0f && nextV > 0f) hue.SetValue(nextH, ParameterSource.Code);
-                if (nextV > 0f) saturation.SetValue(nextS, ParameterSource.Code);
-                value.SetValue(nextV, ParameterSource.Code);
-            });
-            swatch.style.backgroundColor = prefs.Get();
-            var (name, _) = Split(label);
-            return Mark(ConsoleUi.Stack(Wide(ConsoleUi.Field(name, swatch)), Wide(ConsoleUi.Field("    H", new Fader(hue))),
-                Wide(ConsoleUi.Field("    S", new Fader(saturation))), Wide(ConsoleUi.Field("    V", new Fader(value)))),
-                label);
+            _views[prefs.key] = Create;
+            return Mark(Create(), label);
         }
 
         private VisualElement Slider(string key, string label, double min, double max, bool whole, Func<double> get,

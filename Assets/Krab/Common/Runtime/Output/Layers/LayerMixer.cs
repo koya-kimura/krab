@@ -27,6 +27,13 @@ namespace Krab.Common.Output.Layers
 
         private string _appliedOrder;
 
+        // The saved visibility applies from the first frame, and its settings exist before other Starts list them.
+        private void Awake()
+        {
+            foreach (var layer in _layers)
+                layer.ApplyVisibility();
+        }
+
         private void Start()
         {
             foreach (var layer in _layers)
