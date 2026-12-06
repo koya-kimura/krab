@@ -1,0 +1,69 @@
+# Console の設計と使い方
+
+## 画面の組み立て
+
+`ConsoleRoot`（`UIDocument` と同じGameObjectに付ける）が、Start時に画面を作る。
+
+```
+タイトルバー  [TitleLeft: ◆ krab / 副題 …] [TitleCenter …] [TitleRight … プリセット View▾]
+ドック        列 | 列 | 列   （各列にパネルを縦に積む）
+ステータスバー [StatusLeft …] [StatusCenter …] [StatusRight …]
+```
+
+- パネルは `IConsolePanel`、バーの部品は `IConsoleBarItem`。
+- 集め方は2つ。
+  - Scene内のMonoBehaviourがこれらのinterfaceを実装していれば、`ConsoleRoot` が自動で見つける（`Find Panels In Scene`）。
+  - コードから `ConsoleRoot.Register(...)` を呼ぶ。Awakeで呼べば最初の画面に入る。画面ができた後に呼ぶと、その場で追加して表示する。
+- 1つのコンポーネントで複数のパネルを出すときは、`ConsolePanel` / `ConsoleBarItem` に生成関数を渡す（`Samples/Scripts/ConsoleSample.Panels.cs`）。
+
+```csharp
+console.Register(new ConsolePanel("camera", "Camera", () => ConsoleUi.Stack(
+    new SegmentedControl(new[] { ("move", "移る"), ("cut", "カット") }, fullWidth: true),
+    ConsoleUi.KnobRow(new Knob(zoom), new Knob(fNumber)))));
+```
+
+- パネルの中身は、初めて表示されたときに1回だけ作られる。閉じても破棄せず、再表示で同じ要素を戻す。
+- `Scrollable`（既定 true）がfalseのパネルは、中身がパネルいっぱいに広がる（プレビューなど）。
+
+## レイアウト
+
+Coreの `DockLayout` が「列の並び・各列のパネル・重み・折りたたみ」を持つ。重みは同じ列（または列どうし）の中での比率。
+
+- 操作は `Move`（`DockDropTarget.Insert(列, 位置)` / `NewColumn(列)`）、`Add`（パネルの少ない列へ）、`Remove`、`ResizeColumns` / `ResizePanels`、`ToggleCollapsed`。どの操作の後も、IDは重複せず、空の列は消える（全部空なら空の列を1つ残す）。
+- テキスト形式は `DockLayoutText`。`1.7;program:3,worlds:1.3|1;camera,mpd:2:c` のように、`|` で列、`列の重み;パネル,パネル`、パネルは `id[:重み][:c]`（`c` は折りたたみ）。
+- `ConsoleRoot` のプリセットはこの形式でInspectorに書く。最初の画面は、保存済みのレイアウト（`PlayerPrefs` の `Krab.Console.Layout.<Layout Key>`）、なければ最初のプリセット、それもなければ登録順に3列へ自動で並べる。
+- レイアウトにあるが未登録のIDは表示せず、そのまま残す（後から登録されたら出る）。登録済みでレイアウトにないパネルは隠れた状態で、View メニューから出せる。
+
+## パラメーター
+
+`ConsoleParameter`（Core）は、0..1の位置を持つ連続値。`Min`..`Max` へ直線（`Linear`）か指数（`Exponential`：ズーム・F値のように、同じ回し幅で同じ倍率）で写す。
+
+- 同じパラメーターに結んだつまみ・フェーダーは一緒に動く（パネルのつまみとMPDのつまみなど）。
+- `Changed` は値が実際に変わったときだけ、変えた側（`Ui` / `Midi` / `Code`）付きで来る。MIDIからの変更をデバイスへ送り返さない、ログに出す、などに使う。
+- MIDIのCC（0..127）は `SetMidi`。つまみの割り当て自体はCommonのMidi側で行い、ここでは値を受けるだけにする。
+
+## 部品（`Runtime/Unity/Controls/`）
+
+| 部品 | 用途 |
+| --- | --- |
+| `Knob` | パラメーターのつまみ。上下ドラッグ（Shiftで細かく）、ホイール、ダブルクリックで初期値 |
+| `Fader` | 横・縦のフェーダー。クリック・ドラッグで設定、ダブルクリックで初期値 |
+| `PadGrid` / `Pad` | パッド。番号は実機と同じく左下が1。押した瞬間（PointerDown）に発火、`Flash`・`SetLatched` |
+| `SegmentedControl` | 排他の切り替えボタン |
+| `SelectCard` | 色の帯付きのカード（世界・章・ショット）。`Selected`、`SetBadge`（LIVE/NEXT）、`SetProgress` |
+| `ToggleChip` / `SwatchRow` | ON/OFFの小さなチップ、色の選択 |
+| `TexturePreview` | RenderTextureの表示。隅のタグ、ブラックアウトの幕、`Tint` |
+| `BeatIndicator` / `LogView` / `StatusItem` | 拍の表示、新しい順のログ、ステータスバーの項目 |
+| `ConsoleUi` | ボタン・ラベル・行・欄（`Field`）・つまみの列などの小さな生成関数 |
+
+## テーマ
+
+- `Runtime/Unity/Resources/KrabConsole/ConsoleTheme.uss` が配色と形。クラスはすべて `kc-` で始まり、RosettaUIやUnity標準と衝突しない。`ConsoleRoot` が自分のrootにだけ読み込む。
+- 自分で描く部品（つまみの弧など）と、色を指定して塗る部品の色は `ConsolePalette`（`ConsoleAccent`）。USSの変数と同じ値なので、色を変えるときは両方を変える。
+- `PanelSettings` のテーマには `ConsoleRuntimeTheme.tss`（Unity標準のテーマ＋上のUSS）を使う。
+
+## 公演・モジュールから使うとき
+
+- 公演側（`Shows/<公演>/`）で、`IConsolePanel` を実装したMonoBehaviourを置くか、組み立て用のコンポーネントで `Register` する。Consoleから公演・Commonを参照しない。
+- BPM（`IBPMManager`）・MIDI・出力（`OutputTextureProvider`）などとの接続は公演側に書く。`TexturePreview.Texture` に出力のRenderTextureを渡し、`TextureChanged` で差し替える。
+- 設定UI（RosettaUI）は今のまま `D` キーなどで出せる。2つの `UIDocument` が重なるときは `PanelSettings` の Sort Order で前後を決める。

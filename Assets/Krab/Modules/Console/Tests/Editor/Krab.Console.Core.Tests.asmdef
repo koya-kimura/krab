@@ -1,0 +1,8 @@
+{
+  "name": "Krab.Console.Core.Tests",
+  "rootNamespace": "Krab.Console.Tests.Editor",
+  "references": ["Krab.Console.Core"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "noEngineReferences": true
+}

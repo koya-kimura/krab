@@ -1,0 +1,91 @@
+using System;
+using UnityEngine.UIElements;
+
+namespace Krab.Console.Unity.Controls
+{
+    /// <summary>Small factories for themed buttons, labels and rows, so panels read as a list of parts.</summary>
+    public static class ConsoleUi
+    {
+        public const string OnClass = "kc-button--on";
+
+        public static Button Button(string text, Action onClick, params string[] classNames)
+        {
+            var button = new Button(onClick) { text = text };
+            button.AddToClassList("kc-button");
+            foreach (var className in classNames) button.AddToClassList(className);
+            return button;
+        }
+
+        public static Button IconButton(string text, Action onClick, string tooltip = null)
+        {
+            var button = Button(text, onClick, "kc-button--icon");
+            button.tooltip = tooltip;
+            return button;
+        }
+
+        /// <summary>A large performance button that fills its row, e.g. BLACKOUT.</summary>
+        public static Button BigButton(string text, Action onClick, params string[] classNames)
+        {
+            var button = Button(text, onClick, "kc-button--big");
+            foreach (var className in classNames) button.AddToClassList(className);
+            return button;
+        }
+
+        public static void SetOn(VisualElement button, bool on) => button.EnableInClassList(OnClass, on);
+
+        public static Label Label(string text, params string[] classNames)
+        {
+            var label = new Label(text);
+            foreach (var className in classNames) label.AddToClassList(className);
+            return label;
+        }
+
+        /// <summary>A labelled line: fixed-width label, content that grows, optional trailing element (e.g. a value).</summary>
+        public static VisualElement Field(string label, VisualElement content, VisualElement trailing = null)
+        {
+            var field = new VisualElement();
+            field.AddToClassList("kc-field");
+            field.Add(Label(label, "kc-field__label"));
+            var holder = new VisualElement();
+            holder.AddToClassList("kc-field__content");
+            holder.Add(content);
+            field.Add(holder);
+            if (trailing != null) field.Add(trailing);
+            return field;
+        }
+
+        public static VisualElement Row(params VisualElement[] children) => Container("kc-row", children);
+
+        public static VisualElement Wrap(params VisualElement[] children) => Container("kc-wrap", children);
+
+        public static VisualElement Stack(params VisualElement[] children) => Container("kc-stack", children);
+
+        public static VisualElement KnobRow(params Knob[] knobs) => Container("kc-knob-row", knobs);
+
+        public static VisualElement CardGrid(params SelectCard[] cards) => Container("kc-card-grid", cards);
+
+        /// <summary>A large number with a small unit, e.g. 128.0 BPM.</summary>
+        public static VisualElement Readout(out Label value, string unit = null)
+        {
+            value = Label(string.Empty, "kc-readout");
+            var row = Row(value);
+            if (!string.IsNullOrEmpty(unit)) row.Add(Label(unit, "kc-readout__unit"));
+            return row;
+        }
+
+        public static VisualElement Spacer()
+        {
+            var spacer = new VisualElement();
+            spacer.AddToClassList("kc-grow");
+            return spacer;
+        }
+
+        private static VisualElement Container(string className, VisualElement[] children)
+        {
+            var container = new VisualElement();
+            container.AddToClassList(className);
+            foreach (var child in children) container.Add(child);
+            return container;
+        }
+    }
+}
