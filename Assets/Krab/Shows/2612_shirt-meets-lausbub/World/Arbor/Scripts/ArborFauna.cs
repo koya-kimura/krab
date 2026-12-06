@@ -2,14 +2,12 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Splines;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 using Random = System.Random;
 
@@ -22,8 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Fauna")]
-    public sealed class ArborFauna : MonoBehaviour, IUiTarget
+    public sealed class ArborFauna : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna";
         private const string MidiPrefix = "World.Arbor.";
@@ -85,7 +82,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private float _builtCountScale = -1f;
         private uint _frame;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -182,23 +178,24 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             return true;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Fauna";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Animals"), MidiButton("Fauna", "Animals On / Off")),
-                UI.Label(StatusText),
-                _countScale.CreateSlider("Count Scale", 0f, 3f),
-                _size.CreateSlider("Size", 0.3f, 4f),
-                _speed.CreateSlider("Speed", 0f, 4f),
-                _roam.CreateSlider("Roam (distance from path)", 3f, 60f),
-                UI.Button("Scatter Again", SpawnAgents));
+            return ui.Column(
+                ui.Toggle(_on, "Animals", MidiPrefix + "Fauna", "Animals On / Off"),
+                ui.Label(StatusText),
+                ui.Slider(_countScale, "Count Scale", 0f, 3f),
+                ui.Slider(_size, "Size", 0.3f, 4f),
+                ui.Slider(_speed, "Speed", 0f, 4f),
+                ui.Slider(_roam, "Roam (distance from path)", 3f, 60f),
+                ui.Button("Scatter Again", SpawnAgents));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private string StatusText()
@@ -371,11 +368,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 Graphics.RenderPrimitives(renderParams, MeshTopology.Triangles,
                     _vertexOffsets[s + 1] - _vertexOffsets[s], _agentCounts[s]);
             }
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnitySimpleContainer;
@@ -20,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Post Effect")]
-    public sealed class ArborPostEffect : MonoBehaviour, IUiTarget
+    public sealed class ArborPostEffect : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborPostEffect";
         private const string MidiPrefix = "World.Arbor.";
@@ -53,7 +50,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Material _material;
         private ArborPostEffectPass _pass;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -111,30 +107,31 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Post Effect";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Fold("Mosaic",
-                    UI.Row(_mosaic.CreateElement("Mosaic"), MidiButton("Mosaic", "Mosaic On / Off")),
-                    _cellSize.CreateSlider("Cell Size (pixels)", 2f, 128f)),
-                UI.Fold("Posterize",
-                    UI.Row(_posterize.CreateElement("Posterize"), MidiButton("Posterize", "Posterize On / Off")),
-                    _levels.CreateSlider("Levels", 2, 16)),
-                UI.Fold("Edge",
-                    UI.Row(_edge.CreateElement("Edge"), MidiButton("Edge", "Edge On / Off")),
-                    _edgeThreshold.CreateSlider("Threshold", 0.01f, 1f),
-                    _edgeWidth.CreateSlider("Width (pixels)", 1f, 8f),
-                    _edgeStrength.CreateSlider("Strength", 0f, 1f),
-                    _edgeOnly.CreateSlider("Edge Only (paper)", 0f, 1f),
-                    _edgeColor.CreateElement("Line Color"),
-                    _paperColor.CreateElement("Paper Color")));
+            return ui.Column(
+                ui.Fold("Mosaic",
+                    ui.Toggle(_mosaic, "Mosaic", MidiPrefix + "Mosaic", "Mosaic On / Off"),
+                    ui.Slider(_cellSize, "Cell Size (pixels)", 2f, 128f)),
+                ui.Fold("Posterize",
+                    ui.Toggle(_posterize, "Posterize", MidiPrefix + "Posterize", "Posterize On / Off"),
+                    ui.Slider(_levels, "Levels", 2, 16)),
+                ui.Fold("Edge",
+                    ui.Toggle(_edge, "Edge", MidiPrefix + "Edge", "Edge On / Off"),
+                    ui.Slider(_edgeThreshold, "Threshold", 0.01f, 1f),
+                    ui.Slider(_edgeWidth, "Width (pixels)", 1f, 8f),
+                    ui.Slider(_edgeStrength, "Strength", 0f, 1f),
+                    ui.Slider(_edgeOnly, "Edge Only (paper)", 0f, 1f),
+                    ui.Color(_edgeColor, "Line Color"),
+                    ui.Color(_paperColor, "Paper Color")));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private bool AnyOn => _mosaic.Get() || _posterize.Get() || _edge.Get();
@@ -144,11 +141,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             if (camera != _camera || _pass == null || !AnyOn) return;
 
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

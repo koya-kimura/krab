@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
 {
@@ -13,8 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Sento Sea")]
-    public sealed class SentoSea : MonoBehaviour, IUiTarget
+    public sealed class SentoSea : MonoBehaviour, IShowSettings
     {
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife";
         private const string WaterShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater";
@@ -107,16 +105,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
             set => _waterShader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Sento Sea";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_lifeCount} things in the sea"),
-                _seaColor.CreateElement("Sea Color"),
-                _haze.CreateSlider("Haze", 0f, 1f),
-                _caustics.CreateSlider("Caustics", 0f, 3f),
-                _waves.CreateSlider("Waves", 0f, 1f),
-                _clarity.CreateSlider("Clarity", 0f, 1f),
-                _timeScale.CreateSlider("Time Scale", 0f, 3f));
+            return ui.Column(
+                ui.Label(() => $"{_lifeCount} things in the sea"),
+                ui.Color(_seaColor, "Sea Color"),
+                ui.Slider(_haze, "Haze", 0f, 1f),
+                ui.Slider(_caustics, "Caustics", 0f, 3f),
+                ui.Slider(_waves, "Waves", 0f, 1f),
+                ui.Slider(_clarity, "Clarity", 0f, 1f),
+                ui.Slider(_timeScale, "Time Scale", 0f, 3f));
         }
 
         private Material CreateMaterial(Shader assigned, string shaderName)

@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -17,8 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// color (<c>ArborGrade</c> in <c>ArborAtmosphere.hlsl</c>), so other layers are not graded.
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Grade")]
-    public sealed class ArborGrade : MonoBehaviour, IUiTarget
+    public sealed class ArborGrade : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Arbor.";
 
@@ -38,7 +35,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly List<string> _midiActionIds = new();
 
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Start()
         {
@@ -63,29 +59,25 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             Shader.SetGlobalVector(ParamsId, Vector4.zero);
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Grade";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Grade"), MidiButton("Grade", "Grade On / Off")),
-                _shadows.CreateElement("Shadows"),
-                _shadowStrength.CreateSlider("Shadow Strength", 0f, 1.5f),
-                _highlights.CreateElement("Highlights"),
-                _highlightStrength.CreateSlider("Highlight Strength", 0f, 1.5f),
-                _saturation.CreateSlider("Saturation", 0f, 2f),
-                _contrast.CreateSlider("Contrast", 0.5f, 2f),
-                _lift.CreateSlider("Lift (blacks)", 0f, 0.3f));
+            return ui.Column(
+                ui.Toggle(_on, "Grade", MidiPrefix + "Grade", "Grade On / Off"),
+                ui.Color(_shadows, "Shadows"),
+                ui.Slider(_shadowStrength, "Shadow Strength", 0f, 1.5f),
+                ui.Color(_highlights, "Highlights"),
+                ui.Slider(_highlightStrength, "Highlight Strength", 0f, 1.5f),
+                ui.Slider(_saturation, "Saturation", 0f, 2f),
+                ui.Slider(_contrast, "Contrast", 0.5f, 2f),
+                ui.Slider(_lift, "Lift (blacks)", 0f, 0.3f));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

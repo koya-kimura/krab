@@ -1,14 +1,12 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -19,8 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Cutout Fill")]
-    public sealed class ArborCutoutFill : MonoBehaviour, IUiTarget
+    public sealed class ArborCutoutFill : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill";
         private const string MidiPrefix = "World.Arbor.";
@@ -56,7 +53,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private float _amount;
         private int _pick;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -118,28 +114,28 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Cutout Fill";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Fill"), MidiButton("Fill", "Fill On / Off")),
-                _animals.CreateElement("Animals"),
-                _trees.CreateElement("Trees"),
-                UI.Row(_share.CreateSlider("Share (of the subjects)", 0f, 1f), UI.Button("Pick Others", PickOthers),
-                    MidiButton("Fill Pick", "Fill Pick Others")),
-                UI.Row(_colorIndex.CreateSlider("Color (palette)", 0, _palette.Length - 1),
-                    MidiButton("Fill Color", "Fill Next Color")),
-                UI.Fold("Palette",
-                    _palette[0].CreateElement("1"),
-                    _palette[1].CreateElement("2"),
-                    _palette[2].CreateElement("3"),
-                    _palette[3].CreateElement("4")));
+            return ui.Column(
+                ui.Toggle(_on, "Fill", MidiPrefix + "Fill", "Fill On / Off"),
+                ui.Toggle(_animals, "Animals"),
+                ui.Toggle(_trees, "Trees"),
+                ui.Row(ui.Slider(_share, "Share (of the subjects)", 0f, 1f), ui.Button("Pick Others", PickOthers, MidiPrefix + "Fill Pick", "Fill Pick Others")),
+                ui.Row(ui.Slider(_colorIndex, "Color (palette)", 0, _palette.Length - 1),
+                    ui.Button("Next Color", NextColor, MidiPrefix + "Fill Color", "Fill Next Color")),
+                ui.Fold("Palette",
+                    ui.Color(_palette[0], "1"),
+                    ui.Color(_palette[1], "2"),
+                    ui.Color(_palette[2], "3"),
+                    ui.Color(_palette[3], "4")));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private void PickOthers()
@@ -158,11 +154,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             _pass.Setup(_fauna, _fauna ? _fauna.Forest : null);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

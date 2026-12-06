@@ -7,7 +7,11 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 ## 試す
 
 1. `Samples/World.unity` を開いてPlayする。最初は街から始まる。
-2. `D` キーで設定UIを開き、`World` タブの `World Zones` で City / Sento / Sea / Forest を押す。
+2. 画面はConsole（`Modules/Console`）。右上（またはF1〜F3）で3つのレイアウトを切り替える。
+   - Perform（F1）：本番。Program・Worlds・Camera・Live・MPD218。
+   - Bind（F2）：MIDIの割り当て。MPD218のパッド・つまみを右クリック→Learn→Live・Worlds・Cameraの部品を押す。
+   - Tune（F3）：保管庫。全コンポーネントの全設定。検索欄で名前やコンポーネント名から絞り込む。
+   - Live に出す設定は `Performance/ShowConsole.Settings.cs` の `LiveSettings`（PrefsGUIのキーかボタンのMIDI ID）で決める。保存は右上の Save か Cmd/Ctrl+S。
 
 ## 地図
 
@@ -44,7 +48,7 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 ## Labsからの変更
 
-- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIのタブは `World`、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
+- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIはRosettaUIではなく公演のConsole（`Performance/`：`IShowSettings` と `SettingsUi`）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の空き地（`ClearHalf`）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoLayout`：天井・湯気抜き・屋根・煙突・玄関の庇（もとは天井のない部屋だけ）。`SentoBath` は描画範囲を煙突と庭まで広げた。
 - `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。

@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Rendering;
 using UnityEngine.Splines;
 
@@ -19,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Skyline City")]
-    public sealed class SkylineCity : MonoBehaviour, IUiTarget, IArborStage
+    public sealed class SkylineCity : MonoBehaviour, IShowSettings, IArborStage
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
         private const int VerticesPerBox = 36;
@@ -174,27 +172,29 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _path = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Skyline City";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_buildingCount} buildings · {_visibleCount} / {_boxCount} boxes drawn"),
-                _cullDistance.CreateSlider("Cull Distance (0: frustum only)", 0f, 3000f),
-                UI.Fold("Layout",
-                    _seed.CreateSlider("Seed", 0, 100),
-                    _radius.CreateSlider("Radius", 100f, 1000f),
-                    _block.CreateSlider("Block", 20f, 150f),
-                    _street.CreateSlider("Street", 4f, 40f),
-                    _avenue.CreateSlider("Avenue", 4f, 60f),
-                    _avenueEvery.CreateSlider("Avenue Every (blocks)", 1, 8),
-                    _lot.CreateSlider("Lot", 8f, 80f)),
-                UI.Fold("Height",
-                    _downtown.CreateSlider("Downtown (share of the radius)", 0.05f, 1f),
-                    _minHeight.CreateSlider("Min Height", 3f, 40f),
-                    _maxHeight.CreateSlider("Max Height", 30f, 500f)),
-                UI.Fold("Look",
-                    _color.CreateElement("Color"),
-                    _occlusion.CreateSlider("Occlusion (darker near the ground)", 0f, 1f),
-                    _faceContrast.CreateSlider("Face Contrast", 0f, 1f)));
+            return ui.Column(
+                ui.Label(() => $"{_buildingCount} buildings · {_visibleCount} / {_boxCount} boxes drawn"),
+                ui.Slider(_cullDistance, "Cull Distance (0: frustum only)", 0f, 3000f),
+                ui.Fold("Layout",
+                    ui.Slider(_seed, "Seed", 0, 100),
+                    ui.Slider(_radius, "Radius", 100f, 1000f),
+                    ui.Slider(_block, "Block", 20f, 150f),
+                    ui.Slider(_street, "Street", 4f, 40f),
+                    ui.Slider(_avenue, "Avenue", 4f, 60f),
+                    ui.Slider(_avenueEvery, "Avenue Every (blocks)", 1, 8),
+                    ui.Slider(_lot, "Lot", 8f, 80f)),
+                ui.Fold("Height",
+                    ui.Slider(_downtown, "Downtown (share of the radius)", 0.05f, 1f),
+                    ui.Slider(_minHeight, "Min Height", 3f, 40f),
+                    ui.Slider(_maxHeight, "Max Height", 30f, 500f)),
+                ui.Fold("Look",
+                    ui.Color(_color, "Color"),
+                    ui.Slider(_occlusion, "Occlusion (darker near the ground)", 0f, 1f),
+                    ui.Slider(_faceContrast, "Face Contrast", 0f, 1f)));
         }
 
         private SkylineLayout.Settings CurrentSettings()

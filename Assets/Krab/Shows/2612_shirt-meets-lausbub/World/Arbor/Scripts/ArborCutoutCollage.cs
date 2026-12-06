@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 using Random = UnityEngine.Random;
 
@@ -19,8 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Cutout Collage")]
-    public sealed class ArborCutoutCollage : MonoBehaviour, IUiTarget
+    public sealed class ArborCutoutCollage : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage";
         private const string MidiPrefix = "World.Arbor.";
@@ -74,7 +71,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private int _nextSlot;
         private float _lastBackdrop = 1f;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -135,44 +131,45 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Cutout Collage";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_pieces.Count} pieces"),
-                UI.Row(_on.CreateElement("Collage"), MidiButton("Collage", "Collage On / Off")),
-                UI.Row(UI.Button("Clear", Clear), MidiButton("Collage Clear", "Collage Clear")),
-                UI.Label(() => $"Slots: {SlotText()}"),
-                UI.Row(SlotButtons(0, SlotCount / 2)),
-                UI.Row(SlotButtons(SlotCount / 2, SlotCount)),
-                _autoPlace.CreateElement("Auto Place (paste every new cut-out too)"),
-                _playbackFps.CreateSlider("Playback (fps, stop motion)", 1f, 30f),
-                _limit.CreateSlider("Limit (oldest fade out)", 1, MaxPieces),
-                _zoom.CreateSlider("Zoom (x as shot)", 0.5f, 8f),
-                _zoomVariation.CreateSlider("Zoom Variation", 0f, 1f),
-                _maxSize.CreateSlider("Max Size (screen height)", 0.1f, 1f),
-                _rotation.CreateSlider("Rotation (±deg)", 0f, 45f),
-                _quarterTurns.CreateSlider("Quarter Turns (chance of 90° / 180° / 270°)", 0f, 1f),
-                _mirror.CreateSlider("Mirror (chance)", 0f, 1f),
-                _popSeconds.CreateSlider("Pop (s)", 0f, 1f),
-                UI.Fold("Paper",
-                    _outline.CreateSlider("Edge (px)", 0f, 24f),
-                    _outlineColor.CreateElement("Edge Color"),
-                    _shadowOffset.CreateSlider("Shadow Offset (px)", 0f, 40f),
-                    _shadowSoftness.CreateSlider("Shadow Softness (px)", 0f, 24f),
-                    _shadowOpacity.CreateSlider("Shadow Opacity", 0f, 1f),
-                    _shadowColor.CreateElement("Shadow Color")),
-                UI.Fold("Behind",
-                    UI.Row(_backdrop.CreateSlider("Backdrop (0 = forest, 1 = paper)", 0f, 1f),
-                        MidiButton("Backdrop", "Backdrop Paper / Forest")),
-                    _backdropColor.CreateElement("Backdrop Color"),
-                    _flash.CreateSlider("Shutter Flash", 0f, 1f)));
+            return ui.Column(
+                ui.Label(() => $"{_pieces.Count} pieces"),
+                ui.Toggle(_on, "Collage", MidiPrefix + "Collage", "Collage On / Off"),
+                ui.Button("Clear", Clear, MidiPrefix + "Collage Clear", "Collage Clear"),
+                ui.Label(() => $"Slots: {SlotText()}"),
+                ui.Row(SlotButtons(ui, 0, SlotCount / 2)),
+                ui.Row(SlotButtons(ui, SlotCount / 2, SlotCount)),
+                ui.Toggle(_autoPlace, "Auto Place (paste every new cut-out too)"),
+                ui.Slider(_playbackFps, "Playback (fps, stop motion)", 1f, 30f),
+                ui.Slider(_limit, "Limit (oldest fade out)", 1, MaxPieces),
+                ui.Slider(_zoom, "Zoom (x as shot)", 0.5f, 8f),
+                ui.Slider(_zoomVariation, "Zoom Variation", 0f, 1f),
+                ui.Slider(_maxSize, "Max Size (screen height)", 0.1f, 1f),
+                ui.Slider(_rotation, "Rotation (±deg)", 0f, 45f),
+                ui.Slider(_quarterTurns, "Quarter Turns (chance of 90° / 180° / 270°)", 0f, 1f),
+                ui.Slider(_mirror, "Mirror (chance)", 0f, 1f),
+                ui.Slider(_popSeconds, "Pop (s)", 0f, 1f),
+                ui.Fold("Paper",
+                    ui.Slider(_outline, "Edge (px)", 0f, 24f),
+                    ui.Color(_outlineColor, "Edge Color"),
+                    ui.Slider(_shadowOffset, "Shadow Offset (px)", 0f, 40f),
+                    ui.Slider(_shadowSoftness, "Shadow Softness (px)", 0f, 24f),
+                    ui.Slider(_shadowOpacity, "Shadow Opacity", 0f, 1f),
+                    ui.Color(_shadowColor, "Shadow Color")),
+                ui.Fold("Behind",
+                    ui.Row(ui.Slider(_backdrop, "Backdrop (0 = forest, 1 = paper)", 0f, 1f),
+                        ui.Button("Paper / Forest", ToggleBackdrop, MidiPrefix + "Backdrop", "Backdrop Paper / Forest")),
+                    ui.Color(_backdropColor, "Backdrop Color"),
+                    ui.Slider(_flash, "Shutter Flash", 0f, 1f)));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         /// <summary>
@@ -218,14 +215,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             return text.ToString();
         }
 
-        private Element[] SlotButtons(int from, int to)
+        private VisualElement[] SlotButtons(SettingsUi ui, int from, int to)
         {
-            var buttons = new List<Element>();
+            var buttons = new List<VisualElement>();
             for (var i = from; i < to; i++)
             {
                 var slot = i;
-                buttons.Add(UI.Button($"{slot + 1}", () => PlaceSlot(slot)));
-                buttons.Add(MidiButton($"Slot {slot + 1}", $"Slot {slot + 1}"));
+                buttons.Add(ui.Button($"{slot + 1}", () => PlaceSlot(slot), MidiPrefix + $"Slot {slot + 1}",
+                    $"Slot {slot + 1}"));
             }
 
             return buttons.ToArray();
@@ -373,11 +370,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             const float overshoot = 1.7f;
             var u = t - 1f;
             return 1f + u * u * ((overshoot + 1f) * u + overshoot);
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

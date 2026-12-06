@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Splines;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
@@ -19,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Sento Bath")]
-    public sealed class SentoBath : MonoBehaviour, IUiTarget, IArborStage
+    public sealed class SentoBath : MonoBehaviour, IShowSettings, IArborStage
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
@@ -164,14 +162,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
             set => _path = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Sento Bath";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_boxCount} boxes, {_pieceCount} buckets, {_mirrorCount} mirrors"),
-                _color.CreateElement("Color"),
-                _faceContrast.CreateSlider("Face Contrast", 0f, 1f),
-                _mirrorFog.CreateSlider("Mirror Fog", 0f, 1f),
-                _dropletSize.CreateSlider("Droplet Size", 0f, 0.008f));
+            return ui.Column(
+                ui.Label(() => $"{_boxCount} boxes, {_pieceCount} buckets, {_mirrorCount} mirrors"),
+                ui.Color(_color, "Color"),
+                ui.Slider(_faceContrast, "Face Contrast", 0f, 1f),
+                ui.Slider(_mirrorFog, "Mirror Fog", 0f, 1f),
+                ui.Slider(_dropletSize, "Droplet Size", 0f, 0.008f));
         }
 
         private Material CreateMaterial(Shader assigned, string shaderName)

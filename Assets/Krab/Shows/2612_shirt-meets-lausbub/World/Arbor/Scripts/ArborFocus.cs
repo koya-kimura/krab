@@ -2,15 +2,13 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -20,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// near or a far distance; the rack pad pulls focus between them over a few beats.
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Focus")]
-    public sealed class ArborFocus : MonoBehaviour, IUiTarget
+    public sealed class ArborFocus : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const float FallbackBeatsPerSecond = 2f;
@@ -44,7 +41,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private DepthOfField _depthOfField;
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private double _lastBeat;
         private float _rack;
 
@@ -102,33 +98,28 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _volume = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Focus";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Depth Of Field"), MidiButton("Focus", "Depth Of Field On / Off")),
-                UI.Row(_focusFar.CreateElement("Focus Far (rack)"), MidiButton("Rack", "Rack Focus")),
-                _nearDistance.CreateSlider("Near Distance", 0.5f, 50f),
-                _farDistance.CreateSlider("Far Distance", 1f, 300f),
-                _rackBeats.CreateSlider("Rack Beats (0 = cut)", 0f, 16f),
-                _aperture.CreateSlider("Aperture (f, low = blurrier)", 1f, 22f),
-                _focalLength.CreateSlider("Focal Length (mm)", 10f, 300f));
+            return ui.Column(
+                ui.Toggle(_on, "Depth Of Field", MidiPrefix + "Focus", "Depth Of Field On / Off"),
+                ui.Toggle(_focusFar, "Focus Far (rack)", MidiPrefix + "Rack", "Rack Focus"),
+                ui.Slider(_nearDistance, "Near Distance", 0.5f, 50f),
+                ui.Slider(_farDistance, "Far Distance", 1f, 300f),
+                ui.Slider(_rackBeats, "Rack Beats (0 = cut)", 0f, 16f),
+                ui.Slider(_aperture, "Aperture (f, low = blurrier)", 1f, 22f),
+                ui.Slider(_focalLength, "Focal Length (mm)", 10f, 300f));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
-        }
 
         private void RegisterMidi()
         {

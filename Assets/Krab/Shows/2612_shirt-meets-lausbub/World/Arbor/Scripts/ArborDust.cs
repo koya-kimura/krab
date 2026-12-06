@@ -2,12 +2,10 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -18,8 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Dust")]
-    public sealed class ArborDust : MonoBehaviour, IUiTarget
+    public sealed class ArborDust : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborDust";
         private const string MidiPrefix = "World.Arbor.";
@@ -46,7 +43,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Camera _camera;
         private Material _material;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private float _time;
 
         private void Awake()
@@ -99,29 +95,25 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Dust";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Dust"), MidiButton("Dust", "Dust On / Off")),
-                _count.CreateSlider("Count", 0, MaxMotes),
-                _box.CreateSlider("Box (around camera)", 5f, 200f),
-                _size.CreateSlider("Size", 0.005f, 0.3f),
-                _brightness.CreateSlider("Brightness", 0f, 5f),
-                _sparkle.CreateSlider("Sparkle", 0f, 2f),
-                _forwardScatter.CreateSlider("Forward Scatter (toward light)", 0f, 0.95f),
-                _drift.CreateSlider("Drift", 0f, 5f));
+            return ui.Column(
+                ui.Toggle(_on, "Dust", MidiPrefix + "Dust", "Dust On / Off"),
+                ui.Slider(_count, "Count", 0, MaxMotes),
+                ui.Slider(_box, "Box (around camera)", 5f, 200f),
+                ui.Slider(_size, "Size", 0.005f, 0.3f),
+                ui.Slider(_brightness, "Brightness", 0f, 5f),
+                ui.Slider(_sparkle, "Sparkle", 0f, 2f),
+                ui.Slider(_forwardScatter, "Forward Scatter (toward light)", 0f, 0.95f),
+                ui.Slider(_drift, "Drift", 0f, 5f));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

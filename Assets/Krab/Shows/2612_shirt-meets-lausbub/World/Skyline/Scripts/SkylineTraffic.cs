@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 {
@@ -15,8 +14,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     [RequireComponent(typeof(Camera))]
     [RequireComponent(typeof(SkylineCity))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Skyline Traffic")]
-    public sealed class SkylineTraffic : MonoBehaviour, IUiTarget
+    public sealed class SkylineTraffic : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const float MaxStep = 0.05f;
@@ -115,21 +113,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Skyline Traffic";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_vehicles.Count} vehicles ({_vehicles.Buses} buses) · {_lamps.Count / 3} traffic lights · " +
+            return ui.Column(
+                ui.Label(() => $"{_vehicles.Count} vehicles ({_vehicles.Buses} buses) · {_lamps.Count / 3} traffic lights · " +
                                $"{_staticPieces.Count} street pieces"),
-                _on.CreateElement("Traffic (moving)"),
-                _count.CreateSlider("Vehicles", 0, 500),
-                _busShare.CreateSlider("Bus Share", 0f, 0.5f),
-                _speed.CreateSlider("Speed (m/s)", 3f, 25f),
-                UI.Fold("Traffic Lights",
-                    _green.CreateSlider("Green (seconds)", 2f, 40f),
-                    _amber.CreateSlider("Amber (seconds)", 0f, 6f),
-                    _allRed.CreateSlider("All Red (seconds)", 0f, 5f)),
-                _signs.CreateElement("Signs and Traffic Lights"),
-                UI.Button("Respawn", Respawn));
+                ui.Toggle(_on, "Traffic (moving)"),
+                ui.Slider(_count, "Vehicles", 0, 500),
+                ui.Slider(_busShare, "Bus Share", 0f, 0.5f),
+                ui.Slider(_speed, "Speed (m/s)", 3f, 25f),
+                ui.Fold("Traffic Lights",
+                    ui.Slider(_green, "Green (seconds)", 2f, 40f),
+                    ui.Slider(_amber, "Amber (seconds)", 0f, 6f),
+                    ui.Slider(_allRed, "All Red (seconds)", 0f, 5f)),
+                ui.Toggle(_signs, "Signs and Traffic Lights"),
+                ui.Button("Respawn", Respawn));
         }
 
         private void Build()

@@ -3,15 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Serialization;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -21,14 +19,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside.
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Camera")]
-    public sealed class ArborCameraRig : MonoBehaviour, IUiTarget
+    public sealed class ArborCameraRig : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Arbor.Camera.";
         private const float FallbackBeatsPerSecond = 2f;
         private const float BeatsPerBar = 4f;
         private const int ActivePriority = 10;
-        private const float ShotButtonWidth = 80f;
 
         // Dolly shots first, in the order of the camera children; the last is the orbit.
         private static readonly ShotStyle[] Styles =
@@ -64,7 +60,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private float[] _pathPositions = Array.Empty<float>();
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private double _lastBeat;
         private double _lastCutBeat;
         private float _orbitDegrees;
@@ -213,33 +208,33 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public void Next() => NextShot();
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Camera";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"Shot: {Styles[ActiveShot].Name}"),
-                UI.Row(Enumerable.Range(0, Styles.Length).Select(ShotButton).ToArray()),
-                UI.Row(UI.Button("Next Shot", NextShot), MidiButton("Next", "Next Shot")),
-                _zoom.CreateSlider("Zoom (< 1 close, > 1 wide)", 0.3f, 2.5f),
-                _heightOffset.CreateSlider("Height Offset", -5f, 60f),
-                _tiltOffset.CreateSlider("Tilt Offset (- up, + down)", -45f, 45f),
-                _dutch.CreateSlider("Dutch (roll)", -45f, 45f),
-                _noise.CreateSlider("Handheld Noise", 0f, 3f),
-                _loopBeats.CreateSlider("Loop Beats (path once around)", 16f, 4096f),
-                _blendSeconds.CreateSlider("Blend Seconds (0 = cut)", 0f, 8f),
-                _autoCutBars.CreateSlider("Auto Cut Bars (0 = off)", 0, 32),
-                UI.Fold("Orbit",
-                    _orbitDistance.CreateSlider("Distance (x area)", 0.3f, 3f),
-                    _orbitElevation.CreateSlider("Elevation", -10f, 80f),
-                    _orbitDegreesPerBeat.CreateSlider("Degrees Per Beat", -10f, 10f)));
+            return ui.Column(
+                ui.Label(() => $"Shot: {Styles[ActiveShot].Name}"),
+                ui.Row(Enumerable.Range(0, Styles.Length).Select(index => ShotButton(ui, index)).ToArray()),
+                ui.Button("Next Shot", NextShot, MidiPrefix + "Next", "Next Shot"),
+                ui.Slider(_zoom, "Zoom (< 1 close, > 1 wide)", 0.3f, 2.5f),
+                ui.Slider(_heightOffset, "Height Offset", -5f, 60f),
+                ui.Slider(_tiltOffset, "Tilt Offset (- up, + down)", -45f, 45f),
+                ui.Slider(_dutch, "Dutch (roll)", -45f, 45f),
+                ui.Slider(_noise, "Handheld Noise", 0f, 3f),
+                ui.Slider(_loopBeats, "Loop Beats (path once around)", 16f, 4096f),
+                ui.Slider(_blendSeconds, "Blend Seconds (0 = cut)", 0f, 8f),
+                ui.Slider(_autoCutBars, "Auto Cut Bars (0 = off)", 0, 32),
+                ui.Fold("Orbit",
+                    ui.Slider(_orbitDistance, "Distance (x area)", 0.3f, 3f),
+                    ui.Slider(_orbitElevation, "Elevation", -10f, 80f),
+                    ui.Slider(_orbitDegreesPerBeat, "Degrees Per Beat", -10f, 10f)));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private int ActiveShot => Mathf.Clamp(_shot.Get(), 0, Styles.Length - 1);
@@ -262,16 +257,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
-        private Element ShotButton(int index)
+        private VisualElement ShotButton(SettingsUi ui, int index)
         {
-            return UI.Column(
-                UI.Button(Styles[index].Name, () => SelectShot(index)).SetWidth(ShotButtonWidth),
-                MidiButton($"Shot.{index}", $"Shot {Styles[index].Name}"));
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
+            return ui.Button(Styles[index].Name, () => SelectShot(index), MidiPrefix + $"Shot.{index}",
+                $"Shot {Styles[index].Name}");
         }
 
         private void RegisterMidi()

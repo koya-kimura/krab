@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -20,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor God Rays")]
-    public sealed class ArborGodRays : MonoBehaviour, IUiTarget
+    public sealed class ArborGodRays : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGodRays";
         private const string MidiPrefix = "World.Arbor.";
@@ -54,7 +51,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Material _material;
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private double _lastBeat;
         private float _amount;
         private float _time;
@@ -122,37 +118,32 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor God Rays";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Rays"), MidiButton("Rays", "Rays On / Off")),
-                _fadeBeats.CreateSlider("Fade Beats (0 = cut)", 0f, 16f),
-                _intensity.CreateSlider("Intensity", 0f, 2f),
-                _count.CreateSlider("Count", 0, MaxRays),
-                _box.CreateSlider("Box (around camera)", 10f, 300f),
-                _height.CreateSlider("Height (top of shafts)", 5f, 80f),
-                _width.CreateSlider("Width", 0.2f, 10f),
-                _forwardScatter.CreateSlider("Forward Scatter (toward light)", 0f, 1f),
-                _cycle.CreateSlider("Cycle (come and go)", 0f, 1f),
-                _streaks.CreateSlider("Streaks", 0f, 1f),
-                _color.CreateElement("Color"));
+            return ui.Column(
+                ui.Toggle(_on, "Rays", MidiPrefix + "Rays", "Rays On / Off"),
+                ui.Slider(_fadeBeats, "Fade Beats (0 = cut)", 0f, 16f),
+                ui.Slider(_intensity, "Intensity", 0f, 2f),
+                ui.Slider(_count, "Count", 0, MaxRays),
+                ui.Slider(_box, "Box (around camera)", 10f, 300f),
+                ui.Slider(_height, "Height (top of shafts)", 5f, 80f),
+                ui.Slider(_width, "Width", 0.2f, 10f),
+                ui.Slider(_forwardScatter, "Forward Scatter (toward light)", 0f, 1f),
+                ui.Slider(_cycle, "Cycle (come and go)", 0f, 1f),
+                ui.Slider(_streaks, "Streaks", 0f, 1f),
+                ui.Color(_color, "Color"));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
-        }
 
         private void RegisterMidi()
         {

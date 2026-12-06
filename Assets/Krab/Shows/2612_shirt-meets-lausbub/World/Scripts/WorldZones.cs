@@ -5,15 +5,13 @@ using System.Linq;
 using System.Text;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World
@@ -25,8 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
     /// was set while in a world is stored for it when leaving (and every second).
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "World Zones")]
-    public sealed class WorldZones : MonoBehaviour, IUiTarget
+    public sealed class WorldZones : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Zones.";
         private const int MaxZones = 8;
@@ -64,7 +61,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private Dictionary<string, string> _fromLook;
         private Dictionary<string, string> _toLook;
         private Color _fromLight;
@@ -165,24 +161,24 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         public void Next() => Select(((_target >= 0 ? _target : Current) + 1) % _zones.Length);
 
-        public Element CreateElement()
+        public string SettingsTitle => "World Zones";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(StatusText),
-                UI.Row(Enumerable.Range(0, _zones.Length).Select(ZoneButton).ToArray()),
-                UI.Row(UI.Button("Next World", Next), MidiButton("Next", "Next World")),
-                _fadeBeats.CreateSlider("Fade Beats (0: cut)", 0f, 32f),
-                _whiteout.CreateSlider("Whiteout (fog x at the middle of a fade)", 1f, 100f),
-                UI.Button("Reset This World's Look", ResetLook));
+            return ui.Column(
+                ui.Label(StatusText),
+                ui.Row(Enumerable.Range(0, _zones.Length).Select(index => ZoneButton(ui, index)).ToArray()),
+                ui.Button("Next World", Next, MidiPrefix + "Next", "Next World"),
+                ui.Slider(_fadeBeats, "Fade Beats (0: cut)", 0f, 32f),
+                ui.Slider(_whiteout, "Whiteout (fog x at the middle of a fade)", 1f, 100f),
+                ui.Button("Reset This World's Look", ResetLook));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private void UpdateFade()
@@ -367,17 +363,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
-        private Element ZoneButton(int index)
+        private VisualElement ZoneButton(SettingsUi ui, int index)
         {
             var name = _zones[index] ? _zones[index].DisplayName : $"Zone {index}";
-            return UI.Column(
-                UI.Button(name, () => Select(index)).SetWidth(90f),
-                MidiButton($"Zone.{index}", $"World {name}"));
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
+            return ui.Button(name, () => Select(index), MidiPrefix + $"Zone.{index}", $"World {name}");
         }
 
         private void RegisterMidi()

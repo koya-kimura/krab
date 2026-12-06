@@ -1,10 +1,7 @@
 using System;
 using System.IO;
-using Krab.Common.Midi.Devices.ApcMiniMk2;
-using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Input;
 using Krab.Common.Midi.Output;
-using Krab.Common.Midi.Views;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
 using Unity.Cinemachine;
@@ -57,9 +54,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         private static readonly string[] CommonPrefabs =
         {
             "Assets/Krab/Common/Prefabs/SceneContainer.prefab",
-            "Assets/Krab/Common/Prefabs/UiBuilder.prefab",
             "Assets/Krab/Common/Prefabs/OutputSender.prefab",
-            "Assets/Krab/Common/Prefabs/OutputPreview.prefab",
             "Assets/Krab/Common/Prefabs/ApplicationFrameSetting.prefab",
             "Assets/Krab/Common/Prefabs/BPMManager.prefab"
         };
@@ -291,8 +286,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
                 instance.transform.SetParent(common.transform, false);
             }
 
-            _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager), typeof(ApcMiniMk2Simulator),
-                typeof(Mpd218Simulator), typeof(MidiBindingUi));
+            // The show console (WorldSceneSetup) is the UI: no RosettaUI window, simulators or MIDI binding UI.
+            _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager));
             _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 

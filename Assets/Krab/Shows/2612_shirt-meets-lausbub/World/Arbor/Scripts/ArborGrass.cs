@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -17,8 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Grass")]
-    public sealed class ArborGrass : MonoBehaviour, IUiTarget
+    public sealed class ArborGrass : MonoBehaviour, IShowSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGrass";
         private const string MidiPrefix = "World.Arbor.";
@@ -53,7 +50,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Camera _camera;
         private Material _material;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private float _time;
 
         private void Awake()
@@ -110,22 +106,24 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Grass";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Grass"), MidiButton("Grass", "Grass On / Off")),
-                UI.Label(StatusText),
-                _grid.CreateSlider("Grid (blades per side)", 0, MaxGrid),
-                _radius.CreateSlider("Radius (around camera)", 5f, 150f),
-                _height.CreateSlider("Height", 0.02f, 2f),
-                _heightJitter.CreateSlider("Height Jitter", 0f, 1f),
-                _width.CreateSlider("Width", 0.002f, 0.2f),
-                _lean.CreateSlider("Lean", 0f, 1.5f),
-                _patchiness.CreateSlider("Patchiness (bare ground)", 0f, 1f),
-                _patchScale.CreateSlider("Patch Scale", 0.005f, 0.5f),
-                _wind.CreateSlider("Wind", 0f, 1.5f),
-                _color.CreateElement("Root Color"),
-                _tipColor.CreateElement("Tip Color"));
+            return ui.Column(
+                ui.Toggle(_on, "Grass", MidiPrefix + "Grass", "Grass On / Off"),
+                ui.Label(StatusText),
+                ui.Slider(_grid, "Grid (blades per side)", 0, MaxGrid),
+                ui.Slider(_radius, "Radius (around camera)", 5f, 150f),
+                ui.Slider(_height, "Height", 0.02f, 2f),
+                ui.Slider(_heightJitter, "Height Jitter", 0f, 1f),
+                ui.Slider(_width, "Width", 0.002f, 0.2f),
+                ui.Slider(_lean, "Lean", 0f, 1.5f),
+                ui.Slider(_patchiness, "Patchiness (bare ground)", 0f, 1f),
+                ui.Slider(_patchScale, "Patch Scale", 0.005f, 0.5f),
+                ui.Slider(_wind, "Wind", 0f, 1.5f),
+                ui.Color(_color, "Root Color"),
+                ui.Color(_tipColor, "Tip Color"));
         }
 
         private string StatusText()
@@ -136,15 +134,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

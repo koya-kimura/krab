@@ -1,18 +1,17 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Splines;
 using UnityEngine.UI;
 using UnitySimpleContainer;
+using Image = UnityEngine.UI.Image;
 using Text = UnityEngine.UI.Text;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -24,8 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor HUD")]
-    public sealed class ArborHud : MonoBehaviour, IUiTarget
+    public sealed class ArborHud : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const int UiLayer = 5;
@@ -64,7 +62,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private bool _readingAnimals;
         private float _startTime;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -123,22 +120,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _focus = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor HUD";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("HUD"), MidiButton("HUD", "HUD On / Off")),
-                _opacity.CreateSlider("Opacity", 0f, 1f),
-                _scale.CreateSlider("Scale", 0.5f, 2f),
-                _follow.CreateElement("Map Follows Camera"),
-                _followRange.CreateSlider("Map Range (following)", 10f, 150f),
-                _animals.CreateElement("Map Animals"));
+            return ui.Column(
+                ui.Toggle(_on, "HUD", MidiPrefix + "HUD", "HUD On / Off"),
+                ui.Slider(_opacity, "Opacity", 0f, 1f),
+                ui.Slider(_scale, "Scale", 0.5f, 2f),
+                ui.Toggle(_follow, "Map Follows Camera"),
+                ui.Slider(_followRange, "Map Range (following)", 10f, 150f),
+                ui.Toggle(_animals, "Map Animals"));
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         // A screen-space canvas rendered by this camera only, sized against 1920 x 1080.
@@ -307,11 +305,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 for (var i = 0; i + AgentFloats <= data.Length; i += AgentFloats)
                     _map.Animals.Add(new Vector3(data[i], data[i + 2], Mathf.Clamp(data[i + 12], 0.5f, 2.5f)));
             });
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

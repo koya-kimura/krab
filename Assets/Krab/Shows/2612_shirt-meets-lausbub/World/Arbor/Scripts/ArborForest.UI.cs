@@ -1,65 +1,64 @@
 using System;
 using System.Linq;
 using Krab.Common.Midi.Core;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     // Settings page and MIDI actions. Pads are assigned from the MIDI button beside each control.
     public sealed partial class ArborForest
     {
-        private const float PresetButtonWidth = 90f;
         private const int MaxIterations = 9;
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Forest";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(StatusText),
-                UI.Row(ArborPresets.All.Select((_, index) => PresetButton(index)).ToArray()),
-                UI.Row(
-                    UI.Button("Reseed Trees", ReseedTrees),
-                    MidiButton("ReseedTrees", "Reseed Trees"),
-                    UI.Button("Reseed Layout", ReseedLayout),
-                    MidiButton("ReseedLayout", "Reseed Layout")),
-                UI.Fold("Tree",
-                    _iterations.CreateSlider("Iterations", 0, MaxIterations),
-                    _seed.CreateSlider("Seed", 0, 999),
-                    _variants.CreateSlider("Variants", 1, MaxVariants),
-                    _angle.CreateSlider("Angle", 0f, 90f),
-                    _spread.CreateSlider("Spread (x turn / pitch, not roll)", 0.5f, 3f),
-                    _angleJitter.CreateSlider("Angle Jitter", 0f, 1f),
-                    _twist.CreateSlider("Twist (roll each branch)", 0f, 1f),
-                    _tropism.CreateSlider("Tropism (+ droop, - lift)", -0.3f, 0.3f),
-                    _stepLength.CreateSlider("Step Length", 0.1f, 3f),
-                    _lengthDecay.CreateSlider("Length Decay (per fork)", 0.4f, 1f),
-                    _baseRadius.CreateSlider("Base Radius", 0.01f, 1f),
-                    _widthDecay.CreateSlider("Width Decay (!)", 0.3f, 1f),
-                    _tipScale.CreateSlider("Tip Scale", 0f, 1f),
-                    _sides.CreateSlider("Sides", MinSides, MaxSides),
-                    _color.CreateElement("Color")),
-                UI.Fold("Forest",
-                    _treeCount.CreateSlider("Tree Count", 0, MaxTrees),
-                    _areaRadius.CreateSlider("Area Radius", 10f, 1200f),
-                    _innerRadius.CreateSlider("Inner Radius (city inside; 0: full disc)", 0f, 1000f),
-                    _pathBand.CreateSlider("Path Band (trees near the path; 0: anywhere)", 0f, 200f),
-                    _cullDistance.CreateSlider("Cull Distance (0: frustum only)", 0f, 3000f),
-                    _spacing.CreateSlider("Spacing", 1f, 60f),
-                    _clearance.CreateSlider("Path Clearance", 0f, 40f),
-                    _minScale.CreateSlider("Min Scale", 0.1f, 3f),
-                    _maxScale.CreateSlider("Max Scale", 0.1f, 3f),
-                    _heightScale.CreateSlider("Height Scale", 0.3f, 1.5f),
-                    _layoutSeed.CreateSlider("Layout Seed", 0, 999)),
-                UI.Fold("Leaves",
-                    _leavesOn.CreateElement("Leaves"),
-                    _leavesPerTip.CreateSlider("Leaves Per Tip", 0, MaxLeavesPerTip),
-                    _leafSpread.CreateSlider("Spread", 0f, 4f),
-                    _leafSize.CreateSlider("Size", 0.02f, 2f),
-                    _leafShape.CreateSlider("Shape (0 disc, 1 square, 2 diamond)", 0, 2),
-                    _leafOpacity.CreateSlider("Opacity (dithered)", 0f, 1f),
-                    _leafTranslucency.CreateSlider("Translucency (backlit glow)", 0f, 5f),
-                    _leafColor.CreateElement("Color")));
+            return ui.Column(
+                ui.Label(StatusText),
+                ui.Row(ArborPresets.All.Select((_, index) => PresetButton(ui, index)).ToArray()),
+                ui.Row(
+                    ui.Button("Reseed Trees", ReseedTrees, MidiPrefix + "ReseedTrees", "Reseed Trees"),
+                    ui.Button("Reseed Layout", ReseedLayout, MidiPrefix + "ReseedLayout", "Reseed Layout")),
+                ui.Fold("Tree",
+                    ui.Slider(_iterations, "Iterations", 0, MaxIterations),
+                    ui.Slider(_seed, "Seed", 0, 999),
+                    ui.Slider(_variants, "Variants", 1, MaxVariants),
+                    ui.Slider(_angle, "Angle", 0f, 90f),
+                    ui.Slider(_spread, "Spread (x turn / pitch, not roll)", 0.5f, 3f),
+                    ui.Slider(_angleJitter, "Angle Jitter", 0f, 1f),
+                    ui.Slider(_twist, "Twist (roll each branch)", 0f, 1f),
+                    ui.Slider(_tropism, "Tropism (+ droop, - lift)", -0.3f, 0.3f),
+                    ui.Slider(_stepLength, "Step Length", 0.1f, 3f),
+                    ui.Slider(_lengthDecay, "Length Decay (per fork)", 0.4f, 1f),
+                    ui.Slider(_baseRadius, "Base Radius", 0.01f, 1f),
+                    ui.Slider(_widthDecay, "Width Decay (!)", 0.3f, 1f),
+                    ui.Slider(_tipScale, "Tip Scale", 0f, 1f),
+                    ui.Slider(_sides, "Sides", MinSides, MaxSides),
+                    ui.Color(_color, "Color")),
+                ui.Fold("Forest",
+                    ui.Slider(_treeCount, "Tree Count", 0, MaxTrees),
+                    ui.Slider(_areaRadius, "Area Radius", 10f, 1200f),
+                    ui.Slider(_innerRadius, "Inner Radius (city inside; 0: full disc)", 0f, 1000f),
+                    ui.Slider(_pathBand, "Path Band (trees near the path; 0: anywhere)", 0f, 200f),
+                    ui.Slider(_cullDistance, "Cull Distance (0: frustum only)", 0f, 3000f),
+                    ui.Slider(_spacing, "Spacing", 1f, 60f),
+                    ui.Slider(_clearance, "Path Clearance", 0f, 40f),
+                    ui.Slider(_minScale, "Min Scale", 0.1f, 3f),
+                    ui.Slider(_maxScale, "Max Scale", 0.1f, 3f),
+                    ui.Slider(_heightScale, "Height Scale", 0.3f, 1.5f),
+                    ui.Slider(_layoutSeed, "Layout Seed", 0, 999)),
+                ui.Fold("Leaves",
+                    ui.Toggle(_leavesOn, "Leaves"),
+                    ui.Slider(_leavesPerTip, "Leaves Per Tip", 0, MaxLeavesPerTip),
+                    ui.Slider(_leafSpread, "Spread", 0f, 4f),
+                    ui.Slider(_leafSize, "Size", 0.02f, 2f),
+                    ui.Slider(_leafShape, "Shape (0 disc, 1 square, 2 diamond)", 0, 2),
+                    ui.Slider(_leafOpacity, "Opacity (dithered)", 0f, 1f),
+                    ui.Slider(_leafTranslucency, "Translucency (backlit glow)", 0f, 5f),
+                    ui.Color(_leafColor, "Color")));
         }
 
         private string StatusText()
@@ -70,9 +69,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                    "triangles";
         }
 
-        private Element PresetButton(int index)
+        private VisualElement PresetButton(SettingsUi ui, int index)
         {
-            return UI.Button(ArborPresets.All[index].Name, () => SelectPreset(index)).SetWidth(PresetButtonWidth);
+            return ui.Button(ArborPresets.All[index].Name, () => SelectPreset(index));
         }
 
         // A preset also loads its angle, since grammars only look right near it. Iterations stay one below the
@@ -88,11 +87,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private void ReseedTrees() => _seed.Set(_seed.Get() + 1);
 
         private void ReseedLayout() => _layoutSeed.Set(_layoutSeed.Get() + 1);
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
-        }
 
         private void RegisterMidi()
         {

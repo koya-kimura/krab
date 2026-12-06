@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -19,8 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// A Gust pad blows a strong gust that dies down over a few beats.
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Wind")]
-    public sealed class ArborWind : MonoBehaviour, IUiTarget
+    public sealed class ArborWind : MonoBehaviour, IShowSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const float FallbackBeatsPerSecond = 2f;
@@ -45,7 +42,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private double _lastBeat;
         private float _amount;
         private float _gust;
@@ -92,40 +88,35 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             Shader.SetGlobalFloat(WindStrengthId, 0f);
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Wind";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_on.CreateElement("Wind"), MidiButton("Wind", "Wind On / Off")),
-                _fadeBeats.CreateSlider("Fade Beats (0 = cut)", 0f, 16f),
-                UI.Row(UI.Button("Gust", Gust), MidiButton("Gust", "Gust")),
-                _gustBoost.CreateSlider("Gust Boost", 0f, 6f),
-                _gustBeats.CreateSlider("Gust Beats (dies down over)", 0f, 16f),
-                _sway.CreateSlider("Sway (treetop lean, m)", 0f, 10f),
-                _limbs.CreateSlider("Limbs (branch motion, m)", 0f, 5f),
-                _speed.CreateSlider("Speed", 0f, 4f),
-                _gustiness.CreateSlider("Gustiness (0 = steady)", 0f, 1f),
-                _directionDegrees.CreateSlider("Direction (degrees)", 0f, 360f),
-                _leafFlutter.CreateSlider("Leaf Flutter", 0f, 3f),
-                _treeHeight.CreateSlider("Tree Height (bend scale, m)", 5f, 60f));
+            return ui.Column(
+                ui.Toggle(_on, "Wind", MidiPrefix + "Wind", "Wind On / Off"),
+                ui.Slider(_fadeBeats, "Fade Beats (0 = cut)", 0f, 16f),
+                ui.Button("Gust", Gust, MidiPrefix + "Gust", "Gust"),
+                ui.Slider(_gustBoost, "Gust Boost", 0f, 6f),
+                ui.Slider(_gustBeats, "Gust Beats (dies down over)", 0f, 16f),
+                ui.Slider(_sway, "Sway (treetop lean, m)", 0f, 10f),
+                ui.Slider(_limbs, "Limbs (branch motion, m)", 0f, 5f),
+                ui.Slider(_speed, "Speed", 0f, 4f),
+                ui.Slider(_gustiness, "Gustiness (0 = steady)", 0f, 1f),
+                ui.Slider(_directionDegrees, "Direction (degrees)", 0f, 360f),
+                ui.Slider(_leafFlutter, "Leaf Flutter", 0f, 3f),
+                ui.Slider(_treeHeight, "Tree Height (bend scale, m)", 5f, 60f));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private void Gust() => _gust = 1f;
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
-        }
 
         private void RegisterMidi()
         {

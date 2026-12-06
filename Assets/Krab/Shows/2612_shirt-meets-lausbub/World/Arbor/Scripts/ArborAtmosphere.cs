@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -19,8 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Atmosphere")]
-    public sealed class ArborAtmosphere : MonoBehaviour, IUiTarget
+    public sealed class ArborAtmosphere : MonoBehaviour, IShowSettings
     {
         private const string SkyShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborSky";
         private const string MidiPrefix = "World.Arbor.";
@@ -67,7 +64,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Material _skyMaterial;
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
         private double _lastBeat;
         private float _drift;
         private float _fogAmount;
@@ -146,49 +142,44 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _light = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Atmosphere";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Row(_fog.CreateElement("Fog"), MidiButton("Fog", "Fog On / Off")),
-                UI.Row(_sky.CreateElement("Sky (off = see layers behind)"), MidiButton("Sky", "Sky On / Off")),
-                UI.Fold("Fog",
-                    _fogDensity.CreateSlider("Density", 0f, 0.1f),
-                    _fogFalloff.CreateSlider("Height Falloff", 0f, 0.3f),
-                    _fogBaseHeight.CreateSlider("Base Height", -50f, 100f),
-                    _fogFadeBeats.CreateSlider("Fade Beats (0 = cut)", 0f, 16f)),
-                UI.Fold("Sky",
-                    _zenith.CreateElement("Zenith"),
-                    _horizon.CreateElement("Horizon"),
-                    _ground.CreateElement("Ground"),
-                    _groundPlane.CreateElement("Ground Plane (y = 0)"),
-                    _groundMottlingScale.CreateSlider("Ground Mottling Scale", 0.005f, 0.3f),
-                    _horizonSpread.CreateSlider("Horizon Spread", 0.05f, 2f),
-                    _mottling.CreateSlider("Mottling", 0f, 0.5f),
-                    _mottlingScale.CreateSlider("Mottling Scale", 0.2f, 10f),
-                    _driftPerBeat.CreateSlider("Drift Per Beat", 0f, 0.1f)),
-                UI.Fold("Light",
-                    _ambient.CreateSlider("Ambient", 0f, 2f),
-                    _ambientColor.CreateElement("Ambient Color"),
-                    _keyLight.CreateSlider("Key Light", 0f, 2f),
-                    _lightYaw.CreateSlider("Yaw", -180f, 180f),
-                    _lightPitch.CreateSlider("Pitch", 0f, 90f)));
+            return ui.Column(
+                ui.Toggle(_fog, "Fog", MidiPrefix + "Fog", "Fog On / Off"),
+                ui.Toggle(_sky, "Sky (off = see layers behind)", MidiPrefix + "Sky", "Sky On / Off"),
+                ui.Fold("Fog",
+                    ui.Slider(_fogDensity, "Density", 0f, 0.1f),
+                    ui.Slider(_fogFalloff, "Height Falloff", 0f, 0.3f),
+                    ui.Slider(_fogBaseHeight, "Base Height", -50f, 100f),
+                    ui.Slider(_fogFadeBeats, "Fade Beats (0 = cut)", 0f, 16f)),
+                ui.Fold("Sky",
+                    ui.Color(_zenith, "Zenith"),
+                    ui.Color(_horizon, "Horizon"),
+                    ui.Color(_ground, "Ground"),
+                    ui.Toggle(_groundPlane, "Ground Plane (y = 0)"),
+                    ui.Slider(_groundMottlingScale, "Ground Mottling Scale", 0.005f, 0.3f),
+                    ui.Slider(_horizonSpread, "Horizon Spread", 0.05f, 2f),
+                    ui.Slider(_mottling, "Mottling", 0f, 0.5f),
+                    ui.Slider(_mottlingScale, "Mottling Scale", 0.2f, 10f),
+                    ui.Slider(_driftPerBeat, "Drift Per Beat", 0f, 0.1f)),
+                ui.Fold("Light",
+                    ui.Slider(_ambient, "Ambient", 0f, 2f),
+                    ui.Color(_ambientColor, "Ambient Color"),
+                    ui.Slider(_keyLight, "Key Light", 0f, 2f),
+                    ui.Slider(_lightYaw, "Yaw", -180f, 180f),
+                    ui.Slider(_lightPitch, "Pitch", 0f, 90f)));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
-        }
 
         private void RegisterMidi()
         {

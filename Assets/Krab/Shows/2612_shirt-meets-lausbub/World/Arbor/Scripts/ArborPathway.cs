@@ -1,8 +1,7 @@
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Splines;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -13,8 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// read it (<c>ArborPath.hlsl</c>). Trees already keep clear of the path (Arbor Forest's Path Clearance).
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Path")]
-    public sealed class ArborPathway : MonoBehaviour, IUiTarget
+    public sealed class ArborPathway : MonoBehaviour, IShowSettings
     {
         private const int MapResolution = 2048;
         private const int PathPointCount = 256;
@@ -88,18 +86,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _forest = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Path";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                _on.CreateElement("Path"),
-                _width.CreateSlider("Width", 0.5f, 12f),
-                _raggedness.CreateSlider("Raggedness (edge)", 0f, 2f),
-                _grassMargin.CreateSlider("Grass Margin", 0f, 2f),
-                _stoneSize.CreateSlider("Stone Size", 0.1f, 2f),
-                _stoneVariation.CreateSlider("Stone Variation", 0f, 0.6f),
-                _stoneColor.CreateElement("Stone Color"),
-                _gapColor.CreateElement("Gap Color"),
-                UI.Label("Keep Arbor Forest's Path Clearance wider than half the width, or trees stand on the path."));
+            return ui.Column(
+                ui.Toggle(_on, "Path"),
+                ui.Slider(_width, "Width", 0.5f, 12f),
+                ui.Slider(_raggedness, "Raggedness (edge)", 0f, 2f),
+                ui.Slider(_grassMargin, "Grass Margin", 0f, 2f),
+                ui.Slider(_stoneSize, "Stone Size", 0.1f, 2f),
+                ui.Slider(_stoneVariation, "Stone Variation", 0f, 0.6f),
+                ui.Color(_stoneColor, "Stone Color"),
+                ui.Color(_gapColor, "Gap Color"),
+                ui.Label("Keep Arbor Forest's Path Clearance wider than half the width, or trees stand on the path."));
         }
 
         // The map covers the forest's disc; each texel holds the distance to the nearest point of the path.

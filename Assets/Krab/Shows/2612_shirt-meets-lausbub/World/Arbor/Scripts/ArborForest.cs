@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Views;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnityEngine.Rendering;
 using UnityEngine.Splines;
 using UnitySimpleContainer;
@@ -20,8 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-50)]
-    [UiTarget("World", "Arbor Forest")]
-    public sealed partial class ArborForest : MonoBehaviour, IUiTarget, IArborStage
+    public sealed partial class ArborForest : MonoBehaviour, IShowSettings, IArborStage
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube";
         private const string LeafShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf";
@@ -138,7 +137,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private long _triangleCount;
         private long _leafTriangleCount;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private void Awake()
         {
@@ -275,10 +273,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public long TriangleCount => _triangleCount;
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IMidiBindingProvider midi)
         {
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         private TreeKey CurrentTreeKey()

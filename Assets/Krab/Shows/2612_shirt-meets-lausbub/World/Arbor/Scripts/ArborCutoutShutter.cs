@@ -2,17 +2,15 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
-using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.Performance;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
@@ -26,8 +24,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("World", "Arbor Cutout Shutter")]
-    public sealed class ArborCutoutShutter : MonoBehaviour, IUiTarget
+    public sealed class ArborCutoutShutter : MonoBehaviour, IShowSettings
     {
         private const string CutShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCut";
         private const string MidiPrefix = "World.Arbor.";
@@ -78,7 +75,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private string _lastResult = "—";
         private IBPMManager _bpmManager;
         private MidiBindingManager _midiBindings;
-        private IMidiBindingUi _midiUi;
 
         private enum State
         {
@@ -184,29 +180,29 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _cutShader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Arbor Cutout Shutter";
+
+        public VisualElement CreateSettings(SettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"Last shot: {_lastResult}"),
-                UI.Row(UI.Button("Shoot", Shoot), MidiButton("Shutter", "Shutter")),
-                _autoBeats.CreateSlider("Auto (every N beats, 0 = off)", 0, 32),
-                _perShot.CreateSlider("Animals per Shot", 0, 6),
-                _treesPerShot.CreateSlider("Trees per Shot (may be cut by the frame)", 0, 6),
-                _burstFrames.CreateSlider("Burst Frames (1 = still, more = stop motion)", 1, 24),
-                _burstInterval.CreateSlider("Burst Interval (frames between)", 1, 30),
-                _minPixels.CreateSlider("Min Size (pixels shown)", 100, 10000),
-                _margin.CreateSlider("Margin (px)", 0, 32),
-                _maxResolution.CreateSlider("Max Resolution (px)", 128, 2048),
-                _studio.CreateElement("Studio (draw the forest only for shots while the backdrop covers it)"));
+            return ui.Column(
+                ui.Label(() => $"Last shot: {_lastResult}"),
+                ui.Button("Shoot", Shoot, MidiPrefix + "Shutter", "Shutter"),
+                ui.Slider(_autoBeats, "Auto (every N beats, 0 = off)", 0, 32),
+                ui.Slider(_perShot, "Animals per Shot", 0, 6),
+                ui.Slider(_treesPerShot, "Trees per Shot (may be cut by the frame)", 0, 6),
+                ui.Slider(_burstFrames, "Burst Frames (1 = still, more = stop motion)", 1, 24),
+                ui.Slider(_burstInterval, "Burst Interval (frames between)", 1, 30),
+                ui.Slider(_minPixels, "Min Size (pixels shown)", 100, 10000),
+                ui.Slider(_margin, "Margin (px)", 0, 32),
+                ui.Slider(_maxResolution, "Max Resolution (px)", 128, 2048),
+                ui.Toggle(_studio, "Studio (draw the forest only for shots while the backdrop covers it)"));
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] IMidiBindingUi midiUi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
             _midiBindings = midi?.Bindings;
-            _midiUi = midiUi;
         }
 
         /// <summary>
@@ -418,11 +414,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         {
             _recent.Enqueue(id);
             while (_recent.Count > RecentLimit) _recent.Dequeue();
-        }
-
-        private Element MidiButton(string name, string displayName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()
