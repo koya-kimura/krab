@@ -28,7 +28,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
 
             TEXTURE2D(_ArborFillIds);
             float4 _ArborFillIdsSize;
-            // x = animals (0 / 1), y = trees (0 / 1), z = share of the subjects chosen, w = amount (fades in and out).
+            // x = small subjects (0 / 1), y = scenery (0 / 1), z = share of the subjects chosen, w = amount (fades in and out).
             float4 _FillParams;
             float4 _FillColor;
             // x = which subjects the share picks (changed by the pad).
@@ -40,7 +40,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
                 float id = round(LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0);
                 if (id < 0.5) return 0;
 
-                bool tree = id > 40000.0;
+                // Scenery (WorldCutoutIds.Scenery and up): trees and buildings.
+                bool tree = id >= 20000.0;
                 if (tree ? _FillParams.y < 0.5 : _FillParams.x < 0.5) return 0;
 
                 float pick = frac(sin(id * 12.9898 + _FillPick.x * 78.233) * 43758.5453);

@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using UnityEngine.Splines;
 
@@ -18,7 +19,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class SentoBath : MonoBehaviour, IShowSettings, IArborStage
+    public sealed class SentoBath : MonoBehaviour, IConsoleSettings, IArborStage, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
@@ -28,6 +29,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         private const float BoundsHeight = 40f;
         private const float CornerCut = 1f;
 
+        private const string PieceIdPassName = "SkylinePieceId";
+
         private static readonly int BoxesId = Shader.PropertyToID("_Boxes");
         private static readonly int VisibleId = Shader.PropertyToID("_Visible");
         private static readonly int PiecesId = Shader.PropertyToID("_Pieces");
@@ -35,6 +38,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         private static readonly int MirrorParamsId = Shader.PropertyToID("_MirrorParams");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int ShadeId = Shader.PropertyToID("_Shade");
+        private static readonly int CutoutIdBaseId = Shader.PropertyToID("_CutoutIdBase");
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _shader;
@@ -57,6 +61,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         private GraphicsBuffer _mirrorBuffer;
         private int _boxCount;
         private int _pieceCount;
+        private MaterialPropertyBlock _idProperties;
         private int _mirrorCount;
 
         private void Awake()
@@ -162,9 +167,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
             set => _path = value;
         }
 
+        /// <summary>The buckets and stools (WorldCutoutIds.Bath + index); the walls, floor and baths are not cut.</summary>
+        public void DrawIds(RasterCommandBuffer commands)
+        {
+            var count = Mathf.Min(_pieceCount, WorldCutoutIds.Capacity(WorldCutoutIds.Bath, WorldCutoutIds.Scenery));
+            if (!_pieceMaterial || _pieceBuffer == null || count == 0) return;
+
+            _idProperties ??= new MaterialPropertyBlock();
+            _idProperties.SetBuffer(PiecesId, _pieceBuffer);
+            _idProperties.SetFloat(CutoutIdBaseId, WorldCutoutIds.Bath);
+            commands.DrawProcedural(Matrix4x4.identity, _pieceMaterial, _pieceMaterial.FindPass(PieceIdPassName),
+                MeshTopology.Triangles, SkylinePiece.VerticesPerPiece, count, _idProperties);
+        }
+
         public string SettingsTitle => "Sento Bath";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_boxCount} boxes, {_pieceCount} buckets, {_mirrorCount} mirrors"),

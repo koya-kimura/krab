@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborAtmosphere : MonoBehaviour, IShowSettings
+    public sealed class ArborAtmosphere : MonoBehaviour, IConsoleSettings
     {
         private const string SkyShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborSky";
         private const string MidiPrefix = "World.Arbor.";
@@ -52,6 +52,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _fogFalloff = new("Arbor Fog Height Falloff", 0.04f);
         private readonly PrefsFloat _fogBaseHeight = new("Arbor Fog Base Height", 0f);
         private readonly PrefsFloat _fogFadeBeats = new("Arbor Fog Fade Beats", 4f);
+        private readonly PrefsBool _fogCull = new("Arbor Fog Cull", true);
         private readonly PrefsFloat _ambient = new("Arbor Ambient", 0.5f);
         private readonly PrefsColor _ambientColor = new("Arbor Ambient Color", new Color(1f, 0.95f, 0.85f));
         private readonly PrefsFloat _keyLight = new("Arbor Key Light", 0.8f);
@@ -107,6 +108,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 new Vector4(_horizonSpread.Get(), _mottling.Get(), _mottlingScale.Get(), _drift));
             Shader.SetGlobalVector(FogParamsId,
                 new Vector4(_fogDensity.Get(), _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
+            WorldCulling.FogCulling = _fogCull.Get() && _sky.Get();
             Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get(), 0f, 0f));
             Shader.SetGlobalColor(AmbientColorId, _ambientColor.Get());
             Shader.SetGlobalVector(GroundParamsId,
@@ -144,7 +146,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Atmosphere";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_fog, "Fog", MidiPrefix + "Fog", "Fog On / Off"),
@@ -153,7 +155,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                     ui.Slider(_fogDensity, "Density", 0f, 0.1f),
                     ui.Slider(_fogFalloff, "Height Falloff", 0f, 0.3f),
                     ui.Slider(_fogBaseHeight, "Base Height", -50f, 100f),
-                    ui.Slider(_fogFadeBeats, "Fade Beats (0 = cut)", 0f, 16f)),
+                    ui.Slider(_fogFadeBeats, "Fade Beats (0 = cut)", 0f, 16f),
+                    ui.Toggle(_fogCull, "Cull (skip what the fog hides completely)")),
                 ui.Fold("Sky",
                     ui.Color(_zenith, "Zenith"),
                     ui.Color(_horizon, "Horizon"),

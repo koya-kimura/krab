@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,7 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborFauna : MonoBehaviour, IShowSettings
+    public sealed class ArborFauna : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna";
         private const string MidiPrefix = "World.Arbor.";
@@ -161,9 +161,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         /// Draws every shown animal's index + 1 (in 1/65535 steps) with the camera's depth, into the bound target.
         /// For ArborCutoutShutter, inside the camera's render graph after the opaques. False when nothing is shown.
         /// </summary>
-        public bool DrawIds(RasterCommandBuffer commands)
+        public void DrawIds(RasterCommandBuffer commands)
         {
-            if (!_material || !_on.Get() || _agentBuffer == null) return false;
+            if (!_material || !_on.Get() || _agentBuffer == null) return;
 
             var pass = _material.FindPass("ArborFaunaId");
             for (var s = 0; s < _properties.Length; s++)
@@ -174,13 +174,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 commands.DrawProcedural(Matrix4x4.identity, _material, pass, MeshTopology.Triangles,
                     _vertexOffsets[s + 1] - _vertexOffsets[s], _agentCounts[s], _properties[s]);
             }
-
-            return true;
         }
 
         public string SettingsTitle => "Arbor Fauna";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Animals", MidiPrefix + "Fauna", "Animals On / Off"),

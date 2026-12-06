@@ -2,11 +2,11 @@
 
 LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公演用にコピーし、1つの地続きの世界にしたものです。このVJ専用なので、Modulesには昇格しません。元のLabsとは別物で、ここで直した内容はLabsに戻りません。
 
-状態：**統合の第1段階**。3つの世界の配置、世界の切り替え（霧のホワイトアウトで移る）、森と街のカリングまで。カメラはArborのリグのままで、Cameraworkの結果は後で取り込む。切り抜きは森の動物と木だけが対象（街・銭湯・海は12/7の予定）。
+状態：**統合の第1段階**。3つの世界の配置、世界の切り替え（霧のホワイトアウトで移る）、森と街のカリングまで。カメラはArborのリグのままで、Cameraworkの結果は後で取り込む。切り抜きは4つの世界すべてが対象（下の「切り抜き」）。
 
 ## 試す
 
-1. `Samples/World.unity` を開いてPlayする。最初は街から始まる。
+1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynth・ImageLayerのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番SceneにRosettaUIはない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
 2. 画面はConsole（`Modules/Console`）。右上（またはF1〜F3）で3つのレイアウトを切り替える。
    - Perform（F1）：本番。Program・Worlds・Camera・Live・MPD218。
    - Bind（F2）：MIDIの割り当て。MPD218のパッド・つまみを右クリック→Learn→Live・Worlds・Cameraの部品を押す。
@@ -24,7 +24,7 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 | Skyline（街） | 半径300m。中心から60m（`LowRadius`）までは家の大きさの区画に低い家（6〜12m）が並ぶ下町で、180mあたりから高層になる |
 | Arbor（森） | 半径330〜480mの輪。森の道は輪の真ん中を一周し、木は道から60m以内に3000本 |
 
-- 草はカメラのまわりに生える作りなので、森の輪の内側（街）には生やさない（`_ArborForestRing`）。
+- 草はカメラのまわりに生える作りなので、森の輪の内側（街）には生やさない（`_ArborForestRing`）。カメラのまわりの草の範囲がまるごと輪の内側にあるとき（街・銭湯・海）は、草を描かない。
 - 1つのレイヤー（`World`）が、空と全部の世界を描く。
 
 ## 世界の切り替え（World Zones）
@@ -42,13 +42,32 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 | 街のビル | 区画ごと | `Skyline City` の `Cull Distance`（初期値1500、0で視錐台だけ） |
 | 森の木（幹と葉） | 木1本ごと | `Arbor Forest` の `Cull Distance`（初期値600） |
 | 銭湯・海・車・草・動物 | Unity標準の描画範囲（Bounds）による判定のみ | なし |
+| 街のビル・森の木（霧） | 上と同じ単位 | `Arbor Atmosphere` の `Fog` → `Cull`（初期値オン） |
+
+- 霧のカリング：霧で完全に隠れる（霧の量99.9%以上）区画・木を描かない。高さで薄くなる霧も考えて、箱の中でいちばん霧の少ない点で判定する。霧が切り替えの途中のときと、空がオフ（後ろのレイヤーが見える）のときは働かない。4つの世界で、オンとオフの画像の差が0なのを確かめた（12/7）。海の中では、霧で見えない街と森の分の描画がなくなる（三角形 約170万→15万）。
 
 - 木は見えている番号のリストを経由して描くので、切り抜きの木のIDは変わらない。
 - 状態欄に、描いた数と全体の数が出る（`Skyline City`、`Arbor Forest`）。
 
+## 切り抜き（Cutout）
+
+`ArborCutoutShutter`（コラージュ）と `ArborCutoutFill`（塗りつぶし）は、Worldカメラの `IWorldCutoutSubjects` が描くIDから切り抜く。IDの範囲は `WorldCutoutIds`。
+
+| 対象 | ID | 描くもの |
+| --- | --- | --- |
+| 動物 | 1〜 | `ArborFauna` |
+| 海の魚・岩・珊瑚・海藻（海底と泡は除く） | 10000〜 | `SentoSea`（`SentoSeaLifeId` パス） |
+| 車・バス | 14000〜 | `SkylineTraffic`（`SkylinePieceId` パス） |
+| 銭湯の桶・椅子 | 16000〜 | `SentoBath`（`SkylinePieceId` パス） |
+| 街のビル（歩道・銭湯の壁は除く） | 20000〜 | `SkylineCity`（`SkylineBuildingId` パス） |
+| 森の木 | 40000〜 | `ArborForest` |
+
+- 20000未満（小さいもの）は画面に収まっているときだけ切り抜く。20000以上（景色）は画面の端で切れてもよい。1回に切り抜く数は `Small per Shot` と `Scenery per Shot`、Fillの対象は `Small` と `Scenery`（設定のキーはもとの `Arbor Cutout Per Shot` などのまま）。
+- 世界のコンポーネントが無効のときは描かない。
+
 ## Labsからの変更
 
-- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIはRosettaUIではなく公演のConsole（`Performance/`：`IShowSettings` と `SettingsUi`）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
+- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIはRosettaUIではなくConsole（`Modules/Console/Runtime/Prefs/`：`IConsoleSettings` と `ConsoleSettingsUi`）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の空き地（`ClearHalf`）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoLayout`：天井・湯気抜き・屋根・煙突・玄関の庇（もとは天井のない部屋だけ）。`SentoBath` は描画範囲を煙突と庭まで広げた。
 - `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。
@@ -57,4 +76,4 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 ## Sceneを作り直す
 
-`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。
+`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。本番Sceneへは、世界とコンソールのない状態で開いてアクティブにし、`Krab/Shows/2612/Add World And Console To Show Scene`（Graphy・出力プレビュー・RosettaUI（UiBuilderとMIDIのシミュレーター・バインドUI）も外す。設定の保存先 `PrefsKvsPathCustom` は `Common/Prefs Path` に移す）。

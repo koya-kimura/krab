@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
@@ -8,13 +9,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
     /// The shutter of <see cref="ArborCutoutShutter"/>: before depth of field and the screen effects, copies the
-    /// camera's color (fog, sky, light shafts and all) and draws each visible animal's and tree's id with the camera's depth, so
+    /// camera's color (fog, sky, light shafts and all) and draws each visible subject's id (animals, trees, buildings, cars, buckets, sea life) with the camera's depth, so
     /// the animals can be cut out of the very frame along their visible outline.
     /// </summary>
     internal sealed class ArborCutoutPass : ScriptableRenderPass
     {
-        private ArborFauna _fauna;
-        private ArborForest _forest;
+        private IReadOnlyList<IWorldCutoutSubjects> _subjects;
         private RTHandle _frame;
         private RTHandle _ids;
 
@@ -29,10 +29,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         /// <summary>True once a frame was recorded into the targets.</summary>
         public bool Recorded { get; private set; }
 
-        public void Setup(ArborFauna fauna, ArborForest forest, RTHandle frame, RTHandle ids)
+        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, RTHandle frame, RTHandle ids)
         {
-            _fauna = fauna;
-            _forest = forest;
+            _subjects = subjects;
             _frame = frame;
             _ids = ids;
             Recorded = false;
@@ -50,16 +49,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             using (var builder = renderGraph.AddRasterRenderPass<PassData>("Arbor Cutout Ids", out var passData))
             {
-                passData.Fauna = _fauna;
-                passData.Forest = _forest;
+                passData.Subjects = _subjects;
                 builder.SetRenderAttachment(ids, 0, AccessFlags.Write);
                 builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture, AccessFlags.Read);
                 builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc(static (PassData data, RasterGraphContext context) =>
                 {
                     context.cmd.ClearRenderTarget(RTClearFlags.Color, Color.clear, 1f, 0);
-                    if (data.Forest) data.Forest.DrawIds(context.cmd);
-                    if (data.Fauna) data.Fauna.DrawIds(context.cmd);
+                    WorldCutoutSubjects.DrawIds(data.Subjects, context.cmd);
                 });
             }
 
@@ -68,8 +65,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private sealed class PassData
         {
-            public ArborFauna Fauna;
-            public ArborForest Forest;
+            public IReadOnlyList<IWorldCutoutSubjects> Subjects;
         }
     }
 }

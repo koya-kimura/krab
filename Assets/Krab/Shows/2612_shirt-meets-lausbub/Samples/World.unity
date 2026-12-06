@@ -2910,11 +2910,11 @@ MonoBehaviour:
   _styleSheet: {fileID: 0}
   _presets:
   - _name: Perform
-    _layout: 1.6;program:3,worlds:1.2|1;camera:0.9,live:2|0.9;mpd
+    _layout: 1.6;program:3,worlds:1.2|1;camera:0.9,live:2|0.9;mpd:1.6,stats
   - _name: Bind
     _layout: 1;worlds,camera|1.2;live|1.4;mpd:2,log
   - _name: Tune
-    _layout: 1;program,live:1.5|2.2;settings
+    _layout: 1;program,stats,live:1.5|2.2;settings
   _findPanelsInScene: 1
   _logPanel: 1
   _mirrorUnityLog: 1

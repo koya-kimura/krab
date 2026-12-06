@@ -9,19 +9,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
             "Queue"="Geometry"
         }
 
-        Pass
-        {
-            Name "SkylinePiece"
-            ZWrite On
-            ZTest LEqual
-            // Off for the open tubs, seen from inside too.
-            Cull Off
-
-            HLSLPROGRAM
-
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma target 4.5
+        HLSLINCLUDE
 
             #include "SkylineClay.hlsl"
 
@@ -40,6 +28,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
             };
 
             StructuredBuffer<Piece> _Pieces;
+            // The first id of these pieces for the world cutout (WorldCutoutIds); 0 = not cut out.
+            float _CutoutIdBase;
 
             struct Varyings
             {
@@ -50,6 +40,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
                 float2 plate : TEXCOORD2;
                 nointerpolation float4 color : TEXCOORD3;
                 nointerpolation float shape : TEXCOORD4;
+                // The instance + 1, for the id pass.
+                nointerpolation float id : TEXCOORD5;
             };
 
             // Every piece is two boxes in its own frame (center and size, both as fractions of the piece's size):
@@ -103,6 +95,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
                 output.plate = unit.xy;
                 output.color = piece.color;
                 output.shape = piece.shape;
+                output.id = instanceID + 1;
                 return output;
             }
 
@@ -117,6 +110,48 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
                 float3 color = lerp(clay, input.color.rgb * 1.6, input.color.a);
                 return SkylineFinish(color, input.positionWS);
             }
+
+            // The piece's id (_CutoutIdBase + instance + 1), for the world cutout.
+            float4 fragId(Varyings input) : SV_Target
+            {
+                if (_CutoutIdBase < 0.5) discard;
+                if (abs(input.shape - 1) < 0.5) clip(1.0 - length(input.plate));
+
+                return float4((_CutoutIdBase + input.id) / 65535.0, 0, 0, 1);
+            }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "SkylinePiece"
+            ZWrite On
+            ZTest LEqual
+            // Off for the open tubs, seen from inside too.
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "SkylinePieceId"
+            ZWrite Off
+            Offset -1, -1
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment fragId
+            #pragma target 4.5
 
             ENDHLSL
         }

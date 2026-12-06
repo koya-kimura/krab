@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborCutoutCollage : MonoBehaviour, IShowSettings
+    public sealed class ArborCutoutCollage : MonoBehaviour, IConsoleSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage";
         private const string MidiPrefix = "World.Arbor.";
@@ -133,7 +133,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Cutout Collage";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_pieces.Count} pieces"),
@@ -208,14 +208,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             for (var i = 0; i < SlotCount; i++)
             {
                 var book = _slots[i];
-                var kind = book == null ? "-" : book.Subject > 40000 ? "T" : "A";
+                var kind = book == null ? "-" : WorldCutoutIds.IsScenery(book.Subject) ? "S" : "A";
                 text.Append(kind).Append(book == null ? "" : book.Frames.Count.ToString()).Append(' ');
             }
 
             return text.ToString();
         }
 
-        private VisualElement[] SlotButtons(SettingsUi ui, int from, int to)
+        private VisualElement[] SlotButtons(ConsoleSettingsUi ui, int from, int to)
         {
             var buttons = new List<VisualElement>();
             for (var i = from; i < to; i++)

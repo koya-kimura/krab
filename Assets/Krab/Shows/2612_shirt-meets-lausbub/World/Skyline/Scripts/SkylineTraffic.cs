@@ -1,7 +1,8 @@
 using System.Collections.Generic;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
@@ -14,13 +15,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     [RequireComponent(typeof(Camera))]
     [RequireComponent(typeof(SkylineCity))]
     [DisallowMultipleComponent]
-    public sealed class SkylineTraffic : MonoBehaviour, IShowSettings
+    public sealed class SkylineTraffic : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const float MaxStep = 0.05f;
         private const float BoundsHeight = 40f;
 
+        private const string IdPassName = "SkylinePieceId";
+
         private static readonly int PiecesId = Shader.PropertyToID("_Pieces");
+        private static readonly int CutoutIdBaseId = Shader.PropertyToID("_CutoutIdBase");
         private static readonly Color Unlit = new(0.1f, 0.1f, 0.11f);
         private static readonly Color Red = new(1f, 0.16f, 0.1f);
         private static readonly Color Amber = new(1f, 0.62f, 0.08f);
@@ -48,6 +52,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         private Material _material;
         private MaterialPropertyBlock _staticProperties;
         private MaterialPropertyBlock _movingProperties;
+        private MaterialPropertyBlock _idProperties;
         private GraphicsBuffer _staticBuffer;
         private GraphicsBuffer _movingBuffer;
         private SkylineSignals _signals;
@@ -113,9 +118,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _shader = value;
         }
 
+        /// <summary>The cars and buses (WorldCutoutIds.Vehicles + index), the first pieces of this frame's draw.</summary>
+        public void DrawIds(RasterCommandBuffer commands)
+        {
+            var count = Mathf.Min(_vehicles.Count,
+                WorldCutoutIds.Capacity(WorldCutoutIds.Vehicles, WorldCutoutIds.Bath));
+            if (!_material || _movingBuffer == null || count == 0) return;
+
+            _idProperties ??= new MaterialPropertyBlock();
+            _idProperties.SetBuffer(PiecesId, _movingBuffer);
+            _idProperties.SetFloat(CutoutIdBaseId, WorldCutoutIds.Vehicles);
+            commands.DrawProcedural(Matrix4x4.identity, _material, _material.FindPass(IdPassName),
+                MeshTopology.Triangles, SkylinePiece.VerticesPerPiece, count, _idProperties);
+        }
+
         public string SettingsTitle => "Skyline Traffic";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_vehicles.Count} vehicles ({_vehicles.Buses} buses) · {_lamps.Count / 3} traffic lights · " +

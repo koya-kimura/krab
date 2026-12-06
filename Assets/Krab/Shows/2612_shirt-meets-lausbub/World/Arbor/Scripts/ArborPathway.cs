@@ -1,4 +1,4 @@
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,7 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// read it (<c>ArborPath.hlsl</c>). Trees already keep clear of the path (Arbor Forest's Path Clearance).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborPathway : MonoBehaviour, IShowSettings
+    public sealed class ArborPathway : MonoBehaviour, IConsoleSettings
     {
         private const int MapResolution = 2048;
         private const int PathPointCount = 256;
@@ -88,7 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Path";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Path"),

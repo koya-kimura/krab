@@ -21,6 +21,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         public const float WallHeight = 3.6f;
 
         private const float FloorThickness = 0.3f;
+
+        // The sky draws the ground plane at y = 0 with depth; a floor exactly there flickers against it (z-fighting).
+        private const float FloorTop = 0.04f;
         private const float WallThickness = 0.3f;
         private const float RimHeight = 0.6f;
         private const float RimThickness = 0.25f;
@@ -197,7 +200,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         private static void AddSlab(List<Box> boxes, Rect rect)
         {
             if (rect.width > 0.01f && rect.height > 0.01f)
-                Add(boxes, rect, -FloorThickness, 0f, BoxKind.Sidewalk, 0.97f);
+                Add(boxes, rect, -FloorThickness, FloorTop, BoxKind.Sidewalk, 0.97f);
         }
 
         // Four low walls around the bath, standing on the floor and reaching down to its underside.

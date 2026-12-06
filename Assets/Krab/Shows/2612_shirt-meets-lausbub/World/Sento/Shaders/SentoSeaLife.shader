@@ -9,19 +9,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
             "Queue"="Geometry"
         }
 
-        Pass
-        {
-            Name "SentoSeaLife"
-            ZWrite On
-            ZTest LEqual
-            // Off for the open coral tubes and the seaweed, seen from both sides.
-            Cull Off
-
-            HLSLPROGRAM
-
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma target 4.5
+        HLSLINCLUDE
 
             #include "SentoSea.hlsl"
 
@@ -44,6 +32,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
             };
 
             StructuredBuffer<Life> _Life;
+            // The first id of the sea life for the world cutout (WorldCutoutIds); 0 = not cut out.
+            float _CutoutIdBase;
 
             struct Varyings
             {
@@ -51,6 +41,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
                 float3 positionWS : TEXCOORD0;
                 nointerpolation float3 normalWS : TEXCOORD1;
                 nointerpolation float4 color : TEXCOORD2;
+                // The instance + 1 for fish, rocks, coral and seaweed, 0 for the seabed and bubbles; for the id pass.
+                nointerpolation float id : TEXCOORD3;
             };
 
             // One of the 24 vertices of an octahedron from -1 to 1, with its face's normal for the given extents.
@@ -168,6 +160,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = float3(normal.x * c + normal.z * s, normal.y, -normal.x * s + normal.z * c);
                 output.color = life.color;
+                output.id = shape < 0.5 || shape > 4.5 ? 0 : instanceID + 1;
                 return output;
             }
 
@@ -187,6 +180,47 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
                 color = lerp(color, input.color.rgb * 1.2, input.color.a);
                 return SkylineFinish(SentoUnderwater(color, input.positionWS), input.positionWS);
             }
+
+            // The life's id (_CutoutIdBase + instance + 1), for the world cutout.
+            float4 fragId(Varyings input) : SV_Target
+            {
+                if (_CutoutIdBase < 0.5 || input.id < 0.5) discard;
+
+                return float4((_CutoutIdBase + input.id) / 65535.0, 0, 0, 1);
+            }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "SentoSeaLife"
+            ZWrite On
+            ZTest LEqual
+            // Off for the open coral tubes and the seaweed, seen from both sides.
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "SentoSeaLifeId"
+            ZWrite Off
+            Offset -1, -1
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment fragId
+            #pragma target 4.5
 
             ENDHLSL
         }

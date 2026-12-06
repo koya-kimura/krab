@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,7 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// near or a far distance; the rack pad pulls focus between them over a few beats.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborFocus : MonoBehaviour, IShowSettings
+    public sealed class ArborFocus : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const float FallbackBeatsPerSecond = 2f;
@@ -100,7 +100,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Focus";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Depth Of Field", MidiPrefix + "Focus", "Depth Of Field On / Off"),

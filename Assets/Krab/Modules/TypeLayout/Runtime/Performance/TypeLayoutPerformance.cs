@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Timing;
 using Krab.Common.Views;
+using Krab.Console.Prefs;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Performance.Patterns;
 using Krab.TypeLayout.Unity.Fonts;
@@ -20,7 +21,7 @@ namespace Krab.TypeLayout.Performance
     /// </summary>
     [RequireComponent(typeof(TypeLayoutCanvas), typeof(TypeLayoutFont))]
     [UiTarget("TypeLayout/Performance", "Type Layout", 0)]
-    public sealed class TypeLayoutPerformance : MonoBehaviour, IUiTarget
+    public sealed partial class TypeLayoutPerformance : MonoBehaviour, IUiTarget, IConsoleSettings
     {
         // Used only when no tempo clock is injected, so patterns still move in a bare Scene.
         private const float FallbackBpm = 120;

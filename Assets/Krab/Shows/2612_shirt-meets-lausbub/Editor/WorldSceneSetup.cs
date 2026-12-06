@@ -1,9 +1,6 @@
 using System;
 using System.IO;
 using Krab.Common.Output.Layers;
-using Krab.Console.Midi;
-using Krab.Console.Unity;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
 using Krab.Shows.ShirtMeetsLausbub.World;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor;
@@ -18,7 +15,6 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Splines;
-using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
@@ -27,7 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
     /// forest in a ring around the city, all drawn by one overlay layer and filmed by the Arbor cameras.
     /// <see cref="WorldZones"/> moves between them. Settings are kept under "World." apart from the Labs.
     /// </summary>
-    public static class WorldSceneSetup
+    public static partial class WorldSceneSetup
     {
         public const string ScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/Samples/World.unity";
 
@@ -36,19 +32,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private const float LowRadius = 60f;
         private const int HudLayer = 5;
         private const int CollageOrder = 50;
-        private const string PanelSettingsPath =
-            "Assets/Krab/Shows/2612_shirt-meets-lausbub/Performance/Settings/ShowPanelSettings.asset";
-        private const string ConsoleThemePath =
-            "Assets/Krab/Modules/Console/Runtime/Unity/Resources/KrabConsole/ConsoleRuntimeTheme.tss";
-
-        // Perform plays the show, Bind puts the MPD218 beside what can be learned, Tune opens every setting (保管庫).
-        private static readonly (string Name, string Layout)[] ConsolePresets =
-        {
-            ("Perform", "1.6;program:3,worlds:1.2|1;camera:0.9,live:2|0.9;mpd"),
-            ("Bind", "1;worlds,camera|1.2;live|1.4;mpd:2,log"),
-            ("Tune", "1;program,live:1.5|2.2;settings")
-        };
-
         // The size of the world and how much is in it; the rest starts as each Lab does.
         private static readonly (string key, string value)[] Defaults =
         {
@@ -124,47 +107,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             try
             {
                 SceneManager.SetActiveScene(scene);
-                var scope = new GameObject("World Prefs").AddComponent<ArborPrefsScope>();
-                scope.Prefix = Prefix;
-                foreach (var (key, value) in Defaults)
-                    scope.SetDefault(key, value);
-                foreach (var (key, value) in CityLook)
-                    scope.SetDefault(key, value);
-
                 var outputCamera = ArborSceneSetup.CreateOutputCamera();
                 ArborSceneSetup.CreateCommon();
                 var light = ArborSceneSetup.CreateLight();
-                var paths = new GameObject("Paths").transform;
-                var cityPath = CreatePath("City Path", paths);
-                var sentoPath = CreatePath("Sento Path", paths);
-                var seaPath = CreatePath("Sea Path", paths);
-                var forestPath = CreatePath("Forest Path", paths);
-
-                var layer = CreateLayer(outputCamera, light, cityPath, sentoPath, forestPath);
-                var focus = new GameObject("World Focus").transform;
-                var city = layer.GetComponent<SkylineCity>();
-                var zonesObject = new GameObject("World Zones");
-                var cityZone = CreateZone(zonesObject.transform, "City", cityPath, city, new Vector3(0f, 40f, 0f),
-                    1f, new Color(1f, 0.97f, 0.92f), CityLook);
-                var rig = ArborSceneSetup.CreateShots(layer.GetComponent<CinemachineBrain>(), cityZone, cityPath,
-                    focus);
-                var sento = CreateZone(zonesObject.transform, "Sento", sentoPath, layer.GetComponent<SentoBath>(),
-                    new Vector3(0f, SentoSceneSetupFocusHeight, 0f), 1f, SentoSceneSetup.LightColor, SentoLook);
-                var sea = CreateZone(zonesObject.transform, "Sea", seaPath, null, new Vector3(0f, -2f, 0f), 0f,
-                    new Color(0.62f, 0.86f, 1f), SeaLook);
-                sea.SetAreaRadius(3.5f);
-                sea.SetLoop(4f, -2.2f);
-                var forest = CreateZone(zonesObject.transform, "Forest", forestPath, layer.GetComponent<ArborForest>(),
-                    new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
-
-                var zones = zonesObject.AddComponent<WorldZones>();
-                zones.Rig = rig;
-                zones.Focus = focus;
-                zones.Light = light;
-                zones.Scope = scope;
-                zones.Zones = new[] { cityZone, sento, sea, forest };
-
-                CreateCutout(outputCamera, layer.GetComponent<ArborFauna>());
+                var (zones, _, _) = BuildWorld(outputCamera, light, null);
                 CreateConsole(zones);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
@@ -176,6 +122,58 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
                 EditorSceneManager.CloseScene(scene, true);
             }
+        }
+
+        // Everything of the world but the output camera, Common and light. With a parent, it all goes under it.
+        private static (WorldZones Zones, OverlayLayerCamera World, OverlayLayerCamera Collage) BuildWorld(
+            Camera outputCamera, Light light, Transform parent)
+        {
+            var scope = new GameObject("World Prefs").AddComponent<ArborPrefsScope>();
+            scope.Prefix = Prefix;
+            foreach (var (key, value) in Defaults)
+                scope.SetDefault(key, value);
+            foreach (var (key, value) in CityLook)
+                scope.SetDefault(key, value);
+
+            var paths = new GameObject("Paths").transform;
+            var cityPath = CreatePath("City Path", paths);
+            var sentoPath = CreatePath("Sento Path", paths);
+            var seaPath = CreatePath("Sea Path", paths);
+            var forestPath = CreatePath("Forest Path", paths);
+
+            var layer = CreateLayer(outputCamera, light, cityPath, sentoPath, forestPath);
+            var focus = new GameObject("World Focus").transform;
+            var city = layer.GetComponent<SkylineCity>();
+            var zonesObject = new GameObject("World Zones");
+            var cityZone = CreateZone(zonesObject.transform, "City", cityPath, city, new Vector3(0f, 40f, 0f),
+                1f, new Color(1f, 0.97f, 0.92f), CityLook);
+            var rig = ArborSceneSetup.CreateShots(layer.GetComponent<CinemachineBrain>(), cityZone, cityPath,
+                focus);
+            var sento = CreateZone(zonesObject.transform, "Sento", sentoPath, layer.GetComponent<SentoBath>(),
+                new Vector3(0f, SentoSceneSetupFocusHeight, 0f), 1f, SentoSceneSetup.LightColor, SentoLook);
+            var sea = CreateZone(zonesObject.transform, "Sea", seaPath, null, new Vector3(0f, -2f, 0f), 0f,
+                new Color(0.62f, 0.86f, 1f), SeaLook);
+            sea.SetAreaRadius(3.5f);
+            sea.SetLoop(4f, -2.2f);
+            var forest = CreateZone(zonesObject.transform, "Forest", forestPath, layer.GetComponent<ArborForest>(),
+                new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
+
+            var zones = zonesObject.AddComponent<WorldZones>();
+            zones.Rig = rig;
+            zones.Focus = focus;
+            zones.Light = light;
+            zones.Scope = scope;
+            zones.Zones = new[] { cityZone, sento, sea, forest };
+
+            var collage = CreateCutout(outputCamera, layer.GetComponent<ArborFauna>());
+            if (parent)
+            {
+                foreach (var root in new[] { scope.transform, paths, layer.transform, focus, zonesObject.transform,
+                             rig.transform, collage.transform, layer.GetComponent<ArborFocus>().Volume.transform })
+                    root.SetParent(parent, true);
+            }
+
+            return (zones, layer.GetComponent<OverlayLayerCamera>(), collage);
         }
 
         // SentoSceneSetup keeps its focus height private; the bathhouse is 3.6 m tall.
@@ -270,7 +268,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         // As the Arbor cutout Scene: the shutter rides the world camera; the collage has its own overlay above it.
-        private static void CreateCutout(Camera outputCamera, ArborFauna fauna)
+        private static OverlayLayerCamera CreateCutout(Camera outputCamera, ArborFauna fauna)
         {
             var collageObject = new GameObject("Cutout Collage", typeof(Camera)) { layer = HudLayer };
             var camera = collageObject.GetComponent<Camera>();
@@ -296,69 +294,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
             fill.Fauna = fauna;
             fill.Shader = Load<Shader>("Arbor/Shaders/ArborCutoutFill.shader");
-        }
-
-        // The console replaces the RosettaUI settings window: performing panels and every IShowSettings.
-        private static void CreateConsole(WorldZones zones)
-        {
-            // The output camera draws into a texture; this one gives the Game view a camera so the console sits on black.
-            var screen = new GameObject("Screen Camera").AddComponent<Camera>();
-            screen.clearFlags = CameraClearFlags.SolidColor;
-            screen.backgroundColor = Color.black;
-            screen.cullingMask = 0;
-            screen.depth = -100f;
-            var screenData = screen.GetUniversalAdditionalCameraData();
-            screenData.renderPostProcessing = false;
-            screenData.renderShadows = false;
-
-            var host = new GameObject("Console");
-            host.AddComponent<UIDocument>().panelSettings = LoadOrCreatePanelSettings();
-            var root = host.AddComponent<ConsoleRoot>();
-            var midi = host.AddComponent<ConsoleMidi>();
-            var show = host.AddComponent<ShowConsole>();
-
-            var rootObject = new SerializedObject(root);
-            rootObject.FindProperty("_title").stringValue = "krab";
-            rootObject.FindProperty("_subtitle").stringValue = "in the blue shirt";
-            rootObject.FindProperty("_layoutKey").stringValue = "2612";
-            var presets = rootObject.FindProperty("_presets");
-            presets.arraySize = ConsolePresets.Length;
-            for (var index = 0; index < ConsolePresets.Length; index++)
-            {
-                var element = presets.GetArrayElementAtIndex(index);
-                element.FindPropertyRelative("_name").stringValue = ConsolePresets[index].Name;
-                element.FindPropertyRelative("_layout").stringValue = ConsolePresets[index].Layout;
-            }
-
-            rootObject.ApplyModifiedPropertiesWithoutUndo();
-
-            var midiObject = new SerializedObject(midi);
-            midiObject.FindProperty("_console").objectReferenceValue = root;
-            midiObject.FindProperty("_idPrefix").stringValue = "2612.Console.";
-            midiObject.ApplyModifiedPropertiesWithoutUndo();
-
-            var showObject = new SerializedObject(show);
-            showObject.FindProperty("_console").objectReferenceValue = root;
-            showObject.FindProperty("_midi").objectReferenceValue = midi;
-            showObject.FindProperty("_zones").objectReferenceValue = zones;
-            showObject.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static PanelSettings LoadOrCreatePanelSettings()
-        {
-            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            if (settings) return settings;
-
-            Directory.CreateDirectory(Path.GetDirectoryName(PanelSettingsPath)!);
-            settings = ScriptableObject.CreateInstance<PanelSettings>();
-            settings.name = "ShowPanelSettings";
-            settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ConsoleThemePath);
-            settings.scaleMode = PanelScaleMode.ConstantPhysicalSize;
-            settings.referenceDpi = 96f;
-            settings.fallbackDpi = 96f;
-            AssetDatabase.CreateAsset(settings, PanelSettingsPath);
-            AssetDatabase.SaveAssets();
-            return settings;
+            return layer;
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object => ArborSceneSetup.Load<T>(Root + path);

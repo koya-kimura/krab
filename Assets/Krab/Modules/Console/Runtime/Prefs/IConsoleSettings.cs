@@ -1,12 +1,12 @@
 using UnityEngine.UIElements;
 
-namespace Krab.Shows.ShirtMeetsLausbub.Performance
+namespace Krab.Console.Prefs
 {
     /// <summary>A component whose settings appear in the show console's Settings panel.</summary>
-    public interface IShowSettings
+    public interface IConsoleSettings
     {
         public string SettingsTitle { get; }
 
-        public VisualElement CreateSettings(SettingsUi ui);
+        public VisualElement CreateSettings(ConsoleSettingsUi ui);
     }
 }

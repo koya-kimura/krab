@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,7 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// color (<c>ArborGrade</c> in <c>ArborAtmosphere.hlsl</c>), so other layers are not graded.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborGrade : MonoBehaviour, IShowSettings
+    public sealed class ArborGrade : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
 
@@ -61,7 +61,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Grade";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Grade", MidiPrefix + "Grade", "Grade On / Off"),

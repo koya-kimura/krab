@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborCutoutFill : MonoBehaviour, IShowSettings
+    public sealed class ArborCutoutFill : MonoBehaviour, IConsoleSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill";
         private const string MidiPrefix = "World.Arbor.";
@@ -50,6 +50,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Camera _camera;
         private Material _material;
         private ArborCutoutFillPass _pass;
+        private List<IWorldCutoutSubjects> _subjects;
         private float _amount;
         private int _pick;
         private MidiBindingManager _midiBindings;
@@ -116,12 +117,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Cutout Fill";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Fill", MidiPrefix + "Fill", "Fill On / Off"),
-                ui.Toggle(_animals, "Animals"),
-                ui.Toggle(_trees, "Trees"),
+                ui.Toggle(_animals, "Small (animals, fish, cars, buckets)"),
+                ui.Toggle(_trees, "Scenery (trees, buildings)"),
                 ui.Row(ui.Slider(_share, "Share (of the subjects)", 0f, 1f), ui.Button("Pick Others", PickOthers, MidiPrefix + "Fill Pick", "Fill Pick Others")),
                 ui.Row(ui.Slider(_colorIndex, "Color (palette)", 0, _palette.Length - 1),
                     ui.Button("Next Color", NextColor, MidiPrefix + "Fill Color", "Fill Next Color")),
@@ -152,7 +153,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         {
             if (camera != _camera || _pass == null || _amount <= 0f) return;
 
-            _pass.Setup(_fauna, _fauna ? _fauna.Forest : null);
+            _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
+            _pass.Setup(_subjects);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
         }
 

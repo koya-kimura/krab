@@ -2,6 +2,7 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
 using Krab.Common.Views;
+using Krab.Console.Prefs;
 using Krab.ShapeSynth.Core.Voices;
 using Krab.ShapeSynth.Unity;
 using RosettaUI;
@@ -16,7 +17,7 @@ namespace Krab.ShapeSynth.Performance
     /// </summary>
     [RequireComponent(typeof(ShapeSynthController))]
     [UiTarget("ShapeSynth/Performance", "Performance", 200)]
-    public sealed partial class ShapeSynthPerformance : MonoBehaviour, IUiTarget
+    public sealed partial class ShapeSynthPerformance : MonoBehaviour, IUiTarget, IConsoleSettings
     {
         private IBPMManager _bpm;
         private ShapeSynthController _controller;
@@ -47,7 +48,7 @@ namespace Krab.ShapeSynth.Performance
         public int VoiceCount => _controller ? _controller.Collection.Voices.Count : 0;
 
         [Inject]
-        public void Construct(IBPMManager bpm, IMidiBindingProvider midi, IMidiBindingUi midiUi)
+        public void Construct(IBPMManager bpm, IMidiBindingProvider midi, [Nullable] IMidiBindingUi midiUi)
         {
             _bpm = bpm;
             _midiBindings = midi.Bindings;

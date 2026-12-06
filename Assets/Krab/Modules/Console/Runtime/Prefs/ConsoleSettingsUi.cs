@@ -9,7 +9,7 @@ using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.Shows.ShirtMeetsLausbub.Performance
+namespace Krab.Console.Prefs
 {
     /// <summary>
     /// Builds console controls for PrefsGUI settings, shaped like the RosettaUI calls they replace (Column, Row, Fold,
@@ -18,7 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     /// registered itself) can be learned onto pads. Every slider, toggle and MIDI button can be shown again elsewhere
     /// (the Live panel) with <see cref="TryCreateLive"/>; both views share one parameter and move together.
     /// </summary>
-    public sealed class SettingsUi
+    public sealed partial class ConsoleSettingsUi
     {
         /// <summary>Each setting row; its userData is the lower-case text that search matches.</summary>
         public const string RowClass = "show-setting";
@@ -33,9 +33,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private readonly ConsoleMidi _midi;
         private readonly HashSet<string> _knobIds = new();
         private readonly Dictionary<string, Func<VisualElement>> _views = new();
+        private readonly HashSet<string> _claimed = new();
         private string _owner = string.Empty;
 
-        public SettingsUi(ConsoleMidi midi)
+        public ConsoleSettingsUi(ConsoleMidi midi)
         {
             _midi = midi;
         }
@@ -129,18 +130,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             }
 
             _views[prefs.key] = Create;
+            _claimed.Add(prefs.key);
             return Mark(Create(), label);
         }
 
         public VisualElement Slider(PrefsFloat prefs, string label, float min, float max) =>
-            Slider(prefs.key, label, min, max, false, () => prefs.Get(), value => prefs.Set((float)value));
+            Slider(Claim(prefs), label, min, max, false, () => prefs.Get(), value => prefs.Set((float)value));
 
         public VisualElement Slider(PrefsInt prefs, string label, int min, int max) =>
-            Slider(prefs.key, label, min, max, true, () => prefs.Get(), value => prefs.Set((int)Math.Round(value)));
+            Slider(Claim(prefs), label, min, max, true, () => prefs.Get(), value => prefs.Set((int)Math.Round(value)));
 
         /// <summary>A swatch with hue, saturation and value faders; alpha is kept.</summary>
         public VisualElement Color(PrefsColor prefs, string label)
         {
+            _claimed.Add(prefs.key);
             var swatch = new VisualElement();
             swatch.style.width = SwatchSize;
             swatch.style.height = SwatchSize;
@@ -224,6 +227,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (_midi && _knobIds.Add(key)) _midi.RegisterParameter(parameter);
             _views[key] = Create;
             return Mark(Create(), label);
+        }
+
+        /// <summary>True when a control of this ui shows the setting (by its full key).</summary>
+        public bool IsClaimed(string key) => _claimed.Contains(key);
+
+        private string Claim(PrefsParam prefs)
+        {
+            _claimed.Add(prefs.key);
+            return prefs.key;
         }
 
         private T Mark<T>(T element, string label) where T : VisualElement

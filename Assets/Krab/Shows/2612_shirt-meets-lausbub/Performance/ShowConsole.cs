@@ -3,6 +3,7 @@ using System.Linq;
 using Krab.Common.Output;
 using Krab.Common.Timing;
 using Krab.Console.Midi;
+using Krab.Console.Prefs;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World;
@@ -15,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
     /// <summary>
     /// The show's console: the program preview, worlds, camera shots and BPM for performing, and the settings of
-    /// every <see cref="IShowSettings"/> in the scene in place of the RosettaUI window: a few in Live, all in 保管庫.
+    /// every <see cref="IConsoleSettings"/> in the scene in place of the RosettaUI window: a few in Live, all in 保管庫.
     /// Settings are built at Start, so their MIDI pads and learned knobs work before a panel is opened.
     /// Save writes PrefsGUI (also Cmd/Ctrl+S); F1–F3 switch the Perform / Bind / Tune layouts.
     /// </summary>
@@ -38,14 +39,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private IBPMManager _bpmManager;
         private IOutputTextureContainer _output;
-        private SettingsUi _ui;
+        private ConsoleSettingsUi _ui;
         private float _fps;
 
         private void Awake()
         {
             if (!_console) _console = GetComponent<ConsoleRoot>();
             if (!_midi) _midi = GetComponent<ConsoleMidi>();
-            _ui = new SettingsUi(_midi);
+            _ui = new ConsoleSettingsUi(_midi);
             RegisterPanels();
         }
 

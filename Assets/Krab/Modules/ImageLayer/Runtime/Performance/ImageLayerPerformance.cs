@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using Krab.Common.Midi.Bindings;
+using Krab.Console.Prefs;
 using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
 using Krab.Common.Views;
@@ -23,7 +24,7 @@ namespace Krab.ImageLayer.Performance
     /// from StreamingAssets; presets live in JSON beside it.
     /// </summary>
     [UiTarget("ImageLayer/Performance", "Image Layer", 0)]
-    public sealed partial class ImageLayerPerformance : MonoBehaviour, IUiTarget
+    public sealed partial class ImageLayerPerformance : MonoBehaviour, IUiTarget, IConsoleSettings
     {
         // Used only when no tempo clock is injected, so patterns still move in a bare Scene.
         private const float FallbackBpm = 120;

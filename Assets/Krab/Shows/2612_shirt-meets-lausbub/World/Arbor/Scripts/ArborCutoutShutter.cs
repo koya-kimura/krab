@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Collections;
 using UnityEngine;
@@ -24,14 +24,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborCutoutShutter : MonoBehaviour, IShowSettings
+    public sealed class ArborCutoutShutter : MonoBehaviour, IConsoleSettings
     {
         private const string CutShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCut";
         private const string MidiPrefix = "World.Arbor.";
         private const float FallbackBeatsPerSecond = 2f;
         private const int ArmedFrameLimit = 10;
         private const int RecentLimit = 8;
-        private const int TreeIdBase = 40000;
         private const int IdCount = 65536;
         private const int ScanStep = 2;
 
@@ -58,6 +57,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly List<string> _midiActionIds = new();
         private readonly Queue<int> _recent = new();
         private readonly ArborCutoutPass _pass = new();
+        private List<IWorldCutoutSubjects> _subjects;
         private readonly int[] _pixels = new int[IdCount];
         private ushort[] _scan;
         private readonly RectInt[] _bounds = new RectInt[IdCount];
@@ -182,14 +182,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Cutout Shutter";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"Last shot: {_lastResult}"),
                 ui.Button("Shoot", Shoot, MidiPrefix + "Shutter", "Shutter"),
                 ui.Slider(_autoBeats, "Auto (every N beats, 0 = off)", 0, 32),
-                ui.Slider(_perShot, "Animals per Shot", 0, 6),
-                ui.Slider(_treesPerShot, "Trees per Shot (may be cut by the frame)", 0, 6),
+                ui.Slider(_perShot, "Small per Shot (animals, fish, cars, buckets)", 0, 6),
+                ui.Slider(_treesPerShot, "Scenery per Shot (trees, buildings; may be cut by the frame)", 0, 6),
                 ui.Slider(_burstFrames, "Burst Frames (1 = still, more = stop motion)", 1, 24),
                 ui.Slider(_burstInterval, "Burst Interval (frames between)", 1, 30),
                 ui.Slider(_minPixels, "Min Size (pixels shown)", 100, 10000),
@@ -250,7 +250,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             var width = camera.pixelWidth;
             var height = camera.pixelHeight;
             EnsureTargets(width, height);
-            _pass.Setup(_fauna, _fauna ? _fauna.Forest : null, _frame, _ids);
+            _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
+            _pass.Setup(_subjects, _frame, _ids);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
         }
 
@@ -269,7 +270,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void OnIdsRead(AsyncGPUReadbackRequest request)
         {
-            _pass.Setup(null, null, null, null);
+            _pass.Setup(null, null, null);
             if (!this) return;
 
             if (request.hasError || !_collage)
@@ -331,12 +332,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             }
         }
 
-        // Animals must be wholly in the frame; trees may run off it, cut straight like a photograph's edge.
+        // Small subjects must be wholly in the frame; scenery may run off it, cut straight like a photograph's edge.
         private bool Usable(int id, int width, int height)
         {
             var b = _bounds[id];
             var whole = b.xMin > 0 && b.yMin > 0 && b.xMax < width && b.yMax < height;
-            return _pixels[id] > 0 && (whole || id > TreeIdBase);
+            return _pixels[id] > 0 && (whole || WorldCutoutIds.IsScenery(id));
         }
 
         // The biggest subjects of the first shot, but ones cut a moment ago wait their turn.
@@ -359,7 +360,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             var trees = 0;
             foreach (var id in candidates)
             {
-                var tree = id > TreeIdBase;
+                var tree = WorldCutoutIds.IsScenery(id);
                 if (tree ? trees >= _treesPerShot.Get() : animals >= _perShot.Get()) continue;
 
                 if (tree) trees++;

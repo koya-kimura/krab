@@ -4,7 +4,7 @@ using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -19,7 +19,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborCameraRig : MonoBehaviour, IShowSettings
+    public sealed class ArborCameraRig : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.Camera.";
         private const float FallbackBeatsPerSecond = 2f;
@@ -210,7 +210,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Camera";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"Shot: {Styles[ActiveShot].Name}"),
@@ -257,7 +257,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
-        private VisualElement ShotButton(SettingsUi ui, int index)
+        private VisualElement ShotButton(ConsoleSettingsUi ui, int index)
         {
             return ui.Button(Styles[index].Name, () => SelectShot(index), MidiPrefix + $"Shot.{index}",
                 $"Shot {Styles[index].Name}");

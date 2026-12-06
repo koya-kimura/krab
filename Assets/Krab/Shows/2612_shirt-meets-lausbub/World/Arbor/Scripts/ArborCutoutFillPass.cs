@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -17,8 +18,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private static readonly int IdsSizeId = Shader.PropertyToID("_ArborFillIdsSize");
 
         private readonly Material _material;
-        private ArborFauna _fauna;
-        private ArborForest _forest;
+        private IReadOnlyList<IWorldCutoutSubjects> _subjects;
 
         public ArborCutoutFillPass(Material material)
         {
@@ -29,10 +29,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             requiresIntermediateTexture = true;
         }
 
-        public void Setup(ArborFauna fauna, ArborForest forest)
+        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects)
         {
-            _fauna = fauna;
-            _forest = forest;
+            _subjects = subjects;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -54,15 +53,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             using (var builder = renderGraph.AddRasterRenderPass<IdsData>("Arbor Fill Ids", out var passData))
             {
-                passData.Fauna = _fauna;
-                passData.Forest = _forest;
+                passData.Subjects = _subjects;
                 builder.SetRenderAttachment(ids, 0, AccessFlags.Write);
                 builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture, AccessFlags.Read);
                 builder.AllowGlobalStateModification(true);
                 builder.SetRenderFunc(static (IdsData data, RasterGraphContext context) =>
                 {
-                    if (data.Forest) data.Forest.DrawIds(context.cmd);
-                    if (data.Fauna) data.Fauna.DrawIds(context.cmd);
+                    WorldCutoutSubjects.DrawIds(data.Subjects, context.cmd);
                 });
             }
 
@@ -92,8 +89,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private sealed class IdsData
         {
-            public ArborFauna Fauna;
-            public ArborForest Forest;
+            public IReadOnlyList<IWorldCutoutSubjects> Subjects;
         }
 
         private sealed class PaintData

@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
@@ -15,13 +16,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborGrass : MonoBehaviour, IShowSettings
+    public sealed class ArborGrass : MonoBehaviour, IConsoleSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGrass";
         private const string MidiPrefix = "World.Arbor.";
         private const int VerticesPerBlade = 9;
         private const int MaxGrid = 800;
         private const float BoundsSize = 100000f;
+
+        private static readonly int ForestRingId = Shader.PropertyToID("_ArborForestRing");
 
         private static readonly int GrassGridId = Shader.PropertyToID("_GrassGrid");
         private static readonly int GrassShapeId = Shader.PropertyToID("_GrassShape");
@@ -51,6 +54,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private Material _material;
         private MidiBindingManager _midiBindings;
         private float _time;
+        private GraphicsBuffer _argsBuffer;
+        private readonly GraphicsBuffer.IndirectDrawArgs[] _args = new GraphicsBuffer.IndirectDrawArgs[1];
+        private int _drawnGrid;
 
         private void Awake()
         {
@@ -68,14 +74,27 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             }
 
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            _argsBuffer = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, 1,
+                GraphicsBuffer.IndirectDrawArgs.size);
             RegisterMidi();
+        }
+
+        private void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+        }
+
+        private void OnDisable()
+        {
+            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
         }
 
         private void Update()
         {
             _time += Time.deltaTime;
             var grid = Mathf.Clamp(_grid.Get(), 0, MaxGrid);
-            if (!_on.Get() || grid == 0) return;
+            _drawnGrid = _on.Get() && _argsBuffer != null ? grid : 0;
+            if (_drawnGrid == 0) return;
 
             _material.SetVector(GrassGridId,
                 new Vector4(grid, Mathf.Max(1f, _radius.Get()), _height.Get(), _heightJitter.Get()));
@@ -91,12 +110,42 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 layer = gameObject.layer,
                 worldBounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize)
             };
-            Graphics.RenderPrimitives(renderParams, MeshTopology.Triangles, grid * grid * VerticesPerBlade);
+            Graphics.RenderPrimitivesIndirect(renderParams, MeshTopology.Triangles, _argsBuffer);
+        }
+
+        // Where the camera is as it renders (after this frame's cut), so the grass is never skipped for a shot that
+        // needs it.
+        private void OnBeginCamera(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _camera || _drawnGrid == 0) return;
+
+            var skip = InsideForestRing(_drawnGrid);
+            _args[0] = new GraphicsBuffer.IndirectDrawArgs
+            {
+                vertexCountPerInstance = skip ? 0u : (uint)(_drawnGrid * _drawnGrid * VerticesPerBlade),
+                instanceCount = 1
+            };
+            _argsBuffer.SetData(_args);
+        }
+
+        // The grass grows only from the forest ring's inner radius outward (ArborGrass.shader): while the camera's patch
+        // lies wholly inside it (the city, the bath, the sea), every blade would have no height.
+        private bool InsideForestRing(int grid)
+        {
+            var inner = Shader.GetGlobalVector(ForestRingId).x;
+            if (inner <= 0f) return false;
+
+            var radius = Mathf.Max(1f, _radius.Get());
+            var cell = 2f * radius / grid;
+            var position = _camera.transform.position;
+            var reach = new Vector2(position.x, position.z).magnitude + radius * Mathf.Sqrt(2f) + cell;
+            return reach < inner;
         }
 
         private void OnDestroy()
         {
             UnregisterMidi();
+            _argsBuffer?.Release();
             Destroy(_material);
         }
 
@@ -108,7 +157,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Grass";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Grass", MidiPrefix + "Grass", "Grass On / Off"),

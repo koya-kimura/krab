@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Mathematics;
 using UnityEngine;
@@ -18,13 +18,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class SkylineCity : MonoBehaviour, IShowSettings, IArborStage
+    public sealed class SkylineCity : MonoBehaviour, IConsoleSettings, IArborStage, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
         private const int VerticesPerBox = 36;
         private const float BoundsHeight = 1000f;
         private const float LoopRatio = 0.4f;
         private const float CornerCut = 18f;
+
+        private const string IdPassName = "SkylineBuildingId";
 
         private static readonly int BoxesId = Shader.PropertyToID("_Boxes");
         private static readonly int VisibleId = Shader.PropertyToID("_Visible");
@@ -172,9 +174,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _path = value;
         }
 
+        /// <summary>The buildings in view (WorldCutoutIds.Buildings + building), sidewalks left out.</summary>
+        public void DrawIds(RasterCommandBuffer commands)
+        {
+            if (!_material || _boxBuffer == null || _argsBuffer == null || _visibleCount == 0) return;
+
+            commands.DrawProceduralIndirect(Matrix4x4.identity, _material, _material.FindPass(IdPassName),
+                MeshTopology.Triangles, _argsBuffer);
+        }
+
         public string SettingsTitle => "Skyline City";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_buildingCount} buildings · {_visibleCount} / {_boxCount} boxes drawn"),

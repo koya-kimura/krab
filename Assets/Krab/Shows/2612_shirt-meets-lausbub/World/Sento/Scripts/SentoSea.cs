@@ -1,7 +1,8 @@
 using System.Collections.Generic;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
@@ -12,14 +13,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class SentoSea : MonoBehaviour, IShowSettings
+    public sealed class SentoSea : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
     {
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife";
         private const string WaterShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater";
         private const int Seed = 11;
         private const float BoundsSize = 40f;
 
+        private const string LifeIdPassName = "SentoSeaLifeId";
+
         private static readonly int LifeId = Shader.PropertyToID("_Life");
+        private static readonly int CutoutIdBaseId = Shader.PropertyToID("_CutoutIdBase");
         private static readonly int SeaColorId = Shader.PropertyToID("_SeaColor");
         private static readonly int SeaParamsId = Shader.PropertyToID("_SeaParams");
         private static readonly int WaterRectId = Shader.PropertyToID("_WaterRect");
@@ -41,6 +45,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         private Material _waterMaterial;
         private GraphicsBuffer _lifeBuffer;
         private int _lifeCount;
+        private MaterialPropertyBlock _idProperties;
         private float _time;
 
         private void Awake()
@@ -105,9 +110,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
             set => _waterShader = value;
         }
 
+        /// <summary>The fish, rocks, coral and seaweed (WorldCutoutIds.Sea + index); not the seabed or bubbles.</summary>
+        public void DrawIds(RasterCommandBuffer commands)
+        {
+            var count = Mathf.Min(_lifeCount, WorldCutoutIds.Capacity(WorldCutoutIds.Sea, WorldCutoutIds.Vehicles));
+            if (!_lifeMaterial || _lifeBuffer == null || count == 0) return;
+
+            _idProperties ??= new MaterialPropertyBlock();
+            _idProperties.SetFloat(CutoutIdBaseId, WorldCutoutIds.Sea);
+            commands.DrawProcedural(Matrix4x4.identity, _lifeMaterial, _lifeMaterial.FindPass(LifeIdPassName),
+                MeshTopology.Triangles, SentoSeaLife.Life.VerticesPerLife, count, _idProperties);
+        }
+
         public string SettingsTitle => "Sento Sea";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_lifeCount} things in the sea"),

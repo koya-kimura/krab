@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
-using Krab.Shows.ShirtMeetsLausbub.Performance;
+using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// A Gust pad blows a strong gust that dies down over a few beats.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborWind : MonoBehaviour, IShowSettings
+    public sealed class ArborWind : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const float FallbackBeatsPerSecond = 2f;
@@ -90,7 +90,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Wind";
 
-        public VisualElement CreateSettings(SettingsUi ui)
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Wind", MidiPrefix + "Wind", "Wind On / Off"),
