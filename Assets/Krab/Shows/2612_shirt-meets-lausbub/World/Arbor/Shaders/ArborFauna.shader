@@ -79,6 +79,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
             float4 _Color;
             // x = size scale.
             float4 _FaunaParams;
+            // WorldClock's time (stops while the world is frozen).
+            float _WorldTime;
 
             struct Varyings
             {
@@ -86,7 +88,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float tint : TEXCOORD2;
-                // The animal's index + 1, for ArborCutoutShutter's id pass.
+                // The animal's index + 1, for the cutout's id pass.
                 nointerpolation float id : TEXCOORD3;
             };
 
@@ -139,7 +141,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
                 float3 normal = vertex.normal;
                 float phase = agent.phase;
                 float moving = saturate(agent.speed / max(motion.speed, 1e-3));
-                float idleTime = _Time.y * 2.0 + agent.seed * 6.2831853;
+                float idleTime = _WorldTime * 2.0 + agent.seed * 6.2831853;
 
                 if (joint >= JOINT_LEG_FRONT_LEFT && joint <= JOINT_LEG_BACK_RIGHT)
                 {
@@ -218,7 +220,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
         }
 
         // Each visible animal's index + 1 (in 1/65535 steps), tested against the depth the colors pass left, so an
-        // animal behind a trunk is cut where the trunk covers it. Drawn by ArborCutoutShutter, not by the forest.
+        // animal behind a trunk is cut where the trunk covers it. Drawn by the cutout, not by the forest.
         Pass
         {
             Name "ArborFaunaId"

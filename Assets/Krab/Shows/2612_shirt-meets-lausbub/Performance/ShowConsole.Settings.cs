@@ -1,58 +1,112 @@
+using System;
 using Krab.Console.Prefs;
+using Krab.Console.Unity;
+using Krab.Console.Unity.Controls;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // Live: the few settings worth touching or binding during the show. 保管庫: every setting, searchable.
+    // The settings worth touching during the show, in two panels: 切り抜き (動 and 静, in tabs, under a line saying what
+    // is on the screen) and 演出 (the world's look). 保管庫: every setting, searchable.
     public sealed partial class ShowConsole
     {
         private const string SelectedSettingsKey = "Krab.Shows.2612.Console.Settings";
+        private const string CutoutTabKey = "Krab.Shows.2612.Console.CutoutTab";
+        private const string CutoutPanelId = "cutout";
+        private const string LookPanelId = "look";
 
-        // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group. Add or remove freely.
-        private static readonly (string Group, string[] Keys)[] LiveSettings =
+        // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
+        // "|" and the name to show. Add or remove freely.
+        private static readonly (string Tab, (string Group, string[] Keys)[] Groups)[] CutoutTabs =
         {
-            ("世界", new[] { "World Zone Fade Beats", "World Zone Whiteout" }),
-            ("空気", new[] { "Arbor Fog Density", "Arbor Ambient", "Arbor Key Light" }),
-            ("カメラ", new[] { "Arbor Camera Zoom", "Arbor Camera Noise" }),
+            ("動", new[]
+            {
+                ("マスク", new[]
+                {
+                    "Arbor Fill Mode", "Arbor Fill Share", "Arbor Fill Outline Width", "Arbor Fill", "World.Arbor.Fill Mode",
+                    "World.Arbor.Fill Pick"
+                }),
+                ("色", new[] { "Arbor Fill Color Index", "World.Arbor.Fill Color", "Arbor Fill Color Cycle" })
+            }),
+            ("静", new[]
+            {
+                ("静", new[]
+                {
+                    "Arbor Still Screen", "World.Arbor.Still", "World.Arbor.Still Shift", "World.Arbor.Still Unshift",
+                    "Arbor Still Scatter", "World.Arbor.Still Screen"
+                }),
+                ("ランダム静", new[] { "Arbor Still Random Chance", "Arbor Still Random Beats", "Arbor Still Random" })
+            }),
+            ("対象", new[]
+            {
+                ("動と静で共通", new[]
+                {
+                    "Arbor Cutout Animals", "Arbor Cutout Sea Life", "Arbor Cutout Cars", "Arbor Cutout Buckets",
+                    "Arbor Cutout Buildings", "Arbor Cutout Trees", "Arbor Fill Share", "World.Arbor.Fill Pick"
+                })
+            }),
+            ("色", new[]
+            {
+                ("色", new[]
+                {
+                    "Arbor Fill Color Mode", "Arbor Fill Color Index", "Arbor Fill Color Cycle Beats",
+                    "World.Arbor.Fill Color", "Arbor Fill Color Cycle"
+                })
+            })
+        };
+
+        private static readonly (string Group, string[] Keys)[] LookSettings =
+        {
+            ("世界", new[] { "World Zone Fade Beats|切り替え（拍）", "World Zone Whiteout|白飛び" }),
+            ("空気", new[] { "Arbor Fog Density|霧", "Arbor Ambient|環境光", "Arbor Key Light|主光" }),
+            ("カメラ", new[] { "Arbor Camera Zoom|ズーム", "Arbor Camera Noise|揺れ" }),
             ("効果", new[]
             {
-                "Arbor Grade", "Arbor Dust", "Arbor Rays", "Arbor Focus", "Arbor Post Mosaic",
-                "Arbor Post Posterize", "Arbor Post Edge"
+                "Arbor Grade|色調", "Arbor Dust|塵", "Arbor Rays|光芒", "Arbor Focus|ぼかし", "Arbor Post Mosaic|モザイク",
+                "Arbor Post Posterize|ポスタリゼーション", "Arbor Post Edge|線画"
             }),
-            ("切り抜き", new[]
-            {
-                "Arbor Collage", "Arbor Fill", "World.Arbor.Shutter", "World.Arbor.Collage Clear",
-                "Arbor Cutout Allow Edge", "Arbor Cutout Animals", "Arbor Cutout Sea Life", "Arbor Cutout Cars",
-                "Arbor Cutout Buckets", "Arbor Cutout Buildings", "Arbor Cutout Trees"
-            }),
-            ("森", new[] { "Arbor Wind", "World.Arbor.Gust" }),
-            // A cut-out on a plain color, the text in front: the paper (the Fill's color) on all or half of the
-            // screen, one cut-out large (Feature) or many scattered, and the layers that stay over it.
-            ("見せ方", new[]
-            {
-                "World.Arbor.Backdrop", "Arbor Collage Paper Area", "Arbor Collage Feature",
-                "Arbor Collage Feature Place", "Arbor Fill Color Index", "World.Arbor.Fill Color"
-            }),
-            ("加工", new[]
-            {
-                "Arbor Collage Mono", "Arbor Collage Posterize", "Arbor Collage Posterize Levels",
-                "Arbor Collage Contrast", "Arbor Collage Tint"
-            }),
-            ("レイヤー", new[]
-            {
-                "Layers Type Layout Visible", "Layers Shape Synth Visible", "Layers Image Layer Visible",
-                "Layers World Visible"
-            }),
-            ("フレームレート", new[] { "Show Frame Rate Fixed", "Show Frame Rate" })
+            ("森", new[] { "Arbor Wind|風", "World.Arbor.Gust|突風" }),
+            ("レイヤー", new[] { "Layers Type Layout Visible|文字", "Layers World Visible|世界" })
         };
 
         private ConsoleSettingsPanels _settings;
+        private ArborCutoutStill _still;
+        private ArborCutoutFill _fill;
 
         private void RegisterSettings()
         {
-            _settings = new ConsoleSettingsPanels(_ui, LiveSettings, SelectedSettingsKey);
+            _settings = new ConsoleSettingsPanels(_ui, Array.Empty<(string, string[])>(), SelectedSettingsKey);
+            _console.Register(new ConsolePanel(CutoutPanelId, "切り抜き", CreateCutout, "✂"));
+            _console.Register(new ConsolePanel(LookPanelId, "演出", () => _settings.CreateLive(LookSettings), "◇"));
             _settings.Register(_console);
         }
 
         private void BuildSettings() => _settings?.Build();
+
+        // What is on the screen now, over the tabs.
+        private VisualElement CreateCutout()
+        {
+            if (!_still) _still = FindFirstObjectByType<ArborCutoutStill>();
+            if (!_fill) _fill = FindFirstObjectByType<ArborCutoutFill>();
+            var summary = ConsoleUi.Label(string.Empty);
+            summary.style.color = ConsolePalette.Accent;
+            summary.style.marginBottom = 4f;
+            summary.schedule.Execute(() => summary.text = CutoutSummary()).Every(200);
+
+            var tabs = new ConsoleTabs(CutoutTabKey);
+            foreach (var (tab, groups) in CutoutTabs)
+                tabs.Page(tab, () => _settings.CreateLive(groups));
+
+            return ConsoleUi.Stack(summary, tabs.Build());
+        }
+
+        private string CutoutSummary()
+        {
+            if (_still && _still.Frozen) return _still.Summary;
+
+            var still = _still ? _still.Summary : "動";
+            return _fill ? $"{still} ・ {_fill.Summary}" : still;
+        }
     }
 }

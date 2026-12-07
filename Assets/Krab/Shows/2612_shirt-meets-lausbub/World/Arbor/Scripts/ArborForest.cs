@@ -488,7 +488,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         /// <summary>
         /// Draws every tree's id (40000 + instance + 1, in 1/65535 steps), trunks and leaves, with the camera's depth,
-        /// into the bound target. For ArborCutoutShutter, inside the camera's render graph after the opaques.
+        /// into the bound target. For the cutout, inside the camera's render graph after the opaques.
         /// </summary>
         public void DrawIds(UnityEngine.Rendering.RasterCommandBuffer commands)
         {

@@ -38,6 +38,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             UiBuilderPrefabPath
         };
 
+        // Layers the show does not use: module layers, and the old cutout collage's.
+        private static readonly string[] UnusedLayers = { "Shape Synth", "Image Layer", "Cutout" };
+
         // RosettaUI windows of Common's MIDI, replaced by the console's MPD218 panel and MIDI learn.
         private static readonly Type[] ReplacedComponents =
         {
@@ -49,19 +52,25 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private const string ConsoleThemePath =
             "Assets/Krab/Modules/Console/Runtime/Unity/Resources/KrabConsole/ConsoleRuntimeTheme.tss";
 
+        // Above 96 so the console is a little smaller than the panels' own sizes and more fits on the screen.
+        private const float ConsoleReferenceDpi = 120f;
+
         // Below any other UI Document of the Scene.
         private const int ConsoleSortingOrder = -10;
 
-        // Perform plays the show, Bind puts the MPD218 beside what can be learned, Tune opens every setting (保管庫).
+        // Perform plays the show (worlds and shots small under the program, 動 / 静, the MPD218 over the look), Bind puts the
+        // MPD218 beside what can be learned, Tune opens every setting (保管庫). The layout key changes with the panels,
+        // so a layout saved before does not hide new ones.
+        private const string ConsoleLayoutKey = "2612.3";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.6;program:3,worlds:1.2|1;camera:0.9,live:2|0.9;mpd:1.6,stats"),
-            ("Bind", "1;worlds,camera|1.2;live|1.4;mpd:2,log"),
-            ("Tune", "1;program,stats,live:1.5|2.2;settings")
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;cutout|1;mpd:1.2,look"),
+            ("Bind", "1;worlds,camera,cutout:2|1;look|1.3;mpd:2,log"),
+            ("Tune", "1;program,stats,look:1.5|2.2;settings")
         };
 
         /// <summary>
-        /// Adds the world (behind the existing layers, the cutout collage just above it) and the console to the show
+        /// Adds the world (behind the existing layers) and the console to the show
         /// Scene, which must be open and active. Graphy, the output preview and the RosettaUI windows are removed: the
         /// console shows every setting, the module layers' included.
         /// </summary>
@@ -98,8 +107,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 UnityEngine.Object.DestroyImmediate(instance);
 
             var worldRoot = new GameObject("World").transform;
-            var (zones, world, collage) = BuildWorld(output, light, worldRoot);
-            AddLayers(mixer, ("Cutout", collage), ("World", world));
+            var (zones, world) = BuildWorld(output, light, worldRoot);
+            RemoveLayers(mixer, UnusedLayers);
+            AddLayers(mixer, ("World", world));
             CreateConsole(zones);
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -167,17 +177,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var rootObject = new SerializedObject(root);
             rootObject.FindProperty("_title").stringValue = "krab";
             rootObject.FindProperty("_subtitle").stringValue = "in the blue shirt";
-            rootObject.FindProperty("_layoutKey").stringValue = "2612";
-            var presets = rootObject.FindProperty("_presets");
-            presets.arraySize = ConsolePresets.Length;
-            for (var index = 0; index < ConsolePresets.Length; index++)
-            {
-                var element = presets.GetArrayElementAtIndex(index);
-                element.FindPropertyRelative("_name").stringValue = ConsolePresets[index].Name;
-                element.FindPropertyRelative("_layout").stringValue = ConsolePresets[index].Layout;
-            }
-
             rootObject.ApplyModifiedPropertiesWithoutUndo();
+            SetLayouts(root);
 
             var midiObject = new SerializedObject(midi);
             midiObject.FindProperty("_console").objectReferenceValue = root;
@@ -191,14 +192,74 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             showObject.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>
+        /// Brings a show Scene built before up to date: the console's layouts and size, 動 / 静 in place of the old
+        /// cutout, and without the layers the show does not use. The show Scene must be open and active, in Edit Mode.
+        /// </summary>
+        [MenuItem("Krab/Shows/2612/Update Show Console And Layers")]
+        public static void UpdateShowScene()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != ShowScenePath)
+                throw new InvalidOperationException($"Open {ShowScenePath} as the active Scene in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            var console = roots.SelectMany(root => root.GetComponentsInChildren<ConsoleRoot>(true)).Single();
+            console.GetComponent<UIDocument>().panelSettings = LoadOrCreatePanelSettings();
+            SetLayouts(console);
+            RemoveLayers(roots.SelectMany(root => root.GetComponentsInChildren<LayerMixer>(true)).Single(),
+                UnusedLayers);
+            UpdateCutout(roots);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        private static void SetLayouts(ConsoleRoot root)
+        {
+            var rootObject = new SerializedObject(root);
+            rootObject.FindProperty("_layoutKey").stringValue = ConsoleLayoutKey;
+            var presets = rootObject.FindProperty("_presets");
+            presets.arraySize = ConsolePresets.Length;
+            for (var index = 0; index < ConsolePresets.Length; index++)
+            {
+                var element = presets.GetArrayElementAtIndex(index);
+                element.FindPropertyRelative("_name").stringValue = ConsolePresets[index].Name;
+                element.FindPropertyRelative("_layout").stringValue = ConsolePresets[index].Layout;
+            }
+
+            rootObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Out of the mixer, and their GameObjects (camera, canvas, settings and MIDI) out of the Scene.
+        private static void RemoveLayers(LayerMixer mixer, string[] names)
+        {
+            var serialized = new SerializedObject(mixer);
+            var entries = serialized.FindProperty("_layers");
+            for (var index = entries.arraySize - 1; index >= 0; index--)
+            {
+                var entry = entries.GetArrayElementAtIndex(index);
+                if (!names.Contains(entry.FindPropertyRelative("_name").stringValue)) continue;
+
+                var camera = entry.FindPropertyRelative("_camera").objectReferenceValue as Component;
+                entries.DeleteArrayElementAtIndex(index);
+                if (camera) UnityEngine.Object.DestroyImmediate(camera.gameObject);
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static PanelSettings LoadOrCreatePanelSettings()
         {
             var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             if (settings)
             {
-                if (settings.sortingOrder != ConsoleSortingOrder)
+                if (settings.sortingOrder != ConsoleSortingOrder ||
+                    !Mathf.Approximately(settings.referenceDpi, ConsoleReferenceDpi))
                 {
                     settings.sortingOrder = ConsoleSortingOrder;
+                    settings.referenceDpi = ConsoleReferenceDpi;
+                    settings.fallbackDpi = ConsoleReferenceDpi;
                     EditorUtility.SetDirty(settings);
                     AssetDatabase.SaveAssets();
                 }
@@ -211,8 +272,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             settings.name = "ShowPanelSettings";
             settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ConsoleThemePath);
             settings.scaleMode = PanelScaleMode.ConstantPhysicalSize;
-            settings.referenceDpi = 96f;
-            settings.fallbackDpi = 96f;
+            settings.referenceDpi = ConsoleReferenceDpi;
+            settings.fallbackDpi = ConsoleReferenceDpi;
             settings.sortingOrder = ConsoleSortingOrder;
             AssetDatabase.CreateAsset(settings, PanelSettingsPath);
             AssetDatabase.SaveAssets();

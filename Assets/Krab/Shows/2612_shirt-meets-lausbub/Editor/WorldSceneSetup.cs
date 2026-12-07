@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
@@ -30,8 +31,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private const string Root = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/";
         private const string Prefix = "World";
         private const float LowRadius = 60f;
-        private const int HudLayer = 5;
-        private const int CollageOrder = 50;
+
         // The size of the world and how much is in it; the rest starts as each Lab does.
         private static readonly (string key, string value)[] Defaults =
         {
@@ -42,10 +42,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             ("Arbor Path Band", "60"),
             ("Arbor Tree Count", "3000"),
             ("Arbor Cull Distance", "600"),
-            ("Arbor Fauna Count Scale", "3"),
-            ("Arbor Collage", "false"),
-            ("Arbor Collage Backdrop", "0"),
-            ("Arbor Cutout Auto Beats", "0")
+            ("Arbor Fauna Count Scale", "3")
         };
 
         // Pale clay under a bright overcast sky (as Skyline).
@@ -110,7 +107,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 var outputCamera = ArborSceneSetup.CreateOutputCamera();
                 ArborSceneSetup.CreateCommon();
                 var light = ArborSceneSetup.CreateLight();
-                var (zones, _, _) = BuildWorld(outputCamera, light, null);
+                var (zones, _) = BuildWorld(outputCamera, light, null);
                 CreateConsole(zones);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
@@ -125,7 +122,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         // Everything of the world but the output camera, Common and light. With a parent, it all goes under it.
-        private static (WorldZones Zones, OverlayLayerCamera World, OverlayLayerCamera Collage) BuildWorld(
+        private static (WorldZones Zones, OverlayLayerCamera World) BuildWorld(
             Camera outputCamera, Light light, Transform parent)
         {
             var scope = new GameObject("World Prefs").AddComponent<ArborPrefsScope>();
@@ -165,15 +162,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             zones.Scope = scope;
             zones.Zones = new[] { cityZone, sento, sea, forest };
 
-            var collage = CreateCutout(outputCamera, layer.GetComponent<ArborFauna>());
+            CreateCutout(layer.GetComponent<ArborFauna>());
             if (parent)
             {
                 foreach (var root in new[] { scope.transform, paths, layer.transform, focus, zonesObject.transform,
-                             rig.transform, collage.transform, layer.GetComponent<ArborFocus>().Volume.transform })
+                             rig.transform, layer.GetComponent<ArborFocus>().Volume.transform })
                     root.SetParent(parent, true);
             }
 
-            return (zones, layer.GetComponent<OverlayLayerCamera>(), collage);
+            return (zones, layer.GetComponent<OverlayLayerCamera>());
         }
 
         // SentoSceneSetup keeps its focus height private; the bathhouse is 3.6 m tall.
@@ -267,34 +264,50 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return layerObject;
         }
 
-        // As the Arbor cutout Scene: the shutter rides the world camera; the collage has its own overlay above it.
-        private static OverlayLayerCamera CreateCutout(Camera outputCamera, ArborFauna fauna)
+        // As the Arbor cutout Scene: 動 (the mask) and 静 (holding the world still) ride the world camera.
+        private static void CreateCutout(ArborFauna fauna)
         {
-            var collageObject = new GameObject("Cutout Collage", typeof(Camera)) { layer = HudLayer };
-            var camera = collageObject.GetComponent<Camera>();
-            camera.cullingMask = 1 << HudLayer;
-            camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 10f;
-            var cameraData = camera.GetUniversalAdditionalCameraData();
-            cameraData.renderType = CameraRenderType.Overlay;
-            cameraData.renderPostProcessing = false;
-            var layer = collageObject.AddComponent<OverlayLayerCamera>();
-            layer.BaseCamera = outputCamera;
-            layer.Order = CollageOrder;
-            outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
-
-            var collage = collageObject.AddComponent<ArborCutoutCollage>();
-            collage.Shader = Load<Shader>("Arbor/Shaders/ArborCutoutCollage.shader");
-
-            var shutter = fauna.gameObject.AddComponent<ArborCutoutShutter>();
-            shutter.Fauna = fauna;
-            shutter.Collage = collage;
-            shutter.CutShader = Load<Shader>("Arbor/Shaders/ArborCutoutCut.shader");
-
+            var still = fauna.gameObject.AddComponent<ArborCutoutStill>();
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
             fill.Fauna = fauna;
+            fill.Still = still;
             fill.Shader = Load<Shader>("Arbor/Shaders/ArborCutoutFill.shader");
-            return layer;
+        }
+
+        /// <summary>The World sample built before, with 動 / 静 in place of the old cutout. Open it first, in Edit Mode.</summary>
+        [MenuItem("Krab/Shows/2612/Update World Sample Cutout")]
+        public static void UpdateSampleScene()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != ScenePath)
+                throw new InvalidOperationException($"Open {ScenePath} as the active Scene in Edit Mode.");
+
+            UpdateCutout(scene.GetRootGameObjects());
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        // The old cutout (a collage camera, and a shutter beside the fill, now missing scripts) out; 静 beside the fill.
+        private static void UpdateCutout(GameObject[] roots)
+        {
+            foreach (var transform in roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                         .Where(transform => transform && transform.name == "Cutout Collage").ToList())
+                UnityEngine.Object.DestroyImmediate(transform.gameObject);
+
+            foreach (var camera in roots.SelectMany(root => root.GetComponentsInChildren<Camera>(true)))
+            {
+                var data = camera.GetUniversalAdditionalCameraData();
+                if (data.renderType == CameraRenderType.Base) data.cameraStack.RemoveAll(overlay => !overlay);
+            }
+
+            foreach (var fill in roots.SelectMany(root => root.GetComponentsInChildren<ArborCutoutFill>(true)))
+            {
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(fill.gameObject);
+                var still = fill.GetComponent<ArborCutoutStill>();
+                if (!still) still = fill.gameObject.AddComponent<ArborCutoutStill>();
+                fill.Still = still;
+                EditorUtility.SetDirty(fill);
+            }
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object => ArborSceneSetup.Load<T>(Root + path);

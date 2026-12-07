@@ -97,7 +97,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             // Lights and cars keep one clock, so pausing the traffic pauses the lights too.
             if (_on.Get())
             {
-                var step = Mathf.Min(Time.deltaTime, MaxStep);
+                var step = Mathf.Min(WorldClock.DeltaTime, MaxStep);
                 _clock += step;
                 _vehicles.Step(step, _clock, Mathf.Max(1f, _speed.Get()));
             }

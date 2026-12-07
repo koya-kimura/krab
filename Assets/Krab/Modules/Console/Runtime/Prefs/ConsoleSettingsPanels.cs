@@ -31,7 +31,10 @@ namespace Krab.Console.Prefs
         private int _selected;
         private string _query = string.Empty;
 
-        /// <param name="live">Groups of PrefsGUI keys (with or without the scene prefix) or button MIDI ids.</param>
+        /// <param name="live">
+        /// Groups of PrefsGUI keys (with or without the scene prefix) or button MIDI ids, each optionally followed by
+        /// "|" and the name to show ("Layers Type Layout Visible|文字"). Empty: no Live panel (see <see cref="CreateLive"/>).
+        /// </param>
         /// <param name="selectionKey">PlayerPrefs key remembering the chosen component.</param>
         public ConsoleSettingsPanels(ConsoleSettingsUi ui, IReadOnlyList<(string Group, string[] Keys)> live,
             string selectionKey)
@@ -43,7 +46,7 @@ namespace Krab.Console.Prefs
 
         public void Register(ConsoleRoot console)
         {
-            console.Register(new ConsolePanel(LiveId, "Live", CreateLive, "◇"));
+            if (_live.Count > 0) console.Register(new ConsolePanel(LiveId, "Live", () => CreateLive(_live), "◇"));
             console.Register(new ConsolePanel(VaultId, "保管庫", CreateVault, "≡"));
         }
 
@@ -95,30 +98,52 @@ namespace Krab.Console.Prefs
             _entries.Add(new Entry(title, content, tab));
         }
 
-        // Faders first, then toggles and buttons in a wrapping row, per group.
-        private VisualElement CreateLive()
+        /// <summary>
+        /// Settings already built, shown again by group (for a panel of one's own): faders first, then toggles and
+        /// buttons in a wrapping row. Keys as for the Live panel; unknown ones are skipped.
+        /// </summary>
+        public VisualElement CreateLive(IReadOnlyList<(string Group, string[] Keys)> groups)
         {
             Build();
             var root = ConsoleUi.Stack();
-            foreach (var (group, keys) in _live)
+            foreach (var (group, keys) in groups)
             {
                 var faders = new List<VisualElement>();
                 var switches = new List<VisualElement>();
-                foreach (var key in keys)
+                foreach (var entry in keys)
                 {
+                    var bar = entry.IndexOf('|');
+                    var key = bar < 0 ? entry : entry[..bar];
                     if (!_ui.TryCreateLive(key, out var element)) continue;
 
+                    if (bar >= 0) Rename(element, entry[(bar + 1)..]);
                     (element is ToggleChip or Button ? switches : faders).Add(element);
                 }
 
                 if (faders.Count + switches.Count == 0) continue;
 
-                root.Add(ConsoleUi.Section(group));
+                if (!string.IsNullOrEmpty(group)) root.Add(ConsoleUi.Section(group));
                 foreach (var fader in faders) root.Add(fader);
                 if (switches.Count > 0) root.Add(ConsoleUi.Wrap(switches.ToArray()));
             }
 
             return root;
+        }
+
+        // A button's text, else the first label (a field's, a choice's or a toggle's name).
+        private static void Rename(VisualElement element, string name)
+        {
+            if (element is Button button)
+            {
+                button.text = name;
+                return;
+            }
+
+            var label = element.Q<Label>();
+            if (label == null) return;
+
+            label.text = name;
+            label.tooltip = name;
         }
 
         // A search field over the list of components (left) and the chosen one's settings (right).

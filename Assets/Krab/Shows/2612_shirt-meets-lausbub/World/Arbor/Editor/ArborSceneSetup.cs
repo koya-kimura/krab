@@ -34,8 +34,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         private const string GrassShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborGrass.shader";
         private const string PathComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborPath.compute";
         private const string GodRaysShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborGodRays.shader";
-        private const string CutoutCutShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborCutoutCut.shader";
-        private const string CutoutCollageShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborCutoutCollage.shader";
         private const string CutoutFillShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborCutoutFill.shader";
         private const string FaunaShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.shader";
         private const string FaunaComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.compute";
@@ -49,7 +47,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         private const int DollyShots = 4;
         private const int HudLayer = 5;
         private const int HudOrder = 100;
-        private const int CollageOrder = 50;
 
         private static readonly string[] CommonPrefabs =
         {
@@ -91,7 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
                 var (brain, forest) = CreateLayer(outputCamera, light, path);
                 var rig = CreateShots(brain, forest, path, focus);
                 if (cutout)
-                    CreateCutout(outputCamera, brain.GetComponent<ArborFauna>());
+                    CreateCutout(brain.GetComponent<ArborFauna>());
                 else
                     CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
                 extend?.Invoke(rig);
@@ -220,32 +217,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
             return rig;
         }
 
-        // The shutter rides the Arbor camera; the collage gets its own overlay camera above it, out of the effects.
-        private static void CreateCutout(Camera outputCamera, ArborFauna fauna)
+        // 動 (the mask) and 静 (holding the world still) ride the Arbor camera, before its screen effects.
+        private static void CreateCutout(ArborFauna fauna)
         {
-            var collageObject = new GameObject("Arbor Cutout Collage", typeof(Camera)) { layer = HudLayer };
-            var camera = collageObject.GetComponent<Camera>();
-            camera.cullingMask = 1 << HudLayer;
-            camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 10f;
-            var cameraData = camera.GetUniversalAdditionalCameraData();
-            cameraData.renderType = CameraRenderType.Overlay;
-            cameraData.renderPostProcessing = false;
-            var layer = collageObject.AddComponent<OverlayLayerCamera>();
-            layer.BaseCamera = outputCamera;
-            layer.Order = CollageOrder;
-            outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
-
-            var collage = collageObject.AddComponent<ArborCutoutCollage>();
-            collage.Shader = Load<Shader>(CutoutCollageShaderPath);
-
-            var shutter = fauna.gameObject.AddComponent<ArborCutoutShutter>();
-            shutter.Fauna = fauna;
-            shutter.Collage = collage;
-            shutter.CutShader = Load<Shader>(CutoutCutShaderPath);
-
+            var still = fauna.gameObject.AddComponent<ArborCutoutStill>();
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
             fill.Fauna = fauna;
+            fill.Still = still;
             fill.Shader = Load<Shader>(CutoutFillShaderPath);
         }
 

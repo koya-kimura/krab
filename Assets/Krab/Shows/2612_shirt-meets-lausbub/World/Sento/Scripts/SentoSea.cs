@@ -73,7 +73,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Sento
         {
             if (_lifeBuffer == null) return;
 
-            _time += Time.deltaTime * _timeScale.Get();
+            _time += WorldClock.DeltaTime * _timeScale.Get();
             var seaParams = new Vector4(SentoSeaLife.Surface, _haze.Get(), _caustics.Get(), _time);
             var bounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize);
 

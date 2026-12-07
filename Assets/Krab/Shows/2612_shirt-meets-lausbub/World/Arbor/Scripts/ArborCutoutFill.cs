@@ -1,63 +1,63 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
-using PrefsGUI;
+using Krab.Common.Timing;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
-    /// The other way round from the collage: keeps the forest with its fog and light and paints some of its animals and
-    /// trees flat in place, in one color. Pads turn it on, change the color through a palette, and pick other subjects.
+    /// The world's subjects (animals, sea life, cars, buckets, buildings, trees), found by the ids they draw, shown in
+    /// two ways on the world camera, before the screen effects:
+    /// <list type="bullet">
+    /// <item>動: while the world moves, the chosen subjects are masked in place: painted flat, outlined or turned
+    /// negative, in one palette color or a color per kind.</item>
+    /// <item>静: while <see cref="ArborCutoutStill"/> holds the world still, the screen is split by a preset and each
+    /// part shows the still world as it is, with the subjects' places as holes in the color and the subjects shifted
+    /// sideways over them, or the shifted subjects on the plain color.</item>
+    /// </list>
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborCutoutFill : MonoBehaviour, IConsoleSettings
+    public sealed partial class ArborCutoutFill : MonoBehaviour
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill";
-        private const string MidiPrefix = "World.Arbor.";
         private const float FadeSeconds = 0.12f;
-
-        private static readonly string[] ColorNames = { "1", "2", "3", "4" };
+        private const float FallbackBeatsPerSecond = 2f;
 
         private static readonly int FillParamsId = Shader.PropertyToID("_FillParams");
         private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
         private static readonly int FillPickId = Shader.PropertyToID("_FillPick");
+        private static readonly int KindsId = Shader.PropertyToID("_FillKinds");
+        private static readonly int ScenicKindsId = Shader.PropertyToID("_FillScenicKinds");
+        private static readonly int KindColorsId = Shader.PropertyToID("_FillKindColors");
+        private static readonly int StillId = Shader.PropertyToID("_Still");
+        private static readonly int StillRegionsId = Shader.PropertyToID("_StillRegions");
+        private static readonly int StillInfoId = Shader.PropertyToID("_StillInfo");
 
         [SerializeField] private ArborFauna _fauna;
+        [SerializeField] private ArborCutoutStill _still;
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
 
-        private readonly PrefsBool _on = new("Arbor Fill", false);
-        private readonly PrefsBool _animals = new("Arbor Fill Animals", true);
-        private readonly PrefsBool _trees = new("Arbor Fill Trees", false);
-        private readonly PrefsFloat _share = new("Arbor Fill Share", 0.6f);
-        private readonly PrefsInt _colorIndex = new("Arbor Fill Color Index", 0);
-        private readonly PrefsColor[] _palette =
-        {
-            new("Arbor Fill Color 1", new Color(0.93f, 0.32f, 0.2f)),
-            new("Arbor Fill Color 2", new Color(0.97f, 0.96f, 0.93f)),
-            new("Arbor Fill Color 3", new Color(0.08f, 0.08f, 0.09f)),
-            new("Arbor Fill Color 4", new Color(0.2f, 0.36f, 0.85f))
-        };
-
-        private readonly WorldMidiActions _midi = new();
+        private readonly Vector4[] _kindColors = new Vector4[KindCount];
 
         private Camera _camera;
         private Material _material;
         private ArborCutoutFillPass _pass;
         private List<IWorldCutoutSubjects> _subjects;
+        private IBPMManager _bpmManager;
         private float _amount;
         private int _pick;
+        private long _cycleStep = long.MinValue;
 
         private void Awake()
         {
             _camera = GetComponent<Camera>();
+            if (!_still) _still = GetComponent<ArborCutoutStill>();
         }
 
         private void Start()
@@ -88,21 +88,26 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private void Update()
         {
             _amount = Mathf.MoveTowards(_amount, _on.Get() ? 1f : 0f, Time.deltaTime / FadeSeconds);
-            if (!_material) return;
-
-            _material.SetVector(FillParamsId, new Vector4(_animals.Get() ? 1f : 0f, _trees.Get() ? 1f : 0f,
-                _share.Get(), _amount));
-            _material.SetColor(FillColorId, Color);
-            _material.SetVector(FillPickId, new Vector4(_pick, 0f, 0f, 0f));
+            CycleColor();
+            UpdateSubjects();
+            if (_material) Apply();
         }
 
         private void OnDestroy()
         {
             _midi.Clear();
+            ReleaseSubjects();
             Destroy(_material);
         }
 
-        /// <summary>The palette color in use: the fill's, and the collage paper's when it matches.</summary>
+        [Inject]
+        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IBPMManager bpmManager)
+        {
+            _midi.Bind(midi);
+            _bpmManager = bpmManager;
+        }
+
+        /// <summary>The palette color in use (the mask's, and the plain color of 静).</summary>
         public Color Color => _palette[Mathf.Abs(_colorIndex.Get()) % _palette.Length].Get();
 
         public ArborFauna Fauna
@@ -111,60 +116,67 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _fauna = value;
         }
 
+        public ArborCutoutStill Still
+        {
+            get => _still;
+            set => _still = value;
+        }
+
         public Shader Shader
         {
             get => _shader;
             set => _shader = value;
         }
 
-        public string SettingsTitle => "Arbor Cutout Fill";
+        private bool IsStill => _still && _still.isActiveAndEnabled && _still.Frozen;
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        private void Apply()
         {
-            return ui.Column(
-                ui.Toggle(_on, "Fill", MidiPrefix + "Fill", "Fill On / Off"),
-                ui.Toggle(_animals, "Small (animals, fish, cars, buckets)"),
-                ui.Toggle(_trees, "Scenery (trees, buildings)"),
-                ui.Row(ui.Slider(_share, "Share (of the subjects)", 0f, 1f), ui.Button("Pick Others", PickOthers, MidiPrefix + "Fill Pick", "Fill Pick Others")),
-                ui.Row(ui.Choice(_colorIndex, "Color (palette, shared with the paper)", ColorNames),
-                    ui.Button("Next Color", NextColor, MidiPrefix + "Fill Color", "Fill Next Color")),
-                ui.Fold("Palette",
-                    ui.Color(_palette[0], "1"),
-                    ui.Color(_palette[1], "2"),
-                    ui.Color(_palette[2], "3"),
-                    ui.Color(_palette[3], "4")));
+            _material.SetVector(FillParamsId, new Vector4(_mode.Get(), _share.Get(), _amount, _outlineWidth.Get()));
+            _material.SetColor(FillColorId, Color);
+            _material.SetVector(FillPickId, new Vector4(_pick, _colorMode.Get(), 0f, 0f));
+            _material.SetVector(KindsId, new Vector4(On(WorldCutoutKind.Animal), On(WorldCutoutKind.SeaLife),
+                On(WorldCutoutKind.Vehicle), On(WorldCutoutKind.BathPiece)));
+            _material.SetVector(ScenicKindsId, new Vector4(On(WorldCutoutKind.Building), On(WorldCutoutKind.Tree), 0f, 0f));
+            for (var i = 0; i < KindCount; i++) _kindColors[i] = _kinds[i].Color.Get();
+            _material.SetVectorArray(KindColorsId, _kindColors);
+
+            if (IsStill)
+            {
+                _material.SetVector(StillId, new Vector4(1f, _still.Shift, _still.Layout, _still.Scattered ? 1f : 0f));
+                _material.SetVector(StillRegionsId, _still.Regions);
+                _material.SetVector(StillInfoId, ApplySubjects());
+            }
+            else
+            {
+                _material.SetVector(StillId, Vector4.zero);
+            }
         }
 
-        [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi)
-        {
-            _midi.Bind(midi);
-        }
+        private float On(WorldCutoutKind kind) => _kinds[(int)kind - 1].On.Get() ? 1f : 0f;
 
-        private void PickOthers()
+        // Every few beats, the next palette color (by the BPM, so it goes on while the world is still).
+        private void CycleColor()
         {
-            _pick++;
-        }
+            if (!_cycle.Get())
+            {
+                _cycleStep = long.MinValue;
+                return;
+            }
 
-        private void NextColor()
-        {
-            _colorIndex.Set((_colorIndex.Get() + 1) % _palette.Length);
+            var beat = _bpmManager?.Beat ?? Time.timeAsDouble * FallbackBeatsPerSecond;
+            var step = (long)System.Math.Floor(beat / Mathf.Max(1, _cycleBeats.Get()));
+            if (_cycleStep != long.MinValue && step != _cycleStep) NextColor();
+            _cycleStep = step;
         }
 
         private void OnBeginCamera(ScriptableRenderContext context, Camera camera)
         {
-            if (camera != _camera || _pass == null || _amount <= 0f) return;
+            if (camera != _camera || _pass == null || (_amount <= 0f && !IsStill)) return;
 
             _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
-            _pass.Setup(_subjects);
+            _pass.Setup(_subjects, _wantCapture ? _capture : null);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
-        }
-
-        private void RegisterMidi()
-        {
-            _midi.AddToggle(MidiPrefix + "Fill", () => _on.Get(), value => _on.Set(value));
-            _midi.Add(MidiPrefix + "Fill Color", NextColor);
-            _midi.Add(MidiPrefix + "Fill Pick", PickOthers);
         }
     }
 }

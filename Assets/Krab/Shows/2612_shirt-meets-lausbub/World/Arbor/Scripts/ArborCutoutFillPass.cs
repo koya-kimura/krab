@@ -10,7 +10,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
     /// <see cref="ArborCutoutFill"/>'s pass: before depth of field, draws the subjects' ids with the camera's depth,
-    /// then paints the chosen ones flat over the camera's color. Enqueued per frame on the Arbor camera only.
+    /// then paints the chosen ones over the camera's color (動), or shows the still frame (静). Enqueued per frame on
+    /// the Arbor camera only. On request, also copies the ids into a texture of the caller's, to read back.
     /// </summary>
     internal sealed class ArborCutoutFillPass : ScriptableRenderPass
     {
@@ -19,6 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private readonly Material _material;
         private IReadOnlyList<IWorldCutoutSubjects> _subjects;
+        private RTHandle _capture;
 
         public ArborCutoutFillPass(Material material)
         {
@@ -29,9 +31,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             requiresIntermediateTexture = true;
         }
 
-        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects)
+        /// <summary>The size of the id texture last frame (the camera's, as rendered).</summary>
+        public Vector2Int Size { get; private set; }
+
+        /// <summary>True once the ids were copied into the capture given to Setup.</summary>
+        public bool Captured { get; private set; }
+
+        /// <param name="capture">R16_UNorm, of <see cref="Size"/>, to copy this frame's ids into; null for none.</param>
+        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, RTHandle capture)
         {
             _subjects = subjects;
+            _capture = capture;
+            Captured = false;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -50,6 +61,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 name = "Arbor Fill Ids"
             };
             var ids = renderGraph.CreateTexture(idsDescription);
+            Size = new Vector2Int(colorDescription.width, colorDescription.height);
 
             using (var builder = renderGraph.AddRasterRenderPass<IdsData>("Arbor Fill Ids", out var passData))
             {
@@ -61,6 +73,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 {
                     WorldCutoutSubjects.DrawIds(data.Subjects, context.cmd);
                 });
+            }
+
+            if (_capture != null && _capture.rt && _capture.rt.width == Size.x && _capture.rt.height == Size.y)
+            {
+                renderGraph.AddCopyPass(ids, renderGraph.ImportTexture(_capture), passName: "Arbor Fill Ids Capture");
+                Captured = true;
             }
 
             colorDescription.name = "Arbor Fill";

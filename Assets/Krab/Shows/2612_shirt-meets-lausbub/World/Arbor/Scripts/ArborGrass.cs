@@ -88,7 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void Update()
         {
-            _time += Time.deltaTime;
+            _time += WorldClock.DeltaTime;
             var grid = Mathf.Clamp(_grid.Get(), 0, MaxGrid);
             _drawnGrid = _on.Get() && _argsBuffer != null ? grid : 0;
             if (_drawnGrid == 0) return;

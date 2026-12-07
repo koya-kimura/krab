@@ -252,7 +252,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void NextShot() => SelectShot((ActiveShot + 1) % Styles.Length);
 
-        private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
+        // The world's beat, which stops while the world is frozen.
+        private double CurrentBeat() =>
+            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
 
         private VisualElement ShotButton(ConsoleSettingsUi ui, int index)
         {

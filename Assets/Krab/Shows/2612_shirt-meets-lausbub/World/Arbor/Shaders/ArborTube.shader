@@ -49,7 +49,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
 
             struct Varyings
             {
-                // The tree's id (40000 + instance + 1), for ArborCutoutShutter's id pass.
+                // The tree's id (40000 + instance + 1), for the cutout (ArborCutoutFill)'s id pass.
                 nointerpolation float treeId : TEXCOORD3;
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;

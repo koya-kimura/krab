@@ -62,7 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void Update()
         {
-            _time += Time.deltaTime * _drift.Get();
+            _time += WorldClock.DeltaTime * _drift.Get();
             var count = Mathf.Clamp(_count.Get(), 0, MaxMotes);
             if (!_on.Get() || count == 0) return;
 

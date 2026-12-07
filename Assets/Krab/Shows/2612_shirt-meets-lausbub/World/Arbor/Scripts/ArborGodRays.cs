@@ -83,7 +83,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             var fadeBeats = _fadeBeats.Get();
             var target = _on.Get() ? 1f : 0f;
             _amount = fadeBeats <= 0f ? target : Mathf.MoveTowards(_amount, target, beatDelta / fadeBeats);
-            _time += Time.deltaTime;
+            _time += WorldClock.DeltaTime;
 
             var count = Mathf.Clamp(_count.Get(), 0, MaxRays);
             if (_amount <= 0f || count == 0) return;
@@ -140,7 +140,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             _midi.Bind(midi);
         }
 
-        private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
+        // The world's beat, which stops while the world is frozen.
+        private double CurrentBeat() =>
+            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
 
         private void RegisterMidi()
         {

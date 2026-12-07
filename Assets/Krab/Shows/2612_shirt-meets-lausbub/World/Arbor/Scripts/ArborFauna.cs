@@ -115,7 +115,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             if (!Mathf.Approximately(_builtCountScale, _countScale.Get())) SpawnAgents();
 
-            Simulate(Mathf.Min(Time.deltaTime, MaxDeltaTime));
+            Simulate(Mathf.Min(WorldClock.DeltaTime, MaxDeltaTime));
             Draw();
         }
 
@@ -157,7 +157,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         /// <summary>
         /// Draws every shown animal's index + 1 (in 1/65535 steps) with the camera's depth, into the bound target.
-        /// For ArborCutoutShutter, inside the camera's render graph after the opaques. False when nothing is shown.
+        /// For the cutout, inside the camera's render graph after the opaques. False when nothing is shown.
         /// </summary>
         public void DrawIds(RasterCommandBuffer commands)
         {

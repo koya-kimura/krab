@@ -529,3 +529,8 @@
 
 .kc-knob--empty .kc-knob__value { color: var(--kc-fg-faint); }
 
+
+/* Tabs inside a panel */
+.kc-tabs { flex-shrink: 0; }
+.kc-tabs__bar { margin-bottom: 6px; }
+.kc-tabs__body { flex-shrink: 0; }

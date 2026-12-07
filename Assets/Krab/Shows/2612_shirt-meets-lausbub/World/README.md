@@ -52,7 +52,7 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 ## 切り抜き（Cutout）
 
-`ArborCutoutShutter`（コラージュ）と `ArborCutoutFill`（塗りつぶし）は、Worldカメラの `IWorldCutoutSubjects` が描くIDから切り抜く。IDの範囲は `WorldCutoutIds`。
+`ArborCutoutFill`（動のマスクと静の画面）と `ArborCutoutStill`（静）は、Worldカメラの `IWorldCutoutSubjects` が描くIDから被写体を見分ける。IDの範囲は `WorldCutoutIds`。仕様は [Docs/MotionAndStill.md](Docs/MotionAndStill.md)。
 
 | 対象 | ID | 描くもの |
 | --- | --- | --- |
@@ -63,14 +63,12 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 | 街のビル（歩道・銭湯の壁は除く） | 20000〜 | `SkylineCity`（`SkylineBuildingId` パス） |
 | 森の木 | 40000〜 | `ArborForest` |
 
-- 切り抜く種類は `Animals`・`Sea Life`・`Cars`・`Buckets`・`Buildings`・`Trees` でオンオフする（Liveの「切り抜き」にもある）。景色（20000以上）は画面の端で切れてもよい。小さいもの（20000未満）も `Allow Edge`（初期値オン）なら端で切れてよく、オフなら画面に収まっているときだけ。1回に切り抜く数は `Small per Shot` と `Scenery per Shot`、Fillの対象は `Small` と `Scenery`（設定のキーはもとの `Arbor Cutout Per Shot` などのまま）。
+- 対象は動物・海・車・桶・ビル・木の種類ごとのオンオフ（キーはもとの `Arbor Cutout Animals` などのまま）と、その中で選ぶ割合（`Arbor Fill Share`、`選び直す` で選び直し）。動と静で共通。
 - 世界のコンポーネントが無効のときは描かない。
-- 見せ方（`ArborCutoutCollage`、`Arbor Collage` がオンのとき）：
-  - **紙**：`Backdrop`（紙 / 世界）で単色の紙を敷く。色は初期値でFillと同じ（`Same Color as Fill`）で、Fillの `Next Color` パッドで両方が変わる。`Area` で紙を全面・左・右・上・下の半分にでき、残りには世界（とFillの穴）が見える。全面の紙が画面を覆っている間、世界はシャッターの瞬間だけ描かれる（`Studio`）。
-  - **Feature**：オンにすると、1回のシャッターでいちばん大きな切り抜き1枚を、紙の下端に立てて大きく出す（前の1枚は消える）。位置は `Place`（中央・左・右）、大きさは `Size`。影・縁・傾き・反転はなく、写真の人物のように見せる。スロット1〜8はFeature中はその1枚を出し直す。
-  - **コラージュ**：Featureがオフのときは、これまでどおり縁と影つきで散らして貼る。
-  - **加工（Look）**：切り抜きの色だけに `Mono`・`Posterize`（段数 `Posterize Levels`）・`Contrast`・`Tint` をかける。紙・縁・影はそのまま。
-  - Liveでは「見せ方」（紙・Area・Feature・Place・Fillの色）、「加工」、「レイヤー」（Type Layoutなど残すレイヤー）に分かれている。
+- **動**：`マスク` をオンにすると、選んだ被写体に塗り・輪郭・反転のどれかをかける。色はパレット1色か種類ごとの色で、拍ごとにパレットを送ることもできる。
+- **静**：`静` のトグルで世界の時間ごと止まる（`WorldClock`。BPM・文字・コンソールは止まらない）。`ずらす` で切り抜きがずれ（`ばらばら` なら被写体ごとに上下左右のどれかへ。大きい順に64個まで、IDを読み戻して見分ける。オフなら全部同じ向きに横へ）、`戻す` でずれなし。`画面` のプリセットで、全面・左右・上下・4分割の領域ごとに「そのまま／穴（元の位置を単色にし、その上にずれた切り抜き）／単色（単色の背景にずれた切り抜き）」を見せる。`ランダム静` は拍ごとの確率で勝手に数拍だけ静になる。
+- 世界の動き（動物・車・風・草・塵・海・光芒・カメラ・霧の拍）は `Time` とBPMの拍ではなく `WorldClock` を読む。シェーダーは `_WorldTime`。
+- コンソールの「切り抜き」パネルは、一番上に今の状態を1行で出し、その下をタブ（動・静・対象・色）に分ける。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で、古い切り抜きを外して今の形にする。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
 ## Labsからの変更

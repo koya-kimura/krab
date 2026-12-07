@@ -67,7 +67,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             // A gust also hurries the motion along, so it reads as a rush rather than a bigger lean.
             var strength = _amount * (1f + _gustBoost.Get() * _gust * _gust);
-            _time += Time.deltaTime * _speed.Get() * (1f + _gust);
+            _time += WorldClock.DeltaTime * _speed.Get() * (1f + _gust);
 
             var radians = _directionDegrees.Get() * Mathf.Deg2Rad;
             Shader.SetGlobalVector(WindParamsId,
@@ -113,7 +113,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void Gust() => _gust = 1f;
 
-        private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
+        // The world's beat, which stops while the world is frozen.
+        private double CurrentBeat() =>
+            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
 
         private void RegisterMidi()
         {

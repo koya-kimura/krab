@@ -53,13 +53,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             for (var index = 0; index < count; index++)
             {
                 var zone = index;
-                var card = new SelectCard(ZoneName(zone), ZoneColor(zone), $"{zone + 1}");
+                var card = new SelectCard($"{zone + 1} {ZoneName(zone)}", ZoneColor(zone), compact: true);
                 card.Clicked += _ => _zones.Select(zone);
                 MarkTrigger(card, ZoneMidiPrefix + zone, $"World {ZoneName(zone)}");
                 _worldCards.Add(card);
             }
 
-            var next = ConsoleUi.Button("次の世界", () => _zones.Next());
+            var next = ConsoleUi.Button("次の世界", () => _zones.Next(), "kc-button--small");
             MarkTrigger(next, NextWorldMidiId, "Next World");
             return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), next);
         }
@@ -78,7 +78,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 _shotCards.Add(card);
             }
 
-            var next = ConsoleUi.Button("次のショット", rig.Next);
+            var next = ConsoleUi.Button("次のショット", rig.Next, "kc-button--small");
             MarkTrigger(next, ShotMidiId, "Next Shot");
             return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), next);
         }
