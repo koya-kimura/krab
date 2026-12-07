@@ -1,6 +1,4 @@
-using System;
 using System.Linq;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -90,31 +88,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            RegisterPress("ReseedTrees", ReseedTrees);
-            RegisterPress("ReseedLayout", ReseedLayout);
-        }
-
-        private void RegisterPress(string name, Action onPress)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) onPress();
-            };
-            _midiBindings.RegisterOneShot(MidiPrefix + name, pressed);
-            _midiActionIds.Add(MidiPrefix + name);
+            _midi.Add(MidiPrefix + "ReseedTrees", ReseedTrees);
+            _midi.Add(MidiPrefix + "ReseedLayout", ReseedLayout);
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

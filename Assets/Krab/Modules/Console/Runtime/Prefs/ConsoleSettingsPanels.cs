@@ -63,7 +63,8 @@ namespace Krab.Console.Prefs
             AddOthers();
         }
 
-        // PrefsGUI settings shown by no component (Common's output, frame rate, layer order...), by first word.
+        // PrefsGUI settings shown by no component (Common's output, layer order...), by first word; each named
+        // without that word ("Layers Type Layout Visible" shows as "Type Layout Visible" under "Layers").
         private void AddOthers()
         {
             var others = PrefsParam.all.Where(prefs => !_ui.IsClaimed(prefs.key))
@@ -75,10 +76,16 @@ namespace Krab.Console.Prefs
             foreach (var group in others.GroupBy(prefs => prefs.key.Split(' ', '.')[0]))
             {
                 content.Add(_ui.Section(group.Key));
-                foreach (var prefs in group) content.Add(_ui.Plain(prefs, prefs.key));
+                foreach (var prefs in group) content.Add(_ui.Plain(prefs, WithoutFirstWord(prefs.key)));
             }
 
             AddEntry(OtherTitle, content);
+        }
+
+        private static string WithoutFirstWord(string key)
+        {
+            var space = key.IndexOfAny(new[] { ' ', '.' });
+            return space > 0 && space < key.Length - 1 ? key[(space + 1)..] : key;
         }
 
         private void AddEntry(string title, VisualElement content)

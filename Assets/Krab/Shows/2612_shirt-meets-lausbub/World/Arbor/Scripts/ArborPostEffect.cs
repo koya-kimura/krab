@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
@@ -44,12 +42,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsColor _edgeColor = new("Arbor Post Edge Color", new Color(0.08f, 0.09f, 0.09f));
         private readonly PrefsColor _paperColor = new("Arbor Post Paper Color", new Color(0.86f, 0.84f, 0.78f));
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
         private Material _material;
         private ArborPostEffectPass _pass;
-        private MidiBindingManager _midiBindings;
 
         private void Awake()
         {
@@ -131,7 +128,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
         {
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private bool AnyOn => _mosaic.Get() || _posterize.Get() || _edge.Get();
@@ -145,34 +142,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
             // A press flips the setting, so the pad never disagrees with the checkbox.
-            Register("Mosaic", _mosaic);
-            Register("Posterize", _posterize);
-            Register("Edge", _edge);
-        }
-
-        private void Register(string name, PrefsBool setting)
-        {
-            var id = MidiPrefix + name;
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) setting.Set(!setting.Get());
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.AddToggle(MidiPrefix + "Mosaic", () => _mosaic.Get(), value => _mosaic.Set(value));
+            _midi.AddToggle(MidiPrefix + "Posterize", () => _posterize.Get(), value => _posterize.Set(value));
+            _midi.AddToggle(MidiPrefix + "Edge", () => _edge.Get(), value => _edge.Set(value));
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

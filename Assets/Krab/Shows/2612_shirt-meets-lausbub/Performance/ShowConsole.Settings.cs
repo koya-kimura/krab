@@ -25,12 +25,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 "Arbor Cutout Buckets", "Arbor Cutout Buildings", "Arbor Cutout Trees"
             }),
             ("森", new[] { "Arbor Wind", "World.Arbor.Gust" }),
-            // Cutouts on a plain color with the text in front: Backdrop (paper) hides the world, the layers choose
-            // what stays over it.
-            ("コラージュ", new[]
+            // A cut-out on a plain color, the text in front: the paper (the Fill's color) on all or half of the
+            // screen, one cut-out large (Feature) or many scattered, and the layers that stay over it.
+            ("見せ方", new[]
             {
-                "World.Arbor.Backdrop", "Arbor Collage Backdrop Color", "Layers Type Layout Visible",
-                "Layers Shape Synth Visible", "Layers Image Layer Visible", "Layers World Visible"
+                "World.Arbor.Backdrop", "Arbor Collage Paper Area", "Arbor Collage Feature",
+                "Arbor Collage Feature Place", "Arbor Fill Color Index", "World.Arbor.Fill Color"
+            }),
+            ("加工", new[]
+            {
+                "Arbor Collage Mono", "Arbor Collage Posterize", "Arbor Collage Posterize Levels",
+                "Arbor Collage Contrast", "Arbor Collage Tint"
+            }),
+            ("レイヤー", new[]
+            {
+                "Layers Type Layout Visible", "Layers Shape Synth Visible", "Layers Image Layer Visible",
+                "Layers World Visible"
             }),
             ("フレームレート", new[] { "Show Frame Rate Fixed", "Show Frame Rate" })
         };

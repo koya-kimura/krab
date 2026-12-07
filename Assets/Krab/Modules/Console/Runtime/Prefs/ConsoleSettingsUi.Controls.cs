@@ -28,9 +28,7 @@ namespace Krab.Console.Prefs
         {
             VisualElement Create()
             {
-                var chip = new ToggleChip(label, ConsolePalette.Accent, value: get());
-                chip.style.flexGrow = 0f;
-                chip.style.alignSelf = Align.FlexStart;
+                var chip = Chip(label, get());
                 chip.ValueChanged += (_, value) => set(value);
                 Every(chip, () =>
                 {

@@ -117,9 +117,7 @@ namespace Krab.Console.Prefs
 
             VisualElement Create()
             {
-                var chip = new ToggleChip(name, ConsolePalette.Accent, value: prefs.Get());
-                chip.style.flexGrow = 0f;
-                chip.style.alignSelf = Align.FlexStart;
+                var chip = Chip(name, prefs.Get());
                 chip.ValueChanged += (_, value) => prefs.Set(value);
                 Every(chip, () =>
                 {
@@ -132,6 +130,16 @@ namespace Krab.Console.Prefs
             _views[prefs.key] = Create;
             _claimed.Add(prefs.key);
             return Mark(Create(), label);
+        }
+
+        // As wide as its name, so a row of them wraps instead of cutting the names.
+        private static ToggleChip Chip(string name, bool value)
+        {
+            var chip = new ToggleChip(name, ConsolePalette.Accent, value: value);
+            chip.style.flexGrow = 0f;
+            chip.style.flexBasis = StyleKeyword.Auto;
+            chip.style.alignSelf = Align.FlexStart;
+            return chip;
         }
 
         public VisualElement Slider(PrefsFloat prefs, string label, float min, float max) =>

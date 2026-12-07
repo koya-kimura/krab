@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Console.Prefs;
 using PrefsGUI;
@@ -45,12 +43,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _streaks = new("Arbor Rays Streaks", 0.6f);
         private readonly PrefsColor _color = new("Arbor Rays Color", new Color(1f, 0.9f, 0.72f));
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
         private Material _material;
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
         private double _lastBeat;
         private float _amount;
         private float _time;
@@ -140,35 +137,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            const string id = MidiPrefix + "Rays";
-            var pressed = new Param<bool>(false);
-
-            // A press flips the setting, so the pad never disagrees with the checkbox.
-            pressed.Changed += value =>
-            {
-                if (value) _on.Set(!_on.Get());
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.AddToggle(MidiPrefix + "Rays", () => _on.Get(), value => _on.Set(value));
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

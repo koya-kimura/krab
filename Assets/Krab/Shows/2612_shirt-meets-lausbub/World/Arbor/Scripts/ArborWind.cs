@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Console.Prefs;
 using PrefsGUI;
@@ -38,10 +36,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _gustBoost = new("Arbor Wind Gust Boost", 2f);
         private readonly PrefsFloat _gustBeats = new("Arbor Wind Gust Beats", 4f);
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
         private double _lastBeat;
         private float _amount;
         private float _gust;
@@ -111,7 +108,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private void Gust() => _gust = 1f;
@@ -120,33 +117,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
             // A press flips the setting, so the pad never disagrees with the checkbox.
-            Register("Wind", () => _on.Set(!_on.Get()));
-            Register("Gust", Gust);
-        }
-
-        private void Register(string name, Action onPress)
-        {
-            var id = MidiPrefix + name;
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) onPress();
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.AddToggle(MidiPrefix + "Wind", () => _on.Get(), value => _on.Set(value));
+            _midi.Add(MidiPrefix + "Gust", Gust);
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

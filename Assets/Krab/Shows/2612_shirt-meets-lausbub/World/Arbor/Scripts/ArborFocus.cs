@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Console.Prefs;
 using PrefsGUI;
@@ -36,11 +34,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _aperture = new("Arbor Focus Aperture", 1.4f);
         private readonly PrefsFloat _focalLength = new("Arbor Focus Focal Length", 150f);
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private DepthOfField _depthOfField;
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
         private double _lastBeat;
         private float _rack;
 
@@ -116,39 +113,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
             // A press flips the setting, so the pad never disagrees with the checkbox.
-            RegisterPress("Focus", () => _on.Set(!_on.Get()));
-            RegisterPress("Rack", () => _focusFar.Set(!_focusFar.Get()));
-        }
-
-        private void RegisterPress(string name, Action onPress)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) onPress();
-            };
-            _midiBindings.RegisterOneShot(MidiPrefix + name, pressed);
-            _midiActionIds.Add(MidiPrefix + name);
+            _midi.AddToggle(MidiPrefix + "Focus", () => _on.Get(), value => _on.Set(value));
+            _midi.AddToggle(MidiPrefix + "Rack", () => _focusFar.Get(), value => _focusFar.Set(value));
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

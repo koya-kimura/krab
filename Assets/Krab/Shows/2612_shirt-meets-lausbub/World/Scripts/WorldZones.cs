@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Console.Prefs;
@@ -57,10 +56,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             .Select(i => new PrefsString($"World Zone {i} Look", "")).ToArray();
 
         private readonly Dictionary<string, PrefsParam> _params = new();
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
         private Dictionary<string, string> _fromLook;
         private Dictionary<string, string> _toLook;
         private Color _fromLight;
@@ -178,7 +176,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private void UpdateFade()
@@ -371,36 +369,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
             for (var i = 0; i < _zones.Length; i++)
             {
                 var index = i;
-                RegisterPress($"Zone.{index}", () => Select(index));
+                _midi.Add(MidiPrefix + $"Zone.{index}", () => Select(index));
             }
 
-            RegisterPress("Next", Next);
-        }
-
-        private void RegisterPress(string name, Action onPress)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) onPress();
-            };
-            _midiBindings.RegisterOneShot(MidiPrefix + name, pressed);
-            _midiActionIds.Add(MidiPrefix + name);
+            _midi.Add(MidiPrefix + "Next", Next);
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

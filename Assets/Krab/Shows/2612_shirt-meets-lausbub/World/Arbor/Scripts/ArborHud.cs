@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Cinemachine;
@@ -46,7 +44,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _followRange = new("Arbor HUD Map Range", 40f);
         private readonly PrefsBool _animals = new("Arbor HUD Map Animals", true);
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
         private Canvas _canvas;
@@ -61,7 +59,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private float _nextAnimalRead;
         private bool _readingAnimals;
         private float _startTime;
-        private MidiBindingManager _midiBindings;
 
         private void Awake()
         {
@@ -136,7 +133,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
         {
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         // A screen-space canvas rendered by this camera only, sized against 1920 x 1080.
@@ -309,28 +306,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            const string id = MidiPrefix + "HUD";
-            var pressed = new Param<bool>(false);
-
-            // A press flips the setting, so the pad never disagrees with the checkbox.
-            pressed.Changed += value =>
-            {
-                if (value) _on.Set(!_on.Get());
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.AddToggle(MidiPrefix + "HUD", () => _on.Get(), value => _on.Set(value));
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

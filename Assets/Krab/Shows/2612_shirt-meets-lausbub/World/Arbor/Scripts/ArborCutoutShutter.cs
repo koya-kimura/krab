@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Console.Prefs;
 using PrefsGUI;
@@ -67,7 +66,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             (WorldCutoutKind.Tree, "Trees", new PrefsBool("Arbor Cutout Trees", true))
         };
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
         private readonly Queue<int> _recent = new();
         private readonly ArborCutoutPass _pass = new();
         private List<IWorldCutoutSubjects> _subjects;
@@ -87,7 +86,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private long _lastAutoShot = long.MinValue;
         private string _lastResult = "—";
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
 
         private enum State
         {
@@ -218,7 +216,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         /// <summary>
@@ -448,26 +446,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            const string id = MidiPrefix + "Shutter";
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) Shoot();
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.Add(MidiPrefix + "Shutter", Shoot);
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

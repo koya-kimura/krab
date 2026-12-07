@@ -297,6 +297,7 @@
 .kc-group > * { margin-right: 6px; }
 .kc-group > .kc-group__last { margin-right: 0; }
 .kc-wrap { flex-direction: row; flex-wrap: wrap; }
+.kc-root .kc-wrap > Button.kc-button { margin: 0 4px 4px 0; }
 .kc-stack > * { margin-bottom: 8px; }
 .kc-grow { flex-grow: 1; }
 

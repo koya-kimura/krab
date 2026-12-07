@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Common.Timing;
 using Krab.Console.Prefs;
 using PrefsGUI;
@@ -55,11 +53,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _orbitElevation = new("Arbor Camera Orbit Elevation", 12f);
         private readonly PrefsFloat _orbitDegreesPerBeat = new("Arbor Camera Orbit Degrees Per Beat", 1f);
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private float[] _pathPositions = Array.Empty<float>();
         private IBPMManager _bpmManager;
-        private MidiBindingManager _midiBindings;
         private double _lastBeat;
         private double _lastCutBeat;
         private float _orbitDegrees;
@@ -234,7 +231,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
         {
             _bpmManager = bpmManager;
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private int ActiveShot => Mathf.Clamp(_shot.Get(), 0, Styles.Length - 1);
@@ -265,36 +262,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
             for (var i = 0; i < Styles.Length; i++)
             {
                 var index = i;
-                RegisterPress($"Shot.{index}", () => SelectShot(index));
+                _midi.Add(MidiPrefix + $"Shot.{index}", () => SelectShot(index));
             }
 
-            RegisterPress("Next", NextShot);
-        }
-
-        private void RegisterPress(string name, Action onPress)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) onPress();
-            };
-            _midiBindings.RegisterOneShot(MidiPrefix + name, pressed);
-            _midiActionIds.Add(MidiPrefix + name);
+            _midi.Add(MidiPrefix + "Next", NextShot);
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
 
         /// <summary>A shot's framing: height above the path, tilt (+ down), pan (+ right), lens and pace.</summary>

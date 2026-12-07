@@ -65,7 +65,13 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 - 切り抜く種類は `Animals`・`Sea Life`・`Cars`・`Buckets`・`Buildings`・`Trees` でオンオフする（Liveの「切り抜き」にもある）。景色（20000以上）は画面の端で切れてもよい。小さいもの（20000未満）も `Allow Edge`（初期値オン）なら端で切れてよく、オフなら画面に収まっているときだけ。1回に切り抜く数は `Small per Shot` と `Scenery per Shot`、Fillの対象は `Small` と `Scenery`（設定のキーはもとの `Arbor Cutout Per Shot` などのまま）。
 - 世界のコンポーネントが無効のときは描かない。
-- 単色の背景に切り抜きを並べ、文字（Type Layout）だけ前に出す：Live の「コラージュ」で `Backdrop`（紙 / 世界）を紙にし、色は `Backdrop Color`、残すレイヤーを `Layers … Visible` で選ぶ（Type Layoutは一番手前）。紙が画面を覆っている間は、世界はシャッターの瞬間だけ描かれる（`Studio`）。コラージュ自体は `Arbor Collage` がオンのときに出る。
+- 見せ方（`ArborCutoutCollage`、`Arbor Collage` がオンのとき）：
+  - **紙**：`Backdrop`（紙 / 世界）で単色の紙を敷く。色は初期値でFillと同じ（`Same Color as Fill`）で、Fillの `Next Color` パッドで両方が変わる。`Area` で紙を全面・左・右・上・下の半分にでき、残りには世界（とFillの穴）が見える。全面の紙が画面を覆っている間、世界はシャッターの瞬間だけ描かれる（`Studio`）。
+  - **Feature**：オンにすると、1回のシャッターでいちばん大きな切り抜き1枚を、紙の下端に立てて大きく出す（前の1枚は消える）。位置は `Place`（中央・左・右）、大きさは `Size`。影・縁・傾き・反転はなく、写真の人物のように見せる。スロット1〜8はFeature中はその1枚を出し直す。
+  - **コラージュ**：Featureがオフのときは、これまでどおり縁と影つきで散らして貼る。
+  - **加工（Look）**：切り抜きの色だけに `Mono`・`Posterize`（段数 `Posterize Levels`）・`Contrast`・`Tint` をかける。紙・縁・影はそのまま。
+  - Liveでは「見せ方」（紙・Area・Feature・Place・Fillの色）、「加工」、「レイヤー」（Type Layoutなど残すレイヤー）に分かれている。
+- 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
 ## Labsからの変更
 

@@ -1,34 +1,40 @@
 using System.Collections.Generic;
-using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
-using UnityEngine.UIElements;
-using UnitySimpleContainer;
 using Random = UnityEngine.Random;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
-    /// Pastes the animals cut by <see cref="ArborCutoutShutter"/> over the picture like scissored photographs: each
-    /// with a paper edge and a soft shadow, a little turned, placed away from the others, popping in. The oldest fade
-    /// out past the limit. Draws on its own overlay camera above Arbor, so the screen effects leave the paper sharp.
+    /// Shows what <see cref="ArborCutoutShutter"/> cuts out, on its own overlay camera above the world (so the screen
+    /// effects leave it sharp), in one of two ways:
+    /// <list type="bullet">
+    /// <item>Collage: pasted here and there like scissored photographs, with a paper edge and a soft shadow, a little
+    /// turned, popping in; the oldest fade out past the limit.</item>
+    /// <item>Feature: the shot's biggest cut-out alone, large and upright, standing at the bottom of the paper, with
+    /// no edge or shadow, like a photograph's figure on a plain page.</item>
+    /// </list>
+    /// The paper (a plain color, by default the Fill's, so the hole in the world and the figure on the page match)
+    /// covers the whole screen or one half of it, leaving the world in the other half.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborCutoutCollage : MonoBehaviour, IConsoleSettings
+    public sealed partial class ArborCutoutCollage : MonoBehaviour, IConsoleSettings
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage";
-        private const string MidiPrefix = "World.Arbor.";
         private const float BoundsSize = 100000f;
         private const float FadeSeconds = 0.4f;
         private const int PlacementTries = 24;
-        private const int MaxPieces = 40;
         private const int SlotCount = 8;
+
+        // The feature stands this far (screen height) above the paper's bottom and keeps this share of its width.
+        private const float FeatureBottomMargin = 0.04f;
+        private const float FeatureMaxWidth = 0.92f;
 
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         private static readonly int KindId = Shader.PropertyToID("_Kind");
+        private static readonly int FillRectId = Shader.PropertyToID("_FillRect");
         private static readonly int SpriteId = Shader.PropertyToID("_Sprite");
         private static readonly int PoseId = Shader.PropertyToID("_Pose");
         private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
@@ -36,41 +42,32 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
         private static readonly int ShadowId = Shader.PropertyToID("_Shadow");
         private static readonly int ShadowColorId = Shader.PropertyToID("_ShadowColor");
+        private static readonly int LookId = Shader.PropertyToID("_Look");
+        private static readonly int LookTintId = Shader.PropertyToID("_LookTint");
+
+        // The paper's area, 0..1 with Y down: x, y, width, height (Full, Left, Right, Top, Bottom).
+        private static readonly Rect[] PaperAreas =
+        {
+            new(0f, 0f, 1f, 1f), new(0f, 0f, 0.5f, 1f), new(0.5f, 0f, 0.5f, 1f), new(0f, 0f, 1f, 0.5f),
+            new(0f, 0.5f, 1f, 0.5f)
+        };
+
+        // Where the feature stands across the paper: Center, Left, Right.
+        private static readonly float[] FeaturePlaces = { 0.5f, 0.3f, 0.7f };
+
+        [SerializeField] private ArborCutoutFill _fill;
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
 
-        private readonly PrefsBool _on = new("Arbor Collage", true);
-        private readonly PrefsInt _limit = new("Arbor Collage Limit", 10);
-        private readonly PrefsFloat _zoom = new("Arbor Collage Zoom", 2.5f);
-        private readonly PrefsFloat _zoomVariation = new("Arbor Collage Zoom Variation", 0.3f);
-        private readonly PrefsFloat _maxSize = new("Arbor Collage Max Size", 0.5f);
-        private readonly PrefsFloat _rotation = new("Arbor Collage Rotation", 6f);
-        private readonly PrefsFloat _quarterTurns = new("Arbor Collage Quarter Turns", 0.3f);
-        private readonly PrefsFloat _mirror = new("Arbor Collage Mirror", 0.3f);
-        private readonly PrefsFloat _popSeconds = new("Arbor Collage Pop Seconds", 0.25f);
-        private readonly PrefsFloat _outline = new("Arbor Collage Outline", 0f);
-        private readonly PrefsColor _outlineColor = new("Arbor Collage Outline Color", new Color(0.97f, 0.96f, 0.93f));
-        private readonly PrefsFloat _shadowOffset = new("Arbor Collage Shadow Offset", 10f);
-        private readonly PrefsFloat _shadowSoftness = new("Arbor Collage Shadow Softness", 6f);
-        private readonly PrefsFloat _shadowOpacity = new("Arbor Collage Shadow Opacity", 0.15f);
-        private readonly PrefsColor _shadowColor = new("Arbor Collage Shadow Color", new Color(0.1f, 0.12f, 0.1f));
-        private readonly PrefsFloat _backdrop = new("Arbor Collage Backdrop", 1f);
-        private readonly PrefsColor _backdropColor = new("Arbor Collage Backdrop Color", new Color(0.88f, 0.9f, 0.9f));
-        private readonly PrefsFloat _flash = new("Arbor Collage Flash", 0.3f);
-        private readonly PrefsBool _autoPlace = new("Arbor Collage Auto Place", true);
-        private readonly PrefsFloat _playbackFps = new("Arbor Collage Playback Fps", 8f);
-
         private readonly List<Piece> _pieces = new();
         private readonly ArborCutoutFlipbook[] _slots = new ArborCutoutFlipbook[SlotCount];
-        private readonly List<string> _midiActionIds = new();
 
         private Camera _camera;
         private Material _material;
         private float _flashAmount;
         private int _nextSlot;
-        private float _lastBackdrop = 1f;
-        private MidiBindingManager _midiBindings;
+        private int _featureFrame = -1;
 
         private void Awake()
         {
@@ -87,6 +84,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 return;
             }
 
+            if (!_fill) _fill = FindFirstObjectByType<ArborCutoutFill>();
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             RegisterMidi();
         }
@@ -98,20 +96,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             if (!_on.Get()) return;
 
             var priority = 0;
-            var backdrop = _backdropColor.Get();
-            backdrop.a = _backdrop.Get();
-            if (backdrop.a > 0f) DrawFill(backdrop, priority++);
+            var paper = PaperColor;
+            paper.a = _backdrop.Get();
+            if (paper.a > 0f) DrawFill(paper, PaperArea, priority++);
 
             var screen = new Vector2(_camera.pixelWidth, _camera.pixelHeight);
             foreach (var piece in _pieces)
                 DrawPiece(piece, screen, priority++);
 
-            if (_flashAmount > 0f) DrawFill(new Color(1f, 1f, 1f, _flashAmount * _flash.Get()), priority);
+            if (_flashAmount > 0f) DrawFill(new Color(1f, 1f, 1f, _flashAmount * _flash.Get()), PaperAreas[0], priority);
         }
 
         private void OnDestroy()
         {
-            UnregisterMidi();
+            _midi.Clear();
             foreach (var piece in _pieces)
                 piece.Book.Let();
 
@@ -131,49 +129,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _shader = value;
         }
 
-        public string SettingsTitle => "Arbor Cutout Collage";
-
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public ArborCutoutFill Fill
         {
-            return ui.Column(
-                ui.Label(() => $"{_pieces.Count} pieces"),
-                ui.Toggle(_on, "Collage", MidiPrefix + "Collage", "Collage On / Off"),
-                ui.Button("Clear", Clear, MidiPrefix + "Collage Clear", "Collage Clear"),
-                ui.Label(() => $"Slots: {SlotText()}"),
-                ui.Row(SlotButtons(ui, 0, SlotCount / 2)),
-                ui.Row(SlotButtons(ui, SlotCount / 2, SlotCount)),
-                ui.Toggle(_autoPlace, "Auto Place (paste every new cut-out too)"),
-                ui.Slider(_playbackFps, "Playback (fps, stop motion)", 1f, 30f),
-                ui.Slider(_limit, "Limit (oldest fade out)", 1, MaxPieces),
-                ui.Slider(_zoom, "Zoom (x as shot)", 0.5f, 8f),
-                ui.Slider(_zoomVariation, "Zoom Variation", 0f, 1f),
-                ui.Slider(_maxSize, "Max Size (screen height)", 0.1f, 1f),
-                ui.Slider(_rotation, "Rotation (±deg)", 0f, 45f),
-                ui.Slider(_quarterTurns, "Quarter Turns (chance of 90° / 180° / 270°)", 0f, 1f),
-                ui.Slider(_mirror, "Mirror (chance)", 0f, 1f),
-                ui.Slider(_popSeconds, "Pop (s)", 0f, 1f),
-                ui.Fold("Paper",
-                    ui.Slider(_outline, "Edge (px)", 0f, 24f),
-                    ui.Color(_outlineColor, "Edge Color"),
-                    ui.Slider(_shadowOffset, "Shadow Offset (px)", 0f, 40f),
-                    ui.Slider(_shadowSoftness, "Shadow Softness (px)", 0f, 24f),
-                    ui.Slider(_shadowOpacity, "Shadow Opacity", 0f, 1f),
-                    ui.Color(_shadowColor, "Shadow Color")),
-                ui.Fold("Behind",
-                    ui.Row(ui.Slider(_backdrop, "Backdrop (0 = forest, 1 = paper)", 0f, 1f),
-                        ui.Button("Paper / Forest", ToggleBackdrop, MidiPrefix + "Backdrop", "Backdrop Paper / Forest")),
-                    ui.Color(_backdropColor, "Backdrop Color"),
-                    ui.Slider(_flash, "Shutter Flash", 0f, 1f)));
+            get => _fill;
+            set => _fill = value;
         }
 
-        [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi)
-        {
-            _midiBindings = midi?.Bindings;
-        }
+        /// <summary>True while the paper hides everything behind the collage (whole screen, fully opaque).</summary>
+        public bool CoversScreen => _on.Get() && _backdrop.Get() >= 0.999f && PaperArea == PaperAreas[0];
+
+        private Color PaperColor => _matchFill.Get() && _fill ? _fill.Color : _backdropColor.Get();
+
+        private Rect PaperArea => PaperAreas[Mathf.Clamp(_paperArea.Get(), 0, PaperAreas.Length - 1)];
 
         /// <summary>
-        /// Keeps a new cut-out in the next slot (replacing the oldest), and pastes it too while Auto Place is on.
+        /// Keeps a new cut-out in the next slot (replacing the oldest). With Feature on, the first of a shot becomes
+        /// the feature; otherwise every one is pasted while Auto Place is on.
         /// </summary>
         public void Store(ArborCutoutFlipbook book)
         {
@@ -181,77 +152,30 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             _slots[_nextSlot]?.Let();
             _slots[_nextSlot] = book;
             _nextSlot = (_nextSlot + 1) % SlotCount;
-            if (_autoPlace.Get()) Place(book);
+            if (_feature.Get())
+            {
+                // A shot stores its cut-outs in one frame, biggest first.
+                if (_featureFrame == Time.frameCount) return;
+
+                _featureFrame = Time.frameCount;
+                ShowFeature(book);
+            }
+            else if (_autoPlace.Get())
+            {
+                Place(book);
+            }
         }
 
-        /// <summary>Pastes the cut-out in a slot (0-based) at a new random spot. Empty slots do nothing.</summary>
+        /// <summary>Shows the cut-out in a slot (0-based): as the feature, or pasted at a new spot. Empty slots do nothing.</summary>
         public void PlaceSlot(int slot)
         {
-            if (slot >= 0 && slot < SlotCount && _slots[slot] != null) Place(_slots[slot]);
-        }
+            if (slot < 0 || slot >= SlotCount || _slots[slot] == null) return;
 
-        // Sized from the first frame's height in the shot.
-        private void Place(ArborCutoutFlipbook book)
-        {
-            if (book.Frames.Count == 0) return;
-
-            book.Hold();
-            var zoom = _zoom.Get() * (1f + (Random.value * 2f - 1f) * _zoomVariation.Get());
-            var height = Mathf.Min(book.Frames[0].ShotHeight * zoom, _maxSize.Get());
-            _pieces.Add(new Piece(book, FindPlace(), Mathf.Max(0.02f, height), Turn(), Random.value < _mirror.Get(),
-                Time.time));
-        }
-
-        private string SlotText()
-        {
-            var text = new System.Text.StringBuilder();
-            for (var i = 0; i < SlotCount; i++)
-            {
-                var book = _slots[i];
-                var kind = book == null ? "-" : WorldCutoutIds.IsScenery(book.Subject) ? "S" : "A";
-                text.Append(kind).Append(book == null ? "" : book.Frames.Count.ToString()).Append(' ');
-            }
-
-            return text.ToString();
-        }
-
-        private VisualElement[] SlotButtons(ConsoleSettingsUi ui, int from, int to)
-        {
-            var buttons = new List<VisualElement>();
-            for (var i = from; i < to; i++)
-            {
-                var slot = i;
-                buttons.Add(ui.Button($"{slot + 1}", () => PlaceSlot(slot), MidiPrefix + $"Slot {slot + 1}",
-                    $"Slot {slot + 1}"));
-            }
-
-            return buttons.ToArray();
-        }
-
-        // The pad flips between the paper backdrop and the forest behind, keeping the last paper strength.
-        private void ToggleBackdrop()
-        {
-            var current = _backdrop.Get();
-            if (current > 0f)
-            {
-                _lastBackdrop = current;
-                _backdrop.Set(0f);
-            }
+            if (_feature.Get())
+                ShowFeature(_slots[slot]);
             else
-            {
-                _backdrop.Set(_lastBackdrop > 0f ? _lastBackdrop : 1f);
-            }
+                Place(_slots[slot]);
         }
-
-        // A little crooked, and now and then lying on its side or upside down.
-        private float Turn()
-        {
-            var quarters = Random.value < _quarterTurns.Get() ? Random.Range(1, 4) : 0;
-            return (quarters * 90f + (Random.value * 2f - 1f) * _rotation.Get()) * Mathf.Deg2Rad;
-        }
-
-        /// <summary>True while the backdrop hides everything behind the collage.</summary>
-        public bool CoversScreen => _on.Get() && _backdrop.Get() >= 0.999f;
 
         /// <summary>A short white flash, as the shutter fires.</summary>
         public void Flash()
@@ -263,6 +187,39 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         {
             foreach (var piece in _pieces)
                 piece.Leave(Time.time);
+        }
+
+        // Sized from the first frame's height in the shot.
+        private void Place(ArborCutoutFlipbook book)
+        {
+            if (book.Frames.Count == 0) return;
+
+            book.Hold();
+            var zoom = _zoom.Get() * (1f + (Random.value * 2f - 1f) * _zoomVariation.Get());
+            var height = Mathf.Min(book.Frames[0].ShotHeight * zoom, _maxSize.Get());
+            _pieces.Add(new Piece(book, FindPlace(), Mathf.Max(0.02f, height), Turn(), Random.value < _mirror.Get(),
+                false, Time.time));
+        }
+
+        // The new feature replaces the last one.
+        private void ShowFeature(ArborCutoutFlipbook book)
+        {
+            if (book.Frames.Count == 0) return;
+
+            foreach (var piece in _pieces)
+            {
+                if (piece.Featured) piece.Leave(Time.time);
+            }
+
+            book.Hold();
+            _pieces.Add(new Piece(book, Vector2.zero, 0f, 0f, false, true, Time.time));
+        }
+
+        // A little crooked, and now and then lying on its side or upside down.
+        private float Turn()
+        {
+            var quarters = Random.value < _quarterTurns.Get() ? Random.Range(1, 4) : 0;
+            return (quarters * 90f + (Random.value * 2f - 1f) * _rotation.Get()) * Mathf.Deg2Rad;
         }
 
         // Best-candidate placement: of a few random spots, the one farthest from the pieces already there.
@@ -277,7 +234,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 var distance = float.MaxValue;
                 foreach (var piece in _pieces)
                 {
-                    if (piece.Leaving) continue;
+                    if (piece.Leaving || piece.Featured) continue;
 
                     var delta = candidate - piece.Place;
                     delta.x *= aspect;
@@ -294,13 +251,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             return best;
         }
 
-        // Past the limit the oldest fade out; gone ones release their textures.
+        // Past the limit the oldest fade out (the feature always stays); gone ones release their textures.
         private void Retire()
         {
             var staying = 0;
             for (var i = _pieces.Count - 1; i >= 0; i--)
             {
-                if (_pieces[i].Leaving) continue;
+                if (_pieces[i].Leaving || _pieces[i].Featured) continue;
 
                 if (++staying > _limit.Get()) _pieces[i].Leave(Time.time);
             }
@@ -314,39 +271,75 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             }
         }
 
+        // The feature follows the paper's area and the chosen place as they change: upright, standing on the paper's
+        // bottom, as tall as Feature Size allows within its width. Behind the world (no paper), the whole screen.
+        private void FeaturePose(Piece piece, Vector2 screen, out Vector2 place, out float height)
+        {
+            var area = _backdrop.Get() > 0f ? PaperArea : PaperAreas[0];
+            var first = piece.Book.Frames[0].Texture;
+            // Width per height, both as fractions of the screen.
+            var aspect = (float)first.width / Mathf.Max(1, first.height) * screen.y / screen.x;
+            height = Mathf.Min(area.height * _featureSize.Get(), area.width * FeatureMaxWidth / Mathf.Max(1e-4f, aspect));
+            var across = FeaturePlaces[Mathf.Clamp(_featurePlace.Get(), 0, FeaturePlaces.Length - 1)];
+            var halfWidth = height * aspect * 0.5f;
+            var x = Mathf.Clamp(area.x + area.width * across, area.x + halfWidth, area.xMax - halfWidth);
+            place = new Vector2(x, area.yMax - FeatureBottomMargin - height * 0.5f);
+        }
+
         private void DrawPiece(Piece piece, Vector2 screen, int priority)
         {
             var age = Time.time - piece.Born;
-            var pop = _popSeconds.Get() <= 0f ? 1f : EaseOutBack(Mathf.Clamp01(age / _popSeconds.Get()));
-            var opacity = piece.Leaving ? 1f - Mathf.Clamp01((Time.time - piece.LeftAt) / FadeSeconds) : 1f;
+            var popSeconds = _popSeconds.Get();
+            var leaving = piece.Leaving ? 1f - Mathf.Clamp01((Time.time - piece.LeftAt) / FadeSeconds) : 1f;
+
+            // The collage pops in; the feature just fades in, like a photograph.
+            float pop, opacity;
+            if (piece.Featured)
+            {
+                pop = 1f;
+                opacity = leaving * (popSeconds <= 0f ? 1f : Mathf.Clamp01(age / popSeconds));
+            }
+            else
+            {
+                pop = popSeconds <= 0f ? 1f : EaseOutBack(Mathf.Clamp01(age / popSeconds));
+                opacity = leaving;
+            }
+
+            var place = piece.Place;
+            var pieceHeight = piece.Height;
+            if (piece.Featured) FeaturePose(piece, screen, out place, out pieceHeight);
 
             // Stop motion: frames loop, scaled by their own height in the shot and standing on the same bottom line.
             var frames = piece.Book.Frames;
             var index = Mathf.FloorToInt(age * Mathf.Max(0.1f, _playbackFps.Get())) % frames.Count;
             var frame = frames[index];
-            var firstHeight = piece.Height * screen.y;
+            var firstHeight = pieceHeight * screen.y;
             var height = firstHeight * frame.ShotHeight / Mathf.Max(1e-4f, frames[0].ShotHeight);
             var width = height * frame.Texture.width / frame.Texture.height;
             var drop = (firstHeight - height) * 0.5f * pop;
-            var center = new Vector2(piece.Place.x * screen.x - drop * Mathf.Sin(piece.Rotation),
-                piece.Place.y * screen.y + drop * Mathf.Cos(piece.Rotation));
+            var center = new Vector2(place.x * screen.x - drop * Mathf.Sin(piece.Rotation),
+                place.y * screen.y + drop * Mathf.Cos(piece.Rotation));
             var block = piece.Block;
             block.SetTexture(MainTexId, frame.Texture);
             block.SetFloat(KindId, 0f);
             block.SetVector(SpriteId, new Vector4(center.x, center.y, width, height));
             block.SetVector(PoseId, new Vector4(piece.Rotation, pop, opacity, piece.Mirrored ? 1f : 0f));
-            block.SetVector(OutlineId, new Vector4(_outline.Get(), 0f, 0f, 0f));
+            block.SetVector(OutlineId, new Vector4(piece.Featured ? 0f : _outline.Get(), 0f, 0f, 0f));
             block.SetColor(OutlineColorId, _outlineColor.Get());
             block.SetVector(ShadowId, new Vector4(_shadowOffset.Get() * 0.6f, _shadowOffset.Get(), _shadowSoftness.Get(),
-                _shadowOpacity.Get()));
+                piece.Featured ? 0f : _shadowOpacity.Get()));
             block.SetColor(ShadowColorId, _shadowColor.Get());
+            block.SetVector(LookId, Look);
+            block.SetColor(LookTintId, _tintColor.Get());
             Draw(block, priority);
         }
 
-        private void DrawFill(Color color, int priority)
+        // Fills are drawn one after another in a frame, so each gets its own block.
+        private void DrawFill(Color color, Rect area, int priority)
         {
             var block = new MaterialPropertyBlock();
             block.SetFloat(KindId, 1f);
+            block.SetVector(FillRectId, new Vector4(area.xMin, area.yMin, area.xMax, area.yMax));
             block.SetColor(FillColorId, color);
             Draw(block, priority);
         }
@@ -372,57 +365,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             return 1f + u * u * ((overshoot + 1f) * u + overshoot);
         }
 
-        private void RegisterMidi()
-        {
-            if (_midiBindings == null) return;
-
-            Register(MidiPrefix + "Collage", () => _on.Set(!_on.Get()));
-            Register(MidiPrefix + "Collage Clear", Clear);
-            Register(MidiPrefix + "Backdrop", ToggleBackdrop);
-            for (var i = 0; i < SlotCount; i++)
-            {
-                var slot = i;
-                Register(MidiPrefix + $"Slot {slot + 1}", () => PlaceSlot(slot));
-            }
-        }
-
-        private void Register(string id, System.Action action)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) action();
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
-        }
-
-        private void UnregisterMidi()
-        {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
-        }
-
         private sealed class Piece
         {
             public Piece(ArborCutoutFlipbook book, Vector2 place, float height, float rotation, bool mirrored,
-                float born)
+                bool featured, float born)
             {
                 Book = book;
                 Place = place;
                 Height = height;
                 Rotation = rotation;
                 Mirrored = mirrored;
+                Featured = featured;
                 Born = born;
             }
 
             public ArborCutoutFlipbook Book { get; }
 
-            /// <summary>Center on the screen, 0..1, Y down.</summary>
+            /// <summary>Center on the screen, 0..1, Y down (the feature works its own out each frame).</summary>
             public Vector2 Place { get; }
 
             /// <summary>The first frame's height, as a fraction of the screen height.</summary>
@@ -431,6 +390,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             public float Rotation { get; }
 
             public bool Mirrored { get; }
+
+            public bool Featured { get; }
 
             public float Born { get; }
 

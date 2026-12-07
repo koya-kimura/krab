@@ -102,7 +102,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly List<ArborLeaf> _leaves = new();
         private readonly List<ArborLeaf> _treeLeaves = new();
         private readonly List<ArborLayout.Placement> _placements = new();
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
         private readonly WorldCulling _culling = new();
 
         private Camera _camera;
@@ -136,7 +136,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private int _builtSides;
         private long _triangleCount;
         private long _leafTriangleCount;
-        private MidiBindingManager _midiBindings;
 
         private void Awake()
         {
@@ -275,7 +274,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
         {
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private TreeKey CurrentTreeKey()

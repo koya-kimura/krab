@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
@@ -22,6 +21,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill";
         private const string MidiPrefix = "World.Arbor.";
         private const float FadeSeconds = 0.12f;
+
+        private static readonly string[] ColorNames = { "1", "2", "3", "4" };
 
         private static readonly int FillParamsId = Shader.PropertyToID("_FillParams");
         private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
@@ -45,7 +46,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             new("Arbor Fill Color 4", new Color(0.2f, 0.36f, 0.85f))
         };
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
         private Material _material;
@@ -53,7 +54,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private List<IWorldCutoutSubjects> _subjects;
         private float _amount;
         private int _pick;
-        private MidiBindingManager _midiBindings;
 
         private void Awake()
         {
@@ -90,18 +90,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             _amount = Mathf.MoveTowards(_amount, _on.Get() ? 1f : 0f, Time.deltaTime / FadeSeconds);
             if (!_material) return;
 
-            var palette = _palette[Mathf.Abs(_colorIndex.Get()) % _palette.Length];
             _material.SetVector(FillParamsId, new Vector4(_animals.Get() ? 1f : 0f, _trees.Get() ? 1f : 0f,
                 _share.Get(), _amount));
-            _material.SetColor(FillColorId, palette.Get());
+            _material.SetColor(FillColorId, Color);
             _material.SetVector(FillPickId, new Vector4(_pick, 0f, 0f, 0f));
         }
 
         private void OnDestroy()
         {
-            UnregisterMidi();
+            _midi.Clear();
             Destroy(_material);
         }
+
+        /// <summary>The palette color in use: the fill's, and the collage paper's when it matches.</summary>
+        public Color Color => _palette[Mathf.Abs(_colorIndex.Get()) % _palette.Length].Get();
 
         public ArborFauna Fauna
         {
@@ -124,7 +126,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Toggle(_animals, "Small (animals, fish, cars, buckets)"),
                 ui.Toggle(_trees, "Scenery (trees, buildings)"),
                 ui.Row(ui.Slider(_share, "Share (of the subjects)", 0f, 1f), ui.Button("Pick Others", PickOthers, MidiPrefix + "Fill Pick", "Fill Pick Others")),
-                ui.Row(ui.Slider(_colorIndex, "Color (palette)", 0, _palette.Length - 1),
+                ui.Row(ui.Choice(_colorIndex, "Color (palette, shared with the paper)", ColorNames),
                     ui.Button("Next Color", NextColor, MidiPrefix + "Fill Color", "Fill Next Color")),
                 ui.Fold("Palette",
                     ui.Color(_palette[0], "1"),
@@ -136,7 +138,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
         {
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private void PickOthers()
@@ -160,32 +162,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            Register(MidiPrefix + "Fill", () => _on.Set(!_on.Get()));
-            Register(MidiPrefix + "Fill Color", NextColor);
-            Register(MidiPrefix + "Fill Pick", PickOthers);
-        }
-
-        private void Register(string id, System.Action action)
-        {
-            var pressed = new Param<bool>(false);
-            pressed.Changed += value =>
-            {
-                if (value) action();
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
-        }
-
-        private void UnregisterMidi()
-        {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.AddToggle(MidiPrefix + "Fill", () => _on.Get(), value => _on.Set(value));
+            _midi.Add(MidiPrefix + "Fill Color", NextColor);
+            _midi.Add(MidiPrefix + "Fill Pick", PickOthers);
         }
     }
 }

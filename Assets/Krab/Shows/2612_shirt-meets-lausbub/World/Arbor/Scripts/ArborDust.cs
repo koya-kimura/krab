@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Common.Midi.Core;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
@@ -38,11 +35,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _forwardScatter = new("Arbor Dust Forward Scatter", 0.6f);
         private readonly PrefsFloat _drift = new("Arbor Dust Drift", 1f);
 
-        private readonly List<string> _midiActionIds = new();
+        private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
         private Material _material;
-        private MidiBindingManager _midiBindings;
         private float _time;
 
         private void Awake()
@@ -113,33 +109,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
         {
-            _midiBindings = midi?.Bindings;
+            _midi.Bind(midi);
         }
 
         private void RegisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            const string id = MidiPrefix + "Dust";
-            var pressed = new Param<bool>(false);
-
-            // A press flips the setting, so the pad never disagrees with the checkbox.
-            pressed.Changed += value =>
-            {
-                if (value) _on.Set(!_on.Get());
-            };
-            _midiBindings.RegisterOneShot(id, pressed);
-            _midiActionIds.Add(id);
+            _midi.AddToggle(MidiPrefix + "Dust", () => _on.Get(), value => _on.Set(value));
         }
 
         private void UnregisterMidi()
         {
-            if (_midiBindings == null) return;
-
-            foreach (var id in _midiActionIds)
-                _midiBindings.UnregisterAction(id);
-
-            _midiActionIds.Clear();
+            _midi.Clear();
         }
     }
 }

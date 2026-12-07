@@ -33,13 +33,15 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage"
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
 
-            // 0 = a cut-out, 1 = a full-screen fill (the paper behind, or the shutter's flash).
+            // 0 = a cut-out, 1 = a fill (the paper behind, or the shutter's flash).
             float _Kind;
+            // The fill's rectangle on the screen: x0, y0, x1, y1 from 0 to 1, Y down like the cut-outs.
+            float4 _FillRect;
             // xy = center (pixels, Y down), zw = width and height (pixels).
             float4 _Sprite;
             // x = rotation (radians), y = scale (pops in), z = opacity, w = 1 when mirrored.
             float4 _Pose;
-            // Full-screen fill, premultiplied by its alpha in the shader.
+            // The fill's color, premultiplied by its alpha in the shader.
             float4 _FillColor;
             // x = outline width (pixels).
             float4 _Outline;
@@ -47,6 +49,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage"
             // xy = shadow offset (screen pixels, Y down), z = softness (pixels), w = opacity.
             float4 _Shadow;
             float4 _ShadowColor;
+            // The photo's look: monochrome (0..1), posterize levels (< 2 = off), contrast (1 = as shot), tint (0..1).
+            float4 _Look;
+            float4 _LookTint;
 
             static const float2 Corners[6] =
             {
@@ -74,7 +79,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage"
                 Varyings output;
                 if (_Kind > 0.5)
                 {
-                    output.positionCS = float4(corner * 2.0 - 1.0, 0.5, 1.0);
+                    float2 screen = lerp(_FillRect.xy, _FillRect.zw, corner);
+                    output.positionCS = float4(screen * 2.0 - 1.0, 0.5, 1.0);
                     output.local = 0.0;
                     return output;
                 }
@@ -142,11 +148,25 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutCollage"
                 return alpha * _Shadow.w;
             }
 
+            // On the cut-out's own colors (premultiplied in, premultiplied out); the paper edge and shadow are left alone.
+            float4 ApplyLook(float4 color)
+            {
+                if (color.a <= 0.0) return color;
+
+                float3 rgb = color.rgb / color.a;
+                rgb = saturate((rgb - 0.5) * _Look.z + 0.5);
+                float luma = dot(rgb, float3(0.2126, 0.7152, 0.0722));
+                rgb = lerp(rgb, luma.xxx, _Look.x);
+                if (_Look.y >= 2.0) rgb = floor(rgb * (_Look.y - 0.001)) / (_Look.y - 1.0);
+                rgb = lerp(rgb, rgb * _LookTint.rgb, _Look.w);
+                return float4(saturate(rgb) * color.a, color.a);
+            }
+
             float4 frag(Varyings input) : SV_Target
             {
                 if (_Kind > 0.5) return float4(_FillColor.rgb * _FillColor.a, _FillColor.a);
 
-                float4 color = SampleCutout(input.local);
+                float4 color = ApplyLook(SampleCutout(input.local));
                 float4 outline = float4(_OutlineColor.rgb, 1.0) * OutlineAlpha(input.local);
                 float4 shadow = float4(_ShadowColor.rgb, 1.0) * ShadowAlpha(input.local);
 
