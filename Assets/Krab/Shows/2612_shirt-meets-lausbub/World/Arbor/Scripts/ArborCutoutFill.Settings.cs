@@ -6,19 +6,15 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
-    // The mask's settings (動), which subjects (shared with 静), the colors, the console panel and the MIDI pads.
+    // Which subjects make the subject layer (動 and 静 alike), the colors, the console panel and the MIDI pads.
     public sealed partial class ArborCutoutFill : IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
         private const int KindCount = 6;
 
-        private static readonly string[] ModeNames = { "塗り", "輪郭", "反転" };
         private static readonly string[] ColorModeNames = { "パレット", "種類ごと" };
         private static readonly string[] PaletteNames = { "1", "2", "3", "4" };
 
-        private readonly PrefsBool _on = new("Arbor Fill", false);
-        private readonly PrefsInt _mode = new("Arbor Fill Mode", 0);
-        private readonly PrefsFloat _outlineWidth = new("Arbor Fill Outline Width", 3f);
         private readonly PrefsFloat _share = new("Arbor Fill Share", 0.6f);
 
         // In WorldCutoutKind order (from Animal); the keys are the old shutter's, so saved choices stay.
@@ -48,21 +44,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public string SettingsTitle => "Arbor Cutout Fill";
 
-        /// <summary>The mask (動) in a few words, for the show console.</summary>
-        public string Summary => _on.Get() ? $"マスク {ModeNames[Mathf.Clamp(_mode.Get(), 0, ModeNames.Length - 1)]}" : "マスクなし";
+        /// <summary>Which subjects, in a few words, for the show console.</summary>
+        public string Summary
+        {
+            get
+            {
+                var kinds = string.Concat(_kinds.Where(kind => kind.On.Get()).Select(kind => kind.Label[0]));
+                return kinds.Length == 0 ? "対象なし" : $"対象 {kinds} {Mathf.RoundToInt(_share.Get() * 100f)}%";
+            }
+        }
 
         public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
-                ui.Section("動（マスク）"),
-                ui.Toggle(_on, "マスク", MidiPrefix + "Fill", "Mask On / Off"),
-                ui.Choice(_mode, "種類", ModeNames),
-                ui.Button("次の種類", NextMode, MidiPrefix + "Fill Mode", "Mask Next Mode"),
-                ui.Slider(_outlineWidth, "輪郭の太さ（px）", 1f, 12f),
-                ui.Slider(_share, "割合", 0f, 1f),
-                ui.Button("選び直す", PickOthers, MidiPrefix + "Fill Pick", "Mask Pick Others"),
                 ui.Section("対象（動と静で共通）"),
                 ui.Row(_kinds.Select(kind => ui.Toggle(kind.On, kind.Label)).ToArray()),
+                ui.Slider(_share, "割合", 0f, 1f),
+                ui.Button("選び直す", PickOthers, MidiPrefix + "Fill Pick", "Pick Others"),
                 ui.Section("色"),
                 ui.Choice(_colorMode, "色の付け方", ColorModeNames),
                 ui.Choice(_colorIndex, "パレット", PaletteNames),
@@ -77,12 +75,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void NextColor() => _colorIndex.Set((Mathf.Abs(_colorIndex.Get()) + 1) % _palette.Length);
 
-        private void NextMode() => _mode.Set((Mathf.Max(0, _mode.Get()) + 1) % ModeNames.Length);
-
         private void RegisterMidi()
         {
-            _midi.AddToggle(MidiPrefix + "Fill", () => _on.Get(), value => _on.Set(value));
-            _midi.Add(MidiPrefix + "Fill Mode", NextMode);
             _midi.Add(MidiPrefix + "Fill Color", NextColor);
             _midi.Add(MidiPrefix + "Fill Pick", PickOthers);
             _midi.AddToggle(MidiPrefix + "Fill Color Cycle", () => _cycle.Get(), value => _cycle.Set(value));

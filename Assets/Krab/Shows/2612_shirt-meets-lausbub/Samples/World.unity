@@ -1471,10 +1471,10 @@ GameObject:
   - component: {fileID: 1027563193}
   - component: {fileID: 1027563192}
   - component: {fileID: 1027563191}
-  - component: {fileID: 1027563190}
   - component: {fileID: 1027563187}
   - component: {fileID: 1027563188}
   - component: {fileID: 1027563206}
+  - component: {fileID: 1027563207}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -1576,20 +1576,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutFill
   _fauna: {fileID: 1027563197}
   _still: {fileID: 1027563206}
+  _effects: {fileID: 1027563207}
   _shader: {fileID: 4800000, guid: ea3760aa3e9534dd59603ecdd3cf333c, type: 3}
---- !u!114 &1027563190
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027563183}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3891dc77429e4bd29fa24ccb05847a5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborPostEffect
-  _shader: {fileID: 4800000, guid: c394bb3136f3e4e2cb84224f3a5ef566, type: 3}
 --- !u!114 &1027563191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1872,6 +1860,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43ae3eb61c42a4ccc9b58038cd184ebc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutStill
+--- !u!114 &1027563207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027563183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fc5d614a1c44e81aa6d0543a58049b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborLayerEffects
+  _fill: {fileID: 1027563188}
+  _shader: {fileID: 4800000, guid: b5540ca59bfe04c1c9f4b73edcf1ccb5, type: 3}
 --- !u!1 &1187872861
 GameObject:
   m_ObjectHideFlags: 0

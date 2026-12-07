@@ -37,7 +37,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         private const string CutoutFillShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborCutoutFill.shader";
         private const string FaunaShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.shader";
         private const string FaunaComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.compute";
-        private const string PostEffectShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborPostEffect.shader";
         private const string VolumeProfilePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Settings/ArborVolume.asset";
         private const string ComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborTube.compute";
         private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";
@@ -166,7 +165,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
             volume.isGlobal = true;
             volume.sharedProfile = LoadOrCreateVolumeProfile();
             layerObject.AddComponent<ArborFocus>().Volume = volume;
-            layerObject.AddComponent<ArborPostEffect>().Shader = Load<Shader>(PostEffectShaderPath);
 
             var brain = layerObject.AddComponent<CinemachineBrain>();
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);

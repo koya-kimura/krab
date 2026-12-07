@@ -623,10 +623,10 @@ GameObject:
   - component: {fileID: 362332719}
   - component: {fileID: 362332718}
   - component: {fileID: 362332717}
-  - component: {fileID: 362332716}
   - component: {fileID: 362332715}
   - component: {fileID: 362332713}
   - component: {fileID: 362332734}
+  - component: {fileID: 362332735}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -664,6 +664,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutFill
   _fauna: {fileID: 362332723}
   _still: {fileID: 362332734}
+  _effects: {fileID: 362332735}
   _shader: {fileID: 4800000, guid: ea3760aa3e9534dd59603ecdd3cf333c, type: 3}
 --- !u!114 &362332715
 MonoBehaviour:
@@ -697,19 +698,6 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
---- !u!114 &362332716
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 362332711}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3891dc77429e4bd29fa24ccb05847a5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborPostEffect
-  _shader: {fileID: 4800000, guid: c394bb3136f3e4e2cb84224f3a5ef566, type: 3}
 --- !u!114 &362332717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1024,6 +1012,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43ae3eb61c42a4ccc9b58038cd184ebc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutStill
+--- !u!114 &362332735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 362332711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fc5d614a1c44e81aa6d0543a58049b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborLayerEffects
+  _fill: {fileID: 362332713}
+  _shader: {fileID: 4800000, guid: b5540ca59bfe04c1c9f4b73edcf1ccb5, type: 3}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -2486,15 +2488,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Krab.Console.Unity::Krab.Console.Unity.ConsoleRoot
   _title: krab
   _subtitle: in the blue shirt
-  _layoutKey: 2612.3
+  _layoutKey: 2612.4
   _styleSheet: {fileID: 0}
   _presets:
   - _name: Perform
-    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;cutout|1;mpd:1.2,look
+    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;cutout:1,layers:1.2|1;mpd:1.1,look:1.2
   - _name: Bind
-    _layout: 1;worlds,camera,cutout:2|1;look|1.3;mpd:2,log
+    _layout: 1;worlds,camera,cutout:2|1;layers,look|1.3;mpd:2,log
   - _name: Tune
-    _layout: 1;program,stats,look:1.5|2.2;settings
+    _layout: 1;program,stats,layers:1.5|2.2;settings
   _findPanelsInScene: 1
   _logPanel: 1
   _mirrorUnityLog: 1

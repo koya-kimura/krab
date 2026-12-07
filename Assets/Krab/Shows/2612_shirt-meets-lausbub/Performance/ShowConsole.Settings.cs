@@ -7,28 +7,23 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // The settings worth touching during the show, in two panels: 切り抜き (動 and 静, in tabs, under a line saying what
-    // is on the screen) and 演出 (the world's look). 保管庫: every setting, searchable.
+    // The settings worth touching during the show, in three panels, each with tabs: 切り抜き (静, which subjects, colors,
+    // under a line saying what is on the screen), レイヤー効果 (the background's and the subjects' effects) and 文字・演出
+    // (Type Layout's patterns, the world's look). 保管庫: every setting, searchable.
     public sealed partial class ShowConsole
     {
         private const string SelectedSettingsKey = "Krab.Shows.2612.Console.Settings";
         private const string CutoutTabKey = "Krab.Shows.2612.Console.CutoutTab";
+        private const string LayersTabKey = "Krab.Shows.2612.Console.LayersTab";
+        private const string LookTabKey = "Krab.Shows.2612.Console.LookTab";
         private const string CutoutPanelId = "cutout";
+        private const string LayersPanelId = "layers";
         private const string LookPanelId = "look";
 
         // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
         // "|" and the name to show. Add or remove freely.
         private static readonly (string Tab, (string Group, string[] Keys)[] Groups)[] CutoutTabs =
         {
-            ("動", new[]
-            {
-                ("マスク", new[]
-                {
-                    "Arbor Fill Mode", "Arbor Fill Share", "Arbor Fill Outline Width", "Arbor Fill", "World.Arbor.Fill Mode",
-                    "World.Arbor.Fill Pick"
-                }),
-                ("色", new[] { "Arbor Fill Color Index", "World.Arbor.Fill Color", "Arbor Fill Color Cycle" })
-            }),
             ("静", new[]
             {
                 ("静", new[]
@@ -61,11 +56,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             ("世界", new[] { "World Zone Fade Beats|切り替え（拍）", "World Zone Whiteout|白飛び" }),
             ("空気", new[] { "Arbor Fog Density|霧", "Arbor Ambient|環境光", "Arbor Key Light|主光" }),
             ("カメラ", new[] { "Arbor Camera Zoom|ズーム", "Arbor Camera Noise|揺れ" }),
-            ("効果", new[]
-            {
-                "Arbor Grade|色調", "Arbor Dust|塵", "Arbor Rays|光芒", "Arbor Focus|ぼかし", "Arbor Post Mosaic|モザイク",
-                "Arbor Post Posterize|ポスタリゼーション", "Arbor Post Edge|線画"
-            }),
+            ("効果", new[] { "Arbor Grade|色調", "Arbor Dust|塵", "Arbor Rays|光芒", "Arbor Focus|ぼかし" }),
             ("森", new[] { "Arbor Wind|風", "World.Arbor.Gust|突風" }),
             ("レイヤー", new[] { "Layers Type Layout Visible|文字", "Layers World Visible|世界" })
         };
@@ -73,16 +64,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private ConsoleSettingsPanels _settings;
         private ArborCutoutStill _still;
         private ArborCutoutFill _fill;
+        private ArborLayerEffects _effects;
 
         private void RegisterSettings()
         {
             _settings = new ConsoleSettingsPanels(_ui, Array.Empty<(string, string[])>(), SelectedSettingsKey);
             _console.Register(new ConsolePanel(CutoutPanelId, "切り抜き", CreateCutout, "✂"));
-            _console.Register(new ConsolePanel(LookPanelId, "演出", () => _settings.CreateLive(LookSettings), "◇"));
+            _console.Register(new ConsolePanel(LayersPanelId, "レイヤー効果", CreateLayers, "▤"));
+            _console.Register(new ConsolePanel(LookPanelId, "文字・演出", CreateLook, "◇"));
             _settings.Register(_console);
         }
 
-        private void BuildSettings() => _settings?.Build();
+        private void BuildSettings()
+        {
+            _settings?.Build();
+            RegisterTextMidi();
+        }
 
         // What is on the screen now, over the tabs.
         private VisualElement CreateCutout()
@@ -99,6 +96,29 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 tabs.Page(tab, () => _settings.CreateLive(groups));
 
             return ConsoleUi.Stack(summary, tabs.Build());
+        }
+
+        // The effects on, over a tab per layer.
+        private VisualElement CreateLayers()
+        {
+            if (!_effects) _effects = FindFirstObjectByType<ArborLayerEffects>();
+            var summary = ConsoleUi.Label(string.Empty);
+            summary.style.color = ConsolePalette.Accent;
+            summary.style.marginBottom = 4f;
+            summary.schedule.Execute(() => summary.text = _effects ? _effects.Summary : "レイヤー効果がありません").Every(200);
+
+            var tabs = new ConsoleTabs(LayersTabKey)
+                .Page("背景", () => _settings.CreateLive(ArborLayerEffects.LiveGroups(false)))
+                .Page("被写体", () => _settings.CreateLive(ArborLayerEffects.LiveGroups(true)));
+            return ConsoleUi.Stack(summary, tabs.Build());
+        }
+
+        private VisualElement CreateLook()
+        {
+            return new ConsoleTabs(LookTabKey)
+                .Page("文字", CreateText)
+                .Page("演出", () => _settings.CreateLive(LookSettings))
+                .Build();
         }
 
         private string CutoutSummary()

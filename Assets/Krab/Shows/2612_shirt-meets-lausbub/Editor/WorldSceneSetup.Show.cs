@@ -61,12 +61,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // Perform plays the show (worlds and shots small under the program, 動 / 静, the MPD218 over the look), Bind puts the
         // MPD218 beside what can be learned, Tune opens every setting (保管庫). The layout key changes with the panels,
         // so a layout saved before does not hide new ones.
-        private const string ConsoleLayoutKey = "2612.3";
+        private const string ConsoleLayoutKey = "2612.4";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;cutout|1;mpd:1.2,look"),
-            ("Bind", "1;worlds,camera,cutout:2|1;look|1.3;mpd:2,log"),
-            ("Tune", "1;program,stats,look:1.5|2.2;settings")
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;cutout:1,layers:1.2|1;mpd:1.1,look:1.2"),
+            ("Bind", "1;worlds,camera,cutout:2|1;layers,look|1.3;mpd:2,log"),
+            ("Tune", "1;program,stats,layers:1.5|2.2;settings")
         };
 
         /// <summary>

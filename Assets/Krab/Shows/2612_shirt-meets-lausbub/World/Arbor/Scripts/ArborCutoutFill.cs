@@ -9,14 +9,14 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
-    /// The world's subjects (animals, sea life, cars, buckets, buildings, trees), found by the ids they draw, shown in
-    /// two ways on the world camera, before the screen effects:
+    /// The world's subjects (animals, sea life, cars, buckets, buildings, trees), found by the ids they draw, made the
+    /// subject layer on the world camera, after its screen effects; the rest is the background layer. Each layer then
+    /// gets its own effects (<see cref="ArborLayerEffects"/>).
     /// <list type="bullet">
-    /// <item>動: while the world moves, the chosen subjects are masked in place: painted flat, outlined or turned
-    /// negative, in one palette color or a color per kind.</item>
+    /// <item>動: the world as it moves; the chosen subjects are the subject layer where they are.</item>
     /// <item>静: while <see cref="ArborCutoutStill"/> holds the world still, the screen is split by a preset and each
     /// part shows the still world as it is, with the subjects' places as holes in the color and the subjects shifted
-    /// sideways over them, or the shifted subjects on the plain color.</item>
+    /// over them, or the shifted subjects on the plain color.</item>
     /// </list>
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -24,7 +24,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     public sealed partial class ArborCutoutFill : MonoBehaviour
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill";
-        private const float FadeSeconds = 0.12f;
         private const float FallbackBeatsPerSecond = 2f;
 
         private static readonly int FillParamsId = Shader.PropertyToID("_FillParams");
@@ -39,6 +38,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         [SerializeField] private ArborFauna _fauna;
         [SerializeField] private ArborCutoutStill _still;
+        [SerializeField] private ArborLayerEffects _effects;
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
@@ -50,7 +50,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private ArborCutoutFillPass _pass;
         private List<IWorldCutoutSubjects> _subjects;
         private IBPMManager _bpmManager;
-        private float _amount;
         private int _pick;
         private long _cycleStep = long.MinValue;
 
@@ -58,6 +57,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         {
             _camera = GetComponent<Camera>();
             if (!_still) _still = GetComponent<ArborCutoutStill>();
+            if (!_effects) _effects = GetComponent<ArborLayerEffects>();
         }
 
         private void Start()
@@ -87,7 +87,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void Update()
         {
-            _amount = Mathf.MoveTowards(_amount, _on.Get() ? 1f : 0f, Time.deltaTime / FadeSeconds);
             CycleColor();
             UpdateSubjects();
             if (_material) Apply();
@@ -107,8 +106,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             _bpmManager = bpmManager;
         }
 
-        /// <summary>The palette color in use (the mask's, and the plain color of 静).</summary>
+        /// <summary>The palette color in use (the plain color of 静 and its holes, and the fill effect's).</summary>
         public Color Color => _palette[Mathf.Abs(_colorIndex.Get()) % _palette.Length].Get();
+
+        /// <summary>True to color each kind its own color, false for the palette color.</summary>
+        public bool ColorsByKind => _colorMode.Get() == 1;
+
+        /// <summary>The colors per kind, linear, in the mask's kind order (animals first).</summary>
+        public IReadOnlyList<Vector4> KindColors => _kindColors;
 
         public ArborFauna Fauna
         {
@@ -122,6 +127,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             set => _still = value;
         }
 
+        public ArborLayerEffects Effects
+        {
+            get => _effects;
+            set => _effects = value;
+        }
+
         public Shader Shader
         {
             get => _shader;
@@ -132,13 +143,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void Apply()
         {
-            _material.SetVector(FillParamsId, new Vector4(_mode.Get(), _share.Get(), _amount, _outlineWidth.Get()));
-            _material.SetColor(FillColorId, Color);
+            _material.SetVector(FillParamsId, new Vector4(0f, _share.Get(), 0f, 0f));
+            // Hidden shaders declare no properties, so the colors are not made linear for them: done here.
+            _material.SetVector(FillColorId, Color.linear);
             _material.SetVector(FillPickId, new Vector4(_pick, _colorMode.Get(), 0f, 0f));
             _material.SetVector(KindsId, new Vector4(On(WorldCutoutKind.Animal), On(WorldCutoutKind.SeaLife),
                 On(WorldCutoutKind.Vehicle), On(WorldCutoutKind.BathPiece)));
             _material.SetVector(ScenicKindsId, new Vector4(On(WorldCutoutKind.Building), On(WorldCutoutKind.Tree), 0f, 0f));
-            for (var i = 0; i < KindCount; i++) _kindColors[i] = _kinds[i].Color.Get();
+            for (var i = 0; i < KindCount; i++) _kindColors[i] = _kinds[i].Color.Get().linear;
             _material.SetVectorArray(KindColorsId, _kindColors);
 
             if (IsStill)
@@ -172,10 +184,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private void OnBeginCamera(ScriptableRenderContext context, Camera camera)
         {
-            if (camera != _camera || _pass == null || (_amount <= 0f && !IsStill)) return;
+            var effects = _effects && _effects.isActiveAndEnabled && _effects.AnyOn ? _effects.Material : null;
+            if (camera != _camera || _pass == null || (!effects && !IsStill)) return;
 
             _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
-            _pass.Setup(_subjects, _wantCapture ? _capture : null);
+            _pass.Setup(_subjects, _wantCapture ? _capture : null, effects);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
         }
     }

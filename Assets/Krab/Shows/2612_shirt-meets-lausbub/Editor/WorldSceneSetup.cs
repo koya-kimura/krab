@@ -257,14 +257,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             volume.isGlobal = true;
             volume.sharedProfile = ArborSceneSetup.LoadOrCreateVolumeProfile();
             layerObject.AddComponent<ArborFocus>().Volume = volume;
-            layerObject.AddComponent<ArborPostEffect>().Shader = Load<Shader>("Arbor/Shaders/ArborPostEffect.shader");
 
             layerObject.AddComponent<CinemachineBrain>();
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
             return layerObject;
         }
 
-        // As the Arbor cutout Scene: 動 (the mask) and 静 (holding the world still) ride the world camera.
+        // The subject layer (動 and 静), holding the world still, and the layers' effects ride the world camera.
         private static void CreateCutout(ArborFauna fauna)
         {
             var still = fauna.gameObject.AddComponent<ArborCutoutStill>();
@@ -272,6 +271,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             fill.Fauna = fauna;
             fill.Still = still;
             fill.Shader = Load<Shader>("Arbor/Shaders/ArborCutoutFill.shader");
+            fill.Effects = AddEffects(fill);
+        }
+
+        private static ArborLayerEffects AddEffects(ArborCutoutFill fill)
+        {
+            var effects = fill.GetComponent<ArborLayerEffects>();
+            if (!effects) effects = fill.gameObject.AddComponent<ArborLayerEffects>();
+            effects.Fill = fill;
+            effects.Shader = Load<Shader>("Arbor/Shaders/ArborLayerEffects.shader");
+            EditorUtility.SetDirty(effects);
+            return effects;
         }
 
         /// <summary>The World sample built before, with 動 / 静 in place of the old cutout. Open it first, in Edit Mode.</summary>
@@ -287,7 +297,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
-        // The old cutout (a collage camera, and a shutter beside the fill, now missing scripts) out; 静 beside the fill.
+        // The old cutout (a collage camera, and a shutter and the whole-frame post effect beside the fill, now missing
+        // scripts) out; 静 and the layer effects beside the fill.
         private static void UpdateCutout(GameObject[] roots)
         {
             foreach (var transform in roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
@@ -306,6 +317,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 var still = fill.GetComponent<ArborCutoutStill>();
                 if (!still) still = fill.gameObject.AddComponent<ArborCutoutStill>();
                 fill.Still = still;
+                fill.Effects = AddEffects(fill);
                 EditorUtility.SetDirty(fill);
             }
         }

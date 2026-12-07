@@ -7,9 +7,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
             "RenderPipeline"="UniversalPipeline"
         }
 
-        // The world's chosen subjects, found by the id texture, over the frame with its fog and light. 動: masked in
-        // place (painted, outlined or negative). 静: per screen region, the frame as it is, holes in the color under
-        // the subjects shifted sideways, or the shifted subjects on the plain color.
+        // After the screen effects: the frame and the layer mask (R = how much of the pixel is the subject layer,
+        // G = its kind + 1 over 8, 0 for none), from the chosen subjects found by the id texture. 動: the frame as it
+        // is, the chosen subjects in place. 静: per screen region, the frame as it is, holes in the color under the
+        // subjects shifted, or the shifted subjects on the plain color. ArborLayerEffects reads both.
         Pass
         {
             Name "ArborCutoutFill"
@@ -29,8 +30,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
 
             TEXTURE2D(_ArborFillIds);
             float4 _ArborFillIdsSize;
-            // x = mode (0 paint, 1 outline, 2 negative), y = share of the subjects chosen, z = amount (fades in and
-            // out), w = outline width (px).
+            // y = share of the subjects chosen.
             float4 _FillParams;
             float4 _FillColor;
             // x = which subjects the share picks (changed by the pad), y = color mode (0 palette, 1 per kind).
@@ -114,28 +114,29 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
                 return saturate(sum / 8.0 * 1.6);
             }
 
-            float3 ColorOf(int kind)
+            // 1 when the frame holds sRGB-encoded colors (after post-processing into an 8-bit target).
+            float _ArborColorEncoded;
+
+            float3 Encode(float3 color)
             {
-                return _FillPick.y > 0.5 && kind >= 0 ? _FillKindColors[kind].rgb : _FillColor.rgb;
+                return _ArborColorEncoded > 0.5 ? LinearToSRGB(color) : color;
             }
 
-            // Inside a chosen subject, within the width of its edge.
-            float Outline(int2 pixel, out int kind)
+            float3 ColorOf(int kind)
             {
-                kind = ChosenKind(pixel);
-                if (kind < 0) return 0.0;
+                return Encode(_FillPick.y > 0.5 && kind >= 0 ? _FillKindColors[kind].rgb : _FillColor.rgb);
+            }
 
-                int width = max(1, (int)round(_FillParams.w));
-                int2 directions[8] =
-                {
-                    int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1), int2(1, 1), int2(-1, 1), int2(1, -1), int2(-1, -1)
-                };
-                for (int i = 0; i < 8; i++)
-                {
-                    if (ChosenKind(pixel + directions[i] * width) < 0) return 1.0;
-                }
+            // The kind as the mask's G: (kind + 1) / 8, 0 for none.
+            float KindValue(int kind)
+            {
+                return kind >= 0 ? (kind + 1) / 8.0 : 0.0;
+            }
 
-                return 0.0;
+            float KindOf(float id)
+            {
+                int kind = id < 10000.0 ? 0 : id < 14000.0 ? 1 : id < 16000.0 ? 2 : id < 20000.0 ? 3 : id < 40000.0 ? 4 : 5;
+                return KindValue(kind);
             }
 
             int Region(float2 uv)
@@ -151,9 +152,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
 
             // Each found subject moved by its own offset, the smaller (later) in front; a chosen subject not found
             // (smaller than those kept) stays where it was.
-            float3 Scattered(float2 uv, float4 color, int2 pixel, float3 background)
+            float3 Scattered(float2 uv, float4 color, int2 pixel, float3 background, out float2 mask)
             {
                 float3 result = background;
+                mask = 0.0;
                 float ownId = IdAt(pixel);
                 bool ownFound = false;
                 int count = (int)_StillInfo.x;
@@ -171,20 +173,48 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
                     float2 sourceUv = (float2(source) + 0.5) / _ArborFillIdsSize.xy;
                     float3 moved = SAMPLE_TEXTURE2D_LOD(_BlitTexture, sampler_LinearClamp, sourceUv, 0).rgb;
                     result = lerp(result, moved, cover);
+                    mask = float2(lerp(mask.x, 1.0, cover), cover > 0.5 ? KindOf(subject.x) : mask.y);
                 }
 
                 int ownKind;
                 float own = Coverage(pixel, ownKind);
-                if (!ownFound && ownKind >= 0 && ownId > 0.5) result = lerp(result, color.rgb, own);
+                if (!ownFound && ownKind >= 0 && ownId > 0.5)
+                {
+                    result = lerp(result, color.rgb, own);
+                    mask = float2(lerp(mask.x, 1.0, own), own > 0.5 ? KindValue(ownKind) : mask.y);
+                }
+
                 return result;
             }
 
-            half4 Still(float2 uv, float4 color, int2 pixel)
+            struct Output
+            {
+                half4 color : SV_Target0;
+                half2 mask : SV_Target1;
+            };
+
+            Output Make(float3 rgb, float alpha, float2 mask)
+            {
+                Output output;
+                output.color = half4(rgb, alpha);
+                output.mask = half2(mask);
+                return output;
+            }
+
+            // The chosen subjects where they are.
+            Output InPlace(float4 color, int2 pixel)
+            {
+                int kind;
+                float cover = Coverage(pixel, kind);
+                return Make(color.rgb, color.a, float2(cover, KindValue(kind)));
+            }
+
+            Output Still(float2 uv, float4 color, int2 pixel)
             {
                 float treatment = _StillRegions[Region(uv)];
-                if (treatment < 0.5) return color;
+                if (treatment < 0.5) return InPlace(color, pixel);
 
-                float3 background = _FillColor.rgb;
+                float3 background = Encode(_FillColor.rgb);
                 if (treatment < 1.5)
                 {
                     int kind;
@@ -192,7 +222,12 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
                     background = lerp(color.rgb, ColorOf(kind), hole);
                 }
 
-                if (_Still.w > 0.5) return half4(Scattered(uv, color, pixel, background), color.a);
+                float2 mask;
+                if (_Still.w > 0.5)
+                {
+                    float3 scattered = Scattered(uv, color, pixel, background, mask);
+                    return Make(scattered, color.a, mask);
+                }
 
                 // The subjects as they were, shifted sideways over it.
                 float shift = _Still.y;
@@ -200,26 +235,16 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborCutoutFill"
                 int sourceKind;
                 float subject = Coverage(source, sourceKind);
                 float3 shifted = SAMPLE_TEXTURE2D_LOD(_BlitTexture, sampler_LinearClamp, uv - float2(shift, 0.0), 0).rgb;
-                return half4(lerp(background, shifted, subject), color.a);
+                return Make(lerp(background, shifted, subject), color.a, float2(subject, KindValue(sourceKind)));
             }
 
-            half4 frag(Varyings input) : SV_Target
+            Output frag(Varyings input)
             {
                 float4 color = SAMPLE_TEXTURE2D_LOD(_BlitTexture, sampler_LinearClamp, input.texcoord, 0);
                 int2 pixel = int2(input.texcoord * _ArborFillIdsSize.xy);
                 if (_Still.x > 0.5) return Still(input.texcoord, color, pixel);
 
-                int kind;
-                int mode = (int)round(_FillParams.x);
-                if (mode == 1)
-                {
-                    float edge = Outline(pixel, kind) * _FillParams.z;
-                    return half4(lerp(color.rgb, ColorOf(kind), edge), color.a);
-                }
-
-                float chosen = Coverage(pixel, kind) * _FillParams.z;
-                float3 masked = mode == 2 ? 1.0 - color.rgb : ColorOf(kind);
-                return half4(lerp(color.rgb, masked, chosen), color.a);
+                return InPlace(color, pixel);
             }
 
             ENDHLSL

@@ -52,7 +52,7 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 ## 切り抜き（Cutout）
 
-`ArborCutoutFill`（動のマスクと静の画面）と `ArborCutoutStill`（静）は、Worldカメラの `IWorldCutoutSubjects` が描くIDから被写体を見分ける。IDの範囲は `WorldCutoutIds`。仕様は [Docs/MotionAndStill.md](Docs/MotionAndStill.md)。
+`ArborCutoutFill`（被写体層と静の画面）・`ArborCutoutStill`（静）・`ArborLayerEffects`（層ごとのエフェクト）は、Worldカメラの `IWorldCutoutSubjects` が描くIDから被写体を見分ける。IDの範囲は `WorldCutoutIds`。仕様は [Docs/MotionAndStill.md](Docs/MotionAndStill.md)。
 
 | 対象 | ID | 描くもの |
 | --- | --- | --- |
@@ -65,10 +65,12 @@ LabsのSkyline（街）・Sento（銭湯＋海）・Arbor（森）をこの公�
 
 - 対象は動物・海・車・桶・ビル・木の種類ごとのオンオフ（キーはもとの `Arbor Cutout Animals` などのまま）と、その中で選ぶ割合（`Arbor Fill Share`、`選び直す` で選び直し）。動と静で共通。
 - 世界のコンポーネントが無効のときは描かない。
-- **動**：`マスク` をオンにすると、選んだ被写体に塗り・輪郭・反転のどれかをかける。色はパレット1色か種類ごとの色で、拍ごとにパレットを送ることもできる。
+- **層**：画面効果（霧・色調・ぼかし）の後に、選んだ被写体（動ではその場、静ではずれた切り抜き）を被写体層、それ以外（静の穴・単色を含む）を背景層として分け、`ArborLayerEffects` が層ごとに引き伸ばし・モザイク・ポスタリゼーション・線画・モノクロ・反転・単色・輪郭をかける。パスは `ArborCutoutFillPass`（IDを描く → 合成と層のマスク（R＝被写体の量、G＝種類）→ レイヤー効果）。設定は `Arbor Layer Background …` / `Arbor Layer Subject …`、MIDIは `World.Arbor.Layer Background Stretch` など（`… Shuffle` で引き伸ばす帯を選び直し、`… Off` で全部オフ）。
+- 色はパレット1色か種類ごとの色で、拍ごとにパレットを送ることもできる。単色エフェクト・輪郭・静の穴と単色背景が使う。Hidden シェーダーはプロパティを宣言しないので、色はC#で `.linear` にして渡す。
+- それまでの全体のモザイク・ポスタリゼーション・線画（`ArborPostEffect`）と動のマスク（塗り・輪郭・反転）は、レイヤー効果にまとめて外した。
 - **静**：`静` のトグルで世界の時間ごと止まる（`WorldClock`。BPM・文字・コンソールは止まらない）。`ずらす` で切り抜きがずれ（`ばらばら` なら被写体ごとに上下左右のどれかへ。大きい順に64個まで、IDを読み戻して見分ける。オフなら全部同じ向きに横へ）、`戻す` でずれなし。`画面` のプリセットで、全面・左右・上下・4分割の領域ごとに「そのまま／穴（元の位置を単色にし、その上にずれた切り抜き）／単色（単色の背景にずれた切り抜き）」を見せる。`ランダム静` は拍ごとの確率で勝手に数拍だけ静になる。
 - 世界の動き（動物・車・風・草・塵・海・光芒・カメラ・霧の拍）は `Time` とBPMの拍ではなく `WorldClock` を読む。シェーダーは `_WorldTime`。
-- コンソールの「切り抜き」パネルは、一番上に今の状態を1行で出し、その下をタブ（動・静・対象・色）に分ける。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で、古い切り抜きを外して今の形にする。
+- コンソールの「切り抜き」パネルは、一番上に今の状態を1行で出し、その下をタブ（静・対象・色）に分ける。「レイヤー効果」パネルはタブ（背景・被写体）ごとにエフェクトのチップとフェーダー。「文字・演出」パネルの文字タブは、Type Layoutのパターンをチップでオンオフし（`ソロ` で押したものだけ）、パッドは `Text.<パターン名>`・`Text.Next`（次だけ）・`Text.Off`。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で、古い切り抜きを外して今の形にする。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
 ## Labsからの変更

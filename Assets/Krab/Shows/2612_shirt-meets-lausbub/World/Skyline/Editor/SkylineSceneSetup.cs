@@ -27,7 +27,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline.Editor
         private const string PieceShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Skyline/Shaders/SkylinePiece.shader";
         private const string SkyShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborSky.shader";
         private const string DustShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborDust.shader";
-        private const string PostEffectShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborPostEffect.shader";
         private const string Prefix = "Skyline";
         private const float FocusHeight = 40f;
 
@@ -114,7 +113,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline.Editor
             volume.isGlobal = true;
             volume.sharedProfile = ArborSceneSetup.LoadOrCreateVolumeProfile();
             layerObject.AddComponent<ArborFocus>().Volume = volume;
-            layerObject.AddComponent<ArborPostEffect>().Shader = ArborSceneSetup.Load<Shader>(PostEffectShaderPath);
 
             var brain = layerObject.AddComponent<CinemachineBrain>();
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
