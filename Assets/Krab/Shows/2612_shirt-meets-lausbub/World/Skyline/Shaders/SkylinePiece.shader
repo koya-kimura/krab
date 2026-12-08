@@ -28,6 +28,15 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
             };
 
             StructuredBuffer<Piece> _Pieces;
+            // With _PieceTurned 1, each piece also turns by its quaternion about its middle (WorldArrangement).
+            StructuredBuffer<float4> _PieceTurns;
+            float _PieceTurned;
+
+            float3 Rotate(float4 q, float3 v)
+            {
+                float3 t = 2.0 * cross(q.xyz, v);
+                return v + q.w * t + cross(q.xyz, t);
+            }
             // The first id of these pieces for the world cutout (WorldCutoutIds); 0 = not cut out.
             float _CutoutIdBase;
 
@@ -88,10 +97,19 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
                 float c = cos(piece.yaw);
                 float3 turned = float3(local.x * c + local.z * s, local.y, -local.x * s + local.z * c);
 
+                float3 normalWS = float3(normal.x * c + normal.z * s, normal.y, -normal.x * s + normal.z * c);
+                if (_PieceTurned > 0.5)
+                {
+                    float4 q = _PieceTurns[instanceID];
+                    float3 pivot = float3(0, piece.size.y * 0.5, 0);
+                    turned = Rotate(q, turned - pivot) + pivot;
+                    normalWS = Rotate(q, normalWS);
+                }
+
                 Varyings output;
                 output.positionWS = piece.position + turned;
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = float3(normal.x * c + normal.z * s, normal.y, -normal.x * s + normal.z * c);
+                output.normalWS = normalWS;
                 output.plate = unit.xy;
                 output.color = piece.color;
                 output.shape = piece.shape;

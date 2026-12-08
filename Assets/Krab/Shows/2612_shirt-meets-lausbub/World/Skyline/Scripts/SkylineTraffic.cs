@@ -118,12 +118,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _shader = value;
         }
 
+        /// <summary>Leaves the cars and buses out of the picture (they keep driving), while shown elsewhere.</summary>
+        public bool VehiclesHidden { get; set; }
+
         /// <summary>The cars and buses (WorldCutoutIds.Vehicles + index), the first pieces of this frame's draw.</summary>
         public void DrawIds(RasterCommandBuffer commands)
         {
             var count = Mathf.Min(_vehicles.Count,
                 WorldCutoutIds.Capacity(WorldCutoutIds.Vehicles, WorldCutoutIds.Bath));
-            if (!_material || _movingBuffer == null || count == 0) return;
+            if (!_material || _movingBuffer == null || count == 0 || VehiclesHidden) return;
 
             _idProperties ??= new MaterialPropertyBlock();
             _idProperties.SetBuffer(PiecesId, _movingBuffer);
@@ -185,7 +188,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
                 new Vector3(_city.AreaRadius * 2f + 100f, BoundsHeight, _city.AreaRadius * 2f + 100f));
 
             _movingPieces.Clear();
-            _vehicles.Write(_movingPieces);
+            if (!VehiclesHidden) _vehicles.Write(_movingPieces);
             if (_signs.Get())
             {
                 foreach (var lamp in _lamps)

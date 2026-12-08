@@ -140,6 +140,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         /// <summary>Increases each time the city is laid out again.</summary>
         public int LayoutVersion { get; private set; }
 
+        /// <summary>The boxes of the current layout (sidewalks, then each building's), empty until the first.</summary>
+        public IReadOnlyList<SkylineLayout.Box> Boxes { get; private set; } = System.Array.Empty<SkylineLayout.Box>();
+
         /// <summary>The road network of the current layout; null until the first layout.</summary>
         public SkylineStreets Streets { get; private set; }
 
@@ -223,6 +226,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             _built = settings;
             _hasBuilt = true;
             var boxes = SkylineLayout.Build(settings, _blocks, _chunks);
+            Boxes = boxes;
             _boxCount = boxes.Count;
             _buildingCount = boxes.Count == 0 ? 0 : (int)boxes.Max(box => box.Options.z);
 

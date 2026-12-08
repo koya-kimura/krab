@@ -1,0 +1,140 @@
+using System;
+using System.Linq;
+using Krab.Console.Prefs;
+using PrefsGUI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
+{
+    // The settings, the console panel's keys, the MIDI pads and placing anew every few beats.
+    public sealed partial class WorldArrangement : IConsoleSettings
+    {
+        private const string Key = "World Arrangement ";
+        private const string MidiPrefix = "World.Arrangement.";
+        private const int MaxCount = 300;
+
+        private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
+        private static readonly string[] AutoBeatNames = { "オフ", "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
+
+        // 0 is off; then the samplers, in order.
+        private readonly PrefsInt _layout = new(Key + "Layout", 0);
+        private readonly PrefsInt _objects = new(Key + "Objects", 0);
+        private readonly PrefsInt _count = new(Key + "Count", 24);
+        private readonly PrefsFloat _radius = new(Key + "Radius", 18f);
+        private readonly PrefsFloat _size = new(Key + "Size", 1f);
+        private readonly PrefsFloat _distance = new(Key + "Distance", 40f);
+        private readonly PrefsFloat _spin = new(Key + "Spin", 1.5f);
+        private readonly PrefsFloat _tumble = new(Key + "Tumble", 0f);
+        private readonly PrefsFloat _float = new(Key + "Float", 0.3f);
+        private readonly PrefsInt _autoBeats = new(Key + "Auto Beats", 0);
+
+        private readonly WorldMidiActions _midi = new();
+        private readonly System.Random _random = new();
+
+        private int _seed = 1;
+        private int _lastLayout = 1;
+        private long _autoStep = long.MinValue;
+
+        /// <summary>The keys of the show console's panel, as ConsoleSettingsPanels takes them.</summary>
+        public static (string Group, string[] Keys)[] Live => new[]
+        {
+            ("配置", new[] { Key + "Layout|並べ方", Key + "Objects|もの" }),
+            ("形", new[]
+            {
+                Key + "Count|数", Key + "Radius|広さ", Key + "Size|大きさ", Key + "Distance|カメラからの距離"
+            }),
+            ("動き", new[]
+            {
+                Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
+            }),
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Here|目の前へ" })
+        };
+
+        public string SettingsTitle => "World Arrangement";
+
+        /// <summary>What is on, in a few words, for the show console.</summary>
+        public string Summary => IsOn
+            ? $"{ArrangementSamplers.All[Layout - 1].Name} ・ {ObjectNames[Objects]} ・ {_things.Count}個 ・ seed {_seed}"
+            : "オフ";
+
+        private int Layout => Mathf.Clamp(_layout.Get(), 0, ArrangementSamplers.All.Length);
+
+        private bool IsOn => Layout > 0;
+
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        {
+            var layouts = new[] { "オフ" }.Concat(ArrangementSamplers.All.Select(sampler => sampler.Name)).ToArray();
+            return ui.Column(
+                ui.Label(() => Summary),
+                ui.Choice(_layout, "並べ方", layouts),
+                ui.Choice(_objects, "もの", ObjectNames),
+                ui.Slider(_count, "数", 1, MaxCount),
+                ui.Slider(_radius, "広さ（m）", 2f, 80f),
+                ui.Slider(_size, "大きさ（倍）", 0.2f, 4f),
+                ui.Slider(_distance, "カメラからの距離（m）", 5f, 150f),
+                ui.Slider(_spin, "全体の回転（度／拍）", -20f, 20f),
+                ui.Slider(_tumble, "ころがり（度／拍）", 0f, 90f),
+                ui.Slider(_float, "ゆれ（m）", 0f, 3f),
+                ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
+                ui.Section("パッド（押すたびに）"),
+                ui.Row(
+                    ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
+                    ui.Button("目の前へ", PlaceAgain, MidiPrefix + "Here", "Arrangement Here")));
+        }
+
+        private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);
+
+        // Off, or back to the last way of placing them.
+        private void Toggle()
+        {
+            if (IsOn)
+            {
+                _lastLayout = Layout;
+                _layout.Set(0);
+            }
+            else
+            {
+                _layout.Set(Mathf.Clamp(_lastLayout, 1, ArrangementSamplers.All.Length));
+            }
+        }
+
+        // Another mix of things, colors and tumbles (and another scatter).
+        private void Shuffle() => _seed = _random.Next(1, int.MaxValue);
+
+        // Another way of placing them, not off and not the same.
+        private void RandomLayout()
+        {
+            var count = ArrangementSamplers.All.Length;
+            if (count < 2) return;
+
+            var index = _random.Next(count - 1) + 1;
+            _layout.Set(index >= Layout ? index + 1 : index);
+        }
+
+        // On every N-th beat (counted from beat 0, so it lands on the grid), another way of placing them.
+        private void UpdateAuto(double beat)
+        {
+            var beats = AutoBeats[Mathf.Clamp(_autoBeats.Get(), 0, AutoBeats.Length - 1)];
+            if (beats <= 0 || !IsOn)
+            {
+                _autoStep = long.MinValue;
+                return;
+            }
+
+            var step = (long)Math.Floor(beat / beats);
+            if (_autoStep != long.MinValue && step != _autoStep) RandomLayout();
+            _autoStep = step;
+        }
+
+        private void RegisterMidi()
+        {
+            _midi.Add(MidiPrefix + "On", Toggle);
+            _midi.Add(MidiPrefix + "Next", NextLayout);
+            _midi.Add(MidiPrefix + "Shuffle", Shuffle);
+            _midi.Add(MidiPrefix + "Here", PlaceAgain);
+        }
+
+        private void UnregisterMidi() => _midi.Clear();
+    }
+}

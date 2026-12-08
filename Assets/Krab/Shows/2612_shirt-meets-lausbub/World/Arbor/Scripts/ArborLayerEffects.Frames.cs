@@ -94,11 +94,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             return ui.Column(
                 ui.Section("コマ落とし（fpsは固定のまま、絵の更新だけ減らす）"),
                 ui.Choice(_rate, "更新", RateNames),
-                ui.Choice(_target, "対象", TargetNames),
-                ui.Row(
-                    ui.Button("次の更新", NextRate, MidiPrefix + "Frames Next", "Frames Next"),
-                    ui.Button("次の対象", NextTarget, MidiPrefix + "Frames Target", "Frames Target"),
-                    ui.Button("毎フレーム", FramesOff, MidiPrefix + "Frames Off", "Frames Off")));
+                ui.Choice(_target, "対象", TargetNames));
         }
     }
 }

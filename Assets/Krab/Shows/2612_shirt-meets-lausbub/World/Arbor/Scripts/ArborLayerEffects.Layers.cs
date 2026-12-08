@@ -59,7 +59,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private static (string Group, string[] Keys)[] LayerLive(string name)
         {
             var prefix = Key + name + " ";
-            var midi = MidiPrefix + "Look " + name + " ";
             return new[]
             {
                 ("パターン", new[]
@@ -75,8 +74,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 {
                     prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ", prefix + "Posterize|ポスタリゼーション",
                     prefix + "Outline|輪郭", prefix + "Posterize Levels|段階", prefix + "Outline Width|輪郭の太さ"
-                }),
-                ("パッド（押すたびに）", new[] { midi + "Pattern|次のパターン", midi + "Ground|次の地の色" })
+                })
             };
         }
 
@@ -203,11 +201,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                     ui.Row(Toggles.Select(toggle => ui.Toggle(toggle.On, toggle.Label, _midi + toggle.Midi,
                         $"Look {_label} {toggle.Midi}")).ToArray()),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
-                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f),
-                    ui.Section("パッド（押すたびに）"),
-                    ui.Row(
-                        ui.Button("次のパターン", NextPattern, _midi + "Pattern", $"Look {_label} Next Pattern"),
-                        ui.Button("次の地の色", NextGround, _midi + "Ground", $"Look {_label} Next Ground")));
+                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f));
             }
         }
     }

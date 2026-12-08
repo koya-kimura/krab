@@ -19,7 +19,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborFauna : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
+    public sealed partial class ArborFauna : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna";
         private const string MidiPrefix = "World.Arbor.";
@@ -116,7 +116,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             if (!Mathf.Approximately(_builtCountScale, _countScale.Get())) SpawnAgents();
 
             Simulate(Mathf.Min(WorldClock.DeltaTime, MaxDeltaTime));
-            Draw();
+            if (!Hidden) Draw();
         }
 
         private void OnDestroy()
@@ -161,7 +161,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         /// </summary>
         public void DrawIds(RasterCommandBuffer commands)
         {
-            if (!_material || !_on.Get() || _agentBuffer == null) return;
+            if (!_material || !_on.Get() || _agentBuffer == null || Hidden) return;
 
             var pass = _material.FindPass("ArborFaunaId");
             for (var s = 0; s < _properties.Length; s++)

@@ -38,6 +38,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
             uint _Sides;
             uint _SegmentOffset;
             uint _InstanceOffset;
+            // Added to the trees' ids: copies of trees (WorldArrangement) keep ids apart from the forest's.
+            uint _TreeIdOffset;
             float4 _Color;
 
             // Two triangles per quad between ring 0 (segment start) and ring 1 (segment end): (side offset, ring).
@@ -74,7 +76,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;
-                output.treeId = 40000 + tree + 1;
+                output.treeId = 40000 + _TreeIdOffset + tree + 1;
                 return output;
             }
 

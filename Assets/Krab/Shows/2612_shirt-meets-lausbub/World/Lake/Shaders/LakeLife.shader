@@ -32,6 +32,17 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
             };
 
             StructuredBuffer<Life> _Life;
+            // With _LifeTurned 1, each also turns by its quaternion about its position (WorldArrangement).
+            StructuredBuffer<float4> _LifeTurns;
+            float _LifeTurned;
+            // 1 to leave the fish out (WorldArrangement shows them elsewhere).
+            float _HideFish;
+
+            float3 Rotate(float4 q, float3 v)
+            {
+                float3 t = 2.0 * cross(q.xyz, v);
+                return v + q.w * t + cross(q.xyz, t);
+            }
             // The first id of the sea life for the world cutout (WorldCutoutIds); 0 = not cut out.
             float _CutoutIdBase;
 
@@ -157,14 +168,28 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
                     yaw = angle + (life.motion.y >= 0 ? HALF_PI : -HALF_PI);
                 }
 
+                // Every vertex on one point draws nothing.
+                if (_HideFish > 0.5 && shape > 3.5 && shape < 4.5)
+                {
+                    local = 0;
+                    origin = 0;
+                }
+
                 float s = sin(yaw);
                 float c = cos(yaw);
                 float3 turned = float3(local.x * c + local.z * s, local.y, -local.x * s + local.z * c);
+                float3 normalWS = float3(normal.x * c + normal.z * s, normal.y, -normal.x * s + normal.z * c);
+                if (_LifeTurned > 0.5)
+                {
+                    float4 q = _LifeTurns[instanceID];
+                    turned = Rotate(q, turned);
+                    normalWS = Rotate(q, normalWS);
+                }
 
                 Varyings output;
                 output.positionWS = origin + turned;
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = float3(normal.x * c + normal.z * s, normal.y, -normal.x * s + normal.z * c);
+                output.normalWS = normalWS;
                 output.color = life.color;
                 output.id = shape < 0.5 || shape > 4.5 ? 0 : instanceID + 1;
                 return output;
