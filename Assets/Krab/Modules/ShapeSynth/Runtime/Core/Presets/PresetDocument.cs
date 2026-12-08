@@ -6,14 +6,6 @@ using Krab.ShapeSynth.Core.Definitions;
 
 namespace Krab.ShapeSynth.Core.Presets
 {
-    public enum PresetNodeKind
-    {
-        Group,
-        Circle,
-        Rectangle,
-        Polygon
-    }
-
     /// <summary>Mutable authoring model. Runtime definitions are always independent snapshots.</summary>
     [Serializable]
     public sealed class PresetDocument
@@ -255,171 +247,16 @@ namespace Krab.ShapeSynth.Core.Presets
         /// <summary>The Values this preset binds, in Value order; only these become its modulators.</summary>
         public IEnumerable<PresetValue> BoundValues()
         {
-            var bound = new HashSet<string>(Nodes()
-                .SelectMany(node => node.Parameters())
-                .SelectMany(parameter => parameter.Bindings)
-                .Select(binding => binding.ValueId), StringComparer.Ordinal);
+            var bound = new HashSet<string>(Bindings().Select(binding => binding.ValueId), StringComparer.Ordinal);
             return AllValues().Where(value => bound.Contains(value.Id));
         }
 
-        public int BindingCount(string valueId)
-        {
-            return Nodes()
-                .SelectMany(node => node.Parameters())
-                .SelectMany(parameter => parameter.Bindings)
-                .Count(binding => binding.ValueId == valueId);
-        }
+        public int BindingCount(string valueId) => Bindings().Count(binding => binding.ValueId == valueId);
+
+        private IEnumerable<PresetBinding> Bindings() =>
+            Nodes().SelectMany(node => node.Parameters()).SelectMany(parameter => parameter.Bindings);
 
         /// <summary>Validates a draft, including references/numbers, without requiring a Lifetime.</summary>
         public void Validate() => PresetCompiler.ValidateDocument(this);
-    }
-
-    /// <summary>Where a Shape's local origin is: its center, an edge middle or a corner.</summary>
-    public enum PresetAnchor
-    {
-        Center,
-        Bottom,
-        Top,
-        Left,
-        Right,
-        BottomLeft,
-        BottomRight,
-        TopLeft,
-        TopRight
-    }
-
-    [Serializable]
-    public sealed class PresetNode
-    {
-        public string Id;
-        public string Name;
-        public PresetNodeKind Kind;
-        public List<PresetNode> Children = new();
-        public PresetParameter PositionX = new();
-        public PresetParameter PositionY = new();
-
-        // Distance moves the node along Direction (degrees, 0 = right, counterclockwise) on top of Position.
-        public PresetParameter Direction = new();
-        public PresetParameter Distance = new();
-        public PresetParameter Rotation = new();
-        public PresetParameter ScaleX = new() { Base = 1 };
-        public PresetParameter ScaleY = new() { Base = 1 };
-        public PresetParameter Width = new() { Base = 0.2, Reference = ReferenceSource.MinDimension };
-        public PresetParameter Height = new() { Base = 0.2, Reference = ReferenceSource.MinDimension };
-        public PresetParameter Opacity = new() { Base = 1 };
-
-        // Fill and stroke colors are the same HSB form: Hue in degrees, Saturation and Brightness 0–1, and a
-        // constant Alpha. The defaults are white.
-        public bool Fill = true, Stroke;
-        public PresetParameter FillHue = new();
-        public PresetParameter FillSaturation = new();
-        public PresetParameter FillBrightness = new() { Base = 1 };
-        public double FillAlpha = 1;
-        public PresetParameter StrokeWidth = new() { Base = 1 };
-        public PresetParameter StrokeHue = new();
-        public PresetParameter StrokeSaturation = new();
-        public PresetParameter StrokeBrightness = new() { Base = 1 };
-        public double StrokeAlpha = 1;
-        public List<PresetPoint> Vertices = new();
-
-        // Only used by Shapes; Groups keep the default None.
-        public PresetLayout Layout = new();
-
-        // The point of a Shape that Position places and Rotation/Scale turn around. Groups keep Center.
-        public PresetAnchor Anchor;
-
-        public static PresetNode Create(PresetNodeKind kind)
-        {
-            if (!Enum.IsDefined(typeof(PresetNodeKind), kind)) throw new ArgumentException("Unknown node kind.");
-
-            var node = new PresetNode { Id = PresetDocument.NewId(), Name = kind.ToString(), Kind = kind };
-            if (kind == PresetNodeKind.Polygon)
-            {
-                for (var i = 0; i < 3; i++)
-                {
-                    var angle = Math.PI / 2 + i * Math.PI * 2 / 3;
-                    node.Vertices.Add(new PresetPoint { X = Math.Cos(angle) * 100, Y = Math.Sin(angle) * 100 });
-                }
-            }
-
-            return node;
-        }
-
-        public IEnumerable<PresetParameter> Parameters()
-        {
-            yield return PositionX;
-            yield return PositionY;
-            yield return Direction;
-            yield return Distance;
-            yield return Rotation;
-            yield return ScaleX;
-            yield return ScaleY;
-            yield return Width;
-            yield return Height;
-            yield return Opacity;
-            yield return FillHue;
-            yield return FillSaturation;
-            yield return FillBrightness;
-            yield return StrokeWidth;
-            yield return StrokeHue;
-            yield return StrokeSaturation;
-            yield return StrokeBrightness;
-            yield return Layout.SpacingX;
-            yield return Layout.SpacingY;
-            yield return Layout.Radius;
-        }
-    }
-
-    [Serializable]
-    public sealed class PresetParameter
-    {
-        public ReferenceSource Reference;
-        public double Multiplier = 1, AbsoluteValue = 1, Base;
-
-        // ±Random is added to Base once per copy and trigger (Voice seed). Flip reverses Depth on some copies.
-        public double Random;
-
-        // 0: any value within ±Random. 2 or more: one of that many evenly spaced values from −Random to +Random,
-        // e.g. 5 picks one of five fixed positions.
-        public int RandomSteps;
-        public PresetFlip Flip;
-
-        // Kept as a list for the JSON schema; a Document allows at most one Binding per Parameter.
-        public List<PresetBinding> Bindings = new();
-
-        /// <summary>The bound Value, or null when the Parameter only uses Base.</summary>
-        public PresetBinding GetBinding()
-        {
-            return Bindings.Count == 0 ? null : Bindings[0];
-        }
-
-        /// <summary>Binds one Value, replacing any previous Binding.</summary>
-        public PresetBinding Bind(string valueId, double depth)
-        {
-            if (valueId == null) throw new ArgumentNullException(nameof(valueId));
-
-            var binding = new PresetBinding { ValueId = valueId, Depth = depth };
-            Bindings.Clear();
-            Bindings.Add(binding);
-            return binding;
-        }
-
-        public void Unbind()
-        {
-            Bindings.Clear();
-        }
-    }
-
-    [Serializable]
-    public sealed class PresetBinding
-    {
-        public string ValueId;
-        public double Depth = 1;
-    }
-
-    [Serializable]
-    public sealed class PresetPoint
-    {
-        public double X, Y;
     }
 }
