@@ -23,7 +23,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     public sealed partial class ArborCameraRig : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.Camera.";
-        private const float FallbackBeatsPerSecond = 2f;
         private const float BeatsPerBar = 4f;
         private const int ActivePriority = 10;
 
@@ -337,8 +336,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         }
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
 
         private void RegisterMidi()
         {

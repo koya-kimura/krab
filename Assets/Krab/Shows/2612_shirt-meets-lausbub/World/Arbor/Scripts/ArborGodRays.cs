@@ -22,7 +22,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private const string MidiPrefix = "World.Arbor.";
         private const int MaxRays = 400;
         private const float BoundsSize = 100000f;
-        private const float FallbackBeatsPerSecond = 2f;
 
         private static readonly int RayParamsId = Shader.PropertyToID("_RayParams");
         private static readonly int RayLookId = Shader.PropertyToID("_RayLook");
@@ -141,8 +140,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         }
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
 
         private void RegisterMidi()
         {

@@ -19,7 +19,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     public sealed class ArborFocus : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
-        private const float FallbackBeatsPerSecond = 2f;
         private const float DustBlurScale = 0.01f;
 
         private static readonly int FocusParamsId = Shader.PropertyToID("_ArborFocusParams");
@@ -117,8 +116,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         }
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
 
         private void RegisterMidi()
         {

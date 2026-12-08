@@ -18,8 +18,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     public sealed class ArborWind : MonoBehaviour, IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
-        private const float FallbackBeatsPerSecond = 2f;
-
         private static readonly int WindParamsId = Shader.PropertyToID("_ArborWindParams");
         private static readonly int WindDirectionId = Shader.PropertyToID("_ArborWindDirection");
         private static readonly int WindStrengthId = Shader.PropertyToID("_ArborWindStrength");
@@ -114,8 +112,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private void Gust() => _gust = 1f;
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
 
         private void RegisterMidi()
         {

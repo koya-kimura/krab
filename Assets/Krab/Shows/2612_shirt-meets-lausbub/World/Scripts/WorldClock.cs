@@ -1,3 +1,4 @@
+using Krab.Common.Timing;
 using UnityEngine;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World
@@ -16,6 +17,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private static double _frozenBeat;
         private static double _pausedBeats;
 
+        /// <summary>Beats per second without a BPM manager (120 BPM).</summary>
+        public const float FallbackBeatsPerSecond = 2f;
+
         public static bool Frozen { get; private set; }
 
         /// <summary>Seconds of world time; stays put while frozen.</summary>
@@ -26,6 +30,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         /// <summary>The world's beat from the BPM's (real) beat: it stays put while frozen.</summary>
         public static double Beat(double realBeat) => (Frozen ? _frozenBeat : realBeat) - _pausedBeats;
+
+        /// <summary>
+        /// The world's beat from <paramref name="bpm"/>, or from world time at <see cref="FallbackBeatsPerSecond"/>
+        /// without one; it stays put while frozen.
+        /// </summary>
+        public static double Beat(IBPMManager bpm) => bpm != null ? Beat(bpm.Beat) : Time * FallbackBeatsPerSecond;
 
         /// <summary>Stops or restarts the world; realBeat is the BPM's beat now (0 without a BPM).</summary>
         public static void SetFrozen(bool frozen, double realBeat)

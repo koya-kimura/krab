@@ -19,7 +19,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
     {
         private const string SkyShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborSky";
         private const string MidiPrefix = "World.Arbor.";
-        private const float FallbackBeatsPerSecond = 2f;
         private const float SkyBoundsSize = 100000f;
 
         private static readonly int SkyZenithId = Shader.PropertyToID("_ArborSkyZenith");
@@ -180,8 +179,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         }
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
 
         private void RegisterMidi()
         {

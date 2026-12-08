@@ -26,8 +26,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
         private const string BuildingShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
-        private const float FallbackBeatsPerSecond = 2f;
-
         // Placed again when the camera is this far past the arrangement's reach (after a move to another world).
         private const float LostDistance = 4f;
 
@@ -306,7 +304,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         // The world's beat, which stops while the world is frozen.
-        private double CurrentBeat() =>
-            _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
     }
 }
