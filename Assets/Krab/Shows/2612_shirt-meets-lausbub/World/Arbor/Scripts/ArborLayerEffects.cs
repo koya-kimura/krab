@@ -71,6 +71,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private void Update()
         {
             UpdateHold();
+            UpdateFeedbackClear();
             if (_material) Apply();
         }
 
@@ -113,12 +114,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             _material.SetVectorArray(PaletteId, _paletteColors);
             _material.SetVector(PaletteInfoId, new Vector4(count, background, _colorSeed, 0f));
             _material.SetVector(PaintId, new Vector4(_paint.Get() ? _paintAmount.Get() : 0f, _shade.Get(),
-                _shadeSteps.Get(), 0f));
+                _shadeSteps.Get(), _paintDetail.Get()));
             _material.SetVector(LinesId, new Vector4(_outline.Get() ? Mathf.Max(1f, _outlineWidth.Get()) : 0f,
                 _edge.Get() ? 1f : 0f, _edgeThreshold.Get(), _lineMode.Get()));
             _material.SetVector(LineColorId, _lineColor.Get().linear);
             _material.SetVector(MosaicId, new Vector4(_mosaic.Get() ? Mathf.Max(1f, _mosaicSize.Get()) : 0f,
-                _mosaicRandom.Get(), _mosaicSeed, 0f));
+                _mosaicRandom.Get(), _mosaicSeed, _mosaicTone.Get()));
             _material.SetVector(StretchId, new Vector4(_stretch.Get() ? 1f + Mathf.Max(0, _stretchReach.Get()) : 0f,
                 Mathf.Max(1f, _stretchWidth.Get()), _stretchShare.Get(), _stretchSeed));
             _material.SetVector(HoldId, new Vector4((float)Hold.Target, 0f, 0f, 0f));

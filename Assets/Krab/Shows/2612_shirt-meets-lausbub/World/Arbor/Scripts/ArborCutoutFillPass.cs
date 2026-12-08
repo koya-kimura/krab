@@ -35,6 +35,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private static readonly int HeldMaskId = Shader.PropertyToID("_ArborHeldMask");
         private static readonly int FeedbackPreviousId = Shader.PropertyToID("_ArborFeedbackPrevious");
         private static readonly int FeedbackValidId = Shader.PropertyToID("_ArborFeedbackValid");
+        private static readonly int FeedbackStampId = Shader.PropertyToID("_ArborFeedbackStamp");
         private static readonly int ColorEncodedId = Shader.PropertyToID("_ArborColorEncoded");
 
         private IReadOnlyList<IWorldCutoutSubjects> _subjects;
@@ -158,7 +159,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             look = Feedback(renderGraph, look, mask, colorDescription, size);
 
-            if (_hold.Target == ArborHoldTarget.None)
+            // With the trails, held subjects are the stamps themselves: nothing more to hold.
+            if (_hold.Target == ArborHoldTarget.None || (_feedback && _hold.Target == ArborHoldTarget.Subjects))
             {
                 _heldValid = false;
                 renderGraph.AddBlitPass(look, source, Vector2.one, Vector2.zero, passName: "Arbor Look Copy");
@@ -239,6 +241,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 passData.Mask = mask;
                 passData.Previous = previous;
                 passData.Valid = _trailsValid ? 1f : 0f;
+                // Held subjects (alone or with the whole frame) are stamped only when renewed.
+                passData.Stamp = _hold.Target is ArborHoldTarget.None or ArborHoldTarget.Background || _hold.Refresh ||
+                                 !_trailsValid ? 1f : 0f;
                 builder.UseTexture(look);
                 builder.UseTexture(mask);
                 builder.UseTexture(previous);
@@ -250,6 +255,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                     context.cmd.SetGlobalTexture(LayerMaskId, data.Mask);
                     context.cmd.SetGlobalTexture(FeedbackPreviousId, data.Previous);
                     context.cmd.SetGlobalFloat(FeedbackValidId, data.Valid);
+                    context.cmd.SetGlobalFloat(FeedbackStampId, data.Stamp);
                     Blitter.BlitTexture(context.cmd, data.Look, new Vector4(1f, 1f, 0f, 0f), data.Material, FeedbackPass);
                 });
             }
@@ -290,6 +296,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             public TextureHandle Mask;
             public TextureHandle Previous;
             public float Valid;
+            public float Stamp;
         }
 
         private sealed class IdsData

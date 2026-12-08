@@ -17,7 +17,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private readonly PrefsBool _paint = new(Key + "Paint", false);
         private readonly PrefsFloat _paintAmount = new(Key + "Paint Amount", 1f);
-        private readonly PrefsFloat _shade = new(Key + "Shade", 0.6f);
+        private readonly PrefsFloat _shade = new(Key + "Shade", 0.85f);
+        private readonly PrefsFloat _paintDetail = new(Key + "Paint Detail", 0.6f);
         private readonly PrefsInt _shadeSteps = new(Key + "Shade Steps", 3);
         private readonly PrefsBool _plainBackground = new(Key + "Plain Background", false);
 
@@ -31,6 +32,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsBool _mosaic = new(Key + "Mosaic", false);
         private readonly PrefsFloat _mosaicSize = new(Key + "Mosaic Size", 16f);
         private readonly PrefsFloat _mosaicRandom = new(Key + "Mosaic Random", 8f);
+        private readonly PrefsFloat _mosaicTone = new(Key + "Mosaic Tone", 0.35f);
 
         private readonly PrefsBool _stretch = new(Key + "Stretch", false);
         private readonly PrefsFloat _stretchWidth = new(Key + "Stretch Width", 120f);
@@ -81,7 +83,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 {
                     Key + "Paint|塗り", Key + "Plain Background|背景単色", MidiPrefix + "Look Colors|色を選び直す",
                     MidiPrefix + "Look Background|背景の色", Key + "Paint Amount|量", Key + "Shade|陰の濃さ",
-                    Key + "Shade Steps|陰の段階"
+                    Key + "Shade Steps|陰の段階", Key + "Paint Detail|元の明暗"
                 }),
                 ("パレット", new[] { Key + "Palette|パレット" })
             }),
@@ -95,7 +97,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ("モザイク", new[]
                 {
                     Key + "Mosaic|モザイク", MidiPrefix + "Look Mosaic Shuffle|選び直す", Key + "Mosaic Size|基準の大きさ",
-                    Key + "Mosaic Random|ランダム幅"
+                    Key + "Mosaic Random|ランダム幅", Key + "Mosaic Tone|セルの濃淡"
                 }),
                 ("", new[] { MidiPrefix + "Look Off|全部オフ" })
             }),
@@ -104,6 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ("残像（被写体）", new[]
                 {
                     Key + "Feedback|残像", MidiPrefix + "Look Feedback Clear|消す", Key + "Feedback Keep|残り",
+                    Key + "Feedback Clear Beats|拍で消す",
                     Key + "Feedback Zoom|ズーム", Key + "Feedback Turn|回転", Key + "Feedback Drift X|横へ",
                     Key + "Feedback Drift Y|縦へ"
                 }),
@@ -140,6 +143,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Slider(_paintAmount, "塗り：量", 0f, 1f),
                 ui.Slider(_shade, "塗り：陰の濃さ", 0f, 1f),
                 ui.Slider(_shadeSteps, "塗り：陰の段階（0でなめらか）", 0, 6),
+                ui.Slider(_paintDetail, "塗り：元の明暗（元の絵の光と質感を残す）", 0f, 1f),
                 ui.Section("線"),
                 ui.Slider(_outlineWidth, "輪郭：太さ（px）", 1f, 12f),
                 ui.Slider(_edgeThreshold, "線画：しきい値", 0.01f, 1f),
@@ -148,6 +152,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Section("モザイク（物体ごとに、基準の大きさ ± ランダム幅）"),
                 ui.Slider(_mosaicSize, "基準の大きさ（px）", 2f, 128f),
                 ui.Slider(_mosaicRandom, "ランダム幅（px）", 0f, 64f),
+                ui.Slider(_mosaicTone, "セルの濃淡（塗りのとき、セルごとに明るさをばらす）", 0f, 1f),
                 ui.Button("選び直す", ShuffleMosaic, MidiPrefix + "Look Mosaic Shuffle", "Look Mosaic Shuffle"),
                 CreateFeedbackSettings(ui),
                 ui.Section("引き伸ばし（背景の層、縦の帯ごとに1列を横へ）"),

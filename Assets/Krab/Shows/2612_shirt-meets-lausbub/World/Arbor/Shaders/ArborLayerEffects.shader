@@ -52,12 +52,13 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
             #pragma fragment frag
             #pragma target 4.5
 
-            // x = amount (0 off), y = how dark the shade, z = shade steps (0 smooth).
+            // x = amount (0 off), y = how dark the shade, z = shade steps (0 smooth), w = how much of the frame's own
+            // light and texture shows through the paint.
             float4 _Paint;
             // x = outline width (px, 0 off), y = lines by brightness on, z = their threshold, w = color (0 line, 1 object).
             float4 _Lines;
             float4 _LineColor;
-            // x = base cell (px, 0 off), y = random offset (px), z = seed.
+            // x = base cell (px, 0 off), y = random offset (px), z = seed, w = how much each cell's tone varies.
             float4 _Mosaic;
             // x = 0 off, else 1 + reach (how many strips away the column may be read), y = strip width (px),
             // z = share of the strips drawn out, w = seed.
@@ -219,14 +220,18 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 return Encode(_Palette[index].rgb);
             }
 
-            // Lit from above left and a little from the front, in steps.
-            float Light(int2 pixel, float id)
+            // Lit from above left and a little from the front, the turn from light to shade made sharp, in steps; then
+            // the frame's own brightness there (its light, texture and the cell's) pushed apart around the middle, so
+            // each mosaic cell keeps its own tone.
+            float Light(int2 pixel, float id, float3 source)
             {
                 float3 normal = Normal(pixel, id);
-                float lit = saturate(dot(normal, normalize(float3(-0.45, 0.75, 0.5))));
+                float lit = smoothstep(0.3, 0.7, dot(normal, normalize(float3(-0.7, 0.55, 0.45))) * 0.5 + 0.5);
                 float steps = _Paint.z;
                 if (steps > 0.5) lit = floor(lit * steps + 0.5) / steps;
-                return lerp(1.0 - _Paint.y, 1.0, lit);
+                float light = lerp(1.0 - _Paint.y, 1.0, lit);
+                float own = 1.0 + (Luma(source) - 0.6) * 2.5 * _Paint.w;
+                return light * clamp(own, 0.15, 1.6);
             }
 
             // Where this object meets another (drawn on the front one) or the background, within the width.
@@ -279,7 +284,13 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 float alpha = LOAD_TEXTURE2D(_BlitTexture, Clamp(pixel)).a;
 
                 if (id > 0.5 && _Paint.x > 0.0)
-                    color = lerp(color, PaletteColor(id) * Light(cell, id), _Paint.x);
+                {
+                    // Under the mosaic each cell its own tone, so the cells read on flat faces too.
+                    float tone = 1.0;
+                    if (_Mosaic.x > 0.0)
+                        tone += (Hash((uint)cell.x * 73856093u ^ (uint)cell.y * 19349663u, Bits(_Mosaic.z)) - 0.5) * _Mosaic.w;
+                    color = lerp(color, PaletteColor(id) * Light(cell, id, color) * tone, _Paint.x);
+                }
                 else if (id < 0.5 && _PaletteInfo.y >= 0.0)
                     color = BackgroundColor();
 
@@ -345,8 +356,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
         }
 
         // Feedback: the trails kept (premultiplied, half float), faded by keep and read zoomed, turned and moved
-        // about the screen's center; the subjects now laid over them. MRT 0: the look with the trails under the
-        // subjects; MRT 1: the trails for the next frame.
+        // about the screen's center (read exactly when none of these), the subjects stamped over them when asked.
+        // MRT 0: the background (the plain color where the subjects are now, if on) with the trails over it, the
+        // last stamp on top; MRT 1: the trails for the next frame.
         Pass
         {
             Name "ArborFeedback"
@@ -364,6 +376,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
             TEXTURE2D(_ArborLayerMask);
             TEXTURE2D(_ArborFeedbackPrevious);
             float _ArborFeedbackValid;
+            float _ArborFeedbackStamp;
             // x = keep (0..1 a frame), y = zoom, z = turn (radians), all a frame.
             float4 _Feedback;
             // xy = move (px a frame).
@@ -390,14 +403,19 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                                   position.x * sin(angle) + position.y * cos(angle));
                 float2 uv = (position / max(_Feedback.y, 0.01) + center) / size;
 
+                bool still = abs(_Feedback.y - 1.0) < 1e-4 && abs(_Feedback.z) < 1e-6 && all(abs(_FeedbackDrift.xy) < 1e-3);
                 float4 previous = 0.0;
-                if (_ArborFeedbackValid > 0.5 && all(uv >= 0.0) && all(uv <= 1.0))
+                if (_ArborFeedbackValid > 0.5 && still)
+                    previous = LOAD_TEXTURE2D(_ArborFeedbackPrevious, pixel) * _Feedback.x;
+                else if (_ArborFeedbackValid > 0.5 && all(uv >= 0.0) && all(uv <= 1.0))
                     previous = SAMPLE_TEXTURE2D_LOD(_ArborFeedbackPrevious, sampler_LinearClamp, uv, 0) * _Feedback.x;
 
+                float4 trails = _ArborFeedbackStamp > 0.5 ? lerp(previous, float4(look.rgb, 1.0), mask) : previous;
+                float3 under = _PaletteInfo.y >= 0.0 ? lerp(look.rgb, BackgroundColor(), mask) : look.rgb;
+
                 Output output;
-                output.trails = half4(lerp(previous, float4(look.rgb, 1.0), mask));
-                float behind = 1.0 - mask;
-                output.color = half4(look.rgb * (1.0 - previous.a * behind) + previous.rgb * behind, look.a);
+                output.trails = half4(trails);
+                output.color = half4(under * (1.0 - trails.a) + trails.rgb, look.a);
                 return output;
             }
 
