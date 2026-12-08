@@ -2,8 +2,6 @@ using System;
 using System.IO;
 using Krab.Common.Editor;
 using Krab.Common.Output.Layers;
-using Krab.Labs.Arbor;
-using Krab.Labs.Arbor.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -19,23 +17,9 @@ namespace Krab.Labs.Camerawork.Editor
     {
         public const string SampleScenePath = "Assets/Krab/Labs/Camerawork/Samples/Camerawork.unity";
 
-        public const string ForestScenePath = "Assets/Krab/Labs/Camerawork/Samples/CameraworkForest.unity";
+        private const float FarClip = 3000f;
 
         private static readonly Color Sky = new(0.78f, 0.84f, 0.9f);
-
-        // The Lab forest as it is, with its own settings keys ("CameraworkForest.Arbor Zoom") and the trial MPD218
-        // layout driving its camera.
-        [MenuItem("Krab/Labs/Camerawork/Create Forest Sample Scene")]
-        public static void CreateForestScene()
-        {
-            ArborSceneSetup.CreateScene(ForestScenePath, false, rig =>
-            {
-                new GameObject("Camerawork Forest Prefs").AddComponent<ArborPrefsScope>().Prefix = "CameraworkForest";
-                var midi = rig.gameObject.AddComponent<CameraworkMidi>();
-                midi.Rig = rig;
-                midi.Focus = rig.Brain.GetComponent<ArborFocus>();
-            });
-        }
 
         [MenuItem("Krab/Labs/Camerawork/Create Sample Scene")]
         public static void CreateSampleScene()
@@ -46,7 +30,9 @@ namespace Krab.Labs.Camerawork.Editor
                 outputCamera.backgroundColor = Sky;
                 SampleSceneBuilder.CreateCommon(withMidi: true);
 
-                var light = ArborSceneSetup.CreateLight();
+                var light = new GameObject("Directional Light", typeof(Light)).GetComponent<Light>();
+                light.type = LightType.Directional;
+                light.color = new Color(1f, 0.97f, 0.92f);
                 light.shadows = LightShadows.Soft;
                 light.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
                 RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -65,7 +51,7 @@ namespace Krab.Labs.Camerawork.Editor
                 var layerObject = new GameObject("Camerawork", typeof(Camera));
                 var camera = layerObject.GetComponent<Camera>();
                 camera.nearClipPlane = 0.05f;
-                camera.farClipPlane = ArborSceneSetup.FarClip;
+                camera.farClipPlane = FarClip;
                 var cameraData = camera.GetUniversalAdditionalCameraData();
                 cameraData.renderType = CameraRenderType.Overlay;
                 cameraData.renderShadows = true;

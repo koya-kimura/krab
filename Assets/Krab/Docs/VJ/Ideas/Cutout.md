@@ -1,6 +1,6 @@
 # 切り抜き：撮った被写体を抜いて、置く・塗る
 
-LabsのCutoutとArborで、被写体を切り抜く試作をした後に整理した構想です（2026-12-03）。まだ構想段階で、仕様や実装の承認ではありません。試作の中身は [Cutout](../../../Labs/Cutout/README.md) と [Arbor](../../../Labs/Arbor/README.md)（`Samples/ArborCutout.unity`）を参照してください。
+LabsのCutoutとArborで、被写体を切り抜く試作をした後に整理した構想です（2026-12-03）。まだ構想段階で、仕様や実装の承認ではありません。試作の中身は [Cutout](../../../Labs/Cutout/README.md) と Arbor（`Samples/ArborCutout.unity`。Labsからは削除し、12/12公演の `Shows/2612_shirt-meets-lausbub/World/Arbor` に引き継いだ）を参照してください。
 
 ## 参考にした見た目
 
@@ -82,7 +82,7 @@ Labsでいろいろな表現を試し、最終的に本番Sceneで部品を組�
 ## 試作の現状（2026-12-04）
 
 - `Labs/Cutout`：3Dモデルを専用カメラで透明な背景に描き、コラージュに貼る（①の撮影元＋出し方）。
-- `Labs/Arbor` の `Samples/ArborCutout.unity`：森のフレームから動物と木を切り抜き、単色の地にランダムに貼る。
+- `Labs/Arbor`（削除済み）の `Samples/ArborCutout.unity`：森のフレームから動物と木を切り抜き、単色の地にランダムに貼る。
   - 木は画面の端で切れてもよい（まっすぐな辺が残る）。動物は端で切れていないものだけ。
   - 回転は少しの傾きに加え、確率で90°・180°・270°。
   - 地が森を隠している間は、Arborをシャッターの瞬間だけ描く（裏のスタジオの最小版）。約30fps → 60fps。
