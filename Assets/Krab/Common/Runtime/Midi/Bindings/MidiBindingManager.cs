@@ -42,18 +42,7 @@ namespace Krab.Common.Midi.Bindings
             if (action == null) throw new ArgumentNullException(nameof(action));
 
             EnsureActionIdAvailable(paramId);
-            try
-            {
-                RegisterBinding(paramId, action);
-                _actions.Add(paramId, new ActionRegistration(action, new[] { paramId }));
-                RebuildRuntimeSets();
-            }
-            catch
-            {
-                RemoveBinding(paramId);
-                action.Dispose();
-                throw;
-            }
+            RegisterAction(paramId, action, 1, _ => paramId, _ => action);
         }
 
         public ToggleMidiAction RegisterToggle(string actionId, Param<bool> value)
@@ -106,28 +95,9 @@ namespace Krab.Common.Midi.Bindings
             EnsureActionIdAvailable(actionId);
 
             var action = new RadioMidiAction(actionId, selectedIndex, optionKeys, _stateRepository);
-            var bindingIds = new string[optionKeys.Count];
-            var registeredCount = 0;
-            try
-            {
-                for (var i = 0; i < optionKeys.Count; i++)
-                {
-                    var bindingId = action.GetBindingIdForKey(optionKeys[i]);
-                    bindingIds[i] = bindingId;
-                    RegisterBinding(bindingId, action.CreateOption(optionKeys[i]));
-                    registeredCount++;
-                }
-
-                _actions.Add(actionId, new ActionRegistration(action, bindingIds));
-                RebuildRuntimeSets();
-                return action;
-            }
-            catch
-            {
-                for (var i = 0; i < registeredCount; i++) RemoveBinding(bindingIds[i]);
-                action.Dispose();
-                throw;
-            }
+            RegisterAction(actionId, action, optionKeys.Count, i => action.GetBindingIdForKey(optionKeys[i]),
+                i => action.CreateOption(optionKeys[i]));
+            return action;
         }
 
         public void SetRadioOptions(string actionId, IReadOnlyList<string> optionKeys)
@@ -143,28 +113,13 @@ namespace Krab.Common.Midi.Bindings
             var unique = new HashSet<string>();
             for (var i = 0; i < optionKeys.Count; i++)
             {
-                var bindingId = radio.GetBindingIdForKey(optionKeys[i]);
-                if (!unique.Add(bindingId))
+                newBindingIds[i] = radio.GetBindingIdForKey(optionKeys[i]);
+                if (!unique.Add(newBindingIds[i]))
                     throw new ArgumentException("Radio option keys must be unique.", nameof(optionKeys));
-                if (_bindings.ContainsKey(bindingId) && Array.IndexOf(registration.BindingIds, bindingId) < 0)
-                    throw new InvalidOperationException($"Already registered: {bindingId}");
-                newBindingIds[i] = bindingId;
             }
 
-            foreach (var oldBindingId in registration.BindingIds)
-            {
-                if (Array.IndexOf(newBindingIds, oldBindingId) < 0) RemoveBinding(oldBindingId);
-            }
-
-            radio.SetOptionKeys(optionKeys);
-            for (var i = 0; i < optionKeys.Count; i++)
-            {
-                if (!_bindings.ContainsKey(newBindingIds[i]))
-                    RegisterBinding(newBindingIds[i], radio.CreateOption(optionKeys[i]));
-            }
-
-            registration.BindingIds = newBindingIds;
-            RebuildRuntimeSets();
+            ReplaceBindings(registration, newBindingIds, () => radio.SetOptionKeys(optionKeys),
+                i => radio.CreateOption(optionKeys[i]));
         }
 
         public SequenceMidiAction RegisterSequence(string actionId, int stepCount,
@@ -175,28 +130,8 @@ namespace Krab.Common.Midi.Bindings
 
             var action = new SequenceMidiAction(actionId, stepCount, palette ?? SequenceLedPalette.Default,
                 _stateRepository);
-            var bindingIds = new string[stepCount];
-            var registeredCount = 0;
-            try
-            {
-                for (var i = 0; i < stepCount; i++)
-                {
-                    var bindingId = action.GetBindingId(i);
-                    bindingIds[i] = bindingId;
-                    RegisterBinding(bindingId, action.CreateStep(i));
-                    registeredCount++;
-                }
-
-                _actions.Add(actionId, new ActionRegistration(action, bindingIds));
-                RebuildRuntimeSets();
-                return action;
-            }
-            catch
-            {
-                for (var i = 0; i < registeredCount; i++) RemoveBinding(bindingIds[i]);
-                action.Dispose();
-                throw;
-            }
+            RegisterAction(actionId, action, stepCount, action.GetBindingId, action.CreateStep);
+            return action;
         }
 
         public void SetSequenceStepCount(string actionId, int stepCount)
@@ -209,28 +144,9 @@ namespace Krab.Common.Midi.Bindings
             if (sequence.StepCount == stepCount) return;
 
             var newBindingIds = new string[stepCount];
-            for (var i = 0; i < stepCount; i++)
-            {
-                var bindingId = sequence.GetBindingIdForIndex(i);
-                if (_bindings.ContainsKey(bindingId) && Array.IndexOf(registration.BindingIds, bindingId) < 0)
-                    throw new InvalidOperationException($"Already registered: {bindingId}");
-                newBindingIds[i] = bindingId;
-            }
+            for (var i = 0; i < stepCount; i++) newBindingIds[i] = sequence.GetBindingIdForIndex(i);
 
-            foreach (var oldBindingId in registration.BindingIds)
-            {
-                if (Array.IndexOf(newBindingIds, oldBindingId) < 0) RemoveBinding(oldBindingId);
-            }
-
-            sequence.SetStepCount(stepCount);
-            for (var i = 0; i < stepCount; i++)
-            {
-                if (!_bindings.ContainsKey(newBindingIds[i]))
-                    RegisterBinding(newBindingIds[i], sequence.CreateStep(i));
-            }
-
-            registration.BindingIds = newBindingIds;
-            RebuildRuntimeSets();
+            ReplaceBindings(registration, newBindingIds, () => sequence.SetStepCount(stepCount), sequence.CreateStep);
         }
 
         public void Learn(string paramId)
@@ -332,6 +248,62 @@ namespace Krab.Common.Midi.Bindings
             foreach (var actionId in actionIds) UnregisterAction(actionId);
 
             BindingChanged = null;
+        }
+
+        /// <summary>
+        /// Registers <paramref name="owner"/> under <paramref name="actionId"/> with one binding per index. If any
+        /// binding fails, the ones already added are removed and the owner is disposed.
+        /// </summary>
+        private void RegisterAction(string actionId, IDisposable owner, int bindingCount, Func<int, string> bindingIdAt,
+            Func<int, IMidiAction> createBinding)
+        {
+            var bindingIds = new string[bindingCount];
+            var registered = 0;
+            try
+            {
+                for (; registered < bindingCount; registered++)
+                {
+                    bindingIds[registered] = bindingIdAt(registered);
+                    RegisterBinding(bindingIds[registered], createBinding(registered));
+                }
+
+                _actions.Add(actionId, new ActionRegistration(owner, bindingIds));
+                RebuildRuntimeSets();
+            }
+            catch
+            {
+                for (var i = 0; i < registered; i++) RemoveBinding(bindingIds[i]);
+                owner.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Swaps an action's bindings for <paramref name="newBindingIds"/>: bindings no longer listed are removed,
+        /// <paramref name="resize"/> updates the action, then the new ids get bindings. Kept ids keep their controls.
+        /// </summary>
+        private void ReplaceBindings(ActionRegistration registration, string[] newBindingIds, Action resize,
+            Func<int, IMidiAction> createBinding)
+        {
+            foreach (var bindingId in newBindingIds)
+            {
+                if (_bindings.ContainsKey(bindingId) && Array.IndexOf(registration.BindingIds, bindingId) < 0)
+                    throw new InvalidOperationException($"Already registered: {bindingId}");
+            }
+
+            foreach (var oldBindingId in registration.BindingIds)
+            {
+                if (Array.IndexOf(newBindingIds, oldBindingId) < 0) RemoveBinding(oldBindingId);
+            }
+
+            resize();
+            for (var i = 0; i < newBindingIds.Length; i++)
+            {
+                if (!_bindings.ContainsKey(newBindingIds[i])) RegisterBinding(newBindingIds[i], createBinding(i));
+            }
+
+            registration.BindingIds = newBindingIds;
+            RebuildRuntimeSets();
         }
 
         private void RegisterBinding(string bindingId, IMidiAction action)
