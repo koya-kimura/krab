@@ -24,7 +24,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         // "|" and the name to show. Add or remove freely; the rest stays in 保管庫.
         private static readonly (string Group, string[] Keys)[] SubjectSettings =
         {
-            ("被写体の層", new[] { "Arbor Fill Share|割合", "World.Arbor.Fill Pick|選び直す" })
+            ("被写体の層", new[] { "Arbor Fill Share|割合" }),
+            ("パッド（押すたびに）", new[] { "World.Arbor.Fill Pick|被写体を選び直す" })
         };
 
         private static readonly (string Group, string[] Keys)[] LookSettings =

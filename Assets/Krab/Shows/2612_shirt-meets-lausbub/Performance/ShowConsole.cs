@@ -24,6 +24,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     public sealed partial class ShowConsole : MonoBehaviour
     {
         private const string ShotMidiId = "World.Arbor.Camera.Next";
+        private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
+        private const string JumpMidiId = "World.Arbor.Camera.Jump";
         private const string NextWorldMidiId = "World.Zones.Next";
         private const string ZoneMidiPrefix = "World.Zones.Zone.";
         private const float FpsSmoothing = 0.1f;

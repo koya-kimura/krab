@@ -33,6 +33,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - 切り替えると、`Fade Beats` 拍かけて空・霧・光が移る。真ん中で霧が濃くなり（`Whiteout` 倍）、その瞬間にカメラのループを次の世界へ切り替える。
 - 世界ごとに見た目（空の3色、霧、環境光、光の向き、Grade・Dust・Focus・光の筋のオンオフ、カメラのループの拍数と周回）を持つ。その世界にいる間に変えた値は、離れるときと1秒ごとに保存される（`World Zone N Look`）。`Reset This World's Look` で初期値に戻す。
 - MIDI：`World.Zones.Zone.0`〜`2`（City・Under the Lake・Forest）、`World.Zones.Next`。
+- カメラ（`ArborCameraRig`）：ショットは `切り替え` が `カット` ならCinemachineのブレンドを使わずに一度に変わる（`なめらか` で秒数のブレンド）。`時間を飛ばす` は同じショットのまま、動きの1/4〜3/4先へ一度に飛ぶ（ダンピングで滑らないよう、その場で置き直す）。`拍ごとに` の間隔（1・2・4・8・16・32拍、拍0から数えた拍の頭）で、`ショット`（ランダムな別のショット）・`時間`・`両方`（どちらかをランダム）を変える。パッドは `World.Arbor.Camera.Next` / `Shuffle` / `Jump`。
 
 ## カリング
 

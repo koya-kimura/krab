@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -61,7 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var next = ConsoleUi.Button("次の世界", () => _zones.Next(), "kc-button--small");
             MarkTrigger(next, NextWorldMidiId, "Next World");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), next);
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), Pads(next));
         }
 
         private VisualElement CreateCamera()
@@ -80,7 +81,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var next = ConsoleUi.Button("次のショット", rig.Next, "kc-button--small");
             MarkTrigger(next, ShotMidiId, "Next Shot");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), next);
+            var shuffle = ConsoleUi.Button("別のショットへ", rig.Shuffle, "kc-button--small");
+            MarkTrigger(shuffle, ShuffleShotMidiId, "Camera Random Shot");
+            var jump = ConsoleUi.Button("時間を飛ばす", rig.Jump, "kc-button--small");
+            MarkTrigger(jump, JumpMidiId, "Camera Jump Time");
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), _settings.CreateLive(ArborCameraRig.CutLive),
+                Pads(next, shuffle, jump));
+        }
+
+        // Buttons that act each time they are pressed (for the pads), apart from the choices above them.
+        private static VisualElement Pads(params VisualElement[] buttons)
+        {
+            return ConsoleUi.Stack(ConsoleUi.Label("パッド（押すたびに）", "kc-dim", "kc-small"), ConsoleUi.Wrap(buttons));
         }
 
         private VisualElement CreateTempo()

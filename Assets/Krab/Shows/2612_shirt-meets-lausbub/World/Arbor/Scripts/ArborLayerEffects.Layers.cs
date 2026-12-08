@@ -20,6 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private static readonly string[] PatternNames = { "ベタ", "四角", "丸", "図形", "文字", "X" };
         private static readonly string[] ShapeNames = { "丸", "四角", "三角", "ひし形", "十字", "星", "輪", "ランダム" };
         private static readonly string[] CrossNames = { "X", "／", "＼" };
+        private static readonly string[] GroundNames = { "1", "2", "3", "4", "5" };
 
         private readonly LayerLook _background = new("Background", "背景");
         private readonly LayerLook _subjects = new("Subjects", "被写体");
@@ -63,16 +64,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             {
                 ("パターン", new[]
                 {
-                    prefix + "Pattern|パターン", midi + "Pattern|次のパターン", midi + "Ground|地の色", prefix + "Shape|図形",
-                    prefix + "Cross|X の向き", prefix + "Cell|マスの大きさ", prefix + "Width|線の太さ",
-                    prefix + "Halftone|明るさで大きさ", prefix + "Quadtree|四分木", prefix + "Quadtree Levels|分ける段",
-                    prefix + "Quadtree Detail|しきい値"
+                    prefix + "Pattern|パターン", prefix + "Shape|図形", prefix + "Cross|X の向き", prefix + "Ground|地の色"
+                }),
+                ("マス", new[]
+                {
+                    prefix + "Cell|マスの大きさ", prefix + "Width|線の太さ", prefix + "Halftone|明るさで大きさ",
+                    prefix + "Quadtree|四分木", prefix + "Quadtree Levels|分ける段", prefix + "Quadtree Detail|しきい値"
                 }),
                 ("色・加工", new[]
                 {
                     prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ", prefix + "Posterize|ポスタリゼーション",
-                    prefix + "Posterize Levels|段階", prefix + "Outline|輪郭", prefix + "Outline Width|輪郭の太さ"
-                })
+                    prefix + "Outline|輪郭", prefix + "Posterize Levels|段階", prefix + "Outline Width|輪郭の太さ"
+                }),
+                ("パッド（押すたびに）", new[] { midi + "Pattern|次のパターン", midi + "Ground|次の地の色" })
             };
         }
 
@@ -187,22 +191,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 return ui.Column(
                     ui.Section($"{_label}の層"),
                     ui.Choice(Pattern, "パターン", PatternNames),
-                    ui.Row(
-                        ui.Button("次のパターン", NextPattern, _midi + "Pattern", $"Look {_label} Next Pattern"),
-                        ui.Button("地の色", NextGround, _midi + "Ground", $"Look {_label} Next Ground")),
                     ui.Choice(Shape, "図形", ShapeNames),
                     ui.Choice(Cross, "X の向き", CrossNames),
+                    ui.Choice(Ground, "地の色（パレットの番号）", GroundNames),
                     ui.Slider(Cell, "マスの大きさ（px）", 4f, 160f),
                     ui.Slider(Width, "線の太さ（X・十字・輪、マスに対して）", 0.02f, 0.6f),
                     ui.Toggle(Halftone, "明るさで大きさ（暗いほど大きい）"),
                     ui.Toggle(Quadtree, "四分木（変化の大きいところを細かく）", _midi + "Quadtree", $"Look {_label} Quadtree"),
                     ui.Slider(QuadLevels, "四分木：分ける段", 1, 4),
                     ui.Slider(QuadDetail, "四分木：しきい値（小さいほど細かい）", 0.02f, 1f),
-                    ui.Slider(Ground, "地の色（パレットの番号−1）", 0, PaletteSize - 1),
                     ui.Row(Toggles.Select(toggle => ui.Toggle(toggle.On, toggle.Label, _midi + toggle.Midi,
                         $"Look {_label} {toggle.Midi}")).ToArray()),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
-                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f));
+                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f),
+                    ui.Section("パッド（押すたびに）"),
+                    ui.Row(
+                        ui.Button("次のパターン", NextPattern, _midi + "Pattern", $"Look {_label} Next Pattern"),
+                        ui.Button("次の地の色", NextGround, _midi + "Ground", $"Look {_label} Next Ground")));
             }
         }
     }

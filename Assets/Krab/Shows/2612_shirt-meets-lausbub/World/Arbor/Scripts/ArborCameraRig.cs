@@ -14,7 +14,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
     /// <summary>
     /// Picks one Cinemachine shot at a time and drives every shot from the beat. Dolly shots travel the forest path
-    /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside.
+    /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside. Shots change
+    /// with a cut (or a blend), and a shot may jump to another point of its own motion at once; both by hand or every
+    /// few beats on the beat.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ArborCameraRig : MonoBehaviour, IConsoleSettings
@@ -23,6 +25,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private const float FallbackBeatsPerSecond = 2f;
         private const float BeatsPerBar = 4f;
         private const int ActivePriority = 10;
+
+        private static readonly string[] SwitchNames = { "カット", "なめらか" };
+        private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
+        private static readonly string[] AutoBeatNames = { "オフ", "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
+        private static readonly string[] AutoModeNames = { "ショット", "時間", "両方" };
 
         // Dolly shots first, in the order of the camera children; the last is the orbit.
         private static readonly ShotStyle[] Styles =
@@ -47,8 +54,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private readonly PrefsFloat _tiltOffset = new("Arbor Camera Tilt Offset", 0f);
         private readonly PrefsFloat _dutch = new("Arbor Camera Dutch", 0f);
         private readonly PrefsFloat _noise = new("Arbor Camera Noise", 0.4f);
+        private readonly PrefsInt _switch = new("Arbor Camera Switch", 0);
         private readonly PrefsFloat _blendSeconds = new("Arbor Camera Blend Seconds", 2f);
-        private readonly PrefsInt _autoCutBars = new("Arbor Camera Auto Cut Bars", 0);
+        private readonly PrefsInt _autoBeats = new("Arbor Camera Auto Beats", 0);
+        private readonly PrefsInt _autoMode = new("Arbor Camera Auto Mode", 2);
         private readonly PrefsFloat _orbitDistance = new("Arbor Camera Orbit Distance", 1.3f);
         private readonly PrefsFloat _orbitElevation = new("Arbor Camera Orbit Elevation", 12f);
         private readonly PrefsFloat _orbitDegreesPerBeat = new("Arbor Camera Orbit Degrees Per Beat", 1f);
@@ -58,8 +67,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private float[] _pathPositions = Array.Empty<float>();
         private IBPMManager _bpmManager;
         private double _lastBeat;
-        private double _lastCutBeat;
+        private long _autoStep = long.MinValue;
         private float _orbitDegrees;
+        private readonly System.Random _random = new();
 
         private void Start()
         {
@@ -73,7 +83,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             _pathPositions = new float[_shots.Length];
             _lastBeat = CurrentBeat();
-            _lastCutBeat = _lastBeat;
             RegisterMidi();
         }
 
@@ -83,10 +92,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             var beat = CurrentBeat();
             var beatDelta = (float)Math.Max(0.0, beat - _lastBeat);
             _lastBeat = beat;
-            UpdateAutoCut(beat);
+            UpdateAuto(beat);
 
             var blendSeconds = _blendSeconds.Get();
-            _brain.DefaultBlend = blendSeconds <= 0f
+            _brain.DefaultBlend = _switch.Get() == 0 || blendSeconds <= 0f
                 ? new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f)
                 : new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, blendSeconds);
 
@@ -205,22 +214,42 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         public void Next() => NextShot();
 
+        /// <summary>Cuts to another shot, picked at random.</summary>
+        public void Shuffle() => CutToRandomShot();
+
+        /// <summary>Jumps the shot to another point of its motion at once.</summary>
+        public void Jump() => JumpTime();
+
         public string SettingsTitle => "Arbor Camera";
+
+        /// <summary>The keys of the cuts for the show console, as ConsoleSettingsPanels takes them.</summary>
+        public static (string Group, string[] Keys)[] CutLive => new[]
+        {
+            ("切り替え", new[] { "Arbor Camera Switch|切り替え", "Arbor Camera Blend Seconds|なめらかの秒" }),
+            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
+        };
 
         public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"Shot: {Styles[ActiveShot].Name}"),
-                ui.Row(Enumerable.Range(0, Styles.Length).Select(index => ShotButton(ui, index)).ToArray()),
-                ui.Button("Next Shot", NextShot, MidiPrefix + "Next", "Next Shot"),
+                ui.Choice("ショット", Styles.Select(style => style.Name).ToArray(), () => ActiveShot, SelectShot),
+                ui.Choice(_switch, "切り替え", SwitchNames),
+                ui.Slider(_blendSeconds, "なめらかの秒", 0f, 8f),
+                ui.Choice(_autoBeats, "拍ごとに：間隔", AutoBeats.Select((_, i) => AutoBeatNames[i]).ToArray()),
+                ui.Choice(_autoMode, "拍ごとに：変えるもの（時間は同じショットのまま動きの別の時点へ）", AutoModeNames),
+                ui.Section("パッド（押すたびに）"),
+                ui.Row(
+                    ui.Button("次のショット", NextShot, MidiPrefix + "Next", "Next Shot"),
+                    ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
+                    ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time")),
+                ui.Section("構図"),
                 ui.Slider(_zoom, "Zoom (< 1 close, > 1 wide)", 0.3f, 2.5f),
                 ui.Slider(_heightOffset, "Height Offset", -5f, 60f),
                 ui.Slider(_tiltOffset, "Tilt Offset (- up, + down)", -45f, 45f),
                 ui.Slider(_dutch, "Dutch (roll)", -45f, 45f),
                 ui.Slider(_noise, "Handheld Noise", 0f, 3f),
                 ui.Slider(_loopBeats, "Loop Beats (path once around)", 16f, 4096f),
-                ui.Slider(_blendSeconds, "Blend Seconds (0 = cut)", 0f, 8f),
-                ui.Slider(_autoCutBars, "Auto Cut Bars (0 = off)", 0, 32),
                 ui.Fold("Orbit",
                     ui.Slider(_orbitDistance, "Distance (x area)", 0.3f, 3f),
                     ui.Slider(_orbitElevation, "Elevation", -10f, 80f),
@@ -236,31 +265,65 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
         private int ActiveShot => Mathf.Clamp(_shot.Get(), 0, Styles.Length - 1);
 
-        private void UpdateAutoCut(double beat)
+        // On every N-th beat (counted from beat 0, so it lands on the grid), a cut, a jump or either.
+        private void UpdateAuto(double beat)
         {
-            var bars = _autoCutBars.Get();
-            if (bars <= 0 || beat - _lastCutBeat < bars * BeatsPerBar) return;
+            var index = Mathf.Clamp(_autoBeats.Get(), 0, AutoBeats.Length - 1);
+            var beats = AutoBeats[index];
+            if (beats <= 0)
+            {
+                _autoStep = long.MinValue;
+                return;
+            }
 
-            NextShot();
+            var step = (long)Math.Floor(beat / beats);
+            if (_autoStep != long.MinValue && step != _autoStep)
+            {
+                var mode = Mathf.Clamp(_autoMode.Get(), 0, AutoModeNames.Length - 1);
+                if (mode == 0 || (mode == 2 && _random.NextDouble() < 0.5)) CutToRandomShot();
+                else JumpTime();
+            }
+
+            _autoStep = step;
         }
 
         private void SelectShot(int index)
         {
+            if (index != ActiveShot) Snap(index);
             _shot.Set(index);
-            _lastCutBeat = CurrentBeat();
         }
 
         private void NextShot() => SelectShot((ActiveShot + 1) % Styles.Length);
 
+        private void CutToRandomShot()
+        {
+            if (Styles.Length < 2) return;
+
+            var index = _random.Next(Styles.Length - 1);
+            SelectShot(index >= ActiveShot ? index + 1 : index);
+        }
+
+        // The active shot to another point of its own motion, a quarter to three quarters of the way round, at once.
+        private void JumpTime()
+        {
+            var active = ActiveShot;
+            var offset = 0.25f + (float)_random.NextDouble() * 0.5f;
+            if (active < _pathPositions.Length && _shots[active].TryGetComponent<CinemachineSplineDolly>(out _))
+                _pathPositions[active] = (_pathPositions[active] + offset) % 1f;
+            else
+                _orbitDegrees = (_orbitDegrees + offset * 360f) % 360f;
+            Snap(active);
+        }
+
+        // Forget where the shot was, so it lands on its new place this frame instead of gliding there (damping).
+        private void Snap(int index)
+        {
+            if (index >= 0 && index < _shots.Length && _shots[index]) _shots[index].PreviousStateIsValid = false;
+        }
+
         // The world's beat, which stops while the world is frozen.
         private double CurrentBeat() =>
             _bpmManager != null ? WorldClock.Beat(_bpmManager.Beat) : WorldClock.Time * FallbackBeatsPerSecond;
-
-        private VisualElement ShotButton(ConsoleSettingsUi ui, int index)
-        {
-            return ui.Button(Styles[index].Name, () => SelectShot(index), MidiPrefix + $"Shot.{index}",
-                $"Shot {Styles[index].Name}");
-        }
 
         private void RegisterMidi()
         {
@@ -271,6 +334,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             }
 
             _midi.Add(MidiPrefix + "Next", NextShot);
+            _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
+            _midi.Add(MidiPrefix + "Jump", JumpTime);
         }
 
         private void UnregisterMidi()

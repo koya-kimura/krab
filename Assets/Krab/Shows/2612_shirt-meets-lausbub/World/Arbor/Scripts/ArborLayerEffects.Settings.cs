@@ -58,35 +58,38 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             {
                 ("残像（被写体）", new[]
                 {
-                    Key + "Feedback|残像", MidiPrefix + "Look Feedback Clear|消す", Key + "Feedback Keep|残り",
-                    Key + "Feedback Clear Beats|拍で消す",
+                    Key + "Feedback|残像", Key + "Feedback Keep|残り", Key + "Feedback Clear Beats|拍で消す",
                     Key + "Feedback Zoom|ズーム", Key + "Feedback Turn|回転", Key + "Feedback Drift X|横へ",
                     Key + "Feedback Drift Y|縦へ"
                 }),
                 ("引き伸ばし（背景）", new[]
                 {
-                    Key + "Stretch|引き伸ばし", MidiPrefix + "Look Stretch Shuffle|選び直す", Key + "Stretch Width|帯の幅",
-                    Key + "Stretch Share|割合", Key + "Stretch Reach|届く範囲"
+                    Key + "Stretch|引き伸ばし", Key + "Stretch Width|帯の幅", Key + "Stretch Share|割合",
+                    Key + "Stretch Reach|届く範囲"
+                }),
+                ("パッド（押すたびに）", new[]
+                {
+                    MidiPrefix + "Look Feedback Clear|残像を消す", MidiPrefix + "Look Stretch Shuffle|帯を選び直す"
                 })
             }),
             ("パレット", new[]
             {
-                ("パレット", new[]
+                ("パレット", new[] { Key + "Palette|パレット", Key + "Line Color|輪郭の色" }),
+                ("パッド（押すたびに）", new[]
                 {
-                    Key + "Palette|パレット", MidiPrefix + "Look Palette|次のパレット", MidiPrefix + "Look Colors|色を選び直す",
-                    Key + "Line Color|輪郭の色"
-                }),
-                ("", new[] { MidiPrefix + "Look Off|全部オフ" })
+                    MidiPrefix + "Look Palette|次のパレット", MidiPrefix + "Look Colors|色を選び直す",
+                    MidiPrefix + "Look Off|全部オフ"
+                })
             })
         };
 
         /// <summary>The held frames' keys for the show console, as <see cref="LiveTabs"/>.</summary>
         public static (string Group, string[] Keys)[] FramesLive => new[]
         {
-            ("コマ落とし", new[]
+            ("コマ落とし", new[] { Key + "Frames Rate|更新", Key + "Frames Target|対象" }),
+            ("パッド（押すたびに）", new[]
             {
-                Key + "Frames Rate|更新", Key + "Frames Target|対象", MidiPrefix + "Frames Next|次の更新",
-                MidiPrefix + "Frames Target|次の対象", MidiPrefix + "Frames Off|毎フレーム"
+                MidiPrefix + "Frames Next|次の更新", MidiPrefix + "Frames Target|次の対象", MidiPrefix + "Frames Off|毎フレーム"
             })
         };
 
