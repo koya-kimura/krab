@@ -7,6 +7,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 using UnityEngine.Splines;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
@@ -36,8 +37,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
         [SerializeField] private SplineContainer _path;
-        [Tooltip("Half the side of the empty square in the middle block, for the bathhouse; 0 for none.")]
-        [SerializeField] private float _clearHalf;
+        [Tooltip("Radius of the empty circle in the middle, for the lake: no buildings, sidewalks or streets; 0 for none.")]
+        [FormerlySerializedAs("_clearHalf")]
+        [SerializeField] private float _clearRadius;
         [Tooltip("Radius of the old town of low houses in the middle; 0 for none (downtown towers in the middle).")]
         [SerializeField] private float _lowRadius;
 
@@ -156,10 +158,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             set => _shader = value;
         }
 
-        public float ClearHalf
+        public float ClearRadius
         {
-            get => _clearHalf;
-            set => _clearHalf = value;
+            get => _clearRadius;
+            set => _clearRadius = value;
         }
 
         public float LowRadius
@@ -213,7 +215,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             return new SkylineLayout.Settings(_seed.Get(), AreaRadius, Mathf.Max(10f, _block.Get()),
                 Mathf.Max(2f, _street.Get()), Mathf.Max(2f, _avenue.Get()), _avenueEvery.Get(),
                 Mathf.Max(6f, _lot.Get()), _downtown.Get(), _minHeight.Get(), Mathf.Max(_minHeight.Get(), _maxHeight.Get()),
-                _clearHalf, _lowRadius);
+                _clearRadius, _lowRadius);
         }
 
         private void Build(SkylineLayout.Settings settings)
@@ -238,7 +240,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 
             var xs = StreetCenters(_blocks.Select(block => (block.xMin, block.xMax)));
             var zs = StreetCenters(_blocks.Select(block => (block.yMin, block.yMax)));
-            Streets = new SkylineStreets(xs, zs, AreaRadius - (settings.Block + settings.Street) * 0.5f);
+            Streets = new SkylineStreets(xs, zs, AreaRadius - (settings.Block + settings.Street) * 0.5f, settings.ClearRadius);
             if (_path) BuildLoop(_path.Spline, xs, zs);
             LayoutVersion++;
         }

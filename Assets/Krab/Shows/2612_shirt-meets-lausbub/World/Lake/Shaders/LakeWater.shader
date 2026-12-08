@@ -1,4 +1,4 @@
-Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater"
+Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeWater"
 {
     SubShader
     {
@@ -11,7 +11,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater"
 
         Pass
         {
-            Name "SentoWater"
+            Name "LakeWater"
             ZWrite Off
             ZTest LEqual
             Cull Off
@@ -23,9 +23,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater"
             #pragma fragment frag
             #pragma target 4.5
 
-            #include "SentoSea.hlsl"
+            #include "Lake.hlsl"
 
-            // The rectangle of water, (x min, z min, x max, z max).
+            // The square the water's disc is cut from, (x min, z min, x max, z max); its radius is x max.
             float4 _WaterRect;
             // x = wave strength, y = how clear (0 shows only the reflection, 1 sees well into the sea).
             float4 _WaterParams;
@@ -70,6 +70,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater"
 
             half4 frag(Varyings input) : SV_Target
             {
+                if (length(input.positionWS.xz) > _WaterRect.z) discard;
+
                 float2 slope = WaveSlope(input.positionWS.xz, _SeaParams.w) * _WaterParams.x;
                 float3 normal = normalize(float3(-slope.x, 1, -slope.y));
                 float3 view = normalize(input.positionWS - _WorldSpaceCameraPos);
@@ -83,7 +85,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoWater"
                 float glint = pow(saturate(dot(reflected, light.direction)), 900.0) * 3.0;
 
                 // Bright bands on the surface where the waves bunch the light, the same pattern as below.
-                float caustics = SentoCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z * 0.05;
+                float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z * 0.05;
 
                 float3 water = _SeaColor.rgb * 1.6 + caustics;
                 float reflection = saturate(fresnel + (1.0 - _WaterParams.y) * 0.5);

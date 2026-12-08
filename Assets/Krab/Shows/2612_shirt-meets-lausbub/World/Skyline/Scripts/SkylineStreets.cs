@@ -28,15 +28,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         private readonly List<(float center, float width)> _xLines;
         private readonly List<(float center, float width)> _zLines;
         private readonly bool[] _nodes;
+        private readonly float _hole;
 
         /// <param name="xLines">Streets running north–south, west to east.</param>
         /// <param name="zLines">Streets running east–west, south to north.</param>
         /// <param name="reach">Intersections farther than this from the center are left out.</param>
+        /// <param name="hole">Streets passing nearer than this to the center (the lake) are left out; 0 for none.</param>
         public SkylineStreets(List<(float center, float width)> xLines, List<(float center, float width)> zLines,
-            float reach)
+            float reach, float hole = 0f)
         {
             _xLines = xLines;
             _zLines = zLines;
+            _hole = hole;
             _nodes = new bool[xLines.Count * zLines.Count];
             for (var node = 0; node < _nodes.Length; node++)
                 _nodes[node] = Position(node).magnitude <= reach;
@@ -77,7 +80,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             if (i < 0 || j < 0 || i >= _xLines.Count || j >= _zLines.Count) return -1;
 
             var next = i * _zLines.Count + j;
-            return IsNode(next) ? next : -1;
+            return IsNode(next) && !CrossesHole(Position(node), Position(next)) ? next : -1;
+        }
+
+        // The streets run straight along x or z, so the nearest point to the center is clamped on the segment.
+        private bool CrossesHole(Vector2 from, Vector2 to)
+        {
+            if (_hole <= 0f) return false;
+
+            var nearest = new Vector2(Mathf.Clamp(0f, Mathf.Min(from.x, to.x), Mathf.Max(from.x, to.x)),
+                Mathf.Clamp(0f, Mathf.Min(from.y, to.y), Mathf.Max(from.y, to.y)));
+            return nearest.magnitude < _hole;
         }
 
         /// <summary>True where streets cross, so the traffic takes turns.</summary>

@@ -1,4 +1,4 @@
-Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
+Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 {
     SubShader
     {
@@ -11,7 +11,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
 
         HLSLINCLUDE
 
-            #include "SentoSea.hlsl"
+            #include "Lake.hlsl"
 
             // Everything in the sea, as primitives: the seabed, rocks, coral tubes, seaweed, fish and bubbles.
             struct Life
@@ -22,7 +22,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
                 float yaw;
                 // Width (local X), height, length (local Z).
                 float3 size;
-                // 0 seabed, 1 rock, 2 coral tube, 3 seaweed, 4 fish, 5 bubble.
+                // 0 a wedge of the lakebed's bowl, 1 rock, 2 coral tube, 3 weed, 4 fish, 5 bubble.
                 float shape;
                 // rgb = its color, a = 1 for things that shine on their own (bubbles).
                 float4 color;
@@ -41,7 +41,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
                 float3 positionWS : TEXCOORD0;
                 nointerpolation float3 normalWS : TEXCOORD1;
                 nointerpolation float4 color : TEXCOORD2;
-                // The instance + 1 for fish, rocks, coral and seaweed, 0 for the seabed and bubbles; for the id pass.
+                // The instance + 1 for fish, rocks, coral and weed, 0 for the bed and bubbles; for the id pass.
                 nointerpolation float id : TEXCOORD3;
             };
 
@@ -75,11 +75,17 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
 
                 if (shape < 0.5)
                 {
-                    // The seabed: one wide quad.
-                    if (vertexID < 6)
+                    // A wedge of the bowl (size: angle, depth, radius): six quads from the middle out to the shore,
+                    // deeper toward the middle, back up to the ground at the shore.
+                    if (vertexID < 36)
                     {
-                        float2 corner = SkylineCorners[vertexID];
-                        local = float3(corner.x * size.x, 0, corner.y * size.z) * 0.5;
+                        float2 corner = SkylineCorners[vertexID % 6] * 0.5 + 0.5;
+                        float t = (vertexID / 6 + corner.y) / 6.0;
+                        float radius = t * size.z;
+                        float angle = (corner.x - 0.5) * size.x;
+                        local = float3(sin(angle) * radius, -size.y * (1.0 - t * t), cos(angle) * radius);
+                        float slope = 2.0 * size.y * t / max(size.z, 1e-3);
+                        normal = normalize(float3(-sin(angle) * slope, 1.0, -cos(angle) * slope));
                     }
                 }
                 else if (shape < 1.5 || shape > 4.5)
@@ -173,12 +179,12 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
 
                 // Sunlight focused by the waves, on whatever faces up.
                 float depth = max(_SeaParams.x - input.positionWS.y, 0.0);
-                float caustics = SentoCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z;
+                float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z;
                 color += caustics * saturate(normalWS.y * 0.7 + 0.3) * exp(-depth * 0.2) * GetMainLight().color *
                     input.color.rgb;
 
                 color = lerp(color, input.color.rgb * 1.2, input.color.a);
-                return SkylineFinish(SentoUnderwater(color, input.positionWS), input.positionWS);
+                return SkylineFinish(LakeUnderwater(color, input.positionWS), input.positionWS);
             }
 
             // The life's id (_CutoutIdBase + instance + 1), for the world cutout.
@@ -193,7 +199,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
 
         Pass
         {
-            Name "SentoSeaLife"
+            Name "LakeLife"
             ZWrite On
             ZTest LEqual
             // Off for the open coral tubes and the seaweed, seen from both sides.
@@ -210,7 +216,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SentoSeaLife"
 
         Pass
         {
-            Name "SentoSeaLifeId"
+            Name "LakeLifeId"
             ZWrite Off
             Offset -1, -1
             ZTest LEqual

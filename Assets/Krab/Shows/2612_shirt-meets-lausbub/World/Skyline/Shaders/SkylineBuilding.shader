@@ -60,7 +60,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
             // The building's id, for cutting buildings out later the way Arbor cuts its trees.
             float4 fragId(Varyings input) : SV_Target
             {
-                // Sidewalks and the bathhouse's walls carry no building.
+                // Sidewalks carry no building.
                 if (input.options.z < 0.5) discard;
 
                 return float4((20000.0 + input.options.z) / 65535.0, 0, 0, 1);

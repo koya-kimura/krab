@@ -5,8 +5,7 @@ using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor;
-using Krab.Shows.ShirtMeetsLausbub.World.Sento;
-using Krab.Shows.ShirtMeetsLausbub.World.Sento.Editor;
+using Krab.Shows.ShirtMeetsLausbub.World.Lake;
 using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -20,7 +19,7 @@ using UnityEngine.Splines;
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
     /// <summary>
-    /// Builds the show's one world: the bathhouse in the middle block of the city, the sea under its bath, and the
+    /// Builds the show's one world: the lake in the middle of the city, the water under its surface, and the
     /// forest in a ring around the city, all drawn by one overlay layer and filmed by the Arbor cameras.
     /// <see cref="WorldZones"/> moves between them. Settings are kept under "World." apart from the Labs.
     /// </summary>
@@ -31,6 +30,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private const string Root = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/";
         private const string Prefix = "World";
         private const float LowRadius = 60f;
+
+        // The city keeps clear a little past the lake's shore stones; the streets around it end there.
+        private const float LakeClearRadius = LakeLife.Radius + 4f;
 
         // The size of the world and how much is in it; the rest starts as each Lab does.
         private static readonly (string key, string value)[] Defaults =
@@ -57,27 +59,27 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             ("Arbor Camera Orbit Elevation", "12")
         };
 
-        // A warm room under a cold navy winter sky (as Sento); the orbit circles the roof and chimney from outside.
-        private static readonly (string key, string value)[] SentoLook =
+        // The city's overcast day, nearer and a little green; the orbit circles the lake from over its shore.
+        private static readonly (string key, string value)[] LakeLook =
         {
-            ("Arbor Sky Zenith", "#18223A"), ("Arbor Sky Horizon", "#3C4A68"), ("Arbor Sky Ground", "#D8B48E"),
-            ("Arbor Sky Mottling", "0.03"), ("Arbor Ground Plane", "true"), ("Arbor Fog Density", "0.004"),
-            ("Arbor Fog Height Falloff", "0.05"), ("Arbor Ambient", "3"), ("Arbor Ambient Color", "#FFB070"),
-            ("Arbor Key Light", "0.6"), ("Arbor Light Pitch", "55"), ("Arbor Light Yaw", "150"),
+            ("Arbor Sky Zenith", "#CDD3CF"), ("Arbor Sky Horizon", "#E4E8E3"), ("Arbor Sky Ground", "#9EA39B"),
+            ("Arbor Sky Mottling", "0.04"), ("Arbor Ground Plane", "true"), ("Arbor Fog Density", "0.003"),
+            ("Arbor Fog Height Falloff", "0.02"), ("Arbor Ambient", "0.9"), ("Arbor Ambient Color", "#EEF2EA"),
+            ("Arbor Key Light", "0.6"), ("Arbor Light Pitch", "45"), ("Arbor Light Yaw", "150"),
             ("Arbor Grade", "false"), ("Arbor Dust", "false"), ("Arbor Focus", "false"), ("Arbor Rays", "false"),
-            ("Arbor Camera Loop Beats", "128"), ("Arbor Camera Orbit Distance", "2.2"),
-            ("Arbor Camera Orbit Elevation", "20")
+            ("Arbor Camera Loop Beats", "192"), ("Arbor Camera Orbit Distance", "1.2"),
+            ("Arbor Camera Orbit Elevation", "14")
         };
 
-        // Under the bath: the sky and fog turn into deep water, with drifting specks.
-        private static readonly (string key, string value)[] SeaLook =
+        // Under the lake: the sky and fog turn into green fresh water, with drifting specks.
+        private static readonly (string key, string value)[] UnderLakeLook =
         {
-            ("Arbor Sky Zenith", "#1A5A73"), ("Arbor Sky Horizon", "#0E3A50"), ("Arbor Sky Ground", "#06141E"),
-            ("Arbor Sky Mottling", "0.08"), ("Arbor Ground Plane", "false"), ("Arbor Fog Density", "0.06"),
-            ("Arbor Fog Height Falloff", "0"), ("Arbor Ambient", "1.2"), ("Arbor Ambient Color", "#6FB7C9"),
+            ("Arbor Sky Zenith", "#4E7A52"), ("Arbor Sky Horizon", "#24442E"), ("Arbor Sky Ground", "#0A1A10"),
+            ("Arbor Sky Mottling", "0.08"), ("Arbor Ground Plane", "false"), ("Arbor Fog Density", "0.045"),
+            ("Arbor Fog Height Falloff", "0"), ("Arbor Ambient", "1.2"), ("Arbor Ambient Color", "#8FC49A"),
             ("Arbor Key Light", "0.5"), ("Arbor Light Pitch", "70"), ("Arbor Light Yaw", "150"),
             ("Arbor Grade", "false"), ("Arbor Dust", "true"), ("Arbor Focus", "false"), ("Arbor Rays", "false"),
-            ("Arbor Camera Loop Beats", "96"), ("Arbor Camera Orbit Distance", "0.9"),
+            ("Arbor Camera Loop Beats", "160"), ("Arbor Camera Orbit Distance", "0.9"),
             ("Arbor Camera Orbit Elevation", "5")
         };
 
@@ -134,11 +136,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             var paths = new GameObject("Paths").transform;
             var cityPath = CreatePath("City Path", paths);
-            var sentoPath = CreatePath("Sento Path", paths);
-            var seaPath = CreatePath("Sea Path", paths);
+            var lakePath = CreatePath("Lake Path", paths);
+            var underPath = CreatePath("Under the Lake Path", paths);
             var forestPath = CreatePath("Forest Path", paths);
 
-            var layer = CreateLayer(outputCamera, light, cityPath, sentoPath, forestPath);
+            var layer = CreateLayer(outputCamera, light, cityPath, forestPath);
             var focus = new GameObject("World Focus").transform;
             var city = layer.GetComponent<SkylineCity>();
             var zonesObject = new GameObject("World Zones");
@@ -146,12 +148,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 1f, new Color(1f, 0.97f, 0.92f), CityLook);
             var rig = ArborSceneSetup.CreateShots(layer.GetComponent<CinemachineBrain>(), cityZone, cityPath,
                 focus);
-            var sento = CreateZone(zonesObject.transform, "Sento", sentoPath, layer.GetComponent<SentoBath>(),
-                new Vector3(0f, SentoSceneSetupFocusHeight, 0f), 1f, SentoSceneSetup.LightColor, SentoLook);
-            var sea = CreateZone(zonesObject.transform, "Sea", seaPath, null, new Vector3(0f, -2f, 0f), 0f,
-                new Color(0.62f, 0.86f, 1f), SeaLook);
-            sea.SetAreaRadius(3.5f);
-            sea.SetLoop(4f, -2.2f);
+            var lake = CreateZone(zonesObject.transform, "Lake", lakePath, null, LakeFocus, 1f,
+                new Color(1f, 0.98f, 0.94f), LakeLook);
+            SetLakeLoop(lake);
+            var under = CreateZone(zonesObject.transform, "Under the Lake", underPath, null, UnderLakeFocus, 0f,
+                new Color(0.7f, 0.95f, 0.75f), UnderLakeLook);
+            SetUnderLakeLoop(under);
             var forest = CreateZone(zonesObject.transform, "Forest", forestPath, layer.GetComponent<ArborForest>(),
                 new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
 
@@ -160,7 +162,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             zones.Focus = focus;
             zones.Light = light;
             zones.Scope = scope;
-            zones.Zones = new[] { cityZone, sento, sea, forest };
+            zones.Zones = new[] { cityZone, lake, under, forest };
 
             CreateCutout(layer.GetComponent<ArborFauna>());
             if (parent)
@@ -173,8 +175,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return (zones, layer.GetComponent<OverlayLayerCamera>());
         }
 
-        // SentoSceneSetup keeps its focus height private; the bathhouse is 3.6 m tall.
-        private const float SentoSceneSetupFocusHeight = 1.2f;
+        private static readonly Vector3 LakeFocus = new(0f, 1f, 0f);
+        private static readonly Vector3 UnderLakeFocus = new(0f, -2.5f, 0f);
+
+        // Over the water inside its shore (the rounded corners stay inside too), a little above it; the city around
+        // starts right past the shore.
+        private static void SetLakeLoop(WorldZone zone)
+        {
+            zone.SetAreaRadius(LakeClearRadius);
+            zone.SetLoop(LakeLife.Radius * 0.8f, 1.6f);
+        }
+
+        // Inside the water, halfway out from the middle, above the weeds.
+        private static void SetUnderLakeLoop(WorldZone zone)
+        {
+            zone.SetAreaRadius(LakeLife.Radius * 0.5f);
+            zone.SetLoop(LakeLife.Radius * 0.45f, -2.2f);
+        }
 
         private static SplineContainer CreatePath(string name, Transform parent)
         {
@@ -203,7 +220,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         // One overlay camera draws the sky and every world, with the Arbor screen effects on top.
         private static GameObject CreateLayer(Camera outputCamera, Light light, SplineContainer cityPath,
-            SplineContainer sentoPath, SplineContainer forestPath)
+            SplineContainer forestPath)
         {
             var layerObject = new GameObject("World", typeof(Camera));
             var camera = layerObject.GetComponent<Camera>();
@@ -221,18 +238,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var city = layerObject.AddComponent<SkylineCity>();
             city.Shader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
             city.Path = cityPath;
-            city.ClearHalf = SentoLayout.Reach;
+            city.ClearRadius = LakeClearRadius;
             city.LowRadius = LowRadius;
             layerObject.AddComponent<SkylineTraffic>().Shader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
 
-            var bath = layerObject.AddComponent<SentoBath>();
-            bath.Shader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
-            bath.PieceShader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
-            bath.MirrorShader = Load<Shader>("Sento/Shaders/SentoMirror.shader");
-            bath.Path = sentoPath;
-            var sea = layerObject.AddComponent<SentoSea>();
-            sea.LifeShader = Load<Shader>("Sento/Shaders/SentoSeaLife.shader");
-            sea.WaterShader = Load<Shader>("Sento/Shaders/SentoWater.shader");
+            AddLake(layerObject);
 
             var forest = layerObject.AddComponent<ArborForest>();
             forest.Shader = Load<Shader>("Arbor/Shaders/ArborTube.shader");
@@ -314,6 +324,65 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 fill.Effects = AddEffects(fill);
                 EditorUtility.SetDirty(fill);
             }
+        }
+
+        /// <summary>
+        /// The active Scene's world (the World sample or the show) with the lake in place of the bathhouse and the sea.
+        /// Open it first, in Edit Mode.
+        /// </summary>
+        [MenuItem("Krab/Shows/2612/Update World Lake")]
+        public static void UpdateLake()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Update the lake in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
+            var zones = roots.SelectMany(root => root.GetComponentsInChildren<WorldZones>(true)).FirstOrDefault();
+            if (!city || !zones || zones.Zones.Length < 4)
+                throw new InvalidOperationException($"{scene.path} has no world with four zones.");
+
+            // The bathhouse is gone (a missing script now); the sea kept its script as the lake's water.
+            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(city.gameObject);
+            AddLake(city.gameObject);
+            city.ClearRadius = LakeClearRadius;
+            EditorUtility.SetDirty(city);
+
+            UpdateZone(zones.Zones[1], "Lake", LakeFocus, 1f, new Color(1f, 0.98f, 0.94f), LakeLook);
+            SetLakeLoop(zones.Zones[1]);
+            UpdateZone(zones.Zones[2], "Under the Lake", UnderLakeFocus, 0f, new Color(0.7f, 0.95f, 0.75f),
+                UnderLakeLook);
+            SetUnderLakeLoop(zones.Zones[2]);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        private static void UpdateZone(WorldZone zone, string name, Vector3 focus, float heightScale, Color lightColor,
+            (string key, string value)[] look)
+        {
+            zone.name = name;
+            zone.DisplayName = name;
+            zone.Stage = null;
+            zone.Focus = focus;
+            zone.HeightScale = heightScale;
+            zone.LightColor = lightColor;
+            foreach (var (key, value) in look)
+                zone.SetLook(key, value);
+            if (zone.Path) zone.Path.name = name + " Path";
+            EditorUtility.SetDirty(zone);
+            if (zone.Path) EditorUtility.SetDirty(zone.Path.gameObject);
+        }
+
+        private static LakeWater AddLake(GameObject layerObject)
+        {
+            var lake = layerObject.GetComponent<LakeWater>();
+            if (!lake) lake = layerObject.AddComponent<LakeWater>();
+            lake.LifeShader = Load<Shader>("Lake/Shaders/LakeLife.shader");
+            lake.WaterShader = Load<Shader>("Lake/Shaders/LakeWater.shader");
+            EditorUtility.SetDirty(lake);
+            return lake;
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object => ArborSceneSetup.Load<T>(Root + path);

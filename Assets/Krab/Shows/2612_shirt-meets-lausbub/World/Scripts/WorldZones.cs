@@ -16,8 +16,8 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World
 {
     /// <summary>
-    /// Moves the show between its worlds, which all stand in one place (the bathhouse in the middle of the city, the sea
-    /// under its bath, the forest in a ring around the city). A move fades the look (sky, fog, light) over a few
+    /// Moves the show between its worlds, which all stand in one place (the lake in the middle of the city, the water
+    /// under its surface, the forest in a ring around the city). A move fades the look (sky, fog, light) over a few
     /// beats and swaps the camera's loop at the middle, under a whiteout of fog. Each world keeps its own look: what
     /// was set while in a world is stored for it when leaving (and every second).
     /// </summary>

@@ -1,5 +1,5 @@
-#ifndef KRAB_LABS_SENTO_SEA_INCLUDED
-#define KRAB_LABS_SENTO_SEA_INCLUDED
+#ifndef KRAB_SHOWS_2612_LAKE_INCLUDED
+#define KRAB_SHOWS_2612_LAKE_INCLUDED
 
 #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Skyline/Shaders/SkylineClay.hlsl"
 
@@ -10,7 +10,7 @@ float4 _SeaParams;
 
 // Bright, slowly moving lines of light, as the waves above focus the sun on what lies below. Two layers of warped
 // cells; 0..1.
-float SentoCaustics(float2 xz, float time)
+float LakeCaustics(float2 xz, float time)
 {
     float light = 0;
     [unroll] for (int layer = 0; layer < 2; layer++)
@@ -41,7 +41,7 @@ float SentoCaustics(float2 xz, float time)
 }
 
 // How far the eye's ray runs through water to reach a point under the surface.
-float SentoWaterPath(float3 positionWS)
+float LakeWaterPath(float3 positionWS)
 {
     float surface = _SeaParams.x;
     float3 ray = positionWS - _WorldSpaceCameraPos;
@@ -55,12 +55,12 @@ float SentoWaterPath(float3 positionWS)
 
 // Under the water: light from above fades and turns blue with depth, and the water itself hides things in the sea's
 // color the farther the eye looks through it.
-float3 SentoUnderwater(float3 color, float3 positionWS)
+float3 LakeUnderwater(float3 color, float3 positionWS)
 {
     float depth = max(_SeaParams.x - positionWS.y, 0.0);
     float3 deep = _SeaColor.rgb * exp(-depth * 0.08);
     color *= lerp(float3(1, 1, 1), float3(0.55, 0.8, 0.95), saturate(depth / 5.0));
-    return lerp(color, deep, 1.0 - exp(-SentoWaterPath(positionWS) * _SeaParams.y));
+    return lerp(color, deep, 1.0 - exp(-LakeWaterPath(positionWS) * _SeaParams.y));
 }
 
 #endif

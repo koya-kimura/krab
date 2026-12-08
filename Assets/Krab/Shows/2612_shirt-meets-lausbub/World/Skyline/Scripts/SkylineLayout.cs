@@ -17,8 +17,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         private const float MinLot = 8f;
 
         /// <summary>
-        /// Lays out the city. Block (0, 0) sits on the origin; with <c>ClearHalf</c> above 0 its middle is kept empty
-        /// (no buildings, a hole in the sidewalk) for the bathhouse. <paramref name="chunks"/> gets one entry per block:
+        /// Lays out the city. Block (0, 0) sits on the origin; with <c>ClearRadius</c> above 0 a circle around it is
+        /// kept empty (no sidewalks, no buildings) for the lake. <paramref name="chunks"/> gets one entry per block:
         /// its boxes are contiguous, so a block can be culled as a whole.
         /// </summary>
         public static List<Box> Build(Settings settings, List<Rect> blocks, List<Chunk> chunks)
@@ -28,8 +28,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             blocks.Clear();
             chunks.Clear();
             var building = 0;
-            var clear = new Rect(-settings.ClearHalf, -settings.ClearHalf, settings.ClearHalf * 2f,
-                settings.ClearHalf * 2f);
 
             var pitch = settings.Block + settings.Street;
             var count = Mathf.CeilToInt(settings.Radius / pitch);
@@ -42,18 +40,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 
                     blocks.Add(block);
                     var start = boxes.Count;
-                    var clearing = settings.ClearHalf > 0f && block.Overlaps(clear);
-                    if (clearing) AddSidewalkAround(block, clear, boxes);
-                    else boxes.Add(Box.Flat(block, SidewalkHeight, 0f, BoxKind.Sidewalk));
+                    var clearing = InClearing(block, settings);
+                    if (!clearing) boxes.Add(Box.Flat(block, SidewalkHeight, 0f, BoxKind.Sidewalk));
 
                     var lots = new List<Rect>();
-                    // Near the middle (the old town around the bathhouse) the lots are house-sized.
+                    // Near the middle (the old town around the lake) the lots are house-sized.
                     var lotSize = Mathf.Lerp(settings.Lot * 0.45f, settings.Lot, Uptown(block.center.magnitude, settings));
                     Split(Inset(block, 1.5f), random, lots, lotSize);
                     foreach (var lot in lots)
                     {
                         building++;
-                        if (clearing && lot.Overlaps(clear)) continue;
+                        if (clearing && InClearing(lot, settings)) continue;
 
                         AddBuilding(lot, settings, random, boxes, building);
                     }
@@ -86,23 +83,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             return new Rect(x, z, settings.Block, settings.Block);
         }
 
-        // The sidewalk of the middle block as four strips around the clearing, so the bath stays open below.
-        private static void AddSidewalkAround(Rect block, Rect clear, List<Box> boxes)
+        // True when the rect reaches into the empty circle in the middle.
+        private static bool InClearing(Rect rect, Settings settings)
         {
-            var hole = Rect.MinMaxRect(Mathf.Max(block.xMin, clear.xMin), Mathf.Max(block.yMin, clear.yMin),
-                Mathf.Min(block.xMax, clear.xMax), Mathf.Min(block.yMax, clear.yMax));
-            var strips = new[]
-            {
-                Rect.MinMaxRect(block.xMin, block.yMin, block.xMax, hole.yMin),
-                Rect.MinMaxRect(block.xMin, hole.yMax, block.xMax, block.yMax),
-                Rect.MinMaxRect(block.xMin, hole.yMin, hole.xMin, hole.yMax),
-                Rect.MinMaxRect(hole.xMax, hole.yMin, block.xMax, hole.yMax)
-            };
-            foreach (var strip in strips)
-            {
-                if (strip.width > 0.01f && strip.height > 0.01f)
-                    boxes.Add(Box.Flat(strip, SidewalkHeight, 0f, BoxKind.Sidewalk));
-            }
+            if (settings.ClearRadius <= 0f) return false;
+
+            var nearest = new Vector2(Mathf.Clamp(0f, rect.xMin, rect.xMax), Mathf.Clamp(0f, rect.yMin, rect.yMax));
+            return nearest.magnitude < settings.ClearRadius;
         }
 
         private static Rect Inset(Rect rect, float inset)
@@ -272,10 +259,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         public readonly struct Settings
         {
             public Settings(int seed, float radius, float block, float street, float avenue, int avenueEvery, float lot,
-                float downtown, float minHeight, float maxHeight, float clearHalf = 0f, float lowRadius = 0f)
+                float downtown, float minHeight, float maxHeight, float clearRadius = 0f, float lowRadius = 0f)
             {
                 LowRadius = Mathf.Max(0f, lowRadius);
-                ClearHalf = Mathf.Max(0f, clearHalf);
+                ClearRadius = Mathf.Max(0f, clearRadius);
                 Seed = seed;
                 Radius = radius;
                 Block = block;
@@ -300,7 +287,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             public float MaxHeight { get; }
 
             /// <summary>Half the side of the empty square kept in the middle of block (0, 0); 0 for none.</summary>
-            public float ClearHalf { get; }
+            public float ClearRadius { get; }
 
             /// <summary>Radius of the old town of low houses in the middle; 0 for none.</summary>
             public float LowRadius { get; }

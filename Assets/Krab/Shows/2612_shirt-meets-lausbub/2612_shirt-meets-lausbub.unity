@@ -612,7 +612,6 @@ GameObject:
   - component: {fileID: 362332729}
   - component: {fileID: 362332728}
   - component: {fileID: 362332727}
-  - component: {fileID: 362332726}
   - component: {fileID: 362332725}
   - component: {fileID: 362332712}
   - component: {fileID: 362332724}
@@ -814,22 +813,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Sento.SentoSea
   _lifeShader: {fileID: 4800000, guid: 1f62c2d2d8dfc410a81fe6a7c5c19682, type: 3}
   _waterShader: {fileID: 4800000, guid: 0a4431e7b52b140e0a3388e4abe5da58, type: 3}
---- !u!114 &362332726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 362332711}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1720c36a5336348f28f32d7ab6253d18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Sento.SentoBath
-  _shader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
-  _pieceShader: {fileID: 4800000, guid: 768b7ef261c81450f98a9c30c7bc8e86, type: 3}
-  _mirrorShader: {fileID: 4800000, guid: 432df88d89d70453f9638563f7bb3c03, type: 3}
-  _path: {fileID: 2123999657}
 --- !u!114 &362332727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -857,7 +840,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Skyline.SkylineCity
   _shader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
   _path: {fileID: 1409215616}
-  _clearHalf: 12
+  _clearRadius: 44
   _lowRadius: 60
 --- !u!114 &362332729
 MonoBehaviour:
@@ -1583,7 +1566,7 @@ GameObject:
   - component: {fileID: 1146725707}
   - component: {fileID: 1146725708}
   m_Layer: 0
-  m_Name: Sento
+  m_Name: Lake
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1616,38 +1599,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a992b58b5f0f4456aa18c3a87157be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.WorldZone
-  _displayName: Sento
+  _displayName: Lake
   _path: {fileID: 2123999657}
-  _stage: {fileID: 362332726}
-  _areaRadius: 10
-  _focus: {x: 0, y: 1.2, z: 0}
+  _stage: {fileID: 0}
+  _areaRadius: 44
+  _focus: {x: 0, y: 1, z: 0}
   _heightScale: 1
-  _lightColor: {r: 1, g: 0.82, b: 0.62, a: 1}
-  _loopHalf: 0
-  _loopHeight: 0
+  _lightColor: {r: 1, g: 0.98, b: 0.94, a: 1}
+  _loopHalf: 32
+  _loopHeight: 1.6
   _look:
   - _key: Arbor Sky Zenith
-    _value: '#18223A'
+    _value: '#CDD3CF'
   - _key: Arbor Sky Horizon
-    _value: '#3C4A68'
+    _value: '#E4E8E3'
   - _key: Arbor Sky Ground
-    _value: '#D8B48E'
+    _value: '#9EA39B'
   - _key: Arbor Sky Mottling
-    _value: 0.03
+    _value: 0.04
   - _key: Arbor Ground Plane
     _value: true
   - _key: Arbor Fog Density
-    _value: 0.004
+    _value: 0.003
   - _key: Arbor Fog Height Falloff
-    _value: 0.05
+    _value: 0.02
   - _key: Arbor Ambient
-    _value: 3
+    _value: 0.9
   - _key: Arbor Ambient Color
-    _value: '#FFB070'
+    _value: '#EEF2EA'
   - _key: Arbor Key Light
     _value: 0.6
   - _key: Arbor Light Pitch
-    _value: 55
+    _value: 45
   - _key: Arbor Light Yaw
     _value: 150
   - _key: Arbor Grade
@@ -1659,11 +1642,11 @@ MonoBehaviour:
   - _key: Arbor Rays
     _value: false
   - _key: Arbor Camera Loop Beats
-    _value: 128
+    _value: 192
   - _key: Arbor Camera Orbit Distance
-    _value: 2.2
+    _value: 1.2
   - _key: Arbor Camera Orbit Elevation
-    _value: 20
+    _value: 14
 --- !u!1 &1151360477
 GameObject:
   m_ObjectHideFlags: 0
@@ -1863,7 +1846,7 @@ GameObject:
   - component: {fileID: 1374768739}
   - component: {fileID: 1374768740}
   m_Layer: 0
-  m_Name: Sea
+  m_Name: Under the Lake
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1896,34 +1879,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a992b58b5f0f4456aa18c3a87157be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.WorldZone
-  _displayName: Sea
+  _displayName: Under the Lake
   _path: {fileID: 2011374054}
   _stage: {fileID: 0}
-  _areaRadius: 3.5
-  _focus: {x: 0, y: -2, z: 0}
+  _areaRadius: 20
+  _focus: {x: 0, y: -2.5, z: 0}
   _heightScale: 0
-  _lightColor: {r: 0.62, g: 0.86, b: 1, a: 1}
-  _loopHalf: 4
+  _lightColor: {r: 0.7, g: 0.95, b: 0.75, a: 1}
+  _loopHalf: 18
   _loopHeight: -2.2
   _look:
   - _key: Arbor Sky Zenith
-    _value: '#1A5A73'
+    _value: '#4E7A52'
   - _key: Arbor Sky Horizon
-    _value: '#0E3A50'
+    _value: '#24442E'
   - _key: Arbor Sky Ground
-    _value: '#06141E'
+    _value: '#0A1A10'
   - _key: Arbor Sky Mottling
     _value: 0.08
   - _key: Arbor Ground Plane
     _value: false
   - _key: Arbor Fog Density
-    _value: 0.06
+    _value: 0.045
   - _key: Arbor Fog Height Falloff
     _value: 0
   - _key: Arbor Ambient
     _value: 1.2
   - _key: Arbor Ambient Color
-    _value: '#6FB7C9'
+    _value: '#8FC49A'
   - _key: Arbor Key Light
     _value: 0.5
   - _key: Arbor Light Pitch
@@ -1939,7 +1922,7 @@ MonoBehaviour:
   - _key: Arbor Rays
     _value: false
   - _key: Arbor Camera Loop Beats
-    _value: 96
+    _value: 160
   - _key: Arbor Camera Orbit Distance
     _value: 0.9
   - _key: Arbor Camera Orbit Elevation
@@ -2936,7 +2919,7 @@ GameObject:
   - component: {fileID: 2011374053}
   - component: {fileID: 2011374054}
   m_Layer: 0
-  m_Name: Sea Path
+  m_Name: Under the Lake Path
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3366,7 +3349,7 @@ GameObject:
   - component: {fileID: 2123999656}
   - component: {fileID: 2123999657}
   m_Layer: 0
-  m_Name: Sento Path
+  m_Name: Lake Path
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
