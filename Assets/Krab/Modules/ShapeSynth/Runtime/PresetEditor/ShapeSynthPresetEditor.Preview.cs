@@ -29,8 +29,6 @@ namespace Krab.ShapeSynth.PresetEditor
         private float _beat;
         private float _bpm = 120;
 
-        public bool IsPlaying => _playing;
-
         public float Beat => _beat;
 
         /// <summary>One loop of playback; recomputed on each compile (every edit queues one), not per frame.</summary>

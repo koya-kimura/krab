@@ -24,8 +24,6 @@ namespace Krab.ImageLayer.Performance
 
         public IReadOnlyList<LayoutPreset> Layouts => _layouts;
 
-        public IReadOnlyList<ImageEntry> ImageEntries => _imageEntries;
-
         public IReadOnlyList<ImagePattern> Patterns => _patterns;
 
         public void SaveLayouts()

@@ -78,8 +78,6 @@ namespace Krab.ShapeSynth.PresetEditor
 
         public string Error => _error;
 
-        public bool IsDirty => _dirty;
-
         public PresetNode Selected => Document.Nodes().First(node => node.Id == _selectedId);
 
         private PresetValue SelectedValue => FindValue(_selectedValueId);

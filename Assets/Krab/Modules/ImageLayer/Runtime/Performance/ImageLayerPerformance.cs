@@ -108,8 +108,6 @@ namespace Krab.ImageLayer.Performance
 
         public ImageLibrary Library => _library;
 
-        public bool IsLoading => _loading != null;
-
         public float Progress => _progress;
 
         public IReadOnlyList<ImageDeck> Decks => _decks;

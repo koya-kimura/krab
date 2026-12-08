@@ -157,14 +157,6 @@ namespace Krab.Console.Midi
 
         public void Unbind(ConsoleMidiAction action) => _bindings?.Unbind(action.Id, Device);
 
-        public void ResetBinding(ConsoleMidiAction action)
-        {
-            if (_bindings == null) return;
-
-            if (action.DefaultControl is { } control) _bindings.Bind(action.Id, control);
-            else _bindings.Unbind(action.Id, Device);
-        }
-
         private ConsoleMidiAction Add(ConsoleMidiAction action)
         {
             if (_actions.Any(existing => existing.Id == action.Id))

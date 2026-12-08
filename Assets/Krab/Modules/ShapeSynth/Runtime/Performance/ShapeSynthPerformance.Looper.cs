@@ -45,20 +45,6 @@ namespace Krab.ShapeSynth.Performance
         public LooperBank<LoopNote> Loopers => _loopers ??= new LooperBank<LoopNote>(
             LooperCount, LooperClock, slot => IsLoopBpmSynced(slot) ? BeatsPerBar : 0);
 
-        public string LooperError => _looperError;
-
-        public void AdvanceLooper(int index)
-        {
-            if (!isActiveAndEnabled) return;
-
-            Loopers.Cycle(index);
-        }
-
-        public void ClearLooper(int index)
-        {
-            Loopers.Clear(index);
-        }
-
         public bool IsLoopBpmSynced(int index) => _loopBpmSync[index];
 
         /// <summary>

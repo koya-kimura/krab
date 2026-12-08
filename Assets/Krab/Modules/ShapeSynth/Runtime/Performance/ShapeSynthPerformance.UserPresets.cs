@@ -31,8 +31,6 @@ namespace Krab.ShapeSynth.Performance
 
         public PresetRepository UserPresetRepository => _presetRepository ??= new PresetRepository();
 
-        public IReadOnlyList<PresetDocument> UserPresets => _userPresets;
-
         public string Error => _error;
 
         /// <summary>Lists the saved presets by name; unreadable files are reported on the error line.</summary>
@@ -118,16 +116,7 @@ namespace Krab.ShapeSynth.Performance
         {
             if (_userPresets.Count == 0) return UI.Label("No presets yet. Save one in the Preset Editor.");
 
-            var groups = _userPresets
-                .Select(document => (Path: PresetPath.Parse(document.Name), Document: document))
-                .GroupBy(entry => entry.Path.Group)
-                .OrderBy(group => group.Key.Length == 0)
-                .ThenBy(group => group.Key, StringComparer.Ordinal)
-                .Select(group => (Label: group.Key.Length == 0 ? UngroupedTab : group.Key, Entries: group
-                    .OrderBy(entry => entry.Path.Title, StringComparer.Ordinal)
-                    .ThenBy(entry => entry.Document.Id, StringComparer.Ordinal)
-                    .ToList()))
-                .ToList();
+            var groups = GroupUserPresets();
             var labels = groups.Select(group => group.Label).ToList();
             var tabs = UI.Tabs(groups.Select(group => (group.Label,
                 (Element)UI.Column(group.Entries.Select(entry => PresetRow(entry.Document, entry.Path))))));
@@ -140,6 +129,24 @@ namespace Krab.ShapeSynth.Performance
                 if (index >= 0 && index < labels.Count) _selectedTab = labels[index];
             });
             return tabs;
+        }
+
+        /// <summary>
+        /// Presets grouped by the part of the name before "/", sorted by group name with Ungrouped last, then by
+        /// title and id.
+        /// </summary>
+        private List<(string Label, List<(PresetPath Path, PresetDocument Document)> Entries)> GroupUserPresets()
+        {
+            return _userPresets
+                .Select(document => (Path: PresetPath.Parse(document.Name), Document: document))
+                .GroupBy(entry => entry.Path.Group)
+                .OrderBy(group => group.Key.Length == 0)
+                .ThenBy(group => group.Key, StringComparer.Ordinal)
+                .Select(group => (Label: group.Key.Length == 0 ? UngroupedTab : group.Key, Entries: group
+                    .OrderBy(entry => entry.Path.Title, StringComparer.Ordinal)
+                    .ThenBy(entry => entry.Document.Id, StringComparer.Ordinal)
+                    .ToList()))
+                .ToList();
         }
 
         private Element PresetRow(PresetDocument document, PresetPath path)

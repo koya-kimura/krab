@@ -72,18 +72,8 @@ namespace Krab.ShapeSynth.Performance
         {
             if (_userPresets.Count == 0) return ui.Label("No presets yet. Save one in the Preset Editor.");
 
-            var groups = _userPresets
-                .Select(document => (Path: PresetPath.Parse(document.Name), Document: document))
-                .GroupBy(entry => entry.Path.Group)
-                .OrderBy(group => group.Key.Length == 0)
-                .ThenBy(group => group.Key, System.StringComparer.Ordinal)
-                .Select(group => (Name: group.Key.Length == 0 ? UngroupedTab : group.Key, Entries: group
-                    .OrderBy(entry => entry.Path.Title, System.StringComparer.Ordinal)
-                    .ThenBy(entry => entry.Document.Id, System.StringComparer.Ordinal)
-                    .ToList()))
-                .ToList();
-            var pages = groups
-                .Select(group => (group.Name, (System.Func<VisualElement>)(() => ui.Column(group.Entries
+            var pages = GroupUserPresets()
+                .Select(group => (group.Label, (System.Func<VisualElement>)(() => ui.Column(group.Entries
                     .Select(entry => PresetRowConsole(ui, entry.Document.Id, entry.Path))
                     .ToArray()))))
                 .ToArray();
