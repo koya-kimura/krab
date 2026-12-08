@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using Krab.TypeLayout.Core.Geometry;
+using Krab.TypeLayout.Core.Paths;
+using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
 using PrefsGUI.RosettaUI;
 using RosettaUI;
@@ -81,10 +85,23 @@ namespace Krab.TypeLayout.Performance
         protected static double Overhang(double size) => size * 2;
 
         /// <summary>
-        /// Corner radius for paths that turn, in output pixels: wide enough that glyphs on the inside of a turn
-        /// keep apart instead of colliding.
+        /// Corner radius of the line through the middle of the glyphs, in output pixels: the smallest that keeps
+        /// glyphs on the inside of a turn apart at the tightest tracking the turning patterns use.
         /// </summary>
-        protected static double CornerRadius(double size) => size * 2;
+        protected static double CornerRadius(double size) => size * 1.5;
+
+        /// <summary>
+        /// The rounded rectangle through the middle of glyphs that hang inward from <paramref name="edge"/>. Spacing
+        /// glyphs along their middle keeps the gaps even round a corner; along the edge they would bunch inside it.
+        /// Place them with <see cref="VerticalAnchor.CapCenter"/>.
+        /// </summary>
+        protected static PolylinePath HangingLoop(in PatternContext context, Rect2 edge, double size,
+            List<Point2> points)
+        {
+            var middle = context.Drawer.Metrics.CapHeight * size / 2;
+            RoundedCorners.Rect(edge.Inset(middle), CornerRadius(size), points);
+            return new PolylinePath(points, closed: true);
+        }
 
         protected string Key(string setting) => $"TypeLayout {Name} {setting}";
 

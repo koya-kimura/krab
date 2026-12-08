@@ -36,11 +36,10 @@ namespace Krab.TypeLayout.Performance.Patterns
         {
             var size = context.Px(_size.Get());
             // Rounded corners let the text turn the corner in one piece instead of jumping across it.
-            RoundedCorners.Rect(context.SafeArea, CornerRadius(size), _points);
-            var path = new PolylinePath(_points, closed: true);
+            var path = HangingLoop(context, context.SafeArea, size, _points);
             var flow = new FlowOptions(size * 0.25, FlowAlignment.Justify, FlowFill.WholeText,
                 BeatSteps.Scroll(context.Beats, context.Px(_speed.Get())));
-            var placement = new PlacementOptions(size, vertical: VerticalAnchor.CapTop);
+            var placement = new PlacementOptions(size, vertical: VerticalAnchor.CapCenter);
             context.Drawer.DrawFlow(path, context.Text(_text.Get()), flow, placement, context.Color);
         }
     }

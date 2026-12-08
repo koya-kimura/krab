@@ -126,10 +126,10 @@ namespace Krab.TypeLayout.Tests.Editor
         [Test]
         public void GlyphsHangingInsideARoundedCornerKeepApart()
         {
-            // Size 50 hanging inward by its cap height (35); radius of two sizes as the Frame Loop uses.
-            const double capHeight = 35;
+            // Size 50 (cap height 35) centred on a line rounded at one and a half sizes, as the Frame Loop uses.
+            const double halfCap = 35 / 2.0;
             const double pitch = 30 + 12;
-            RoundedCorners.Rect(new Rect2(0, 0, 1000, 500), 100, _points);
+            RoundedCorners.Rect(new Rect2(0, 0, 1000, 500), 75, _points);
             var path = new PolylinePath(_points, closed: true);
             var advances = new double[40];
             Array.Fill(advances, 30);
@@ -139,9 +139,32 @@ namespace Krab.TypeLayout.Tests.Editor
                     _items);
                 for (var i = 1; i < _items.Count; i++)
                 {
-                    var a = Inner(_items[i - 1].Slot, capHeight);
-                    var b = Inner(_items[i].Slot, capHeight);
+                    var a = Inner(_items[i - 1].Slot, halfCap);
+                    var b = Inner(_items[i].Slot, halfCap);
                     Assert.That(Distance(a, b), Is.GreaterThan(pitch * 0.6), $"glyph {i} at offset {offset}");
+                }
+            }
+        }
+
+        [Test]
+        public void GlyphMiddlesStayEvenlySpacedRoundACorner()
+        {
+            // Glyphs are spaced along their middle line, so the gap at a corner matches the straight runs
+            // (the chord of a 42 arc on radius 75 is within 1.5% of it).
+            const double pitch = 30 + 12;
+            RoundedCorners.Rect(new Rect2(0, 0, 1000, 500), 75, _points);
+            var path = new PolylinePath(_points, closed: true);
+            var advances = new double[40];
+            Array.Fill(advances, 30);
+            for (var offset = 0.0; offset < pitch; offset += 3)
+            {
+                FlowDistributor.Flow(path, advances, new FlowOptions(12, fill: FlowFill.Glyphs, offset: offset),
+                    _items);
+                for (var i = 1; i < _items.Count; i++)
+                {
+                    Assert.That(_items[i].Distance - _items[i - 1].Distance, Is.EqualTo(pitch).Within(1e-9));
+                    var chord = Distance(_items[i - 1].Slot.Position, _items[i].Slot.Position);
+                    Assert.That(chord, Is.EqualTo(pitch).Within(pitch * 0.015), $"glyph {i} at offset {offset}");
                 }
             }
         }

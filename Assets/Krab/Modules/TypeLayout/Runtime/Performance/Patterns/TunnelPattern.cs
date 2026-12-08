@@ -45,7 +45,7 @@ namespace Krab.TypeLayout.Performance.Patterns
             var size = context.Px(_size.Get());
             var gap = context.Px(_gap.Get());
             var scroll = BeatSteps.Scroll(context.Beats, context.Px(_speed.Get()));
-            var placement = new PlacementOptions(size, vertical: VerticalAnchor.CapTop);
+            var placement = new PlacementOptions(size, vertical: VerticalAnchor.CapCenter);
             for (var ring = 0; ring < Math.Max(1, _rings.Get()); ring++)
             {
                 // Stop once a ring would be too small to hold text on its short sides.
@@ -54,8 +54,7 @@ namespace Krab.TypeLayout.Performance.Patterns
                 if (shortSide <= size * 4) break;
 
                 // Rounded corners let the text turn the corner in one piece instead of jumping across it.
-                RoundedCorners.Rect(context.SafeArea.Inset(inset), CornerRadius(size), _points);
-                var path = new PolylinePath(_points, closed: true);
+                var path = HangingLoop(context, context.SafeArea.Inset(inset), size, _points);
                 var flow = new FlowOptions(size * 0.25, FlowAlignment.Justify, FlowFill.WholeText,
                     ring % 2 == 0 ? scroll : -scroll);
                 context.Drawer.DrawFlow(path, context.Text(_text.Get()), flow, placement, context.Color);
