@@ -24,6 +24,16 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
             StructuredBuffer<Box> _Boxes;
             // The boxes in view, listed by SkylineCity each frame.
             StructuredBuffer<uint> _Visible;
+            // Copies (WorldArrangement): each box also turned about its center by its quaternion, ids moved on.
+            StructuredBuffer<float4> _BoxTurns;
+            float _BoxTurned;
+            float _BuildingIdOffset;
+
+            float3 Rotate(float4 q, float3 v)
+            {
+                float3 t = 2.0 * cross(q.xyz, v);
+                return v + q.w * t + cross(q.xyz, t);
+            }
 
             struct Varyings
             {
@@ -36,12 +46,20 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
 
             Varyings vert(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
             {
-                Box box = _Boxes[_Visible[instanceID]];
+                uint index = _Visible[instanceID];
+                Box box = _Boxes[index];
                 float3 normal;
                 float3 unit = SkylineCubeVertex(vertexID, normal);
+                float3 offset = unit * box.size * 0.5;
+                if (_BoxTurned > 0.5)
+                {
+                    float4 q = _BoxTurns[index];
+                    offset = Rotate(q, offset);
+                    normal = Rotate(q, normal);
+                }
 
                 Varyings output;
-                output.positionWS = box.center + unit * box.size * 0.5;
+                output.positionWS = box.center + offset;
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = normal;
                 output.options = box.options;
@@ -63,7 +81,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
                 // Sidewalks carry no building.
                 if (input.options.z < 0.5) discard;
 
-                return float4((20000.0 + input.options.z) / 65535.0, 0, 0, 1);
+                return float4((20000.0 + _BuildingIdOffset + input.options.z) / 65535.0, 0, 0, 1);
             }
 
         ENDHLSL

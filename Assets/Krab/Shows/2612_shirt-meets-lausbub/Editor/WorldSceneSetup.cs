@@ -5,6 +5,7 @@ using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Lake;
 using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
 using Unity.Cinemachine;
@@ -147,6 +148,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             zones.Light = light;
             zones.Scope = scope;
             zones.Zones = new[] { cityZone, under, forest };
+            AddArrangement(layer.gameObject, zones);
 
             CreateCutout(layer.GetComponent<ArborFauna>());
             if (parent)
@@ -367,6 +369,48 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             lake.WaterShader = Load<Shader>("Lake/Shaders/LakeWater.shader");
             EditorUtility.SetDirty(lake);
             return lake;
+        }
+
+        /// <summary>
+        /// The active Scene's world (the World sample or the show) with <see cref="WorldArrangement"/> on its layer,
+        /// and the show's console with its panel. Open it first, in Edit Mode.
+        /// </summary>
+        [MenuItem("Krab/Shows/2612/Update World Arrangement")]
+        public static void UpdateArrangement()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Update the arrangement in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
+            var zones = roots.SelectMany(root => root.GetComponentsInChildren<WorldZones>(true)).FirstOrDefault();
+            if (!city || !zones) throw new InvalidOperationException($"{scene.path} has no world.");
+
+            AddArrangement(city.gameObject, zones);
+            // The show's console gets the arrangement panel in its layouts.
+            var console = roots.SelectMany(root => root.GetComponentsInChildren<Krab.Console.Unity.ConsoleRoot>(true))
+                .FirstOrDefault();
+            if (console && scene.path == ShowScenePath) SetLayouts(console);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        private static void AddArrangement(GameObject layerObject, WorldZones zones)
+        {
+            var arrangement = layerObject.GetComponent<WorldArrangement>();
+            if (!arrangement) arrangement = layerObject.AddComponent<WorldArrangement>();
+            arrangement.PieceShader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
+            arrangement.LifeShader = Load<Shader>("Lake/Shaders/LakeLife.shader");
+            arrangement.BuildingShader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
+            arrangement.Zones = zones;
+            EditorUtility.SetDirty(arrangement);
+            if (!zones.Rig) return;
+
+            // The rig's subject shots film the arrangement.
+            zones.Rig.Subject = arrangement;
+            EditorUtility.SetDirty(zones.Rig);
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object => ArborSceneSetup.Load<T>(Root + path);

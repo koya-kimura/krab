@@ -3,13 +3,14 @@ using Krab.Console.Prefs;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // The settings worth touching during the show, in three panels: 塗り (the look: each layer's pattern and colors,
+    // The settings worth touching during the show, in four panels: 塗り (the look: each layer's pattern and colors,
     // feedback, stretch and the palette, under a line saying what is on), コマ (held frames and the subject layer they
-    // may keep apart) and 文字・演出 (Type Layout's patterns, the world's few live settings). 保管庫: every setting,
+    // may keep apart) and 文字・演出 (Type Layout's patterns, the world's few live settings), 配置 (the world's objects floated in a layout). 保管庫: every setting,
     // searchable.
     public sealed partial class ShowConsole
     {
@@ -19,13 +20,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private const string PaintPanelId = "paint";
         private const string FramesPanelId = "frames";
         private const string LookPanelId = "look";
+        private const string ArrangementPanelId = "arrangement";
 
         // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
         // "|" and the name to show. Add or remove freely; the rest stays in 保管庫.
         private static readonly (string Group, string[] Keys)[] SubjectSettings =
         {
             ("被写体の層", new[] { "Arbor Fill Share|割合" }),
-            ("パッド（押すたびに）", new[] { "World.Arbor.Fill Pick|被写体を選び直す" })
+            ("パッド（押すたびに）", new[] { "World.Arbor.Fill Pick|被写体 seed" })
         };
 
         private static readonly (string Group, string[] Keys)[] LookSettings =
@@ -38,6 +40,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private ConsoleSettingsPanels _settings;
         private ArborCutoutFill _fill;
         private ArborLayerEffects _effects;
+        private WorldArrangement _arrangement;
 
         private void RegisterSettings()
         {
@@ -45,6 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _console.Register(new ConsolePanel(PaintPanelId, "塗り", CreatePaint, "◐"));
             _console.Register(new ConsolePanel(FramesPanelId, "コマ", CreateFrames, "▦"));
             _console.Register(new ConsolePanel(LookPanelId, "文字・演出", CreateLook, "◇"));
+            _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
             _settings.Register(_console);
         }
 
@@ -80,6 +84,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 .Page("文字", CreateText)
                 .Page("演出", () => _settings.CreateLive(LookSettings))
                 .Build();
+        }
+
+        private VisualElement CreateArrangement()
+        {
+            if (!_arrangement) _arrangement = FindFirstObjectByType<WorldArrangement>();
+            var summary = Summary(() => _arrangement ? _arrangement.Summary : "配置がありません");
+            return ConsoleUi.Stack(summary, _settings.CreateLive(WorldArrangement.Live));
         }
 
         private static Label Summary(Func<string> text)

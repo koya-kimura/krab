@@ -76,7 +76,17 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
             StructuredBuffer<Motion> _Motions;
             uint _VertexOffset;
             uint _AgentOffset;
+            // Copies (WorldArrangement): each animal also turned by its quaternion (heading included) and ids moved on.
+            StructuredBuffer<float4> _AgentTurns;
+            float _AgentTurned;
+            uint _IdOffset;
             float4 _Color;
+            float3 Rotate(float4 q, float3 v)
+            {
+                float3 t = 2.0 * cross(q.xyz, v);
+                return v + q.w * t + cross(q.xyz, t);
+            }
+
             // x = size scale.
             float4 _FaunaParams;
             // WorldClock's time (stops while the world is frozen).
@@ -180,13 +190,20 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
 
                 float scale = agent.scale * _FaunaParams.x;
                 float3 positionWS = RotateY(position * scale, agent.heading) + agent.position;
+                float3 normalWS = RotateY(normal, agent.heading);
+                if (_AgentTurned > 0.5)
+                {
+                    float4 q = _AgentTurns[_AgentOffset + instanceID];
+                    positionWS = Rotate(q, position * scale) + agent.position;
+                    normalWS = Rotate(q, normal);
+                }
 
                 Varyings output;
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
-                output.normalWS = RotateY(normal, agent.heading);
+                output.normalWS = normalWS;
                 output.tint = agent.tint;
-                output.id = _AgentOffset + instanceID + 1;
+                output.id = _IdOffset + _AgentOffset + instanceID + 1;
                 return output;
             }
 

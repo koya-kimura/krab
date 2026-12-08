@@ -69,7 +69,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 }),
                 ("パッド（押すたびに）", new[]
                 {
-                    MidiPrefix + "Look Feedback Clear|残像を消す", MidiPrefix + "Look Stretch Shuffle|帯を選び直す"
+                    MidiPrefix + "Look Feedback Clear|残像を消す", MidiPrefix + "Look Stretch Shuffle|帯 seed"
                 })
             }),
             ("パレット", new[]
@@ -77,7 +77,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ("パレット", new[] { Key + "Palette|パレット", Key + "Line Color|輪郭の色" }),
                 ("パッド（押すたびに）", new[]
                 {
-                    MidiPrefix + "Look Palette|次のパレット", MidiPrefix + "Look Colors|色を選び直す",
+                    MidiPrefix + "Look Colors|色 seed",
                     MidiPrefix + "Look Off|全部オフ"
                 })
             })
@@ -86,11 +86,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         /// <summary>The held frames' keys for the show console, as <see cref="LiveTabs"/>.</summary>
         public static (string Group, string[] Keys)[] FramesLive => new[]
         {
-            ("コマ落とし", new[] { Key + "Frames Rate|更新", Key + "Frames Target|対象" }),
-            ("パッド（押すたびに）", new[]
-            {
-                MidiPrefix + "Frames Next|次の更新", MidiPrefix + "Frames Target|次の対象", MidiPrefix + "Frames Off|毎フレーム"
-            })
+            ("コマ落とし", new[] { Key + "Frames Rate|更新", Key + "Frames Target|対象" })
         };
 
         public VisualElement CreateSettings(ConsoleSettingsUi ui)
@@ -101,9 +97,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Button("全部オフ", AllOff, MidiPrefix + "Look Off", "Look All Off"),
                 ui.Section("パレット（塗りは物体ごとにパレットの色、idのないところは地の色）"),
                 ui.Choice(_palette, "パレット", PaletteNames),
-                ui.Row(
-                    ui.Button("次のパレット", NextPalette, MidiPrefix + "Look Palette", "Look Next Palette"),
-                    ui.Button("色を選び直す", ShuffleColors, MidiPrefix + "Look Colors", "Look Shuffle Colors")),
+                ui.Button("色 seed", ShuffleColors, MidiPrefix + "Look Colors", "Look Color Seed"),
                 ui.Color(_lineColor, "輪郭の色"),
                 _background.CreateSettings(ui),
                 _subjects.CreateSettings(ui),
@@ -112,7 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Slider(_stretchWidth, "帯の幅（px）", 8f, 480f),
                 ui.Slider(_stretchShare, "割合", 0f, 1f),
                 ui.Slider(_stretchReach, "届く範囲（帯）", 0, 8),
-                ui.Button("選び直す", ShuffleStretch, MidiPrefix + "Look Stretch Shuffle", "Look Stretch Shuffle"),
+                ui.Button("帯 seed", ShuffleStretch, MidiPrefix + "Look Stretch Shuffle", "Look Stretch Seed"),
                 CreateFramesSettings(ui),
                 ui.Section("パレット（編集できる）"),
                 CreatePaletteSettings(ui));

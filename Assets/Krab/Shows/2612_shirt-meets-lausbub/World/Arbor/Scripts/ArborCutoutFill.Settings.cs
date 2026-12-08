@@ -44,7 +44,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 ui.Section("被写体の層（コマ落としと引き伸ばしで背景と分ける）"),
                 ui.Row(_kinds.Select(kind => ui.Toggle(kind.On, kind.Label)).ToArray()),
                 ui.Slider(_share, "割合", 0f, 1f),
-                ui.Button("選び直す", PickOthers, MidiPrefix + "Fill Pick", "Pick Others"));
+                ui.Button("被写体 seed", PickOthers, MidiPrefix + "Fill Pick", "Subject Seed"));
         }
 
         private void PickOthers() => _pick++;

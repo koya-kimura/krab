@@ -28,6 +28,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
         private static readonly int SeaParamsId = Shader.PropertyToID("_SeaParams");
         private static readonly int WaterRectId = Shader.PropertyToID("_WaterRect");
         private static readonly int WaterParamsId = Shader.PropertyToID("_WaterParams");
+        private static readonly int HideFishId = Shader.PropertyToID("_HideFish");
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _lifeShader;
@@ -74,11 +75,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
             if (_lifeBuffer == null) return;
 
             _time += WorldClock.DeltaTime * _timeScale.Get();
-            var seaParams = new Vector4(LakeLife.Surface, _haze.Get(), _caustics.Get(), _time);
+            var seaParams = SeaParams;
             var bounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize);
 
-            _lifeMaterial.SetColor(SeaColorId, _seaColor.Get());
-            _lifeMaterial.SetVector(SeaParamsId, seaParams);
+            ApplyLook(_lifeMaterial);
+            _lifeMaterial.SetFloat(HideFishId, FishHidden ? 1f : 0f);
             _lifeMaterial.SetBuffer(LifeId, _lifeBuffer);
             Graphics.RenderPrimitives(Params(_lifeMaterial, bounds), MeshTopology.Triangles,
                 LakeLife.Life.VerticesPerLife, _lifeCount);
@@ -96,6 +97,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
             _lifeBuffer?.Release();
             Destroy(_lifeMaterial);
             Destroy(_waterMaterial);
+        }
+
+        /// <summary>Leaves the fish out of the lake (and its ids), while shown elsewhere.</summary>
+        public bool FishHidden { get; set; }
+
+        /// <summary>The water's color, haze, caustics and time, for another material of the LakeLife shader.</summary>
+        public void ApplyLook(Material material)
+        {
+            material.SetColor(SeaColorId, _seaColor.Get());
+            material.SetVector(SeaParamsId, SeaParams);
         }
 
         public Shader LifeShader
@@ -135,6 +146,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
                 ui.Slider(_clarity, "Clarity", 0f, 1f),
                 ui.Slider(_timeScale, "Time Scale", 0f, 3f));
         }
+
+        private Vector4 SeaParams => new(LakeLife.Surface, _haze.Get(), _caustics.Get(), _time);
 
         private Material CreateMaterial(Shader assigned, string shaderName)
         {

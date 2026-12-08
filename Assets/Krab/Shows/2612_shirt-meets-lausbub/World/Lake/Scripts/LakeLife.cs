@@ -34,6 +34,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
             new(0.85f, 0.3f, 0.22f)
         };
 
+        /// <summary>The fish's colors.</summary>
+        public static IReadOnlyList<Color> FishColors => Fish;
+
         /// <summary>The bed's height at this distance from the middle (0 at the shore and beyond).</summary>
         public static float Bed(float distance)
         {

@@ -39,6 +39,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
             StructuredBuffer<uint> _Visible;
             uint _LeafOffset;
             uint _InstanceOffset;
+            // Added to the trees' ids: copies of trees (WorldArrangement) keep ids apart from the forest's.
+            uint _TreeIdOffset;
             uint _LeafShape;
             float4 _Color;
             // x = opacity (0..1, drawn as a dither), y = translucency (light through leaves seen against it).
@@ -98,7 +100,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
                 output.uv = corner;
                 output.shade = leaf.shade * instance.options.x * lerp(0.45, 1.4, jitter.x);
                 output.leafInfo = float2(jitter.y, leaf.shade);
-                output.treeId = 40000 + tree + 1;
+                output.treeId = 40000 + _TreeIdOffset + tree + 1;
                 return output;
             }
 

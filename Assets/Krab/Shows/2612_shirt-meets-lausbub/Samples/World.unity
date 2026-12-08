@@ -805,6 +805,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a793769b473be4c779600c3c9f74b9b9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCameraRig
+  _subject: {fileID: 1027563208}
   _brain: {fileID: 1027563187}
   _stage: {fileID: 1252544690}
   _shots:
@@ -1473,6 +1474,7 @@ GameObject:
   - component: {fileID: 1027563187}
   - component: {fileID: 1027563188}
   - component: {fileID: 1027563207}
+  - component: {fileID: 1027563208}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -1842,6 +1844,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborLayerEffects
   _fill: {fileID: 1027563188}
   _shader: {fileID: 4800000, guid: b5540ca59bfe04c1c9f4b73edcf1ccb5, type: 3}
+--- !u!114 &1027563208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027563183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8241cd77937f94f88bf31669a0c9f771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arrangement.WorldArrangement
+  _pieceShader: {fileID: 4800000, guid: 768b7ef261c81450f98a9c30c7bc8e86, type: 3}
+  _lifeShader: {fileID: 4800000, guid: 1f62c2d2d8dfc410a81fe6a7c5c19682, type: 3}
+  _buildingShader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
+  _zones: {fileID: 2037525684}
 --- !u!1 &1187872861
 GameObject:
   m_ObjectHideFlags: 0
