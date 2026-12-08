@@ -1,14 +1,13 @@
 using System;
 using System.IO;
+using Krab.Common.Editor;
 using Krab.Common.Output.Layers;
 using Krab.Labs.Arbor;
 using Krab.Labs.Arbor.Editor;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 
 namespace Krab.Labs.Camerawork.Editor
 {
@@ -41,17 +40,11 @@ namespace Krab.Labs.Camerawork.Editor
         [MenuItem("Krab/Labs/Camerawork/Create Sample Scene")]
         public static void CreateSampleScene()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(SampleScenePath))
-                throw new InvalidOperationException($"{SampleScenePath} must not exist; create in Edit Mode.");
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            try
+            SampleSceneBuilder.Create(SampleScenePath, () =>
             {
-                SceneManager.SetActiveScene(scene);
-                var outputCamera = ArborSceneSetup.CreateOutputCamera();
+                var outputCamera = SampleSceneBuilder.CreateOutputCamera();
                 outputCamera.backgroundColor = Sky;
-                ArborSceneSetup.CreateCommon();
+                SampleSceneBuilder.CreateCommon(withMidi: true);
 
                 var light = ArborSceneSetup.CreateLight();
                 light.shadows = LightShadows.Soft;
@@ -80,17 +73,8 @@ namespace Krab.Labs.Camerawork.Editor
                 outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
                 layerObject.AddComponent<CameraworkRig>().Subjects = subjects.ToArray();
 
-                Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
                 AssetDatabase.SaveAssets();
-                if (!EditorSceneManager.SaveScene(scene, SampleScenePath))
-                    throw new IOException("Could not save Scene.");
-            }
-            finally
-            {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-
-                EditorSceneManager.CloseScene(scene, true);
-            }
+            });
         }
     }
 }

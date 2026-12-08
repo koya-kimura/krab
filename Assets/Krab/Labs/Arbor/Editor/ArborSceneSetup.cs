@@ -1,18 +1,11 @@
 using System;
 using System.IO;
-using Krab.Common.Midi.Devices.ApcMiniMk2;
-using Krab.Common.Midi.Devices.Mpd218;
-using Krab.Common.Midi.Input;
-using Krab.Common.Midi.Output;
-using Krab.Common.Midi.Views;
+using Krab.Common.Editor;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
 using Unity.Cinemachine;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
@@ -54,16 +47,6 @@ namespace Krab.Labs.Arbor.Editor
         private const int HudOrder = 100;
         private const int CollageOrder = 50;
 
-        private static readonly string[] CommonPrefabs =
-        {
-            "Assets/Krab/Common/Prefabs/SceneContainer.prefab",
-            "Assets/Krab/Common/Prefabs/UiBuilder.prefab",
-            "Assets/Krab/Common/Prefabs/OutputSender.prefab",
-            "Assets/Krab/Common/Prefabs/OutputPreview.prefab",
-            "Assets/Krab/Common/Prefabs/ApplicationFrameSetting.prefab",
-            "Assets/Krab/Common/Prefabs/BPMManager.prefab"
-        };
-
         private static readonly string[] ShotNames = { "Walk", "Low", "Truck", "Canopy", "Orbit" };
 
         [MenuItem("Krab/Labs/Arbor/Create Sample Scene")]
@@ -82,16 +65,10 @@ namespace Krab.Labs.Arbor.Editor
         /// <param name="extend">Adds to the Scene before it is saved, given the camera rig (for Labs built on the forest).</param>
         internal static void CreateScene(string scenePath, bool cutout, Action<ArborCameraRig> extend = null)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(scenePath))
-                throw new InvalidOperationException($"{scenePath} must not exist; create in Edit Mode.");
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            try
+            SampleSceneBuilder.Create(scenePath, () =>
             {
-                SceneManager.SetActiveScene(scene);
-                var outputCamera = CreateOutputCamera();
-                CreateCommon();
+                var outputCamera = SampleSceneBuilder.CreateOutputCamera();
+                SampleSceneBuilder.CreateCommon(withMidi: true);
                 var light = CreateLight();
                 var path = new GameObject("Arbor Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
                 var focus = new GameObject("Arbor Focus").transform;
@@ -102,27 +79,7 @@ namespace Krab.Labs.Arbor.Editor
                 else
                     CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
                 extend?.Invoke(rig);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(scenePath)!);
-                if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Could not save Scene.");
-            }
-            finally
-            {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-
-                EditorSceneManager.CloseScene(scene, true);
-            }
-        }
-
-        internal static Camera CreateOutputCamera()
-        {
-            var outputObject = new GameObject("Main Camera", typeof(Camera));
-            outputObject.tag = "MainCamera";
-            outputObject.AddComponent<OutputTextureProvider>();
-            var camera = outputObject.GetComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.black;
-            return camera;
+            });
         }
 
         internal static Light CreateLight()
@@ -278,24 +235,6 @@ namespace Krab.Labs.Arbor.Editor
             hud.Forest = forest;
             hud.Fauna = fauna;
             hud.Focus = focus;
-        }
-
-        // Shared services, MIDI with on-screen pads, and an EventSystem for the settings UI.
-        internal static void CreateCommon()
-        {
-            var common = new GameObject("Common");
-            foreach (var path in CommonPrefabs)
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (!prefab) throw new FileNotFoundException("Common prefab is missing.", path);
-
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-                instance.transform.SetParent(common.transform, false);
-            }
-
-            _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager), typeof(ApcMiniMk2Simulator),
-                typeof(Mpd218Simulator), typeof(MidiBindingUi));
-            _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
         // Only depth of field; ArborFocus overrides its values at runtime on a copy of this profile.

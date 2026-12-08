@@ -5,6 +5,7 @@ using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Input;
 using Krab.Common.Midi.Output;
 using Krab.Common.Midi.Views;
+using Krab.Common.Editor;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
 using Krab.ImageLayer.Performance;
@@ -13,12 +14,8 @@ using Krab.TypeLayout.Performance;
 using Krab.TypeLayout.Unity.Fonts;
 using Krab.TypeLayout.Unity.Rendering;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 
 namespace Krab.ImageLayer.Samples.Editor
 {
@@ -28,16 +25,6 @@ namespace Krab.ImageLayer.Samples.Editor
         public const string SmokeTestScenePath = "Assets/Krab/Modules/ImageLayer/Samples/ImageLayerSmokeTest.unity";
         public const string PerformanceScenePath = "Assets/Krab/Modules/ImageLayer/Samples/ImageLayerPerformance.unity";
         public const string ShaderPath = "Assets/Krab/Modules/ImageLayer/Runtime/Unity/Shaders/ImageLayerImage.shader";
-
-        private static readonly string[] CommonPrefabs =
-        {
-            "Assets/Krab/Common/Prefabs/SceneContainer.prefab",
-            "Assets/Krab/Common/Prefabs/UiBuilder.prefab",
-            "Assets/Krab/Common/Prefabs/OutputSender.prefab",
-            "Assets/Krab/Common/Prefabs/OutputPreview.prefab",
-            "Assets/Krab/Common/Prefabs/ApplicationFrameSetting.prefab",
-            "Assets/Krab/Common/Prefabs/BPMManager.prefab"
-        };
 
         [MenuItem("Krab/Image Layer/Create Smoke Test Scene")]
         public static void CreateSmokeTest()
@@ -54,27 +41,12 @@ namespace Krab.ImageLayer.Samples.Editor
         /// <summary>Creates a Scene with the shared rig, lets <paramref name="build"/> add the content, saves it.</summary>
         public static void Create(string scenePath, Action<Rig> build)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(scenePath))
-                throw new InvalidOperationException($"{scenePath} must not exist; create in Edit Mode.");
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            try
+            SampleSceneBuilder.Create(scenePath, () =>
             {
-                SceneManager.SetActiveScene(scene);
                 var rig = CreateRig();
-                CreateCommon();
-                CreateEventSystem();
+                SampleSceneBuilder.CreateCommon(withMidi: false);
                 build(rig);
-
-                if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Could not save Scene.");
-            }
-            finally
-            {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-
-                EditorSceneManager.CloseScene(scene, true);
-            }
+            });
         }
 
         private static void BuildSmokeTest(Rig rig)
@@ -151,24 +123,6 @@ namespace Krab.ImageLayer.Samples.Editor
             var canvas = canvasObject.GetComponent<TypeLayoutCanvas>();
             canvas.TargetCamera = camera;
             return canvas;
-        }
-
-        private static void CreateCommon()
-        {
-            var common = new GameObject("Common");
-            foreach (var path in CommonPrefabs)
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (!prefab) throw new FileNotFoundException("Common prefab is missing.", path);
-
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-                instance.transform.SetParent(common.transform, false);
-            }
-        }
-
-        private static void CreateEventSystem()
-        {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
         public readonly struct Rig

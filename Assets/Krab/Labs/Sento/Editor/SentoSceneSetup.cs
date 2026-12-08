@@ -1,11 +1,11 @@
 using System;
 using System.IO;
+using Krab.Common.Editor;
 using Krab.Common.Output.Layers;
 using Krab.Labs.Arbor;
 using Krab.Labs.Arbor.Editor;
 using Unity.Cinemachine;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -64,21 +64,15 @@ namespace Krab.Labs.Sento.Editor
         [MenuItem("Krab/Labs/Sento/Create Sample Scene")]
         public static void CreateSampleScene()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(SampleScenePath))
-                throw new InvalidOperationException($"{SampleScenePath} must not exist; create in Edit Mode.");
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            try
+            SampleSceneBuilder.Create(SampleScenePath, () =>
             {
-                SceneManager.SetActiveScene(scene);
                 var scope = new GameObject("Sento Prefs").AddComponent<ArborPrefsScope>();
                 scope.Prefix = Prefix;
                 foreach (var (key, value) in Defaults)
                     scope.SetDefault(key, value);
 
-                var outputCamera = ArborSceneSetup.CreateOutputCamera();
-                ArborSceneSetup.CreateCommon();
+                var outputCamera = SampleSceneBuilder.CreateOutputCamera();
+                SampleSceneBuilder.CreateCommon(withMidi: true);
                 var light = ArborSceneSetup.CreateLight();
                 light.color = LightColor;
                 var path = new GameObject("Sento Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
@@ -86,17 +80,7 @@ namespace Krab.Labs.Sento.Editor
                 focus.position = Vector3.up * FocusHeight;
                 var (brain, bath) = CreateLayer(outputCamera, light, path);
                 ArborSceneSetup.CreateShots(brain, bath, path, focus);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
-                if (!EditorSceneManager.SaveScene(scene, SampleScenePath))
-                    throw new IOException("Could not save Scene.");
-            }
-            finally
-            {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-
-                EditorSceneManager.CloseScene(scene, true);
-            }
+            });
         }
 
         private static (CinemachineBrain, SentoBath) CreateLayer(Camera outputCamera, Light light,

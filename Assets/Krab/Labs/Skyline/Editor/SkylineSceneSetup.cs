@@ -1,11 +1,11 @@
 using System;
 using System.IO;
+using Krab.Common.Editor;
 using Krab.Common.Output.Layers;
 using Krab.Labs.Arbor;
 using Krab.Labs.Arbor.Editor;
 using Unity.Cinemachine;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -53,38 +53,22 @@ namespace Krab.Labs.Skyline.Editor
         [MenuItem("Krab/Labs/Skyline/Create Sample Scene")]
         public static void CreateSampleScene()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(SampleScenePath))
-                throw new InvalidOperationException($"{SampleScenePath} must not exist; create in Edit Mode.");
-
-            var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            try
+            SampleSceneBuilder.Create(SampleScenePath, () =>
             {
-                SceneManager.SetActiveScene(scene);
                 var scope = new GameObject("Skyline Prefs").AddComponent<ArborPrefsScope>();
                 scope.Prefix = Prefix;
                 foreach (var (key, value) in Defaults)
                     scope.SetDefault(key, value);
 
-                var outputCamera = ArborSceneSetup.CreateOutputCamera();
-                ArborSceneSetup.CreateCommon();
+                var outputCamera = SampleSceneBuilder.CreateOutputCamera();
+                SampleSceneBuilder.CreateCommon(withMidi: true);
                 var light = ArborSceneSetup.CreateLight();
                 var path = new GameObject("Skyline Path", typeof(SplineContainer)).GetComponent<SplineContainer>();
                 var focus = new GameObject("Skyline Focus").transform;
                 focus.position = Vector3.up * FocusHeight;
                 var (brain, city) = CreateLayer(outputCamera, light, path);
                 ArborSceneSetup.CreateShots(brain, city, path, focus);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(SampleScenePath)!);
-                if (!EditorSceneManager.SaveScene(scene, SampleScenePath))
-                    throw new IOException("Could not save Scene.");
-            }
-            finally
-            {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-
-                EditorSceneManager.CloseScene(scene, true);
-            }
+            });
         }
 
         private static (CinemachineBrain, SkylineCity) CreateLayer(Camera outputCamera, Light light,
