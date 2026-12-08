@@ -35,8 +35,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
 
         ENDHLSL
 
-        // The look: each pixel reads from a point that the stretch (background only) and the mosaic move; there the
-        // object's id gives its palette color, shaded by the depth's slope, its outline and whether it is a subject.
+        // The look, by layer (0 the background, 1 the subjects; a pixel's layer is its own object's): the background
+        // reads through the stretch; then the layer's pattern lays a screen grid of cells (split finer where the picture
+        // changes, with the quadtree), each drawing a shape, letter or X in the color at its center (painted, inked,
+        // monochrome, posterized) over the layer's ground color, sized by its brightness. Outlines on top.
         // MRT 1 is the layer mask (1 where the subject layer is).
         Pass
         {
@@ -52,14 +54,22 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
             #pragma fragment frag
             #pragma target 4.5
 
-            // x = amount (0 off), y = how dark the shade, z = shade steps (0 smooth), w = how much of the frame's own
-            // light and texture shows through the paint.
-            float4 _Paint;
-            // x = outline width (px, 0 off), y = lines by brightness on, z = their threshold, w = color (0 line, 1 object).
-            float4 _Lines;
+            #define PATTERN_FLAT 0
+            #define PATTERN_SQUARE 1
+            #define PATTERN_DOT 2
+            #define PATTERN_SHAPE 3
+            #define PATTERN_LETTER 4
+            #define PATTERN_CROSS 5
+
             float4 _LineColor;
-            // x = base cell (px, 0 off), y = random offset (px), z = seed, w = how much each cell's tone varies.
-            float4 _Mosaic;
+            // By layer: x = pattern, y = shape (7 random), z = cell (px), w = line width (of the cell).
+            float4 _LayerPattern[2];
+            // x = size by brightness on, y = quadtree levels (0 off), z = its threshold, w = ground (palette index).
+            float4 _LayerCells[2];
+            // x = paint on, y = ink (palette index, -1 off), z = monochrome on, w = posterize levels (0 off).
+            float4 _LayerColor[2];
+            // x = outline width (px, 0 off), y = X lines (0 both, 1 /, 2 \).
+            float4 _LayerLines[2];
             // x = 0 off, else 1 + reach (how many strips away the column may be read), y = strip width (px),
             // z = share of the strips drawn out, w = seed.
             float4 _Stretch;
@@ -70,10 +80,31 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
             float4 _SubjectPick;
             float4x4 _InverseProjection;
 
+            // A 5 x 7 font for the letters, darkest last: " .:-=+*#%@", a row a number (bit 4 the left column).
+            static const uint Glyphs[70] =
+            {
+                0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 12, 12,
+                0, 12, 12, 0, 12, 12, 0,
+                0, 0, 0, 31, 0, 0, 0,
+                0, 0, 31, 0, 31, 0, 0,
+                0, 4, 4, 31, 4, 4, 0,
+                0, 21, 14, 31, 14, 21, 0,
+                10, 10, 31, 10, 31, 10, 10,
+                25, 26, 2, 4, 8, 11, 19,
+                14, 17, 23, 21, 23, 16, 15
+            };
+
             struct Output
             {
                 half4 color : SV_Target0;
                 half mask : SV_Target1;
+            };
+
+            struct Cell
+            {
+                float2 origin;
+                float size;
             };
 
             uint Bits(float value)
@@ -128,43 +159,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 return on > 0.5 && Hash(Bits(id), Bits(_SubjectPick.x) + 7u) < _SubjectPick.y;
             }
 
-            // Mosaic: each object one of five sizes, base + random * (1, 0.5, 0, -0.5, -1), the largest first. The
-            // background (no id) keeps the base.
-            int Level(float id)
+            int LayerOf(float id)
             {
-                if (id < 0.5 || _Mosaic.y <= 0.0) return 2;
-
-                return min((int)floor(Hash(Bits(id), Bits(_Mosaic.z) * 7u + 11u) * 5.0), 4);
-            }
-
-            float CellSize(int level)
-            {
-                return max(1.0, round(_Mosaic.x + _Mosaic.y * (1.0 - level * 0.5)));
-            }
-
-            // The center of the cell of size s around the point (px), cells centered on the screen.
-            int2 Snap(float2 position, float size)
-            {
-                if (size <= 1.0) return int2(floor(position));
-
-                float2 center = Size() * 0.5;
-                return Clamp(int2(floor((floor((position - center) / size) + 0.5) * size + center)));
-            }
-
-            // Where the point reads from: the center of the largest cell whose object has that cell's size, so every
-            // object keeps its own cells and a blocky edge.
-            int2 Resolve(float2 position)
-            {
-                if (_Mosaic.x <= 0.0) return int2(floor(position));
-
-                [unroll]
-                for (int level = 0; level < 5; level++)
-                {
-                    int2 cell = Snap(position, CellSize(level));
-                    if (Level(IdAt(cell)) == level) return cell;
-                }
-
-                return Snap(position, CellSize(Level(IdAt(int2(floor(position))))));
+                return IsSubject(id) ? 1 : 0;
             }
 
             // Vertical strips; a chosen one reads one column all across, up to reach strips away.
@@ -191,116 +188,220 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 return view.xyz / view.w;
             }
 
-            // From the depth around, the side nearer in depth (and of the same object), facing the camera.
-            float3 Normal(int2 pixel, float id)
+            float3 PaletteAt(int index)
             {
-                float3 center = ViewPosition(pixel);
-                float3 right = ViewPosition(pixel + int2(1, 0));
-                float3 left = ViewPosition(pixel - int2(1, 0));
-                float3 up = ViewPosition(pixel + int2(0, 1));
-                float3 down = ViewPosition(pixel - int2(0, 1));
-                bool useRight = IdAt(pixel + int2(1, 0)) == id &&
-                    (IdAt(pixel - int2(1, 0)) != id || abs(right.z - center.z) < abs(center.z - left.z));
-                bool useUp = IdAt(pixel + int2(0, 1)) == id &&
-                    (IdAt(pixel - int2(0, 1)) != id || abs(up.z - center.z) < abs(center.z - down.z));
-                float3 dx = useRight ? right - center : center - left;
-                float3 dy = useUp ? up - center : center - down;
-                float3 normal = normalize(cross(dx, dy) + 1e-6);
-                return dot(normal, -center) < 0.0 ? -normal : normal;
+                return Encode(_Palette[clamp(index, 0, 4)].rgb);
             }
 
-            float3 PaletteColor(float id)
+            // Each object one of the palette's colors, never the layer's ground.
+            float3 PaletteColor(float id, int ground)
             {
                 int count = max((int)_PaletteInfo.x, 1);
-                int background = (int)_PaletteInfo.y;
-                bool skip = background >= 0 && count > 1;
+                bool skip = count > 1;
                 int available = skip ? count - 1 : count;
                 int index = min((int)floor(Hash(Bits(id), Bits(_PaletteInfo.z) * 5u + 3u) * available), available - 1);
-                if (skip && index >= background) index++;
-                return Encode(_Palette[index].rgb);
+                if (skip && index >= ground) index++;
+                return PaletteAt(index);
             }
 
-            // Lit from above left and a little from the front, the turn from light to shade made sharp, in steps; then
-            // the frame's own brightness there (its light, texture and the cell's) pushed apart around the middle, so
-            // each mosaic cell keeps its own tone.
-            float Light(int2 pixel, float id, float3 source)
+            // The layer's color for what is at the pixel: painted (objects their palette color, the rest the ground),
+            // or one ink, then monochrome and posterized.
+            float3 LayerColor(int layer, int2 pixel)
             {
-                float3 normal = Normal(pixel, id);
-                float lit = smoothstep(0.3, 0.7, dot(normal, normalize(float3(-0.7, 0.55, 0.45))) * 0.5 + 0.5);
-                float steps = _Paint.z;
-                if (steps > 0.5) lit = floor(lit * steps + 0.5) / steps;
-                float light = lerp(1.0 - _Paint.y, 1.0, lit);
-                float own = 1.0 + (Luma(source) - 0.6) * 2.5 * _Paint.w;
-                return light * clamp(own, 0.15, 1.6);
+                float4 settings = _LayerColor[layer];
+                int ground = (int)_LayerCells[layer].w;
+                float id = IdAt(pixel);
+                float3 color = ColorAt(pixel);
+                if (settings.y >= 0.0)
+                    color = id > 0.5 || settings.x < 0.5 ? PaletteAt((int)settings.y) : PaletteAt(ground);
+                else if (settings.x > 0.5)
+                    color = id > 0.5 ? PaletteColor(id, ground) : PaletteAt(ground);
+
+                if (settings.z > 0.5) color = Luma(color);
+                if (settings.w > 1.5)
+                {
+                    float levels = settings.w - 1.0;
+                    color = floor(saturate(color) * levels + 0.5) / levels;
+                }
+
+                return color;
+            }
+
+            // How much the picture changes in the cell: the brightness's spread over four points, and whether they
+            // see different objects.
+            float Detail(Cell cell)
+            {
+                float quarter = cell.size * 0.25;
+                float2 center = cell.origin + cell.size * 0.5;
+                int2 a = int2(floor(center + float2(-quarter, -quarter)));
+                int2 b = int2(floor(center + float2(quarter, -quarter)));
+                int2 c = int2(floor(center + float2(-quarter, quarter)));
+                int2 d = int2(floor(center + float2(quarter, quarter)));
+                float la = Luma(ColorAt(a)), lb = Luma(ColorAt(b)), lc = Luma(ColorAt(c)), ld = Luma(ColorAt(d));
+                float spread = max(max(la, lb), max(lc, ld)) - min(min(la, lb), min(lc, ld));
+                float ia = IdAt(a);
+                bool objects = ia != IdAt(b) || ia != IdAt(c) || ia != IdAt(d);
+                return spread + (objects ? 1.0 : 0.0);
+            }
+
+            // The grid's cell around the point (cells from the screen's center), split into quarters while the picture
+            // changes much in it, down to the levels.
+            Cell Find(float2 position, int layer)
+            {
+                float size = _LayerPattern[layer].z;
+                float2 center = Size() * 0.5;
+                Cell cell;
+                cell.size = size;
+                cell.origin = floor((position - center) / size) * size + center;
+
+                int levels = (int)_LayerCells[layer].y;
+                [loop]
+                for (int level = 0; level < levels; level++)
+                {
+                    if (cell.size < 4.0 || Detail(cell) < _LayerCells[layer].z) break;
+
+                    cell.size *= 0.5;
+                    cell.origin += floor((position - cell.origin) / cell.size) * cell.size;
+                }
+
+                return cell;
+            }
+
+            float Star(float2 p, float radius)
+            {
+                // Five points: fold the angle into one tenth of a turn and measure against the point-to-notch line.
+                float angle = atan2(p.x, p.y);
+                float sector = 6.2831853 / 5.0;
+                float a = abs(fmod(angle + 6.2831853 * 2.0 + sector * 0.5, sector) - sector * 0.5);
+                float2 q = length(p) * float2(cos(a), sin(a));
+                float2 tip = float2(radius, 0.0);
+                float2 notch = radius * 0.45 * float2(cos(sector * 0.5), sin(sector * 0.5));
+                float2 edge = notch - tip;
+                float2 normal = normalize(float2(edge.y, -edge.x));
+                return dot(q - tip, -normal);
+            }
+
+            // Signed distance to the shape (in the cell, p from -1 to 1), negative inside.
+            float ShapeDistance(int shape, float2 p, float radius, float width)
+            {
+                switch (shape)
+                {
+                    case 1: return max(abs(p.x), abs(p.y)) - radius;
+                    case 2:
+                    {
+                        // Pointing up, its base and sides at the radius.
+                        float2 q = float2(abs(p.x), p.y + radius * 0.25);
+                        return max(q.y - radius * 0.75, (q.x * 0.866 - q.y * 0.5) - radius * 0.5) ;
+                    }
+                    case 3: return (abs(p.x) + abs(p.y)) * 0.7071 - radius * 0.7071;
+                    case 4: return min(max(abs(p.x) - width, abs(p.y) - radius), max(abs(p.y) - width, abs(p.x) - radius));
+                    case 5: return Star(p, radius * 1.1);
+                    case 6: return abs(length(p) - radius * 0.8) - width * 0.6;
+                    default: return length(p) - radius;
+                }
+            }
+
+            // How much of the pixel the letter covers: its brightness picks one of ten, drawn in pixels of the font.
+            float Letter(float2 uv, float darkness)
+            {
+                int glyph = clamp((int)floor(darkness * 10.0), 0, 9);
+                int column = (int)floor(uv.x * 7.0) - 1;
+                int row = 6 - ((int)floor(uv.y * 9.0) - 1);
+                if (column < 0 || column > 4 || row < 0 || row > 6) return 0.0;
+
+                return (Glyphs[glyph * 7 + row] >> (4 - column)) & 1u;
+            }
+
+            // How much of the pixel the cell's mark covers.
+            float Coverage(int layer, Cell cell, float2 position, float darkness)
+            {
+                float4 pattern = _LayerPattern[layer];
+                int kind = (int)pattern.x;
+                float2 uv = (position - cell.origin) / cell.size;
+                float2 p = uv * 2.0 - 1.0;
+                float aa = 2.0 / cell.size;
+                bool halftone = _LayerCells[layer].x > 0.5;
+                float scale = halftone ? lerp(0.12, 1.0, saturate(darkness)) : 1.0;
+                float width = pattern.w * (halftone ? lerp(0.4, 1.4, saturate(darkness)) : 1.0);
+
+                if (kind == PATTERN_LETTER) return Letter(uv, darkness);
+
+                float distance = 1.0;
+                if (kind == PATTERN_SQUARE)
+                {
+                    distance = max(abs(p.x), abs(p.y)) - scale;
+                }
+                else if (kind == PATTERN_CROSS)
+                {
+                    float slash = abs(p.x - p.y) * 0.7071;
+                    float back = abs(p.x + p.y) * 0.7071;
+                    int lines = (int)_LayerLines[layer].y;
+                    float stroke = lines == 1 ? slash : lines == 2 ? back : min(slash, back);
+                    distance = stroke - width;
+                }
+                else
+                {
+                    int shape = kind == PATTERN_DOT ? 0 : (int)pattern.y;
+                    if (shape >= 7)
+                        shape = (int)floor(Hash(Bits(cell.origin.x) * 31u + Bits(cell.origin.y), Bits(cell.size) + 17u) * 7.0);
+                    distance = ShapeDistance(shape, p, scale * 0.92, width);
+                }
+
+                return saturate(0.5 - distance / aa);
             }
 
             // Where this object meets another (drawn on the front one) or the background, within the width.
-            bool Outline(float2 position, float id, float depth)
+            bool Outline(int2 pixel, float id, float width)
             {
-                float width = _Lines.x;
                 if (width <= 0.0 || id < 0.5) return false;
 
-                float2 directions[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
+                float depth = ViewPosition(pixel).z;
+                int2 directions[4] = { int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1) };
                 [unroll]
                 for (int i = 0; i < 4; i++)
                 {
-                    int2 cell = Resolve(position + directions[i] * width);
-                    float other = IdAt(cell);
-                    if (other == id) continue;
-                    if (other < 0.5 || depth >= ViewPosition(cell).z) return true;
+                    int2 other = pixel + directions[i] * (int)round(width);
+                    float otherId = IdAt(other);
+                    if (otherId == id) continue;
+                    if (otherId < 0.5 || depth >= ViewPosition(other).z) return true;
                 }
 
                 return false;
             }
 
-            // Sobel on brightness; under the mosaic it steps a whole base cell, so the lines follow the cells.
-            float Edge(float2 position)
-            {
-                if (_Lines.y < 0.5) return 0.0;
-
-                float step = _Mosaic.x > 0.0 ? max(_Mosaic.x, 1.0) : 1.0;
-                float tl = Luma(ColorAt(Resolve(position + float2(-step, step))));
-                float t = Luma(ColorAt(Resolve(position + float2(0.0, step))));
-                float tr = Luma(ColorAt(Resolve(position + float2(step, step))));
-                float l = Luma(ColorAt(Resolve(position + float2(-step, 0.0))));
-                float r = Luma(ColorAt(Resolve(position + float2(step, 0.0))));
-                float bl = Luma(ColorAt(Resolve(position + float2(-step, -step))));
-                float b = Luma(ColorAt(Resolve(position + float2(0.0, -step))));
-                float br = Luma(ColorAt(Resolve(position + float2(step, -step))));
-                float gx = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);
-                float gy = (tl + 2.0 * t + tr) - (bl + 2.0 * b + br);
-                return smoothstep(_Lines.z, _Lines.z * 1.5 + 1e-3, sqrt(gx * gx + gy * gy));
-            }
-
             Output frag(Varyings input)
             {
                 int2 pixel = int2(input.texcoord * Size());
+                float own = IdAt(pixel);
+                int layer = LayerOf(own);
                 float2 position = pixel + 0.5;
-                if (!IsSubject(IdAt(pixel))) position = Stretch(position);
-
-                int2 cell = Resolve(position);
-                float id = IdAt(cell);
-                float3 color = ColorAt(cell);
+                if (layer == 0) position = Stretch(position);
+                int2 at = Clamp(int2(floor(position)));
                 float alpha = LOAD_TEXTURE2D(_BlitTexture, Clamp(pixel)).a;
 
-                if (id > 0.5 && _Paint.x > 0.0)
+                float3 color;
+                if ((int)_LayerPattern[layer].x == PATTERN_FLAT)
                 {
-                    // Under the mosaic each cell its own tone, so the cells read on flat faces too.
-                    float tone = 1.0;
-                    if (_Mosaic.x > 0.0)
-                        tone += (Hash((uint)cell.x * 73856093u ^ (uint)cell.y * 19349663u, Bits(_Mosaic.z)) - 0.5) * _Mosaic.w;
-                    color = lerp(color, PaletteColor(id) * Light(cell, id, color) * tone, _Paint.x);
+                    color = LayerColor(layer, at);
                 }
-                else if (id < 0.5 && _PaletteInfo.y >= 0.0)
-                    color = BackgroundColor();
+                else
+                {
+                    // The cell's color is at its center; where that is the other layer's, this pixel's own.
+                    Cell cell = Find(position, layer);
+                    int2 center = Clamp(int2(floor(cell.origin + cell.size * 0.5)));
+                    int2 from = LayerOf(IdAt(center)) == layer ? center : at;
+                    float3 ink = LayerColor(layer, from);
+                    // Stretched, as the world is mostly pale: white is none, a mid gray nearly full.
+                    float darkness = saturate((0.92 - Luma(ColorAt(from))) * 1.8);
+                    float3 ground = PaletteAt((int)_LayerCells[layer].w);
+                    color = lerp(ground, ink, Coverage(layer, cell, position, darkness));
+                }
 
-                float3 lineColor = _Lines.w > 0.5 && id > 0.5 ? PaletteColor(id) : Encode(_LineColor.rgb);
-                color = lerp(color, lineColor, Edge(position));
-                if (Outline(position, id, ViewPosition(cell).z)) color = lineColor;
+                if (Outline(pixel, own, _LayerLines[layer].x)) color = Encode(_LineColor.rgb);
 
                 Output output;
                 output.color = half4(color, alpha);
-                output.mask = IsSubject(id) ? 1.0 : 0.0;
+                output.mask = layer;
                 return output;
             }
 

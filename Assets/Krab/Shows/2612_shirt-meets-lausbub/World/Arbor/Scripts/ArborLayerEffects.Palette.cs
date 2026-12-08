@@ -12,7 +12,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private const int PaletteSize = 5;
 
         private readonly PrefsInt _palette = new("Arbor Look Palette", 0);
-        private readonly PrefsInt _backgroundPick = new("Arbor Look Background Color", 0);
 
         private readonly Palette[] _palettes =
         {
@@ -30,13 +29,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
         private string[] PaletteNames => _palettes.Select(palette => palette.Name).ToArray();
 
         // The plain background's color, as an index into the palette in use.
-        private int BackgroundIndex(int count) => count <= 0 ? -1 : Mathf.Abs(_backgroundPick.Get()) % count;
-
         private void NextPalette() => _palette.Set((Mathf.Abs(_palette.Get()) + 1) % _palettes.Length);
 
         private void ShuffleColors() => _colorSeed = (_colorSeed + 1) % 4096;
-
-        private void NextBackground() => _backgroundPick.Set((Mathf.Abs(_backgroundPick.Get()) + 1) % PaletteSize);
 
         private VisualElement CreatePaletteSettings(ConsoleSettingsUi ui)
         {

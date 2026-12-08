@@ -7,9 +7,10 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // The settings worth touching during the show, in three panels: 塗り (the look: paint, lines, mosaic, stretch, under
-    // a line saying what is on), コマ (held frames and the subject layer they may keep apart) and 文字・演出 (Type
-    // Layout's patterns, the world's few live settings). 保管庫: every setting, searchable.
+    // The settings worth touching during the show, in three panels: 塗り (the look: each layer's pattern and colors,
+    // feedback, stretch and the palette, under a line saying what is on), コマ (held frames and the subject layer they
+    // may keep apart) and 文字・演出 (Type Layout's patterns, the world's few live settings). 保管庫: every setting,
+    // searchable.
     public sealed partial class ShowConsole
     {
         private const string SelectedSettingsKey = "Krab.Shows.2612.Console.Settings";
