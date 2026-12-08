@@ -48,39 +48,20 @@ namespace Krab.TypeLayout.Performance.Patterns
             var size = context.Px(_size.Get());
             var scroll = BeatSteps.Scroll(context.Beats, context.Px(_speed.Get()));
             var lines = Math.Max(1, _lines.Get());
+            var overhang = Overhang(size);
             for (var line = 0; line < lines; line++)
             {
-                // Lines are evenly spaced across the frame's extent along the normal, then clipped to the frame.
+                // Lines are evenly spaced across the frame's extent along the normal, then cut where they leave
+                // the frame plus an overhang, so glyphs scroll in and out beyond the edges.
                 var offset = -reach + 2 * reach * (2 * line + 1) / (2 * lines);
                 var origin = center + normal * offset;
-                if (!Clip(bounds, origin, direction, out var start, out var end) || end - start < size) continue;
+                if (!LinePath.TryAcross(bounds, origin, direction, overhang, out var path)
+                    || path.Length - overhang * 2 < size) continue;
 
-                var path = new LinePath(origin + direction * start, origin + direction * end);
                 var flow = new FlowOptions(size * 0.15, fill: FlowFill.Glyphs,
                     offset: line % 2 == 0 ? scroll : -scroll);
                 context.Drawer.DrawFlow(path, context.Text(_text.Get()), flow, new PlacementOptions(size), context.Color);
             }
-        }
-
-        // Liang–Barsky: the parameter range of origin + direction * t that lies inside the rectangle.
-        private static bool Clip(Rect2 rect, Point2 origin, Point2 direction, out double start, out double end)
-        {
-            start = double.NegativeInfinity;
-            end = double.PositiveInfinity;
-            return ClipAxis(origin.X, direction.X, rect.Left, rect.Right, ref start, ref end)
-                   && ClipAxis(origin.Y, direction.Y, rect.Top, rect.Bottom, ref start, ref end);
-        }
-
-        private static bool ClipAxis(double origin, double direction, double min, double max, ref double start,
-            ref double end)
-        {
-            if (Math.Abs(direction) < 1e-12) return origin >= min && origin <= max;
-
-            var a = (min - origin) / direction;
-            var b = (max - origin) / direction;
-            start = Math.Max(start, Math.Min(a, b));
-            end = Math.Min(end, Math.Max(a, b));
-            return start < end;
         }
     }
 }

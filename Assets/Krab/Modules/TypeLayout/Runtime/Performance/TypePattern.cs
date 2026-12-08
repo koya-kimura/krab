@@ -74,6 +74,18 @@ namespace Krab.TypeLayout.Performance
             }
         }
 
+        /// <summary>
+        /// How far scrolling paths run past the frame, in output pixels: wider than any glyph of the size even
+        /// when turned, so glyphs are born and dropped outside the frame instead of popping on screen.
+        /// </summary>
+        protected static double Overhang(double size) => size * 2;
+
+        /// <summary>
+        /// Corner radius for paths that turn, in output pixels: wide enough that glyphs on the inside of a turn
+        /// keep apart instead of colliding.
+        /// </summary>
+        protected static double CornerRadius(double size) => size * 2;
+
         protected string Key(string setting) => $"TypeLayout {Name} {setting}";
 
         /// <summary>

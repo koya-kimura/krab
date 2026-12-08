@@ -41,19 +41,23 @@ namespace Krab.TypeLayout.Performance.Patterns
 
         protected override void DrawPattern(in PatternContext context)
         {
-            var area = context.SafeArea;
+            // The ends lie past the frame, so glyphs dropped as the wave changes length are off screen.
+            var bounds = context.Frame.Bounds;
+            var size = context.Px(_size.Get());
+            var overhang = Overhang(size);
+            var left = bounds.Left - overhang;
+            var width = bounds.Width + overhang * 2;
             var amplitude = context.Px(_amplitude.Get());
             var wavelength = context.Px(Math.Max(1f, _wavelength.Get()));
             var phase = context.Beats * _cyclesPerBeat.Get();
-            var centerY = area.Center.Y;
+            var centerY = bounds.Center.Y;
             for (var i = 0; i < Samples; i++)
             {
-                var x = area.Left + area.Width * i / (Samples - 1);
-                var y = centerY + amplitude * Math.Sin(2 * Math.PI * ((x - area.Left) / wavelength - phase));
+                var x = left + width * i / (Samples - 1);
+                var y = centerY + amplitude * Math.Sin(2 * Math.PI * ((x - bounds.Left) / wavelength - phase));
                 _points[i] = new Point2(x, y);
             }
 
-            var size = context.Px(_size.Get());
             var flow = new FlowOptions(size * 0.15, fill: FlowFill.Glyphs);
             context.Drawer.DrawFlow(new PolylinePath(_points), context.Text(_text.Get()), flow,
                 new PlacementOptions(size), context.Color);

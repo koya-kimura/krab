@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Krab.TypeLayout.Core.Distribution;
+using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Motion;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
@@ -16,6 +18,7 @@ namespace Krab.TypeLayout.Performance.Patterns
         private readonly PrefsInt _rings;
         private readonly PrefsFloat _gap;
         private readonly PrefsFloat _speed;
+        private readonly List<Point2> _points = new();
 
         public TunnelPattern() : base("Tunnel",
             "Nested rectangles of text inside the safe area, each ring running opposite to its neighbours.")
@@ -50,7 +53,9 @@ namespace Krab.TypeLayout.Performance.Patterns
                 var shortSide = Math.Min(context.SafeArea.Width, context.SafeArea.Height) - inset * 2;
                 if (shortSide <= size * 4) break;
 
-                var path = new RectPerimeterPath(context.SafeArea.Inset(inset), cornerGap: size);
+                // Rounded corners let the text turn the corner in one piece instead of jumping across it.
+                RoundedCorners.Rect(context.SafeArea.Inset(inset), CornerRadius(size), _points);
+                var path = new PolylinePath(_points, closed: true);
                 var flow = new FlowOptions(size * 0.25, FlowAlignment.Justify, FlowFill.WholeText,
                     ring % 2 == 0 ? scroll : -scroll);
                 context.Drawer.DrawFlow(path, context.Text(_text.Get()), flow, placement, context.Color);

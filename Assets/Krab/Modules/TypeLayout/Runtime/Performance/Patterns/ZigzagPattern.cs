@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Motion;
@@ -18,10 +19,12 @@ namespace Krab.TypeLayout.Performance.Patterns
         private readonly PrefsFloat _height;
         private readonly PrefsFloat _speed;
 
+        private readonly List<Point2> _rounded = new();
+
         private Point2[] _points = Array.Empty<Point2>();
 
         public ZigzagPattern() : base("Zigzag",
-            "Text running along a zigzag across the center, turning sharply at each tooth.")
+            "Text running along a zigzag across the center, turning round each tooth.")
         {
             _text = new PrefsString(Key("Text"), "{sub} ");
             _size = new PrefsFloat(Key("Size"), 44);
@@ -42,21 +45,26 @@ namespace Krab.TypeLayout.Performance.Patterns
 
         protected override void DrawPattern(in PatternContext context)
         {
-            var area = context.SafeArea;
+            var bounds = context.Frame.Bounds;
+            var size = context.Px(_size.Get());
             var corners = Math.Max(1, _teeth.Get()) * 2 + 1;
             if (_points.Length != corners) _points = new Point2[corners];
 
+            // The ends lie past the frame, so glyphs are born and dropped off screen.
+            var overhang = Overhang(size);
+            var left = bounds.Left - overhang;
+            var width = bounds.Width + overhang * 2;
             var half = context.Px(_height.Get()) / 2;
             for (var i = 0; i < corners; i++)
             {
-                var x = area.Left + area.Width * i / (corners - 1);
-                _points[i] = new Point2(x, area.Center.Y + (i % 2 == 0 ? half : -half));
+                var x = left + width * i / (corners - 1);
+                _points[i] = new Point2(x, bounds.Center.Y + (i % 2 == 0 ? half : -half));
             }
 
-            var size = context.Px(_size.Get());
+            RoundedCorners.Round(_points, CornerRadius(size), false, _rounded);
             var flow = new FlowOptions(size * 0.12, fill: FlowFill.Glyphs,
                 offset: BeatSteps.Scroll(context.Beats, context.Px(_speed.Get())));
-            context.Drawer.DrawFlow(new PolylinePath(_points), context.Text(_text.Get()), flow,
+            context.Drawer.DrawFlow(new PolylinePath(_rounded), context.Text(_text.Get()), flow,
                 new PlacementOptions(size), context.Color);
         }
     }

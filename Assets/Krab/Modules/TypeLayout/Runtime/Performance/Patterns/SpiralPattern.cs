@@ -46,13 +46,19 @@ namespace Krab.TypeLayout.Performance.Patterns
             var turns = Math.Max(0.5, _turns.Get());
             var inner = size;
             var outer = context.SafeArea.Height / 2;
-            var samples = (int)Math.Ceiling(turns * SamplesPerTurn);
+            var growth = (outer - inner) / turns;
+
+            // Keep winding at the same pitch past the safe area until the arm is off screen, so glyphs flowing
+            // outward leave the frame before the path ends.
+            var bounds = context.Frame.Bounds;
+            var exit = Math.Sqrt(bounds.Width * bounds.Width + bounds.Height * bounds.Height) / 2 + Overhang(size);
+            var totalTurns = growth > 0 ? turns + Math.Max(0, exit - outer) / growth : turns;
+            var samples = (int)Math.Ceiling(totalTurns * SamplesPerTurn);
             _points.Clear();
             for (var i = 0; i <= samples; i++)
             {
-                var t = (double)i / samples;
-                var radius = inner + (outer - inner) * t;
-                _points.Add(center + Point2.FromAngle(-90 + 360 * turns * t) * radius);
+                var turn = totalTurns * i / samples;
+                _points.Add(center + Point2.FromAngle(-90 + 360 * turn) * (inner + growth * turn));
             }
 
             var flow = new FlowOptions(size * 0.12, fill: FlowFill.Glyphs,

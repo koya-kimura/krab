@@ -40,12 +40,15 @@ namespace Krab.TypeLayout.Performance.Patterns
             var scroll = BeatSteps.Scroll(context.Beats, context.Px(_speed.Get()));
             var placement = new PlacementOptions(size);
             var rows = _rows.Get();
+            var bounds = context.Frame.Bounds;
+            var overhang = Overhang(size);
             var spine = new LinePath(area.PointAt(Anchor.Top), area.PointAt(Anchor.Bottom));
             var centers = SlotDistributor.Distribute(spine, rows, SlotSpacing.Cells);
             for (var row = 0; row < rows; row++)
             {
+                // Rows stay inside the safe area vertically but run past the frame sideways.
                 var y = centers[row].Position.Y;
-                var line = new LinePath(new Point2(area.Left, y), new Point2(area.Right, y));
+                var line = new LinePath(new Point2(bounds.Left - overhang, y), new Point2(bounds.Right + overhang, y));
                 var offset = row % 2 == 0 ? scroll : -scroll;
                 var flow = new FlowOptions(size * 0.1, fill: FlowFill.Glyphs, offset: offset);
                 context.Drawer.DrawFlow(line, context.Text(_text.Get()), flow, placement, context.Color);

@@ -43,12 +43,48 @@ namespace Krab.TypeLayout.Core.Paths
             };
         }
 
+        /// <summary>
+        /// The part of the infinite line through <paramref name="origin"/> along <paramref name="direction"/> that
+        /// crosses the rectangle, extended by <paramref name="overhang"/> past both sides. With an overhang wider
+        /// than a glyph, scrolled text enters and leaves outside the rectangle.
+        /// </summary>
+        /// <returns>False when the line misses the rectangle or only touches it.</returns>
+        public static bool TryAcross(Rect2 rect, Point2 origin, Point2 direction, double overhang, out LinePath line)
+        {
+            Require.NonNegative(overhang, nameof(overhang));
+            line = null;
+            var length = Math.Sqrt(direction.X * direction.X + direction.Y * direction.Y);
+            if (length <= 0) throw new ArgumentException("Direction must not be zero.", nameof(direction));
+
+            // Liang–Barsky: the parameter range of origin + direction * t that lies inside the rectangle.
+            var unit = direction * (1 / length);
+            var start = double.NegativeInfinity;
+            var end = double.PositiveInfinity;
+            if (!ClipAxis(origin.X, unit.X, rect.Left, rect.Right, ref start, ref end)
+                || !ClipAxis(origin.Y, unit.Y, rect.Top, rect.Bottom, ref start, ref end)) return false;
+
+            line = new LinePath(origin + unit * (start - overhang), origin + unit * (end + overhang));
+            return true;
+        }
+
         public LayoutSlot Sample(double distance)
         {
             Require.Finite(distance, nameof(distance));
             if (distance == Length) return new LayoutSlot(End, _directionDegrees);
 
             return new LayoutSlot(Start + _direction * distance, _directionDegrees);
+        }
+
+        private static bool ClipAxis(double origin, double direction, double min, double max, ref double start,
+            ref double end)
+        {
+            if (Math.Abs(direction) < 1e-12) return origin >= min && origin <= max;
+
+            var a = (min - origin) / direction;
+            var b = (max - origin) / direction;
+            start = Math.Max(start, Math.Min(a, b));
+            end = Math.Min(end, Math.Max(a, b));
+            return start < end;
         }
 
         private static double? AxisAlignedDegrees(Point2 delta)

@@ -44,10 +44,13 @@ namespace Krab.TypeLayout.Performance.Patterns
             var placement = new PlacementOptions(size);
             var axis = new LinePath(area.PointAt(Anchor.Left), area.PointAt(Anchor.Right));
             var centers = SlotDistributor.Distribute(axis, columns, SlotSpacing.Cells);
+            var bounds = context.Frame.Bounds;
+            var overhang = Overhang(size);
             for (var column = 0; column < columns; column++)
             {
+                // Columns stay inside the safe area sideways but run past the frame vertically.
                 var x = centers[column].Position.X;
-                var line = new LinePath(new Point2(x, area.Top), new Point2(x, area.Bottom));
+                var line = new LinePath(new Point2(x, bounds.Top - overhang), new Point2(x, bounds.Bottom + overhang));
                 var speed = context.Px(_speed.Get()) * SpeedRatios[column % SpeedRatios.Length];
                 var flow = new FlowOptions(size * 0.15, fill: FlowFill.Glyphs,
                     offset: BeatSteps.Scroll(context.Beats, speed));
