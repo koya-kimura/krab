@@ -59,18 +59,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             ("Arbor Camera Orbit Elevation", "12")
         };
 
-        // The city's overcast day, nearer and a little green; the orbit circles the lake from over its shore.
-        private static readonly (string key, string value)[] LakeLook =
-        {
-            ("Arbor Sky Zenith", "#CDD3CF"), ("Arbor Sky Horizon", "#E4E8E3"), ("Arbor Sky Ground", "#9EA39B"),
-            ("Arbor Sky Mottling", "0.04"), ("Arbor Ground Plane", "true"), ("Arbor Fog Density", "0.003"),
-            ("Arbor Fog Height Falloff", "0.02"), ("Arbor Ambient", "0.9"), ("Arbor Ambient Color", "#EEF2EA"),
-            ("Arbor Key Light", "0.6"), ("Arbor Light Pitch", "45"), ("Arbor Light Yaw", "150"),
-            ("Arbor Grade", "false"), ("Arbor Dust", "false"), ("Arbor Focus", "false"), ("Arbor Rays", "false"),
-            ("Arbor Camera Loop Beats", "192"), ("Arbor Camera Orbit Distance", "1.2"),
-            ("Arbor Camera Orbit Elevation", "14")
-        };
-
         // Under the lake: the sky and fog turn into green fresh water, with drifting specks.
         private static readonly (string key, string value)[] UnderLakeLook =
         {
@@ -136,7 +124,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             var paths = new GameObject("Paths").transform;
             var cityPath = CreatePath("City Path", paths);
-            var lakePath = CreatePath("Lake Path", paths);
             var underPath = CreatePath("Under the Lake Path", paths);
             var forestPath = CreatePath("Forest Path", paths);
 
@@ -148,9 +135,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 1f, new Color(1f, 0.97f, 0.92f), CityLook);
             var rig = ArborSceneSetup.CreateShots(layer.GetComponent<CinemachineBrain>(), cityZone, cityPath,
                 focus);
-            var lake = CreateZone(zonesObject.transform, "Lake", lakePath, null, LakeFocus, 1f,
-                new Color(1f, 0.98f, 0.94f), LakeLook);
-            SetLakeLoop(lake);
             var under = CreateZone(zonesObject.transform, "Under the Lake", underPath, null, UnderLakeFocus, 0f,
                 new Color(0.7f, 0.95f, 0.75f), UnderLakeLook);
             SetUnderLakeLoop(under);
@@ -162,7 +146,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             zones.Focus = focus;
             zones.Light = light;
             zones.Scope = scope;
-            zones.Zones = new[] { cityZone, lake, under, forest };
+            zones.Zones = new[] { cityZone, under, forest };
 
             CreateCutout(layer.GetComponent<ArborFauna>());
             if (parent)
@@ -175,16 +159,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return (zones, layer.GetComponent<OverlayLayerCamera>());
         }
 
-        private static readonly Vector3 LakeFocus = new(0f, 1f, 0f);
         private static readonly Vector3 UnderLakeFocus = new(0f, -2.5f, 0f);
-
-        // Over the water inside its shore (the rounded corners stay inside too), a little above it; the city around
-        // starts right past the shore.
-        private static void SetLakeLoop(WorldZone zone)
-        {
-            zone.SetAreaRadius(LakeClearRadius);
-            zone.SetLoop(LakeLife.Radius * 0.8f, 1.6f);
-        }
 
         // Inside the water, halfway out from the middle, above the weeds.
         private static void SetUnderLakeLoop(WorldZone zone)
@@ -327,8 +302,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         /// <summary>
-        /// The active Scene's world (the World sample or the show) with the lake in place of the bathhouse and the sea.
-        /// Open it first, in Edit Mode.
+        /// The active Scene's world (the World sample or the show) with the lake in place of the bathhouse and the sea:
+        /// three zones, the city, under the lake and the forest. Open it first, in Edit Mode.
         /// </summary>
         [MenuItem("Krab/Shows/2612/Update World Lake")]
         public static void UpdateLake()
@@ -340,8 +315,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var roots = scene.GetRootGameObjects();
             var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
             var zones = roots.SelectMany(root => root.GetComponentsInChildren<WorldZones>(true)).FirstOrDefault();
-            if (!city || !zones || zones.Zones.Length < 4)
-                throw new InvalidOperationException($"{scene.path} has no world with four zones.");
+            if (!city || !zones || zones.Zones.Length is < 3 or > 4)
+                throw new InvalidOperationException($"{scene.path} has no world with three or four zones.");
 
             // The bathhouse is gone (a missing script now); the sea kept its script as the lake's water.
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(city.gameObject);
@@ -349,11 +324,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             city.ClearRadius = LakeClearRadius;
             EditorUtility.SetDirty(city);
 
-            UpdateZone(zones.Zones[1], "Lake", LakeFocus, 1f, new Color(1f, 0.98f, 0.94f), LakeLook);
-            SetLakeLoop(zones.Zones[1]);
-            UpdateZone(zones.Zones[2], "Under the Lake", UnderLakeFocus, 0f, new Color(0.7f, 0.95f, 0.75f),
-                UnderLakeLook);
-            SetUnderLakeLoop(zones.Zones[2]);
+            // Of four zones, the second (the bathhouse, then above the lake) goes with its path; the next is the water.
+            var list = zones.Zones.ToList();
+            if (list.Count == 4)
+            {
+                var above = list[1];
+                list.RemoveAt(1);
+                if (above.Path) UnityEngine.Object.DestroyImmediate(above.Path.gameObject);
+                UnityEngine.Object.DestroyImmediate(above.gameObject);
+                zones.Zones = list.ToArray();
+                EditorUtility.SetDirty(zones);
+            }
+
+            UpdateZone(list[1], "Under the Lake", UnderLakeFocus, 0f, new Color(0.7f, 0.95f, 0.75f), UnderLakeLook);
+            SetUnderLakeLoop(list[1]);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");

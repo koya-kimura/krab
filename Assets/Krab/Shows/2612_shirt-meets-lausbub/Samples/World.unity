@@ -2292,7 +2292,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1797926730}
-  - {fileID: 2059821564}
   - {fileID: 829037621}
   - {fileID: 1706742142}
   m_Father: {fileID: 0}
@@ -2819,98 +2818,6 @@ MonoBehaviour:
       m_Data: []
   m_Knots:
     m_KnotsLink: []
---- !u!1 &1891793286
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1891793287}
-  - component: {fileID: 1891793288}
-  m_Layer: 0
-  m_Name: Lake
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1891793287
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1891793286}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2037525685}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1891793288
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1891793286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a992b58b5f0f4456aa18c3a87157be6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.WorldZone
-  _displayName: Lake
-  _path: {fileID: 2059821565}
-  _stage: {fileID: 0}
-  _areaRadius: 44
-  _focus: {x: 0, y: 1, z: 0}
-  _heightScale: 1
-  _lightColor: {r: 1, g: 0.98, b: 0.94, a: 1}
-  _loopHalf: 32
-  _loopHeight: 1.6
-  _look:
-  - _key: Arbor Sky Zenith
-    _value: '#CDD3CF'
-  - _key: Arbor Sky Horizon
-    _value: '#E4E8E3'
-  - _key: Arbor Sky Ground
-    _value: '#9EA39B'
-  - _key: Arbor Sky Mottling
-    _value: 0.04
-  - _key: Arbor Ground Plane
-    _value: true
-  - _key: Arbor Fog Density
-    _value: 0.003
-  - _key: Arbor Fog Height Falloff
-    _value: 0.02
-  - _key: Arbor Ambient
-    _value: 0.9
-  - _key: Arbor Ambient Color
-    _value: '#EEF2EA'
-  - _key: Arbor Key Light
-    _value: 0.6
-  - _key: Arbor Light Pitch
-    _value: 45
-  - _key: Arbor Light Yaw
-    _value: 150
-  - _key: Arbor Grade
-    _value: false
-  - _key: Arbor Dust
-    _value: false
-  - _key: Arbor Focus
-    _value: false
-  - _key: Arbor Rays
-    _value: false
-  - _key: Arbor Camera Loop Beats
-    _value: 192
-  - _key: Arbor Camera Orbit Distance
-    _value: 1.2
-  - _key: Arbor Camera Orbit Elevation
-    _value: 14
 --- !u!1 &2037525683
 GameObject:
   m_ObjectHideFlags: 0
@@ -2946,7 +2853,6 @@ MonoBehaviour:
   _scope: {fileID: 89113426}
   _zones:
   - {fileID: 1252544690}
-  - {fileID: 1891793288}
   - {fileID: 960634606}
   - {fileID: 1479025250}
 --- !u!4 &2037525685
@@ -2963,7 +2869,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1252544689}
-  - {fileID: 1891793287}
   - {fileID: 960634605}
   - {fileID: 1479025251}
   m_Father: {fileID: 0}
@@ -3116,78 +3021,6 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
---- !u!1 &2059821563
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2059821564}
-  - component: {fileID: 2059821565}
-  m_Layer: 0
-  m_Name: Lake Path
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2059821564
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2059821563}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1430321680}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2059821565
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2059821563}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

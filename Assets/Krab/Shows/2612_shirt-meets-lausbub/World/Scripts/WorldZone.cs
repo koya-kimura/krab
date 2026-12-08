@@ -8,7 +8,7 @@ using UnityEngine.Splines;
 namespace Krab.Shows.ShirtMeetsLausbub.World
 {
     /// <summary>
-    /// One world of the show (city, lake, under the lake, forest) as the camera sees it: the loop the dolly shots ride, the
+    /// One world of the show (city, under the lake, forest) as the camera sees it: the loop the dolly shots ride, the
     /// point the orbit circles, how high the shots sit, and the look (sky, fog, light) it starts with.
     /// </summary>
     [DisallowMultipleComponent]
