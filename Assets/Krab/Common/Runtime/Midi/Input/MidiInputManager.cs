@@ -14,7 +14,7 @@ using UnitySimpleContainer;
 namespace Krab.Common.Midi.Input
 {
     [RequireComponent(typeof(MidiOutput))]
-    public class MidiInputManager : MonoBehaviour, IMidiBindingProvider, IApcMiniMk2Surface,
+    public sealed class MidiInputManager : MonoBehaviour, IMidiBindingProvider, IApcMiniMk2Surface,
         IMpd218Surface
     {
         private const float LedFlushInterval = 1f / 15f;

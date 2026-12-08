@@ -5,7 +5,7 @@ using UnitySimpleContainer;
 
 namespace Krab.Common.Output
 {
-    public class OutputPreviewDisplay : MonoBehaviour
+    public sealed class OutputPreviewDisplay : MonoBehaviour
     {
         [SerializeField] private AspectRatioFitter _aspectRatioFitter;
         [SerializeField] private RawImage _rawImage;

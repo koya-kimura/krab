@@ -11,7 +11,7 @@ using UnitySimpleContainer;
 namespace Krab.Common.Views
 {
     [RequireComponent(typeof(RosettaUIRoot))]
-    public class UiBuilder : MonoBehaviour
+    public sealed class UiBuilder : MonoBehaviour
     {
         [SerializeField] private string _title = "Settings";
         [SerializeField] private InputAction _prefsSaveAction;
