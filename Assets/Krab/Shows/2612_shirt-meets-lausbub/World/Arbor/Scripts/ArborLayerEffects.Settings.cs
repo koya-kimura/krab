@@ -52,6 +52,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             private readonly PrefsBool _stretch;
             private readonly PrefsFloat _stretchWidth;
             private readonly PrefsFloat _stretchShare;
+            private readonly PrefsInt _stretchReach;
             private readonly PrefsBool _mosaic;
             private readonly PrefsFloat _mosaicCell;
             private readonly PrefsBool _posterize;
@@ -74,8 +75,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                 _label = label;
                 var key = Key(name);
                 _stretch = new PrefsBool(key + "Stretch", false);
-                _stretchWidth = new PrefsFloat(key + "Stretch Width", 40f);
-                _stretchShare = new PrefsFloat(key + "Stretch Share", 0.6f);
+                _stretchWidth = new PrefsFloat(key + "Stretch Width", 120f);
+                _stretchShare = new PrefsFloat(key + "Stretch Share", 0.7f);
+                _stretchReach = new PrefsInt(key + "Stretch Reach", 5);
                 _mosaic = new PrefsBool(key + "Mosaic", false);
                 _mosaicCell = new PrefsFloat(key + "Mosaic Cell", 16f);
                 _posterize = new PrefsBool(key + "Posterize", false);
@@ -94,9 +96,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 
             public bool AnyOn => Effects.Any(effect => effect.On.Get());
 
-            // x = on, y = strip width (px), z = share of the strips drawn out, w = seed (picks the strips).
+            // x = 0 off, else 1 + how many strips away the column may be read; y = strip width (px), z = share of the
+            // strips drawn out, w = seed (picks the strips and their columns).
             public Vector4 StretchParams =>
-                new(_stretch.Get() ? 1f : 0f, Mathf.Max(1f, _stretchWidth.Get()), _stretchShare.Get(), _seed);
+                new(_stretch.Get() ? 1f + Mathf.Max(0, _stretchReach.Get()) : 0f, Mathf.Max(1f, _stretchWidth.Get()),
+                    _stretchShare.Get(), _seed);
 
             // x = mosaic cell (px, 0 off), y = posterize levels (0 off), z = mono, w = negative.
             public Vector4 LookParams =>
@@ -146,7 +150,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                         key + "Stretch", key + "Mosaic", key + "Posterize", key + "Edge", key + "Mono", key + "Invert",
                         key + "Fill", key + "Outline", midi + "Shuffle|選び直す", midi + "Off|全部オフ"
                     }),
-                    ("引き伸ばし", new[] { key + "Stretch Width|帯の幅", key + "Stretch Share|割合" }),
+                    ("引き伸ばし", new[] { key + "Stretch Width|帯の幅", key + "Stretch Share|割合", key + "Stretch Reach|届く範囲" }),
                     ("モザイク・ポスタリゼーション", new[] { key + "Mosaic Cell|セル", key + "Posterize Levels|段階" }),
                     ("線画", new[] { key + "Edge Threshold|しきい値", key + "Edge Width|太さ", key + "Edge Only|紙" }),
                     ("単色・輪郭", new[] { key + "Fill Amount|単色の量", key + "Outline Width|輪郭の太さ" })
@@ -163,8 +167,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
                     ui.Row(
                         ui.Button("選び直す", Shuffle, midi + "Shuffle", $"{_name} Shuffle"),
                         ui.Button("全部オフ", AllOff, midi + "Off", $"{_name} All Off")),
-                    ui.Slider(_stretchWidth, "引き伸ばし：帯の幅（px）", 4f, 240f),
+                    ui.Slider(_stretchWidth, "引き伸ばし：帯の幅（px）", 8f, 480f),
                     ui.Slider(_stretchShare, "引き伸ばし：割合", 0f, 1f),
+                    ui.Slider(_stretchReach, "引き伸ばし：届く範囲（帯）", 0, 8),
                     ui.Slider(_mosaicCell, "モザイク：セル（px）", 2f, 128f),
                     ui.Slider(_levels, "ポスタリゼーション：段階", 2, 12),
                     ui.Slider(_edgeThreshold, "線画：しきい値", 0.01f, 1f),

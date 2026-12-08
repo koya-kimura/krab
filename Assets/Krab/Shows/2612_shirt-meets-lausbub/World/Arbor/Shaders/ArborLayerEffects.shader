@@ -30,7 +30,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
             TEXTURE2D(_ArborLayerMask);
             // Set by the compose pass: the size of the frame (pixels).
             float4 _ArborFillIdsSize;
-            // Per layer. x = on, y = strip width (px), z = share of the strips drawn out, w = seed.
+            // Per layer. x = 0 off, else 1 + reach (how many strips away the column may be read), y = strip width (px),
+            // z = share of the strips drawn out, w = seed.
             float4 _LayerStretch[2];
             // x = mosaic cell (px, 0 off), y = posterize levels (0 off), z = mono, w = negative.
             float4 _LayerLook[2];
@@ -79,27 +80,36 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 return _ArborFillIdsSize.xy;
             }
 
-            // Vertical strips; a chosen one reads one of its columns all across, so the picture is drawn out sideways.
+            // Vertical strips; a chosen one reads one column all across, so the picture is drawn out sideways. The
+            // column may be up to reach strips away, so the streaks carry colors from elsewhere.
+            float2 Stretch(int layer, float2 uv, out bool stretched)
+            {
+                stretched = false;
+                float4 stretch = _LayerStretch[layer];
+                if (stretch.x < 0.5) return uv;
+
+                float2 size = Size();
+                float width = max(stretch.y, 1.0);
+                uint strip = (uint)floor(uv.x * size.x / width);
+                uint seed = (uint)stretch.w;
+                if (Hash(strip, seed * 3u) >= stretch.z) return uv;
+
+                float reach = stretch.x - 1.0;
+                float from = strip + floor((Hash(strip, seed * 3u + 2u) * 2.0 - 1.0) * (reach + 0.999));
+                float column = from * width + floor(Hash(strip, seed * 3u + 1u) * width);
+                stretched = true;
+                return float2((clamp(column, 0.0, size.x - 1.0) + 0.5) / size.x, uv.y);
+            }
+
             // Then the mosaic snaps to square cells centered on the screen.
             float2 Move(int layer, float2 uv)
             {
-                float2 size = Size();
-                float4 stretch = _LayerStretch[layer];
-                if (stretch.x > 0.5)
-                {
-                    float width = max(stretch.y, 1.0);
-                    uint strip = (uint)floor(uv.x * size.x / width);
-                    uint seed = (uint)stretch.w;
-                    if (Hash(strip, seed * 2u) < stretch.z)
-                    {
-                        float column = floor(Hash(strip, seed * 2u + 1u) * width);
-                        uv.x = (strip * width + column + 0.5) / size.x;
-                    }
-                }
-
+                bool stretched;
+                uv = Stretch(layer, uv, stretched);
                 float cell = _LayerLook[layer].x;
                 if (cell > 0.5)
                 {
+                    float2 size = Size();
                     float2 pixel = uv * size - size * 0.5;
                     pixel = (floor(pixel / cell) + 0.5) * cell + size * 0.5;
                     uv = pixel / size;
@@ -224,7 +234,20 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLayerEffects"
                 float2 mask = MaskAt(pixel);
                 float alpha = SAMPLE_TEXTURE2D_LOD(_BlitTexture, sampler_PointClamp, uv, 0).a;
 
-                float3 background = mask.x < 1.0 ? Effect(0, uv, pixel, mask) : 0.0;
+                float3 background = 0.0;
+                if (mask.x < 1.0)
+                {
+                    background = Effect(0, uv, pixel, mask);
+
+                    // A background streak whose column crosses a subject draws the subject out, as it looks.
+                    bool stretched;
+                    float2 source = Stretch(0, uv, stretched);
+                    int2 sourcePixel = int2(source * Size());
+                    float2 sourceMask = MaskAt(sourcePixel);
+                    if (stretched && sourceMask.x > 0.0)
+                        background = lerp(background, Effect(1, source, sourcePixel, sourceMask), sourceMask.x);
+                }
+
                 float3 subject = mask.x > 0.0 ? Effect(1, uv, pixel, mask) : 0.0;
                 return half4(lerp(background, subject, mask.x), alpha);
             }
