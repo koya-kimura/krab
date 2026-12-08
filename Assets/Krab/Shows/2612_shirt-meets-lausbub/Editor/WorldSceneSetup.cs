@@ -263,14 +263,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return layerObject;
         }
 
-        // The subject layer (動 and 静), holding the world still, and the layers' effects ride the world camera.
+        // The subject layer and the look (paint, lines, mosaic, stretch, held frames) ride the world camera.
         private static void CreateCutout(ArborFauna fauna)
         {
-            var still = fauna.gameObject.AddComponent<ArborCutoutStill>();
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
             fill.Fauna = fauna;
-            fill.Still = still;
-            fill.Shader = Load<Shader>("Arbor/Shaders/ArborCutoutFill.shader");
             fill.Effects = AddEffects(fill);
         }
 
@@ -284,7 +281,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return effects;
         }
 
-        /// <summary>The World sample built before, with 動 / 静 in place of the old cutout. Open it first, in Edit Mode.</summary>
+        /// <summary>The World sample built before, with the look in place of the old cutout and 静. Open it first, in Edit Mode.</summary>
         [MenuItem("Krab/Shows/2612/Update World Sample Cutout")]
         public static void UpdateSampleScene()
         {
@@ -297,8 +294,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
-        // The old cutout (a collage camera, and a shutter and the whole-frame post effect beside the fill, now missing
-        // scripts) out; 静 and the layer effects beside the fill.
+        // The old cutout (a collage camera, and a shutter, the whole-frame post effect and 静 beside the fill, now missing
+        // scripts) out; the look beside the fill.
         private static void UpdateCutout(GameObject[] roots)
         {
             foreach (var transform in roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
@@ -314,9 +311,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             foreach (var fill in roots.SelectMany(root => root.GetComponentsInChildren<ArborCutoutFill>(true)))
             {
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(fill.gameObject);
-                var still = fill.GetComponent<ArborCutoutStill>();
-                if (!still) still = fill.gameObject.AddComponent<ArborCutoutStill>();
-                fill.Still = still;
                 fill.Effects = AddEffects(fill);
                 EditorUtility.SetDirty(fill);
             }

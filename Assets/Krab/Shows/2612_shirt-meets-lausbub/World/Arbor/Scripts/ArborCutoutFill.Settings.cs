@@ -6,43 +6,27 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
 {
-    // Which subjects make the subject layer (動 and 静 alike), the colors, the console panel and the MIDI pads.
+    // Which subjects make the subject layer, the console settings and the MIDI pad.
     public sealed partial class ArborCutoutFill : IConsoleSettings
     {
         private const string MidiPrefix = "World.Arbor.";
-        private const int KindCount = 6;
-
-        private static readonly string[] ColorModeNames = { "パレット", "種類ごと" };
-        private static readonly string[] PaletteNames = { "1", "2", "3", "4" };
 
         private readonly PrefsFloat _share = new("Arbor Fill Share", 0.6f);
 
         // In WorldCutoutKind order (from Animal); the keys are the old shutter's, so saved choices stay.
-        private readonly (string Label, PrefsBool On, PrefsColor Color)[] _kinds =
+        private readonly (string Label, PrefsBool On)[] _kinds =
         {
-            ("動物", new PrefsBool("Arbor Cutout Animals", true), new PrefsColor("Arbor Fill Kind Color Animals", new Color(0.93f, 0.32f, 0.2f))),
-            ("海", new PrefsBool("Arbor Cutout Sea Life", true), new PrefsColor("Arbor Fill Kind Color Sea Life", new Color(0.2f, 0.36f, 0.85f))),
-            ("車", new PrefsBool("Arbor Cutout Cars", true), new PrefsColor("Arbor Fill Kind Color Cars", new Color(0.97f, 0.8f, 0.2f))),
-            ("桶", new PrefsBool("Arbor Cutout Buckets", true), new PrefsColor("Arbor Fill Kind Color Buckets", new Color(0.95f, 0.55f, 0.7f))),
-            ("ビル", new PrefsBool("Arbor Cutout Buildings", true), new PrefsColor("Arbor Fill Kind Color Buildings", new Color(0.97f, 0.96f, 0.93f))),
-            ("木", new PrefsBool("Arbor Cutout Trees", false), new PrefsColor("Arbor Fill Kind Color Trees", new Color(0.35f, 0.7f, 0.4f)))
+            ("動物", new PrefsBool("Arbor Cutout Animals", true)),
+            ("海", new PrefsBool("Arbor Cutout Sea Life", true)),
+            ("車", new PrefsBool("Arbor Cutout Cars", true)),
+            ("桶", new PrefsBool("Arbor Cutout Buckets", true)),
+            ("ビル", new PrefsBool("Arbor Cutout Buildings", true)),
+            ("木", new PrefsBool("Arbor Cutout Trees", false))
         };
-
-        private readonly PrefsInt _colorMode = new("Arbor Fill Color Mode", 0);
-        private readonly PrefsInt _colorIndex = new("Arbor Fill Color Index", 0);
-        private readonly PrefsColor[] _palette =
-        {
-            new("Arbor Fill Color 1", new Color(0.93f, 0.32f, 0.2f)),
-            new("Arbor Fill Color 2", new Color(0.97f, 0.96f, 0.93f)),
-            new("Arbor Fill Color 3", new Color(0.08f, 0.08f, 0.09f)),
-            new("Arbor Fill Color 4", new Color(0.2f, 0.36f, 0.85f))
-        };
-        private readonly PrefsBool _cycle = new("Arbor Fill Color Cycle", false);
-        private readonly PrefsInt _cycleBeats = new("Arbor Fill Color Cycle Beats", 4);
 
         private readonly WorldMidiActions _midi = new();
 
-        public string SettingsTitle => "Arbor Cutout Fill";
+        public string SettingsTitle => "Arbor Subjects";
 
         /// <summary>Which subjects, in a few words, for the show console.</summary>
         public string Summary
@@ -50,36 +34,24 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor
             get
             {
                 var kinds = string.Concat(_kinds.Where(kind => kind.On.Get()).Select(kind => kind.Label[0]));
-                return kinds.Length == 0 ? "対象なし" : $"対象 {kinds} {Mathf.RoundToInt(_share.Get() * 100f)}%";
+                return kinds.Length == 0 ? "被写体なし" : $"被写体 {kinds} {Mathf.RoundToInt(_share.Get() * 100f)}%";
             }
         }
 
         public VisualElement CreateSettings(ConsoleSettingsUi ui)
         {
             return ui.Column(
-                ui.Section("対象（動と静で共通）"),
+                ui.Section("被写体の層（コマ落としと引き伸ばしで背景と分ける）"),
                 ui.Row(_kinds.Select(kind => ui.Toggle(kind.On, kind.Label)).ToArray()),
                 ui.Slider(_share, "割合", 0f, 1f),
-                ui.Button("選び直す", PickOthers, MidiPrefix + "Fill Pick", "Pick Others"),
-                ui.Section("色"),
-                ui.Choice(_colorMode, "色の付け方", ColorModeNames),
-                ui.Choice(_colorIndex, "パレット", PaletteNames),
-                ui.Button("次の色", NextColor, MidiPrefix + "Fill Color", "Next Color"),
-                ui.Toggle(_cycle, "拍で色を送る", MidiPrefix + "Fill Color Cycle", "Color Cycle On / Off"),
-                ui.Slider(_cycleBeats, "送る間隔（拍）", 1, 16),
-                ui.Fold("パレット", _palette.Select((color, i) => ui.Color(color, $"{i + 1}")).ToArray()),
-                ui.Fold("種類ごとの色", _kinds.Select(kind => ui.Color(kind.Color, kind.Label)).ToArray()));
+                ui.Button("選び直す", PickOthers, MidiPrefix + "Fill Pick", "Pick Others"));
         }
 
         private void PickOthers() => _pick++;
 
-        private void NextColor() => _colorIndex.Set((Mathf.Abs(_colorIndex.Get()) + 1) % _palette.Length);
-
         private void RegisterMidi()
         {
-            _midi.Add(MidiPrefix + "Fill Color", NextColor);
             _midi.Add(MidiPrefix + "Fill Pick", PickOthers);
-            _midi.AddToggle(MidiPrefix + "Fill Color Cycle", () => _cycle.Get(), value => _cycle.Set(value));
         }
     }
 }

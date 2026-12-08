@@ -97,8 +97,9 @@ namespace Krab.Console.Unity
             _panels.Add(panel);
             if (_dock == null) return;
 
-            if (_dock.Layout.Add(panel.Id)) OnLayoutEdited(null);
-            else _dock.Rebuild();
+            var added = _dock.Layout.Add(panel.Id);
+            _dock.Rebuild();
+            if (added) OnLayoutEdited(null);
         }
 
         public void Register(IConsoleBarItem item)
@@ -125,12 +126,19 @@ namespace Krab.Console.Unity
         {
             if (_dock == null || _panels.All(panel => panel.Id != id)) return;
 
-            if (_dock.Layout.Add(id)) OnLayoutEdited(null);
+            if (!_dock.Layout.Add(id)) return;
+
+            // The layout is changed in place, so the dock is built again here.
+            _dock.Rebuild();
+            OnLayoutEdited(null);
         }
 
         public void HidePanel(string id)
         {
-            if (_dock != null && _dock.Layout.Remove(id)) OnLayoutEdited(null);
+            if (_dock == null || !_dock.Layout.Remove(id)) return;
+
+            _dock.Rebuild();
+            OnLayoutEdited(null);
         }
 
         /// <summary>Back to the first preset, or the automatic arrangement when there is none.</summary>

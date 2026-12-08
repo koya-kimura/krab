@@ -1473,7 +1473,6 @@ GameObject:
   - component: {fileID: 1027563191}
   - component: {fileID: 1027563187}
   - component: {fileID: 1027563188}
-  - component: {fileID: 1027563206}
   - component: {fileID: 1027563207}
   m_Layer: 0
   m_Name: World
@@ -1575,9 +1574,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutFill
   _fauna: {fileID: 1027563197}
-  _still: {fileID: 1027563206}
   _effects: {fileID: 1027563207}
-  _shader: {fileID: 4800000, guid: ea3760aa3e9534dd59603ecdd3cf333c, type: 3}
 --- !u!114 &1027563191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1848,18 +1845,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1027563206
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027563183}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43ae3eb61c42a4ccc9b58038cd184ebc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutStill
 --- !u!114 &1027563207
 MonoBehaviour:
   m_ObjectHideFlags: 0

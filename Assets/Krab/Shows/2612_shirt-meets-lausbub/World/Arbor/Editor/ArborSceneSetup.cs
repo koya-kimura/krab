@@ -34,7 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         private const string GrassShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborGrass.shader";
         private const string PathComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborPath.compute";
         private const string GodRaysShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborGodRays.shader";
-        private const string CutoutFillShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborCutoutFill.shader";
+        private const string LookShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborLayerEffects.shader";
         private const string FaunaShaderPath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.shader";
         private const string FaunaComputePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Shaders/ArborFauna.compute";
         private const string VolumeProfilePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Arbor/Settings/ArborVolume.asset";
@@ -215,14 +215,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
             return rig;
         }
 
-        // 動 (the mask) and 静 (holding the world still) ride the Arbor camera, before its screen effects.
+        // The subject layer and the look (paint, lines, mosaic, stretch, held frames) ride the Arbor camera.
         private static void CreateCutout(ArborFauna fauna)
         {
-            var still = fauna.gameObject.AddComponent<ArborCutoutStill>();
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
             fill.Fauna = fauna;
-            fill.Still = still;
-            fill.Shader = Load<Shader>(CutoutFillShaderPath);
+            var look = fauna.gameObject.AddComponent<ArborLayerEffects>();
+            look.Fill = fill;
+            look.Shader = Load<Shader>(LookShaderPath);
+            fill.Effects = look;
         }
 
         // The camera handle and minimap: UI only, stacked above Arbor so its screen effects leave the HUD sharp.
