@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor;
 using Unity.Cinemachine;
 using UnityEditor;

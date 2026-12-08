@@ -3,6 +3,7 @@ using Krab.Console.Prefs;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using UnityEngine.UIElements;
 

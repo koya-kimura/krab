@@ -1,0 +1,125 @@
+using Krab.Common.Midi.Bindings;
+using Krab.Console.Prefs;
+using PrefsGUI;
+using UnityEngine;
+using UnityEngine.UIElements;
+using UnitySimpleContainer;
+
+namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
+{
+    /// <summary>
+    /// Dust motes floating around the camera that catch the light: brighter when looking toward the light, with
+    /// glints as flakes turn. Drawn additively as camera-facing quads; out-of-focus motes become soft discs.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    [DisallowMultipleComponent]
+    public sealed class ArborDust : MonoBehaviour, IConsoleSettings
+    {
+        private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborDust";
+        private const string MidiPrefix = "World.Arbor.";
+        private const int MaxMotes = 50_000;
+        private const float BoundsSize = 100000f;
+
+        private static readonly int DustParamsId = Shader.PropertyToID("_DustParams");
+        private static readonly int DustLookId = Shader.PropertyToID("_DustLook");
+
+        // Referenced so player builds include it.
+        [SerializeField] private Shader _shader;
+
+        private readonly PrefsBool _on = new("Arbor Dust", true);
+        private readonly PrefsInt _count = new("Arbor Dust Count", 8000);
+        private readonly PrefsFloat _box = new("Arbor Dust Box", 40f);
+        private readonly PrefsFloat _size = new("Arbor Dust Size", 0.03f);
+        private readonly PrefsFloat _brightness = new("Arbor Dust Brightness", 1f);
+        private readonly PrefsFloat _sparkle = new("Arbor Dust Sparkle", 0.5f);
+        private readonly PrefsFloat _forwardScatter = new("Arbor Dust Forward Scatter", 0.6f);
+        private readonly PrefsFloat _drift = new("Arbor Dust Drift", 1f);
+
+        private readonly WorldMidiActions _midi = new();
+
+        private Camera _camera;
+        private Material _material;
+        private float _time;
+
+        private void Awake()
+        {
+            _camera = GetComponent<Camera>();
+        }
+
+        private void Start()
+        {
+            var shader = _shader ? _shader : Shader.Find(ShaderName);
+            if (!shader)
+            {
+                Debug.LogError($"{nameof(ArborDust)} could not find the shader {ShaderName}.", this);
+                enabled = false;
+                return;
+            }
+
+            _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            RegisterMidi();
+        }
+
+        private void Update()
+        {
+            _time += WorldClock.DeltaTime * _drift.Get();
+            var count = Mathf.Clamp(_count.Get(), 0, MaxMotes);
+            if (!_on.Get() || count == 0) return;
+
+            _material.SetVector(DustParamsId,
+                new Vector4(Mathf.Max(1f, _box.Get()), _size.Get(), _time, _brightness.Get()));
+            _material.SetVector(DustLookId, new Vector4(_sparkle.Get(), _forwardScatter.Get(), 0f, 0f));
+
+            var renderParams = new RenderParams(_material)
+            {
+                camera = _camera,
+                layer = gameObject.layer,
+                worldBounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize)
+            };
+            Graphics.RenderPrimitives(renderParams, MeshTopology.Triangles, count * 6);
+        }
+
+        private void OnDestroy()
+        {
+            UnregisterMidi();
+            Destroy(_material);
+        }
+
+        public Shader Shader
+        {
+            get => _shader;
+            set => _shader = value;
+        }
+
+        public string SettingsTitle => "Arbor Dust";
+
+        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        {
+            return ui.Column(
+                ui.Toggle(_on, "Dust", MidiPrefix + "Dust", "Dust On / Off"),
+                ui.Slider(_count, "Count", 0, MaxMotes),
+                ui.Slider(_box, "Box (around camera)", 5f, 200f),
+                ui.Slider(_size, "Size", 0.005f, 0.3f),
+                ui.Slider(_brightness, "Brightness", 0f, 5f),
+                ui.Slider(_sparkle, "Sparkle", 0f, 2f),
+                ui.Slider(_forwardScatter, "Forward Scatter (toward light)", 0f, 0.95f),
+                ui.Slider(_drift, "Drift", 0f, 5f));
+        }
+
+        [Inject]
+        public void Construct([Nullable] IMidiBindingProvider midi)
+        {
+            _midi.Bind(midi);
+        }
+
+        private void RegisterMidi()
+        {
+            _midi.AddToggle(MidiPrefix + "Dust", () => _on.Get(), value => _on.Set(value));
+        }
+
+        private void UnregisterMidi()
+        {
+            _midi.Clear();
+        }
+    }
+}

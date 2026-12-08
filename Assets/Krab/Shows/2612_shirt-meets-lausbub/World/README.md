@@ -1,6 +1,6 @@
 # World（12/12公演の世界）
 
-LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用にコピーし、1つの地続きの世界にしたものです。銭湯は外し、海は街の真ん中の湖（Lake）に作り直しました。このVJ専用なので、Modulesには昇格しません。元のLabsとは別物で、ここで直した内容はLabsに戻りません。
+LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用にコピーし、1つの地続きの世界にしたものです。銭湯は外し、海は街の真ん中の湖（Lake）に作り直しました。このVJ専用なので、Modulesには昇格しません。元のLabs（Arbor・Sento・Skyline）は2026-12-09に削除しました。
 
 状態：**統合の第1段階**。3つの世界の配置、世界の切り替え（霧のホワイトアウトで移る）、森と街のカリングまで。カメラはArborのリグのままで、Cameraworkの結果は後で取り込む。層ごとの塗りパターン・残像・引き伸ばし・コマ落としは3つの世界すべてで効く（下の「Look」）。
 
@@ -90,6 +90,19 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - コンソールのPerformは「塗り」（一番上に今の状態、タブは背景・被写体・残像と引き伸ばし・パレット）、「コマ」（コマ落としと被写体の層）、「文字・演出」（文字タブはType Layoutのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`。演出タブは世界の切り替え・白飛び・霧・ズーム・揺れ・レイヤー表示だけ）。それ以外の世界の設定は保管庫にある。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`被写体 seed`・`色 seed`・`帯 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
+
+## Arborのスクリプトの構成
+
+`Arbor/Scripts/` は役割ごとにフォルダと名前空間（`Krab.Shows.ShirtMeetsLausbub.World.Arbor.<フォルダ>`）を分けています。`ArborPrefsScope` だけは親の `Arbor` に置きます。
+
+| フォルダ | 中身 |
+| --- | --- |
+| `Forest/` | 森（L-systemの木・配置・道・草・風） |
+| `Cameras/` | カメラリグ、撮る対象（`IArborStage`・`IArborCameraSubject`）、被写界深度 |
+| `Atmosphere/` | 空・霧・光・チリ・光の筋・色調整 |
+| `Fauna/` | 動物 |
+| `Cutout/` | 切り抜きの塗りと、層ごとの塗りパターン・コマ落とし（`ArborLayerEffects`） |
+| `Hud/` | カメラ表示とミニマップ |
 
 ## Labsからの変更
 

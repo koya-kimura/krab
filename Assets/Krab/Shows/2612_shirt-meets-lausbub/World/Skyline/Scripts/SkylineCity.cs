@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Console.Prefs;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using PrefsGUI;
 using Unity.Mathematics;
 using UnityEngine;

@@ -4,6 +4,7 @@ using System.Linq;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using UnityEngine;
 using UnityEngine.UIElements;
 

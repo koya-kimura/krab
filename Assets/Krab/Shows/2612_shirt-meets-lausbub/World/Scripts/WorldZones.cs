@@ -7,6 +7,7 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Console.Prefs;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using PrefsGUI;
 using Unity.Cinemachine;
 using UnityEngine;
