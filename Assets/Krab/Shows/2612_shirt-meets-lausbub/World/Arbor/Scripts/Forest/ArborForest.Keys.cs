@@ -1,10 +1,32 @@
 using System;
+using UnityEngine;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 {
     // What a rebuild depends on: trees (grammar and shape) and layout (path and placement) rebuild separately.
     public sealed partial class ArborForest
     {
+        private TreeKey CurrentTreeKey()
+        {
+            var settings = new ArborTurtle.Settings(_angle.Get(), _spread.Get(), _angleJitter.Get(), _twist.Get(),
+                _stepLength.Get(), _lengthDecay.Get(), _baseRadius.Get(), _widthDecay.Get(), _tipScale.Get(), _tropism.Get(),
+                Mathf.Clamp(_leavesPerTip.Get(), 0, MaxLeavesPerTip), Mathf.Max(0f, _leafSpread.Get()),
+                Mathf.Max(0f, _leafSize.Get()));
+            return new TreeKey(Mathf.Clamp(_preset.Get(), 0, ArborPresets.All.Count - 1),
+                Mathf.Max(0, _iterations.Get()), _seed.Get(), Mathf.Clamp(_sides.Get(), MinSides, MaxSides),
+                Mathf.Clamp(_variants.Get(), 1, MaxVariants), settings);
+        }
+
+        private LayoutKey CurrentLayoutKey()
+        {
+            var minScale = Mathf.Max(0.05f, _minScale.Get());
+            return new LayoutKey(new ArborLayout.Settings(Mathf.Clamp(_treeCount.Get(), 0, MaxTrees), 0, AreaRadius,
+                    Mathf.Max(0.1f, _spacing.Get()), Mathf.Max(0f, _clearance.Get()), minScale,
+                    Mathf.Max(minScale, _maxScale.Get()), Mathf.Max(0f, _innerRadius.Get()),
+                    Mathf.Max(0f, _pathBand.Get())),
+                Mathf.Max(0.05f, _heightScale.Get()), _layoutSeed.Get());
+        }
+
         private readonly struct TreeKey : IEquatable<TreeKey>
         {
             public TreeKey(int preset, int iterations, int seed, int sides, int variants,
