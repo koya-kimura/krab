@@ -157,13 +157,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
     /// <summary>
     /// Whole buildings of the city (all their boxes), scaled down and turned about their middle, drawn with the
-    /// city's SkylineBuilding shader. Ids after the city's buildings.
+    /// city's SkylineBuilding shader. Ids from the given base (base + copy + 1).
     /// </summary>
     internal sealed class BuildingCopies : IDisposable
     {
         private const string IdPassName = "SkylineBuildingId";
         private const int VerticesPerBox = 36;
-        private const float IdOffset = 12000f;
 
         private static readonly int BoxesId = Shader.PropertyToID("_Boxes");
         private static readonly int VisibleId = Shader.PropertyToID("_Visible");
@@ -172,6 +171,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private static readonly int BuildingIdOffsetId = Shader.PropertyToID("_BuildingIdOffset");
 
         private readonly Material _material;
+        private readonly float _idOffset;
         private readonly MaterialPropertyBlock _properties = new();
         private readonly List<(int Start, int Count, Bounds Bounds)> _buildings = new();
         private readonly List<SkylineLayout.Box> _sorted = new();
@@ -184,9 +184,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private GraphicsBuffer _visibleBuffer;
         private int _copies;
 
-        public BuildingCopies(Material material)
+        public BuildingCopies(Material material, int idBase)
         {
             _material = material;
+            // The shader adds its own WorldCutoutIds.Buildings.
+            _idOffset = idBase - WorldCutoutIds.Buildings;
         }
 
         /// <summary>How many buildings the city has to copy.</summary>
@@ -263,7 +265,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _properties.SetBuffer(VisibleId, _visibleBuffer);
             _properties.SetBuffer(BoxTurnsId, _turnBuffer);
             _properties.SetFloat(BoxTurnedId, 1f);
-            _properties.SetFloat(BuildingIdOffsetId, IdOffset);
+            _properties.SetFloat(BuildingIdOffsetId, _idOffset);
             Graphics.RenderPrimitives(ArrangementBuffers.Params(_material, _properties, camera, layer, bounds),
                 MeshTopology.Triangles, VerticesPerBox, _boxes.Count);
         }

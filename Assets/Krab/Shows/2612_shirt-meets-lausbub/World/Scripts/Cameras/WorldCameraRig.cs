@@ -159,12 +159,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             set => _shots = value;
         }
 
-        /// <summary>
-        /// After each cut: true when the shot changed, false when the shot jumped in its own motion. Another camera
-        /// (WorldArrangement's) can cut along with it.
-        /// </summary>
-        public event Action<bool> Cut;
-
         public int ShotCount => Styles.Length + SubjectShotNames.Length;
         public int CurrentShot => ActiveShot;
 
@@ -299,7 +293,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             var changed = index != ActiveShot;
             if (changed) Snap(index);
             _shot.Set(index);
-            if (changed) Cut?.Invoke(true);
         }
 
         private void NextShot() => SelectShot((ActiveShot + 1) % ShotCount);
@@ -322,7 +315,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             else
                 _orbitDegrees = (_orbitDegrees + offset * 360f) % 360f;
             Snap(active);
-            Cut?.Invoke(false);
         }
 
         // Forget where the shot was, so it lands on its new place this frame instead of gliding there (damping).

@@ -16,6 +16,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldAtmosphere.hlsl"
+            #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldOverlay.hlsl"
             #include "ArborWind.hlsl"
 
             struct Leaf
@@ -90,7 +91,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
 
                 Varyings output;
                 output.positionWS = center + (right * rotated.x + up * rotated.y) * leaf.size * scale;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 // Each leaf varies in brightness and tilt, so the crown reads as flecks rather than one smooth blob.
                 float3 jitter = float3(ArborHash(float3(leafIndex, local, 1.9)),
                                        ArborHash(float3(leafIndex, local, 2.7)),

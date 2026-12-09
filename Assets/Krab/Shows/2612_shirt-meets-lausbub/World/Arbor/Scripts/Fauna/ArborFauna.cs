@@ -117,7 +117,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
             if (!Mathf.Approximately(_builtCountScale, _countScale.Get())) SpawnAgents();
 
             Simulate(Mathf.Min(WorldClock.DeltaTime, MaxDeltaTime));
-            if (!Hidden) Draw();
+            Draw();
         }
 
         private void OnDestroy()
@@ -158,7 +158,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         /// </summary>
         public void DrawIds(RasterCommandBuffer commands)
         {
-            if (!_material || !_on.Get() || _agentBuffer == null || Hidden) return;
+            if (!_material || !_on.Get() || _agentBuffer == null) return;
 
             var pass = _material.FindPass("ArborFaunaId");
             for (var s = 0; s < _properties.Length; s++)

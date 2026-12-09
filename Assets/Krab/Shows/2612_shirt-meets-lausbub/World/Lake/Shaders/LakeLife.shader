@@ -35,8 +35,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
             // With _LifeTurned 1, each also turns by its quaternion about its position (WorldArrangement).
             StructuredBuffer<float4> _LifeTurns;
             float _LifeTurned;
-            // 1 to leave the fish out (WorldArrangement shows them elsewhere).
-            float _HideFish;
 
             float3 Rotate(float4 q, float3 v)
             {
@@ -168,13 +166,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
                     yaw = angle + (life.motion.y >= 0 ? HALF_PI : -HALF_PI);
                 }
 
-                // Every vertex on one point draws nothing.
-                if (_HideFish > 0.5 && shape > 3.5 && shape < 4.5)
-                {
-                    local = 0;
-                    origin = 0;
-                }
-
                 float s = sin(yaw);
                 float c = cos(yaw);
                 float3 turned = float3(local.x * c + local.z * s, local.y, -local.x * s + local.z * c);
@@ -188,7 +179,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 
                 Varyings output;
                 output.positionWS = origin + turned;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = normalWS;
                 output.color = life.color;
                 output.id = shape < 0.5 || shape > 4.5 ? 0 : instanceID + 1;

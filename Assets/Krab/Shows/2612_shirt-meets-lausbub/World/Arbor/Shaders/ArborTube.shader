@@ -16,6 +16,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldAtmosphere.hlsl"
+            #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldOverlay.hlsl"
             #include "ArborWind.hlsl"
 
             struct TubeVertex
@@ -73,7 +74,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
                 Varyings output;
                 output.positionWS = mul(instance.objectToWorld, float4(tubeVertex.position, 1)).xyz;
                 output.positionWS += ArborWindOffset(output.positionWS, instance.objectToWorld._m03_m13_m23);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;
                 output.treeId = 40000 + _TreeIdOffset + tree + 1;

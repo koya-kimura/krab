@@ -60,7 +60,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
 
                 Varyings output;
                 output.positionWS = box.center + offset;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = normal;
                 output.options = box.options;
                 return output;

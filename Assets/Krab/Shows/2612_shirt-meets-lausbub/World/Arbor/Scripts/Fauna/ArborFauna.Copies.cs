@@ -6,26 +6,22 @@ using UnityEngine.Rendering;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
 {
-    // Copies of the animals standing still anywhere, turned any way (WorldArrangement); and hiding the herds.
+    // Copies of the animals standing still anywhere, turned any way (WorldArrangement).
     public sealed partial class ArborFauna
     {
         private static readonly int AgentTurnsId = Shader.PropertyToID("_AgentTurns");
         private static readonly int AgentTurnedId = Shader.PropertyToID("_AgentTurned");
         private static readonly int IdOffsetId = Shader.PropertyToID("_IdOffset");
-
-        /// <summary>Leaves the herds out of the picture (they keep roaming), while shown elsewhere.</summary>
-        public bool Hidden { get; set; }
+        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
 
         public static int SpeciesCount => ArborSpecies.All.Count;
 
         /// <summary>
         /// Animals drawn with the herds' shapes and shader at any place and turn, set again each frame, standing
-        /// still. Ids follow the herds', after <see cref="IdOffset"/>.
+        /// still. Ids from the given base (base + index + 1).
         /// </summary>
         public sealed class Copies : IDisposable
         {
-            public const int IdOffset = 5000;
-
             private readonly ArborFauna _fauna;
             private readonly List<(int Species, Agent Agent, Vector4 Turn)> _animals = new();
             private readonly List<Agent> _agents = new();
@@ -33,12 +29,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
             private readonly MaterialPropertyBlock[] _properties;
             private readonly int[] _offsets;
             private readonly int[] _counts;
+            private readonly int _idBase;
             private GraphicsBuffer _agentBuffer;
             private GraphicsBuffer _turnBuffer;
 
-            public Copies(ArborFauna fauna)
+            public Copies(ArborFauna fauna, int idBase)
             {
                 _fauna = fauna;
+                _idBase = idBase;
                 var species = SpeciesCount;
                 _offsets = new int[species];
                 _counts = new int[species];
@@ -46,6 +44,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                 for (var i = 0; i < species; i++)
                     _properties[i] = new MaterialPropertyBlock();
             }
+
+            /// <summary>How much nearer their depth is drawn (WorldOverlay.hlsl); 1 is where they are.</summary>
+            public float OverlayDepth { get; set; } = 1f;
 
             public void Clear() => _animals.Clear();
 
@@ -133,7 +134,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     properties.SetBuffer(MotionsId, fauna._motionBuffer);
                     properties.SetBuffer(AgentTurnsId, _turnBuffer);
                     properties.SetFloat(AgentTurnedId, 1f);
-                    properties.SetInt(IdOffsetId, IdOffset);
+                    properties.SetInt(IdOffsetId, _idBase);
+                    properties.SetFloat(OverlayDepthId, OverlayDepth);
                     properties.SetInt(VertexOffsetId, fauna._vertexOffsets[s]);
                     properties.SetInt(AgentOffsetId, _offsets[s]);
                     properties.SetColor(ColorId, all[s].Color);

@@ -9,6 +9,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
     public sealed partial class ArborForest
     {
         private static readonly int TreeIdOffsetId = Shader.PropertyToID("_TreeIdOffset");
+        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
 
         /// <summary>How many kinds of tree there are; a copy picks one.</summary>
         public int VariantCount => _variantSegmentCounts.Length;
@@ -18,13 +19,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
         /// <summary>
         /// Trees drawn with the forest's shaders and shapes at any transform, set again each frame. Ids follow the
-        /// forest's own, after <see cref="IdOffset"/>.
+        /// given base (base + index + 1, at least WorldCutoutIds.Trees).
         /// </summary>
         public sealed class Copies : IDisposable
         {
-            public const int IdOffset = 10000;
-
             private readonly ArborForest _forest;
+            private readonly int _idOffset;
             private readonly List<(int Variant, Instance Instance)> _trees = new();
             private readonly List<Instance> _instances = new();
             private readonly List<uint> _visible = new();
@@ -38,10 +38,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             private GraphicsBuffer _argsBuffer;
             private GraphicsBuffer _leafArgsBuffer;
 
-            public Copies(ArborForest forest)
+            public Copies(ArborForest forest, int idBase)
             {
                 _forest = forest;
+                _idOffset = Mathf.Max(0, idBase - WorldCutoutIds.Trees);
             }
+
+            /// <summary>How much nearer their depth is drawn (WorldOverlay.hlsl); 1 is where they are.</summary>
+            public float OverlayDepth { get; set; } = 1f;
 
             public void Clear() => _trees.Clear();
 
@@ -147,7 +151,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     tube.SetInteger(SidesId, forest._builtSides);
                     tube.SetInteger(SegmentOffsetId, forest._variantSegmentOffsets[variant]);
                     tube.SetInteger(InstanceOffsetId, offsets[variant]);
-                    tube.SetInteger(TreeIdOffsetId, IdOffset);
+                    tube.SetInteger(TreeIdOffsetId, _idOffset);
+                    tube.SetFloat(OverlayDepthId, OverlayDepth);
                     tube.SetColor(ColorId, forest._color.Get());
 
                     if (forest._leafBuffer == null) continue;
@@ -158,7 +163,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     leaf.SetBuffer(VisibleId, _visibleBuffer);
                     leaf.SetInteger(LeafOffsetId, forest._variantLeafOffsets[variant]);
                     leaf.SetInteger(InstanceOffsetId, offsets[variant]);
-                    leaf.SetInteger(TreeIdOffsetId, IdOffset);
+                    leaf.SetInteger(TreeIdOffsetId, _idOffset);
+                    leaf.SetFloat(OverlayDepthId, OverlayDepth);
                     leaf.SetColor(ColorId, forest._leafColor.Get());
                 }
 

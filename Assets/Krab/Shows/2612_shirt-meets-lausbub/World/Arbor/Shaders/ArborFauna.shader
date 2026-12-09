@@ -14,6 +14,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldAtmosphere.hlsl"
+            #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldOverlay.hlsl"
 
             // Joint ids and gaits: must match ArborSpecies.
             #define JOINT_HEAD 1
@@ -200,7 +201,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
 
                 Varyings output;
                 output.positionWS = positionWS;
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(positionWS));
                 output.normalWS = normalWS;
                 output.tint = agent.tint;
                 output.id = _IdOffset + _AgentOffset + instanceID + 1;

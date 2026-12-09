@@ -41,6 +41,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         /// <summary>Trees: Trees + instance + 1; set in the ArborTube and ArborLeaf shaders.</summary>
         public const int Trees = 40000;
 
+        /// <summary>
+        /// WorldArrangement's copies, whatever they are: Arranged + a range of each kind's (cars, small things, sea
+        /// life, buildings, trees, animals) + index + 1. Always in the subject layer.
+        /// </summary>
+        public const int Arranged = 60000;
+
         public static bool IsScenery(int id) => id >= Scenery;
 
         public static WorldCutoutKind KindOf(int id) =>
@@ -50,7 +56,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             : id < Bath ? WorldCutoutKind.Vehicle
             : id < Scenery ? WorldCutoutKind.BathPiece
             : id < Trees ? WorldCutoutKind.Building
-            : WorldCutoutKind.Tree;
+            : id < Arranged ? WorldCutoutKind.Tree
+            : WorldCutoutKind.Arranged;
 
         /// <summary>The largest count of a range starting at start, so its ids stay below next.</summary>
         public static int Capacity(int start, int next) => next - start - 1;
@@ -65,7 +72,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         Vehicle,
         BathPiece,
         Building,
-        Tree
+        Tree,
+        Arranged
     }
 
     /// <summary>Finding and drawing the cutout subjects of a camera.</summary>

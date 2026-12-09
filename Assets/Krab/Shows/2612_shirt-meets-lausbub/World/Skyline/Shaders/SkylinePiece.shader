@@ -108,7 +108,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
 
                 Varyings output;
                 output.positionWS = piece.position + turned;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = normalWS;
                 output.plate = unit.xy;
                 output.color = piece.color;

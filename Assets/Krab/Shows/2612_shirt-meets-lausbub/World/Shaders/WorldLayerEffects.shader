@@ -149,10 +149,12 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 return dot(g, float3(0.2126, 0.7152, 0.0722));
             }
 
-            // As ArborCutoutFill says: the kinds on, and a share of their subjects.
+            // As ArborCutoutFill says: the kinds on, and a share of their subjects. WorldArrangement's copies
+            // (WorldCutoutIds.Arranged on) always.
             bool IsSubject(float id)
             {
                 if (id < 0.5) return false;
+                if (id >= 60000.0) return true;
 
                 int kind = id < 10000.0 ? 0 : id < 14000.0 ? 1 : id < 16000.0 ? 2 : id < 20000.0 ? 3 : id < 40000.0 ? 4 : 5;
                 float on = kind < 4 ? _SubjectKinds[kind] : _SubjectScenicKinds[kind - 4];

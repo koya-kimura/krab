@@ -18,9 +18,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// Takes things of the world out of their order (cars and buses, fish, small things, trees, animals, buildings)
     /// and floats them in front of the camera, placed by one of <see cref="ArrangementSamplers"/> (a circle, a wave,
     /// a helix, a row, a grid, a ball, a tower, scattered), turning together and each tumbling on its own. They are
-    /// placed again in front of the camera when turned on, on each cut of <see cref="WorldCameraRig"/> to a shot of
-    /// its own, and by hand; the rig's subject shots film them. While shown, the moving originals (cars, fish,
-    /// animals) are hidden. Drawn with the world's own shaders, so they keep their look and their cutout ids.
+    /// held in front of the camera (its distance ahead, turned with it), so they stay put on the screen, and drawn
+    /// over the world like a layer on top (their depth pulled near, WorldOverlay.hlsl). On the subject shots of
+    /// <see cref="WorldCameraRig"/> they are left in the world where they were, for the rig to film; back on another
+    /// shot they follow the camera again. Drawn with the world's own shaders, so they keep their look; their ids
+    /// (<see cref="WorldCutoutIds.Arranged"/> on) put them all in the subject layer.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
@@ -29,11 +31,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
         private const string BuildingShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
-        // Placed again when the camera is this far past the arrangement's reach (after a move to another world).
-        private const float LostDistance = 4f;
-
-        // Fish, rocks and weed take ids after the lake's own life; tubs and boxes those of the old bathhouse.
-        private const int LifeIdBase = WorldCutoutIds.Sea + 2000;
+        // Their depth is pulled near so the nearest stands just past the camera's near plane (at this share of it).
+        private const float OverlayNearShare = 0.9f;
+        // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
+        private const int IdRange = 400;
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _pieceShader;
@@ -47,7 +48,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private Camera _camera;
         private SkylineCity _city;
-        private SkylineTraffic _traffic;
         private LakeWater _lake;
         private ArborForest _forest;
         private ArborFauna _fauna;
@@ -62,18 +62,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private ArborForest.Copies _trees;
         private ArborFauna.Copies _animals;
         private IBPMManager _bpmManager;
-        private Vector3 _anchor;
-        private Vector3 _center;
+        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
+
+        private Pose _frame;
+        private bool _hasFrame;
+        private float _nearest;
         private float _extent;
         private float _spacing;
-        private bool _placeAgain = true;
         private bool _drawn;
 
         private void Awake()
         {
             _camera = GetComponent<Camera>();
             _city = GetComponent<SkylineCity>();
-            _traffic = GetComponent<SkylineTraffic>();
             _lake = GetComponent<LakeWater>();
             _forest = GetComponent<ArborForest>();
             _fauna = GetComponent<ArborFauna>();
@@ -90,15 +91,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 return;
             }
 
-            _vehicles = new PieceCopies(_pieceMaterial, WorldCutoutIds.Vehicles);
-            _pieces = new PieceCopies(_pieceMaterial, WorldCutoutIds.Bath);
-            _life = new LifeCopies(_lifeMaterial, LifeIdBase);
-            _buildings = new BuildingCopies(_buildingMaterial);
-            if (_forest) _trees = new ArborForest.Copies(_forest);
-            if (_fauna) _animals = new ArborFauna.Copies(_fauna);
+            const int ids = WorldCutoutIds.Arranged;
+            _vehicles = new PieceCopies(_pieceMaterial, ids);
+            _pieces = new PieceCopies(_pieceMaterial, ids + IdRange);
+            _life = new LifeCopies(_lifeMaterial, ids + IdRange * 2);
+            _buildings = new BuildingCopies(_buildingMaterial, ids + IdRange * 3);
+            if (_forest) _trees = new ArborForest.Copies(_forest, ids + IdRange * 4);
+            if (_fauna) _animals = new ArborFauna.Copies(_fauna, ids + IdRange * 5);
 
             _rig = _zones ? _zones.Rig : null;
-            if (_rig) _rig.Cut += OnRigCut;
             RegisterMidi();
         }
 
@@ -110,25 +111,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private void OnDisable()
         {
             CinemachineCore.CameraUpdatedEvent.RemoveListener(OnCameraUpdated);
-            Hide(false, false, false);
             _drawn = false;
         }
 
         private void Update()
         {
-            var beat = CurrentBeat();
-            UpdateAuto(beat);
-            if (!IsOn) _placeAgain = true;
-
-            var objects = Objects;
-            Hide(IsOn && Shows(objects, Kind.Car), IsOn && Shows(objects, Kind.Fish),
-                IsOn && Shows(objects, Kind.Animal));
+            UpdateAuto(CurrentBeat());
+            if (!IsOn) _hasFrame = false;
         }
 
         private void OnDestroy()
         {
             UnregisterMidi();
-            if (_rig) _rig.Cut -= OnRigCut;
             _vehicles?.Dispose();
             _pieces?.Dispose();
             _life?.Dispose();
@@ -166,11 +160,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             set => _buildingShader = value;
         }
 
-        /// <summary>Its camera rig, whose cuts place the arrangement again.</summary>
+        /// <summary>Its camera rig, whose subject shots leave the arrangement in the world.</summary>
         public WorldZones Zones => _zones;
 
         public bool HasSubject => _drawn && _positions.Count > 0;
-        public Vector3 SubjectCenter => _center;
+        public Vector3 SubjectCenter => _frame.position;
         public float SubjectExtent => _extent;
         public IReadOnlyList<Vector3> SubjectPoints => _positions;
         public float SubjectSize => _spacing;
@@ -187,7 +181,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _animals?.DrawIds(commands);
         }
 
-        // After the brain has moved the camera this frame, so "in front of the camera" is where it looks now.
+        // After the brain has moved the camera this frame, so the arrangement keeps to where it looks now.
         private void OnCameraUpdated(CinemachineBrain brain)
         {
             if (!brain || brain.gameObject != gameObject || !_pieceMaterial) return;
@@ -195,35 +189,29 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _drawn = IsOn;
             if (!_drawn) return;
 
+            // Held by the camera, or left where it was while a subject shot films it.
             var view = _camera.transform;
-            var distance = Mathf.Max(1f, _distance.Get());
-            if (_placeAgain || (view.position - _anchor).magnitude > (_extent + distance) * LostDistance)
+            var held = !_rig || !_rig.FilmsSubject;
+            if (held || !_hasFrame)
             {
-                _anchor = view.position + view.forward * distance;
-                _placeAgain = false;
+                _frame = new Pose(view.position + view.forward * Mathf.Max(1f, _distance.Get()), view.rotation);
+                _hasFrame = true;
             }
 
-            Arrange(CurrentBeat());
-            Draw();
+            Arrange(CurrentBeat(), view);
+            Draw(held ? OverlayDepth() : 1f);
         }
 
-        // Placed again in front of the camera on a cut, unless the cut is to a shot that films the arrangement.
-        private void OnRigCut(bool shotChanged)
+        // How much nearer to draw the depth, so the nearest copy stands just past the near plane: in front of all
+        // but the world's nearest few tens of centimetres.
+        private float OverlayDepth()
         {
-            if (!_rig.FilmsSubject) _placeAgain = true;
-        }
-
-        private void PlaceAgain() => _placeAgain = true;
-
-        private void Hide(bool vehicles, bool fish, bool animals)
-        {
-            if (_traffic) _traffic.VehiclesHidden = vehicles;
-            if (_lake) _lake.FishHidden = fish;
-            if (_fauna) _fauna.Hidden = animals;
+            var near = Mathf.Max(_camera.nearClipPlane, 0.01f);
+            return Mathf.Max(1f, OverlayNearShare * _nearest / near);
         }
 
         // The things and their poses, all again each frame (a few hundred at most), so every setting shows at once.
-        private void Arrange(double beat)
+        private void Arrange(double beat, Transform view)
         {
             if (_city) _buildings.Use(_city.Boxes);
             var count = Mathf.Clamp(_count.Get(), 1, MaxCount);
@@ -243,7 +231,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ArrangementSamplers.All[Layout - 1]
                 .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed), _poses);
 
-            _center = _anchor;
             var beats = (float)beat;
             var spin = Quaternion.Euler(0f, beats * _spin.Get(), 0f);
             var tumble = _tumble.Get();
@@ -251,16 +238,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ClearCopies();
             _positions.Clear();
             _extent = 1f;
+            _nearest = float.MaxValue;
             for (var i = 0; i < _things.Count && i < _poses.Count; i++)
             {
                 var thing = _things[i];
                 var pose = _poses[i];
                 var offset = spin * pose.position;
-                var position = _center + offset +
-                               Vector3.up * (Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob);
-                var turn = spin * pose.rotation * Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
+                var local = offset + Vector3.up * (Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob);
+                var position = _frame.position + _frame.rotation * local;
+                var turn = _frame.rotation * spin * pose.rotation *
+                           Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
+                _nearest = Mathf.Min(_nearest,
+                    Vector3.Dot(position - view.position, view.forward) - thing.Length * 0.5f);
                 thing.AddTo(this, position, turn);
             }
         }
@@ -275,9 +266,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _animals?.Clear();
         }
 
-        private void Draw()
+        private void Draw(float overlayDepth)
         {
-            var bounds = new Bounds(_center, Vector3.one * (_extent * 2f + _spacing * 2f));
+            var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
             var layer = gameObject.layer;
             if (_city)
             {
@@ -286,6 +277,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             if (_lake) _lake.ApplyLook(_lifeMaterial);
+            _pieceMaterial.SetFloat(OverlayDepthId, overlayDepth);
+            _lifeMaterial.SetFloat(OverlayDepthId, overlayDepth);
+            _buildingMaterial.SetFloat(OverlayDepthId, overlayDepth);
+            if (_trees != null) _trees.OverlayDepth = overlayDepth;
+            if (_animals != null) _animals.OverlayDepth = overlayDepth;
             _vehicles.Draw(_camera, layer, bounds);
             _pieces.Draw(_camera, layer, bounds);
             _life.Draw(_camera, layer, bounds);

@@ -48,7 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             {
                 Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
             }),
-            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Here|目の前へ" })
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed" })
         };
 
         public string SettingsTitle => "World Arrangement";
@@ -78,9 +78,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Slider(_float, "ゆれ（m）", 0f, 3f),
                 ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
                 ui.Section("パッド（押すたびに）"),
-                ui.Row(
-                    ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
-                    ui.Button("目の前へ", PlaceAgain, MidiPrefix + "Here", "Arrangement Here")));
+                ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"));
         }
 
         private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);
@@ -132,7 +130,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _midi.Add(MidiPrefix + "On", Toggle);
             _midi.Add(MidiPrefix + "Next", NextLayout);
             _midi.Add(MidiPrefix + "Shuffle", Shuffle);
-            _midi.Add(MidiPrefix + "Here", PlaceAgain);
         }
 
         private void UnregisterMidi() => _midi.Clear();

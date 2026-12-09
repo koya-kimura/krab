@@ -40,14 +40,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private int Objects => Mathf.Clamp(_objects.Get(), 0, ObjectNames.Length - 1);
 
-        private static bool Shows(int objects, Kind kind) => kind switch
-        {
-            Kind.Car or Kind.Bus => objects is 0 or Mixed,
-            Kind.Fish => objects is 1 or Mixed,
-            Kind.Animal => objects is 4 or Mixed,
-            _ => false
-        };
-
         private readonly struct Thing
         {
             private Thing(Kind kind, int variant, Vector3 size, float scale, System.Random random)
