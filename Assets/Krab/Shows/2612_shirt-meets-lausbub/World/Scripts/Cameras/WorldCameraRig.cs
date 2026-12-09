@@ -53,6 +53,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private readonly PrefsFloat _heightOffset = new("Arbor Camera Height Offset", 0f);
         private readonly PrefsFloat _tiltOffset = new("Arbor Camera Tilt Offset", 0f);
         private readonly PrefsFloat _dutch = new("Arbor Camera Dutch", 0f);
+        // Degrees a beat the picture keeps turning by, on top of Dutch; the same angle carries over every cut.
+        private readonly PrefsFloat _roll = new("Arbor Camera Roll", 0f);
         private readonly PrefsFloat _noise = new("Arbor Camera Noise", 0.4f);
         private readonly PrefsInt _switch = new("Arbor Camera Switch", 0);
         private readonly PrefsFloat _blendSeconds = new("Arbor Camera Blend Seconds", 2f);
@@ -94,6 +96,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             var beatDelta = (float)Math.Max(0.0, beat - _lastBeat);
             _lastBeat = beat;
             UpdateAuto(beat);
+            // A jump of the clock (a new BPM base, a long freeze) does not turn it.
+            if (beatDelta <= 4f) _rollAngle = Mathf.Repeat(_rollAngle + beatDelta * _roll.Get(), 360f);
+            var dutch = _dutch.Get() + _rollAngle;
 
             var blendSeconds = _blendSeconds.Get();
             _brain.DefaultBlend = _switch.Get() == 0 || blendSeconds <= 0f
@@ -114,7 +119,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 {
                     recomposer.Tilt = style.Tilt + _tiltOffset.Get();
                     recomposer.Pan = style.Pan;
-                    recomposer.Dutch = _dutch.Get();
+                    recomposer.Dutch = dutch;
                     recomposer.ZoomScale = Mathf.Max(0.05f, _zoom.Get());
                 }
 
@@ -183,6 +188,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         /// <summary>Scales each shot's own height above the path (0 keeps every shot on the path), per world.</summary>
         public float HeightScale { get; set; } = 1f;
 
+        /// <summary>Back to no roll (Dutch alone); the speed stays.</summary>
+        public void ResetRoll() => _rollAngle = 0f;
+
+        // How far the roll has turned, shared by every shot.
+        private float _rollAngle;
+
         public float Dutch
         {
             get => _dutch.Get();
@@ -226,7 +237,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         public static (string Group, string[] Keys)[] CutLive => new[]
         {
             ("切り替え", new[] { "Arbor Camera Switch|切り替え", "Arbor Camera Blend Seconds|なめらかの秒" }),
-            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
+            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" }),
+            ("ロール", new[] { "Arbor Camera Roll|ロール（度／拍）" })
         };
 
         public VisualElement CreateSettings(ISettingsUi ui)
@@ -242,12 +254,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
                     ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
-                    ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time")),
+                    ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time"),
+                    ui.Button("ロールを戻す", ResetRoll, MidiPrefix + "Roll Reset", "Camera Roll Reset")),
                 ui.Section("構図"),
                 ui.Slider(_zoom, "Zoom (< 1 close, > 1 wide)", 0.3f, 2.5f),
                 ui.Slider(_heightOffset, "Height Offset", -5f, 60f),
                 ui.Slider(_tiltOffset, "Tilt Offset (- up, + down)", -45f, 45f),
                 ui.Slider(_dutch, "Dutch (roll)", -45f, 45f),
+                ui.Slider(_roll, "ロール（度／拍、カットをまたいで続く）", -90f, 90f),
                 ui.Slider(_noise, "Handheld Noise", 0f, 3f),
                 ui.Slider(_loopBeats, "Loop Beats (path once around)", 16f, 4096f),
                 ui.Fold("Orbit",
@@ -338,6 +352,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             _midi.Add(MidiPrefix + "Next", NextShot);
             _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
             _midi.Add(MidiPrefix + "Jump", JumpTime);
+            _midi.Add(MidiPrefix + "Roll Reset", ResetRoll);
         }
 
         private void UnregisterMidi()

@@ -54,7 +54,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             if (!live) return;
 
             _subjectShot.Lens.FieldOfView = Mathf.Clamp(SubjectFieldOfView * Mathf.Max(0.05f, _zoom.Get()), 5f, 150f);
-            _subjectShot.Lens.Dutch = _dutch.Get();
+            _subjectShot.Lens.Dutch = _dutch.Get() + _rollAngle;
 
             var subject = _subject as IWorldCameraSubject;
             var hasSubject = subject is { HasSubject: true };

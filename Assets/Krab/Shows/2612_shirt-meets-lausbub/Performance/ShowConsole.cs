@@ -30,6 +30,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     {
         private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
         private const string JumpMidiId = "World.Arbor.Camera.Jump";
+        private const string RollResetMidiId = "World.Arbor.Camera.Roll Reset";
         private const string ZoneMidiPrefix = "World.Zones.Zone.";
         private const string CutWorldMidiId = "World.Zones.Cut Next";
         private const float FpsSmoothing = 0.1f;
