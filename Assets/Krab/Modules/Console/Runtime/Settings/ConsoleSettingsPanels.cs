@@ -32,6 +32,7 @@ namespace Krab.Console.Settings
         private readonly List<(string Title, string Group, string Name)> _directory = new();
         private VisualElement _body;
         private Label _heading;
+        private TextField _search;
         private int _selected;
         private string _query = string.Empty;
 
@@ -221,6 +222,7 @@ namespace Krab.Console.Settings
             _selected = Mathf.Max(0, _entries.FindIndex(entry => entry.Title == saved));
             Show();
             var search = ConsoleUi.SearchField(Search, "検索（設定の名前・部品の名前）");
+            _search = search;
             search.style.flexGrow = 1f;
             var clear = ConsoleUi.Button("×", () =>
             {
@@ -228,6 +230,21 @@ namespace Krab.Console.Settings
                 Search(string.Empty);
             }, "kc-button--small");
             return ConsoleUi.Stack(ConsoleUi.Row(search, clear), row);
+        }
+
+        /// <summary>
+        /// Puts the keyboard in the 保管庫's search field, its text selected, once the panel is on the screen (show it
+        /// first, e.g. with <see cref="ConsoleRoot.ShowPanel"/>).
+        /// </summary>
+        public void FocusSearch()
+        {
+            if (_search == null || _search.panel == null) return;
+
+            _search.schedule.Execute(() =>
+            {
+                _search.Focus();
+                _search.SelectAll();
+            });
         }
 
         private void Select(int index)

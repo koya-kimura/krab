@@ -28,6 +28,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     [DisallowMultipleComponent]
     public sealed partial class ShowConsole : MonoBehaviour
     {
+        // The program alone on the whole screen; D puts it on and back.
+        private const string PreviewPreset = "Preview";
         private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
         private const string JumpMidiId = "World.Arbor.Camera.Jump";
         private const string FreezeMidiId = "World.Arbor.Camera.Freeze";
@@ -121,6 +123,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (keyboard.f1Key.wasPressedThisFrame) ApplyLayout("Perform");
             if (keyboard.f2Key.wasPressedThisFrame) ApplyLayout("Bind");
             if (keyboard.f3Key.wasPressedThisFrame) ApplyLayout("Tune");
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) TapTempo();
+            if (keyboard.escapeKey.wasPressedThisFrame) ColorPopup.Close();
+            if (!modifier && keyboard.dKey.wasPressedThisFrame && _console) _console.TogglePreset(PreviewPreset);
+            if (modifier && keyboard.fKey.wasPressedThisFrame) OpenVaultSearch();
+        }
+
+        // The 保管庫 on the screen (Tune when it is not), the keyboard in its search field.
+        private void OpenVaultSearch()
+        {
+            if (!_console || _settings == null) return;
+
+            if (_console.Layout != null && !_console.Layout.Contains(ConsoleSettingsPanels.VaultId)) ApplyLayout("Tune");
+            _console.ShowPanel(ConsoleSettingsPanels.VaultId);
+            _settings.FocusSearch();
         }
 
         private void ApplyLayout(string preset)

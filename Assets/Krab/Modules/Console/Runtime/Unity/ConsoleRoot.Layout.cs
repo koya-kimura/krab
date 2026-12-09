@@ -12,6 +12,31 @@ namespace Krab.Console.Unity
         private const int AutoColumnCount = 3;
 
         private string _basePreset;
+        private string _beforeToggle;
+        private string _beforeTogglePreset;
+
+        /// <summary>The preset the layout is now, else null (edited since, or none).</summary>
+        public string ActivePreset => _activePreset;
+
+        /// <summary>
+        /// A preset, or, when it is the one on the screen, the layout from before it (e.g. a full-screen preview on
+        /// one key and back).
+        /// </summary>
+        public void TogglePreset(string presetName)
+        {
+            if (_dock == null) return;
+
+            if (_activePreset == presetName && DockLayoutText.TryParse(_beforeToggle, out var before))
+            {
+                SetLayout(before, _beforeTogglePreset);
+                _beforeToggle = null;
+                return;
+            }
+
+            _beforeToggle = DockLayoutText.Format(_dock.Layout);
+            _beforeTogglePreset = _activePreset;
+            ApplyPreset(presetName);
+        }
 
         /// <summary>A preset's layout: as saved from the title bar, else as set in the Inspector.</summary>
         public void ApplyPreset(string presetName)
