@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -18,56 +18,53 @@ namespace Krab.ShapeSynth.PresetEditor
         /// "group/name". Graphs follow edits. Like every Value graph, the Beat cursor follows the Visual
         /// window's playback, so all the graphs and the preview show the same moment.
         /// </summary>
-        private Element BuildValueGalleryWindow()
+        private VisualElement BuildValueGalleryWindow()
         {
-            return Scrollable(
+            return Stack(
                 BuildValueMessages(),
-                UI.DynamicElementOnStatusChanged(
-                    () => (_documentRevision, _valuesRevision, _valueNamesRevision),
-                    _ => BuildValueGallerySections()));
+                _ui.Dynamic(() => (_documentRevision, _valuesRevision, _valueNamesRevision), BuildValueGallerySections));
         }
 
         /// <summary>
         /// Every group at once, one after another under its name, so the whole library can be looked over without
         /// switching tabs. The order is the tab order of the Values window.
         /// </summary>
-        private Element BuildValueGallerySections()
+        private VisualElement BuildValueGallerySections()
         {
-            if (!Document.AllValues().Any()) return UI.Label("No values.");
+            if (!Document.AllValues().Any()) return _ui.Label("No values.");
 
-            return UI.Column(Gapped(ValueTabsContent().Select(section => (Element)UI.Column(
+            return Stack(Gapped(ValueTabsContent().Select(section => Stack(
                     PaneTitle(section.Tab),
                     BuildValueGalleryGrid(section.Values, ValueGalleryCell))),
-                () => UI.Space().SetHeight(ValueGalleryGap * 2)));
+                () => Gap(0, ValueGalleryGap * 2)).ToArray());
         }
 
         /// <summary>Values in rows of six with gaps; Value Gallery and the Bind picker share it.</summary>
-        private static Element BuildValueGalleryGrid(
-            IReadOnlyList<PresetValue> values, Func<PresetValue, Element> cell, float gap = ValueGalleryGap)
+        private static VisualElement BuildValueGalleryGrid(
+            IReadOnlyList<PresetValue> values, Func<PresetValue, VisualElement> cell, float gap = ValueGalleryGap)
         {
             var rows = (values.Count + ValueGalleryColumns - 1) / ValueGalleryColumns;
-            return UI.Column(Gapped(Enumerable.Range(0, rows).Select(row =>
-                (Element)UI.Row(Gapped(values.Skip(row * ValueGalleryColumns).Take(ValueGalleryColumns)
-                    .Select(cell), () => UI.Space().SetWidth(gap)))),
-                () => UI.Space().SetHeight(gap)));
+            return Stack(Gapped(Enumerable.Range(0, rows).Select(row =>
+                    Line(Gapped(values.Skip(row * ValueGalleryColumns).Take(ValueGalleryColumns).Select(cell),
+                        () => Gap(gap)).ToArray())),
+                () => Gap(0, gap)).ToArray());
         }
 
-        // RosettaUI has no margin setter, so spacers sit between the cells and between the rows.
-        private static IEnumerable<Element> Gapped(IEnumerable<Element> elements, Func<Element> gap)
+        private static IEnumerable<VisualElement> Gapped(IEnumerable<VisualElement> elements, Func<VisualElement> gap)
         {
             var first = true;
             foreach (var element in elements)
             {
-                if (!first) yield return gap().SetFlexShrink(0);
+                if (!first) yield return gap();
                 first = false;
                 yield return element;
             }
         }
 
-        private Element ValueGalleryCell(PresetValue value)
+        private VisualElement ValueGalleryCell(PresetValue value)
         {
             var graph = new PresetSignalGraph(() => value, () => _beat, ValueGalleryGraphHeight);
-            return UI.Column(graph.CreateElement(), UI.Label(() => DisplayName(value))).SetWidth(ValueGalleryCellWidth);
+            return Stack(graph.CreateElement(), _ui.Label(() => DisplayName(value))).Width(ValueGalleryCellWidth);
         }
     }
 }

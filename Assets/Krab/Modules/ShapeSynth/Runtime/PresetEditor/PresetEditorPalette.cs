@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
-    /// <summary>The few state colors layered on RosettaUI's default look.</summary>
+    /// <summary>The few state colors layered on the settings window's own look.</summary>
     public static class PresetEditorPalette
     {
         public static readonly Color Title = new(0.62f, 0.67f, 0.74f);

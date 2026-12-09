@@ -5,7 +5,6 @@ using Krab.Common.Output;
 using Krab.ShapeSynth.PresetEditor;
 using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
-using RosettaUI.UIToolkit;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,14 +17,12 @@ namespace Krab.ShapeSynth.Editor.Scenes
     {
         public const string ScenePath = "Assets/Krab/Modules/ShapeSynth/Samples/ShapeSynthPresetEditor.unity";
 
-        private const string WorkspaceSettingsPath =
-            "Assets/Krab/Modules/ShapeSynth/Samples/Settings/WorkspacePanelSettings.asset";
-
-        private const string WindowsName = "Preset Editor Windows";
+        // The editor's windows had a host of their own; they now open from the settings window.
+        private const string OldWindowsName = "Preset Editor Windows";
 
         /// <summary>
-        /// Hides the diagnostics overlay and adds the RosettaUI host of the editor's windows (<see
-        /// cref="PresetEditorWindows"/>), at constant pixel size; the settings window keeps the prefab's look.
+        /// Hides the diagnostics overlay. The editor's windows open from its entry in the settings window
+        /// (<see cref="ShapeSynthPresetEditor.CreateSettings"/>), so they share its look and its toggle key.
         /// </summary>
         public static void ConfigureWorkspace(Scene scene)
         {
@@ -46,17 +43,8 @@ namespace Krab.ShapeSynth.Editor.Scenes
                 PrefabUtility.RevertPropertyOverride(panel, InteractionMode.AutomatedAction);
             }
 
-            var windows = scene.GetRootGameObjects().FirstOrDefault(root => root.name == WindowsName);
+            var windows = scene.GetRootGameObjects().FirstOrDefault(root => root.name == OldWindowsName);
             if (windows) UnityEngine.Object.DestroyImmediate(windows);
-            windows = new GameObject(WindowsName);
-            SceneManager.MoveGameObjectToScene(windows, scene);
-            windows.AddComponent<UIDocument>().panelSettings =
-                AssetDatabase.LoadAssetAtPath<PanelSettings>(WorkspaceSettingsPath);
-            windows.AddComponent<RosettaUIRootUIToolkit>();
-            var host = new SerializedObject(windows.AddComponent<PresetEditorWindows>());
-            host.FindProperty("_editor").objectReferenceValue = scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<ShapeSynthPresetEditor>(true)).FirstOrDefault();
-            host.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>The Preset Editor Scene brought to the current setup (opened if the active Scene is saved).</summary>

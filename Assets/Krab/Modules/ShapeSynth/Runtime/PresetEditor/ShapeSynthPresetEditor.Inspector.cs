@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Geometry;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -13,29 +14,25 @@ namespace Krab.ShapeSynth.PresetEditor
         private static readonly string[] LayoutNames = Enum.GetNames(typeof(PresetLayoutKind));
         private static readonly string[] DelayOrderNames = Enum.GetNames(typeof(PresetDelayOrder));
 
-        private Element BuildInspectorPane()
+        private VisualElement BuildInspectorPane()
         {
-            return UI.Column(
+            return Stack(
                 PaneTitle("Inspector"),
-                UI.ScrollViewVertical(
-                    520,
-                    UI.DynamicElementOnStatusChanged(
-                        () => (_documentRevision, _selectedId),
-                        _ => BuildInspector())));
+                _ui.Scroll(_ui.Dynamic(() => (_documentRevision, _selectedId), BuildInspector), 520));
         }
 
-        private Element BuildInspector()
+        private VisualElement BuildInspector()
         {
             var node = Selected;
             var copies = node.Kind == PresetNodeKind.Group ? null : node.Layout;
-            var elements = new List<Element>
+            var elements = new List<VisualElement>
             {
-                UI.Field("Name", () => node.Name, value =>
+                _ui.Text("Name", () => node.Name, value =>
                 {
                     node.Name = value;
                     _dirty = true;
                 }),
-                UI.Fold(
+                OpenFold(
                     "Transform",
                     ParameterHeader(copies),
                     ParameterRow("Position X", node.PositionX, PresetQuantity.Length, copies, InitialDepth.Pixels100),
@@ -44,17 +41,20 @@ namespace Krab.ShapeSynth.PresetEditor
                     ParameterRow("Distance", node.Distance, PresetQuantity.Length, copies, InitialDepth.Pixels100),
                     ParameterRow("Rotation", node.Rotation, PresetQuantity.Angle, copies, InitialDepth.Degrees90),
                     ParameterRow("Scale X", node.ScaleX, PresetQuantity.Scale, copies),
-                    ParameterRow("Scale Y", node.ScaleY, PresetQuantity.Scale, copies)).Open()
+                    ParameterRow("Scale Y", node.ScaleY, PresetQuantity.Scale, copies))
             };
-            if (node.Kind == PresetNodeKind.Group) return UI.Column(elements);
+            if (node.Kind == PresetNodeKind.Group) return Stack(elements.ToArray());
 
-            elements.Add(UI.Fold("Shape", ShapeParameters(node)).Open());
-            elements.Add(UI.Fold("Layout", LayoutFields(node.Layout)).Open());
-            elements.Add(UI.Fold("Style", StyleFields(node)).Open());
-            return UI.Column(elements);
+            elements.Add(OpenFold("Shape", ShapeParameters(node).ToArray()));
+            elements.Add(OpenFold("Layout", LayoutFields(node.Layout).ToArray()));
+            elements.Add(OpenFold("Style", StyleFields(node).ToArray()));
+            return Stack(elements.ToArray());
         }
 
-        private IEnumerable<Element> ShapeParameters(PresetNode node)
+        private VisualElement OpenFold(string title, params VisualElement[] children) =>
+            _ui.Fold(() => title, true, children);
+
+        private IEnumerable<VisualElement> ShapeParameters(PresetNode node)
         {
             // The point that Position places and Rotation/Scale turn around; Bottom grows a Shape upwards.
             yield return Choice("Anchor", () => (int)node.Anchor, value =>
@@ -76,19 +76,20 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         /// <summary>None draws the Shape once; other kinds draw Count copies. Only the fields in use are shown.</summary>
-        private IEnumerable<Element> LayoutFields(PresetLayout layout)
+        private IEnumerable<VisualElement> LayoutFields(PresetLayout layout)
         {
             yield return Choice("Kind", () => (int)layout.Kind, value =>
             {
                 layout.Kind = (PresetLayoutKind)value;
                 Changed();
             }, LayoutNames);
-            yield return UI.DynamicElementOnStatusChanged(() => layout.Kind, kind =>
+            yield return _ui.Dynamic(() => layout.Kind, () =>
             {
-                var fields = new List<Element>();
+                var kind = layout.Kind;
+                var fields = new List<VisualElement>();
                 if (kind != PresetLayoutKind.None)
                 {
-                    fields.Add(UI.Field("Count", () => layout.Count, value =>
+                    fields.Add(_ui.Number("Count", () => layout.Count, value =>
                     {
                         layout.Count = Mathf.Clamp(value, 1, PresetLayout.MaxCount);
                         Changed();
@@ -97,7 +98,7 @@ namespace Krab.ShapeSynth.PresetEditor
 
                 if (kind == PresetLayoutKind.Grid)
                 {
-                    fields.Add(UI.Field("Columns", () => layout.Columns, value =>
+                    fields.Add(_ui.Number("Columns", () => layout.Columns, value =>
                     {
                         layout.Columns = Mathf.Clamp(value, 1, PresetLayout.MaxColumns);
                         Changed();
@@ -106,7 +107,7 @@ namespace Krab.ShapeSynth.PresetEditor
 
                 fields.Add(NumberField("Delay (beats)", () => layout.Delay, value => layout.Delay = Math.Max(0, value)));
                 // The order only matters once there is a delay to stagger.
-                fields.Add(UI.DynamicElementIf(() => layout.Delay > 0, () => Choice("Delay Order",
+                fields.Add(Show(() => layout.Delay > 0, () => Choice("Delay Order",
                     () => (int)layout.DelayOrder, value =>
                     {
                         layout.DelayOrder = (PresetDelayOrder)value;
@@ -124,7 +125,7 @@ namespace Krab.ShapeSynth.PresetEditor
                     fields.Add(Toggle("Face Outward", () => layout.FaceOutward, value => layout.FaceOutward = value));
                 }
 
-                return UI.Column(fields);
+                return Stack(fields.ToArray());
             });
         }
 
@@ -132,24 +133,24 @@ namespace Krab.ShapeSynth.PresetEditor
         /// Fill items appear only while Fill is on, stroke items only while Stroke is on. Both colors use the same
         /// fields: a picker for the resting color, then Hue / Saturation / Brightness rows that can be bound.
         /// </summary>
-        private IEnumerable<Element> StyleFields(PresetNode node)
+        private IEnumerable<VisualElement> StyleFields(PresetNode node)
         {
             yield return Toggle("Fill", () => node.Fill, value => node.Fill = value);
-            yield return UI.DynamicElementIf(() => node.Fill, () => UI.Column(ColorFields(node, "Fill Color",
+            yield return Show(() => node.Fill, () => Stack(ColorFields(node, "Fill Color",
                 node.FillHue, node.FillSaturation, node.FillBrightness,
-                () => node.FillAlpha, alpha => node.FillAlpha = alpha)));
+                () => node.FillAlpha, alpha => node.FillAlpha = alpha).ToArray()));
             yield return Toggle("Stroke", () => node.Stroke, value => node.Stroke = value);
-            yield return UI.DynamicElementIf(() => node.Stroke, () => UI.Column(StrokeFields(node)));
+            yield return Show(() => node.Stroke, () => Stack(StrokeFields(node).ToArray()));
         }
 
-        private IEnumerable<Element> StrokeFields(PresetNode node)
+        private IEnumerable<VisualElement> StrokeFields(PresetNode node)
         {
             return ColorFields(node, "Stroke Color", node.StrokeHue, node.StrokeSaturation, node.StrokeBrightness,
                 () => node.StrokeAlpha, alpha => node.StrokeAlpha = alpha, node.StrokeWidth);
         }
 
         /// <param name="strokeWidth">The stroke's Width row, placed first in the same table; null for Fill.</param>
-        private IEnumerable<Element> ColorFields(PresetNode node, string label, PresetParameter hue,
+        private IEnumerable<VisualElement> ColorFields(PresetNode node, string label, PresetParameter hue,
             PresetParameter saturation, PresetParameter brightness, Func<double> readAlpha, Action<double> writeAlpha,
             PresetParameter strokeWidth = null)
         {
@@ -163,9 +164,9 @@ namespace Krab.ShapeSynth.PresetEditor
             yield return ParameterRow("Brightness", brightness, PresetQuantity.Ratio, node.Layout);
         }
 
-        private Element Toggle(string label, Func<bool> read, Action<bool> write)
+        private VisualElement Toggle(string label, Func<bool> read, Action<bool> write)
         {
-            return UI.Field(label, read, value =>
+            return _ui.Toggle(label, read, value =>
             {
                 write(value);
                 Changed();
@@ -177,10 +178,10 @@ namespace Krab.ShapeSynth.PresetEditor
         /// Parameters stay the only source of the color. Picking a gray keeps the hue, and black keeps the saturation,
         /// so a later brighter pick does not jump back to red.
         /// </summary>
-        private Element HsbColorField(string label, PresetParameter hue, PresetParameter saturation,
+        private VisualElement HsbColorField(string label, PresetParameter hue, PresetParameter saturation,
             PresetParameter brightness, Func<double> readAlpha, Action<double> writeAlpha)
         {
-            return UI.Field(label, () =>
+            return _ui.Color(label, () =>
             {
                 var color = ColorDefinition.FromHsb(RestingValue(hue), RestingValue(saturation),
                     RestingValue(brightness), readAlpha());
@@ -208,9 +209,9 @@ namespace Krab.ShapeSynth.PresetEditor
         private static double UnitFactor(PresetParameter parameter) =>
             parameter.Reference == ReferenceSource.Absolute ? parameter.Multiplier * parameter.AbsoluteValue : 1;
 
-        private Element NumberField(string label, Func<double> read, Action<double> write)
+        private VisualElement NumberField(string label, Func<double> read, Action<double> write)
         {
-            return UI.Field(label, () => (float)read(), value =>
+            return _ui.Number(label, () => (float)read(), value =>
             {
                 write(value);
                 Changed();

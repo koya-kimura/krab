@@ -1,9 +1,7 @@
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
-using RosettaUI.UIToolkit;
-using RosettaUI.UIToolkit.Builder;
-using UnityEngine;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -25,34 +23,33 @@ namespace Krab.ShapeSynth.PresetEditor
         private string _bindLabel;
         private int _bindTargetRevision;
         private string _bindPickerTab;
-        private WindowElement _bindWindow;
+        private ISettingsWindow _bindWindow;
 
-        private WindowElement BindPickerWindow() =>
-            PopupWindow(ref _bindWindow, "Preset Editor - Bind", () => Scrollable(
+        private VisualElement BuildBindPickerWindow() =>
+            Stack(
                 BuildValueMessages(),
-                UI.DynamicElementOnStatusChanged(
-                    () => (_bindTargetRevision, _documentRevision),
-                    _ => BuildBindPicker())));
+                _ui.Dynamic(() => (_bindTargetRevision, _documentRevision), BuildBindPicker));
 
-        private Element BuildBindPicker()
+        private VisualElement BuildBindPicker()
         {
             var parameter = _bindParameter;
-            if (parameter == null) return UI.Label("Press a Bind button in the Visual window.");
+            if (parameter == null) return _ui.Label("Press a Bind button in the Visual window.");
 
             // Rebuilt apart: the editor when the binding or the Value's components change, the choices also when
             // names change. A name typed in the editor then does not rebuild the field it is typed into.
-            return UI.Column(
-                UI.Label(() => $"{_bindLabel}:  {BoundDescription(parameter)}").SetColor(PresetEditorPalette.Title),
-                UI.Row(
-                    UI.Button("None", () => BindValue(parameter, _bindInitialDepth, null)),
-                    UI.Button("Copy & Bind", () => CopyAndBind(parameter))
-                        .RegisterUpdateCallback(element => element.Interactable = parameter.GetBinding() != null)),
-                UI.DynamicElementOnStatusChanged(
+            var copy = _ui.Button("Copy & Bind", () => CopyAndBind(parameter));
+            _ui.Every(copy, () => copy.SetEnabled(parameter.GetBinding() != null));
+            return Stack(
+                _ui.Label(() => $"{_bindLabel}:  {BoundDescription(parameter)}").Tint(PresetEditorPalette.Title),
+                Line(
+                    _ui.Button("None", () => BindValue(parameter, _bindInitialDepth, null)),
+                    copy),
+                _ui.Dynamic(
                     () => (parameter.GetBinding()?.ValueId, _valuesRevision),
-                    _ => BoundValueEditor(parameter)),
-                UI.DynamicElementOnStatusChanged(
+                    () => BoundValueEditor(parameter)),
+                _ui.Dynamic(
                     () => (_valuesRevision, _valueNamesRevision),
-                    _ => ValueTabs(
+                    () => ValueTabs(
                         values => BuildValueGalleryGrid(
                             values, value => BindPickerCell(parameter, value), BindPickerGap),
                         _bindPickerTab,
@@ -60,32 +57,32 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         /// <summary>The bound local Value's graph and fields; for a shared Value, how to edit it here.</summary>
-        private Element BoundValueEditor(PresetParameter parameter)
+        private VisualElement BoundValueEditor(PresetParameter parameter)
         {
             var value = FindValue(parameter.GetBinding()?.ValueId);
-            if (value == null) return UI.Space();
+            if (value == null) return null;
 
             if (!Document.IsLocal(value.Id))
             {
                 const string hint =
                     "Shared Value: edit it in the Values window, or Copy & Bind to edit it for this preset only.";
-                return UI.Label(hint).SetColor(PresetEditorPalette.Title);
+                return _ui.Label(hint).Tint(PresetEditorPalette.Title);
             }
 
             var graph = new PresetSignalGraph(() => value, () => _beat, PresetSignalGraph.DefaultHeight * 0.6f);
-            return UI.Column(
+            return Stack(
                 graph.CreateElement(),
-                UI.Field("Name", () => value.Name, name =>
+                _ui.Text("Name", () => value.Name, name =>
                 {
                     value.Name = name;
                     _valueNamesRevision++;
                     _dirty = true;
                 }),
-                UI.Column(value.Components.Select(component => ComponentFold(value, component))),
-                UI.Row(
-                    UI.Button("+ ADSR", () => AddComponent(value, ModulatorKind.Adsr)),
-                    UI.Button("+ LFO", () => AddComponent(value, ModulatorKind.Lfo))))
-                .SetWidth(BindPickerEditorWidth);
+                Stack(value.Components.Select(component => ComponentFold(value, component)).ToArray()),
+                Line(
+                    _ui.Button("+ ADSR", () => AddComponent(value, ModulatorKind.Adsr)),
+                    _ui.Button("+ LFO", () => AddComponent(value, ModulatorKind.Lfo))))
+                .Width(BindPickerEditorWidth);
         }
 
         private string BoundDescription(PresetParameter parameter)
@@ -96,14 +93,12 @@ namespace Krab.ShapeSynth.PresetEditor
             return Document.IsLocal(value.Id) ? $"{value.Name} (this preset)" : $"{value.Name} (shared)";
         }
 
-        private Element BindPickerCell(PresetParameter parameter, PresetValue value)
+        private VisualElement BindPickerCell(PresetParameter parameter, PresetValue value)
         {
             var graph = new PresetSignalGraph(() => value, () => _beat, BindPickerGraphHeight);
-            var choose = LeftAligned(UI.Button(UI.Label(() => DisplayName(value)),
-                () => BindValue(parameter, _bindInitialDepth, value)));
-            choose.RegisterUpdateCallback(element => element.Style.BackgroundColor =
-                parameter.GetBinding()?.ValueId == value.Id ? PresetEditorPalette.Selected : null);
-            return UI.Column(graph.CreateElement(), choose).SetWidth(BindPickerCellWidth);
+            var choose = TintWhile(TextButton(() => DisplayName(value), () => BindValue(parameter, _bindInitialDepth, value)),
+                () => parameter.GetBinding()?.ValueId == value.Id ? PresetEditorPalette.Selected : null, true);
+            return Stack(graph.CreateElement(), choose).Width(BindPickerCellWidth);
         }
 
         /// <summary>
@@ -126,7 +121,7 @@ namespace Krab.ShapeSynth.PresetEditor
             });
         }
 
-        private void OpenBindPicker(Element anchor, PresetParameter parameter, InitialDepth initialDepth, string label)
+        private void OpenBindPicker(VisualElement anchor, PresetParameter parameter, InitialDepth initialDepth, string label)
         {
             _bindParameter = parameter;
             _bindInitialDepth = initialDepth;
@@ -134,7 +129,7 @@ namespace Krab.ShapeSynth.PresetEditor
             _bindTargetRevision++;
             if (FindValue(parameter.GetBinding()?.ValueId) is { } bound) _bindPickerTab = TabOf(bound);
 
-            ShowPopup(BindPickerWindow(), anchor);
+            _bindWindow.Open(anchor);
         }
     }
 }

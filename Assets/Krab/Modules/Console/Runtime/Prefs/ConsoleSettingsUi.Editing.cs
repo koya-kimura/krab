@@ -121,7 +121,7 @@ namespace Krab.Console.Prefs
 
             public void Open(VisualElement anchor)
             {
-                var root = anchor?.panel?.visualTree;
+                var root = DocumentRoot(anchor);
                 if (root == null) return;
 
                 if (IsOpen)
@@ -137,6 +137,18 @@ namespace Krab.Console.Prefs
                 var bounds = anchor.worldBound;
                 _window.MoveTo(new Vector2(bounds.xMax + Gap, bounds.yMin));
                 root.Add(_window);
+            }
+
+            // The anchor's document root (the child of the panel's tree), so the window shows and hides with it.
+            private static VisualElement DocumentRoot(VisualElement anchor)
+            {
+                var tree = anchor?.panel?.visualTree;
+                if (tree == null) return null;
+
+                var element = anchor;
+                while (element.hierarchy.parent != null && element.hierarchy.parent != tree)
+                    element = element.hierarchy.parent;
+                return element;
             }
 
             public void Close()

@@ -70,12 +70,19 @@ namespace Krab.Common.Views
 
         private bool IsTyping =>
             _document && _document.rootVisualElement?.focusController?.focusedElement is VisualElement focused &&
-            (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
+            (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null || IsNumberField(focused));
+
+        // Number fields (FloatField, IntegerField) are typed into like text.
+        private static bool IsNumberField(VisualElement focused) =>
+            focused is FloatField || focused is IntegerField ||
+            focused.GetFirstAncestorOfType<FloatField>() != null || focused.GetFirstAncestorOfType<IntegerField>() != null;
 
         private void SetVisible(bool visible)
         {
             _visible = visible;
-            if (_window != null) _window.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            // The whole document, so windows opened from the settings (ISettingsUi.Window) hide with it.
+            if (_document && _document.rootVisualElement != null)
+                _document.rootVisualElement.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void SaveAll()

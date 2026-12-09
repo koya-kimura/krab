@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
 using Krab.ShapeSynth.Core.Modulation;
 using Krab.ShapeSynth.Core.Presets;
 using Krab.ShapeSynth.Core.Voices;
-using RosettaUI;
-using RosettaUI.UIToolkit.Builder;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -69,8 +66,8 @@ namespace Krab.ShapeSynth.PresetEditor
         private static readonly Color Sum = new(0.95f, 0.95f, 0.95f);
         private static readonly Color Cursor = new(1, 1, 1, 0.35f);
 
-        // RosettaUI reuses views when it rebuilds, so a new graph can be given a view an older graph still draws on.
-        private static readonly ConditionalWeakTable<VisualElement, PresetSignalGraph> Owners = new();
+        // Often enough for the Beat cursor to move smoothly during playback.
+        private const long RefreshMilliseconds = 16;
 
         private readonly Func<PresetValue> _value;
         private readonly Func<float> _cursorBeat;
@@ -90,32 +87,14 @@ namespace Krab.ShapeSynth.PresetEditor
             _height = height;
         }
 
-        public Element CreateElement()
+        /// <summary>A new view of the graph; it follows the Value and the Beat while it is shown.</summary>
+        public VisualElement CreateElement()
         {
-            var box = UI.Space().SetHeight(_height).SetMinHeight(_height).SetFlexShrink(0);
-            box.RegisterUpdateCallback(element =>
-            {
-                Attach(UIToolkitBuilder.Instance.GetUIObj(element));
-                RepaintIfChanged();
-                MoveCursor();
-            });
-            return box;
-        }
-
-        private void Attach(VisualElement view)
-        {
-            if (view == null || view == _view) return;
-
             Detach();
-            // One graph per view: the previous owner stops drawing, so its curve does not stay under this one.
-            if (Owners.TryGetValue(view, out var previous))
-            {
-                previous.Detach();
-                Owners.Remove(view);
-            }
-
-            Owners.Add(view, this);
-            _view = view;
+            _view = new VisualElement();
+            _view.style.height = _height;
+            _view.style.minHeight = _height;
+            _view.style.flexShrink = 0;
             _view.style.backgroundColor = Background;
             _view.generateVisualContent += Draw;
             _cursor = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -126,6 +105,12 @@ namespace Krab.ShapeSynth.PresetEditor
             _cursor.style.backgroundColor = Cursor;
             _view.Add(_cursor);
             _signature = null;
+            _view.schedule.Execute(() =>
+            {
+                RepaintIfChanged();
+                MoveCursor();
+            }).Every(RefreshMilliseconds);
+            return _view;
         }
 
         private void Detach()
@@ -133,9 +118,6 @@ namespace Krab.ShapeSynth.PresetEditor
             if (_view == null) return;
 
             _view.generateVisualContent -= Draw;
-            _view.MarkDirtyRepaint();
-            if (Owners.TryGetValue(_view, out var owner) && owner == this) Owners.Remove(_view);
-            _cursor?.RemoveFromHierarchy();
             _view = null;
             _cursor = null;
         }

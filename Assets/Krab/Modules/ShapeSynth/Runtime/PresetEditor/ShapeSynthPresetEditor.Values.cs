@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -12,77 +12,76 @@ namespace Krab.ShapeSynth.PresetEditor
         private int _valueNamesRevision;
         private string _valuesTab;
 
-        private Element BuildValuesView()
+        private VisualElement BuildValuesView()
         {
             var signalGraph = new PresetSignalGraph(() => SelectedValue, () => _beat);
-            return UI.Row(
-                UI.Column(
+            return Line(
+                Stack(
                     // Adding sits beside the title so it stays in reach however long the list grows.
-                    UI.Row(PaneTitle("Values"), UI.Button("+ Value", AddValue)),
-                    UI.ScrollViewVertical(
-                        400,
-                        UI.DynamicElementOnStatusChanged(
-                            () => (_documentRevision, _valuesRevision, _valueNamesRevision),
-                            _ => BuildValueList()))
-                ).SetWidth(200),
-                UI.Column(
+                    Line(PaneTitle("Values"), Gap(8), _ui.Button("+ Value", AddValue)),
+                    _ui.Scroll(
+                        _ui.Dynamic(() => (_documentRevision, _valuesRevision, _valueNamesRevision), BuildValueList),
+                        400)
+                ).Width(200),
+                Gap(8),
+                Stack(
                     PaneTitle("Output"),
                     signalGraph.CreateElement(),
-                    UI.DynamicElementOnStatusChanged(
+                    _ui.Dynamic(
                         () => (_documentRevision, _selectedValueId, _valuesRevision),
-                        _ => BuildValueFields(SelectedValue)))
-                    .SetWidth(520));
+                        () => BuildValueFields(SelectedValue)))
+                    .Width(520));
         }
 
         /// <summary>Tabs per Value group. A rebuild after an edit shows the group of the selected Value.</summary>
-        private Element BuildValueList()
+        private VisualElement BuildValueList()
         {
             if (SelectedValue != null) _valuesTab = TabOf(SelectedValue);
             return ValueTabs(
-                values => UI.Column(values.Select(ValueRow)),
+                values => Stack(values.Select(ValueRow).ToArray()),
                 _valuesTab,
                 tab => _valuesTab = tab);
         }
 
-        private Element ValueRow(PresetValue value)
+        private VisualElement ValueRow(PresetValue value)
         {
-            var row = LeftAligned(UI.Button(UI.Label(() => DisplayName(value)), () => SelectValue(value.Id)));
-            row.RegisterUpdateCallback(element =>
-                element.Style.BackgroundColor = value.Id == _selectedValueId ? PresetEditorPalette.Selected : null);
-            return row;
+            return TintWhile(TextButton(() => DisplayName(value), () => SelectValue(value.Id)),
+                () => value.Id == _selectedValueId ? PresetEditorPalette.Selected : null, true);
         }
 
-        private Element BuildValueFields(PresetValue value)
+        private VisualElement BuildValueFields(PresetValue value)
         {
-            if (value == null) return UI.Space();
+            if (value == null) return null;
 
-            var remove = UI.Button("Remove Value", () => DeleteValue(value));
-            remove.RegisterUpdateCallback(element => element.Interactable = !IsValueInUse(value.Id));
-            return UI.Column(
+            var remove = _ui.Button("Remove Value", () => DeleteValue(value));
+            _ui.Every(remove, () => remove.SetEnabled(!IsValueInUse(value.Id)));
+            return Stack(
                 // Removing acts on the whole Value, so it sits with its name rather than with the Component buttons.
-                UI.Row(
+                Line(
                     // "group/name" files the Value under a tab named after the group, as presets are.
-                    UI.Field("Name (group/name)", () => value.Name, name =>
+                    _ui.Text("Name (group/name)", () => value.Name, name =>
                     {
                         value.Name = name;
                         _valueNamesRevision++;
                         _dirty = true;
-                    }).SetFlexGrow(1),
-                    UI.Button("Duplicate", () => DuplicateValue(value)),
+                    }).Grow(),
+                    _ui.Button("Duplicate", () => DuplicateValue(value)),
                     remove),
                 ValueScopeLine(value),
                 PaneTitle("Components"),
-                UI.Column(value.Components.Select(component => ComponentFold(value, component))),
-                UI.Row(
-                    UI.Button("+ ADSR", () => AddComponent(value, ModulatorKind.Adsr)),
-                    UI.Button("+ LFO", () => AddComponent(value, ModulatorKind.Lfo))));
+                Stack(value.Components.Select(component => ComponentFold(value, component)).ToArray()),
+                Line(
+                    _ui.Button("+ ADSR", () => AddComponent(value, ModulatorKind.Adsr)),
+                    _ui.Button("+ LFO", () => AddComponent(value, ModulatorKind.Lfo))));
         }
 
-        private Element ComponentFold(PresetValue value, PresetComponent component)
+        private VisualElement ComponentFold(PresetValue value, PresetComponent component)
         {
-            var header = UI.Label(() => $"{ComponentTitle(component.Kind)}  × {component.Weight:0.##}")
-                .SetColor(PresetEditorPalette.Modulator(component.Kind));
-            return UI.Fold(header, ComponentFields(value, component)).Open();
+            // The header's text follows the Weight; the Modulator color marks ADSR or LFO.
+            var fold = _ui.Fold(() => $"{ComponentTitle(component.Kind)}  × {component.Weight:0.##}", true,
+                ComponentFields(value, component).ToArray());
+            if (fold.Q<Button>() is { } header) header.Tint(PresetEditorPalette.Modulator(component.Kind));
+            return fold;
         }
 
         private static string ComponentTitle(ModulatorKind kind)
@@ -155,9 +154,9 @@ namespace Krab.ShapeSynth.PresetEditor
         /// Says whose Value this is: a local one changes only the open preset; a shared one lists every preset
         /// it would change, so an edit here is not a surprise.
         /// </summary>
-        private Element ValueScopeLine(PresetValue value)
+        private VisualElement ValueScopeLine(PresetValue value)
         {
-            return UI.Label(() =>
+            return _ui.Label(() =>
             {
                 if (Document.IsLocal(value.Id)) return "This preset only.";
 
@@ -165,7 +164,7 @@ namespace Krab.ShapeSynth.PresetEditor
                 return users.Count == 0
                     ? "Shared. Not used by any preset."
                     : $"Shared. Editing changes {users.Count} preset(s): {string.Join(", ", users)}";
-            }).SetColor(PresetEditorPalette.Title);
+            }).Tint(PresetEditorPalette.Title);
         }
 
         /// <summary>Names of the presets binding the Value: the open one (saved or not) and the other saved ones.</summary>

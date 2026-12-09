@@ -3,7 +3,8 @@ using System.Globalization;
 using System.Linq;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -17,15 +18,16 @@ namespace Krab.ShapeSynth.PresetEditor
         private const float GalleryDetailsWidth = 440;
 
         private string _galleryDetailsId;
-        private WindowElement _galleryDetailsWindow;
+        private ISettingsWindow _galleryDetailsWindow;
 
-        private void ShowGalleryDetails(string presetId, Element anchor)
+        private void ShowGalleryDetails(string presetId, VisualElement anchor)
         {
             _galleryDetailsId = presetId;
-            ShowPopup(PopupWindow(ref _galleryDetailsWindow, "Preset Editor - Parameters", () => Scrollable(
-                UI.DynamicElementOnStatusChanged(() => (_galleryDetailsId, _savedRevision),
-                    _ => BuildGalleryDetails()))), anchor);
+            _galleryDetailsWindow.Open(anchor);
         }
+
+        private VisualElement BuildGalleryDetailsWindow() =>
+            _ui.Dynamic(() => (_galleryDetailsId, _savedRevision), BuildGalleryDetails);
 
         private const float DetailsGraphWidth = 160;
         private const float DetailsGraphHeight = 44;
@@ -34,18 +36,18 @@ namespace Krab.ShapeSynth.PresetEditor
         /// What moves and with what: each bound Parameter beside a small graph of its Value (cursor on the Gallery
         /// Beat). Fixed settings follow on one line per Node, so the bindings stay the main thing to read.
         /// </summary>
-        private Element BuildGalleryDetails()
+        private VisualElement BuildGalleryDetails()
         {
             var preset = _savedPresets.FirstOrDefault(p => p.Id == _galleryDetailsId);
-            if (preset == null) return UI.Label("Press a preset name to see its parameters.");
+            if (preset == null) return _ui.Label("Press a preset name to see its parameters.");
 
             var values = preset.AllValues().ToDictionary(value => value.Id);
             var names = values.ToDictionary(pair => pair.Key, pair => pair.Value.Name);
-            var elements = new List<Element> { PaneTitle(preset.Name) };
+            var elements = new List<VisualElement> { PaneTitle(preset.Name) };
             foreach (var (node, depth) in Walk(preset.RootGroup, 0))
             {
                 var indent = new string(' ', depth * 2);
-                elements.Add(UI.Label(indent + NodeHeader(node)).SetColor(PresetEditorPalette.Title));
+                elements.Add(_ui.Label(indent + NodeHeader(node)).Tint(PresetEditorPalette.Title));
 
                 var defaults = PresetNode.Create(node.Kind);
                 var fixedParts = new List<string>();
@@ -55,15 +57,16 @@ namespace Krab.ShapeSynth.PresetEditor
                     var binding = parameter.GetBinding();
                     if (binding != null && values.TryGetValue(binding.ValueId, out var value))
                     {
-                        elements.Add(UI.Row(
-                            UI.Space().SetWidth(depth * 12 + 8),
-                            UI.Column(new PresetSignalGraph(() => value,
+                        elements.Add(Line(
+                            Gap(depth * 12 + 8),
+                            Stack(new PresetSignalGraph(() => value,
                                     () => _galleryBeat % PresetSignalSampler.GraphBeats, DetailsGraphHeight)
-                                .CreateElement()).SetWidth(DetailsGraphWidth),
-                            UI.Column(
-                                UI.Label(label).SetColor(PresetEditorPalette.Bound),
-                                UI.Label($"← {value.Name}  × {N(binding.Depth)}"),
-                                UI.Label($"from {Describe(parameter, names, withBinding: false)}"))));
+                                .CreateElement()).Width(DetailsGraphWidth),
+                            Gap(8),
+                            Stack(
+                                _ui.Label(label).Tint(PresetEditorPalette.Bound),
+                                _ui.Label($"← {value.Name}  × {N(binding.Depth)}"),
+                                _ui.Label($"from {Describe(parameter, names, withBinding: false)}"))));
                     }
                     else if (parameter.Base != fresh.Base || parameter.Reference != fresh.Reference ||
                              parameter.Random != 0)
@@ -72,16 +75,18 @@ namespace Krab.ShapeSynth.PresetEditor
                     }
                 }
 
-                if (fixedParts.Count > 0) elements.Add(UI.Label($"{indent}  Fixed: {string.Join(" · ", fixedParts)}"));
+                if (fixedParts.Count > 0) elements.Add(_ui.Label($"{indent}  Fixed: {string.Join(" · ", fixedParts)}"));
             }
 
             foreach (var value in preset.LocalValues)
             {
                 var components = string.Join(" + ", value.Components.Select(Describe));
-                elements.Add(UI.Label($"Local Value {value.Name}: {components}"));
+                elements.Add(_ui.Label($"Local Value {value.Name}: {components}"));
             }
 
-            return UI.Column(elements).SetMinWidth(GalleryDetailsWidth);
+            var details = Stack(elements.ToArray());
+            details.style.minWidth = GalleryDetailsWidth;
+            return details;
         }
 
         private static string NodeHeader(PresetNode node)

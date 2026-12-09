@@ -4,7 +4,7 @@ using System.Linq;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Evaluation;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -28,28 +28,27 @@ namespace Krab.ShapeSynth.PresetEditor
 
         /// <summary>
         /// Column headings, shown once above a block of Parameter rows. The header and every row are rebuilt
-        /// with or without the Flip column, so no empty placeholder shifts the columns. RosettaUI's switching
-        /// wrappers size to their content, so every switching cell also gets its column width explicitly.
+        /// with or without the Flip column, so no empty placeholder shifts the columns.
         /// </summary>
-        private static Element ParameterHeader(PresetLayout copies = null)
+        private VisualElement ParameterHeader(PresetLayout copies = null)
         {
-            return UI.DynamicElementOnStatusChanged(() => HasCopies(copies), withFlip =>
+            return _ui.Dynamic(() => HasCopies(copies), () =>
             {
-                Element Heading(string text, float width) =>
-                    UI.Label(text).SetWidth(width).SetColor(PresetEditorPalette.Title);
+                VisualElement Heading(string text, float width) =>
+                    _ui.Label(text).Width(width).Tint(PresetEditorPalette.Title);
 
-                var cells = new List<Element>
+                var cells = new List<VisualElement>
                 {
-                    UI.Space().SetWidth(NameColumnWidth),
+                    Gap(NameColumnWidth),
                     Heading("Base", NumberColumnWidth),
                     Heading("Rand", NumberColumnWidth),
                     Heading("Depth", NumberColumnWidth),
                     Heading("Unit", UnitColumnWidth),
                     Heading("Now", NowColumnWidth)
                 };
-                if (withFlip) cells.Add(Heading("Flip", FlipColumnWidth));
+                if (HasCopies(copies)) cells.Add(Heading("Flip", FlipColumnWidth));
                 cells.Add(Heading("Bind", BindColumnWidth));
-                return UI.Row(cells.ToArray());
+                return Line(cells.ToArray());
             });
         }
 
@@ -57,69 +56,67 @@ namespace Krab.ShapeSynth.PresetEditor
 
         /// <param name="copies">The owning Shape's Layout; Flip is offered only while it has copies.</param>
         /// <param name="initialDepth">The first Depth when a Value is bound; independent of the label.</param>
-        private Element ParameterRow(string name, PresetParameter parameter, PresetQuantity quantity,
+        private VisualElement ParameterRow(string name, PresetParameter parameter, PresetQuantity quantity,
             PresetLayout copies = null, InitialDepth initialDepth = InitialDepth.FromBase)
         {
-            return UI.DynamicElementOnStatusChanged(() => HasCopies(copies),
-                withFlip => ParameterCells(name, parameter, quantity, copies, initialDepth, withFlip));
+            return _ui.Dynamic(() => HasCopies(copies),
+                () => ParameterCells(name, parameter, quantity, copies, initialDepth, HasCopies(copies)));
         }
 
-        private Element ParameterCells(string name, PresetParameter parameter, PresetQuantity quantity,
+        private VisualElement ParameterCells(string name, PresetParameter parameter, PresetQuantity quantity,
             PresetLayout copies, InitialDepth initialDepth, bool withFlip)
         {
-            var label = UI.Label(name).SetWidth(NameColumnWidth);
-            label.RegisterUpdateCallback(element =>
-                element.Style.Color = parameter.GetBinding() != null ? PresetEditorPalette.Bound : null);
+            var label = TintWhile(_ui.Label(name).Width(NameColumnWidth),
+                () => parameter.GetBinding() != null ? PresetEditorPalette.Bound : null);
 
-            var cells = new List<Element>
+            var cells = new List<VisualElement>
             {
                 label,
-                NumberCell(() => parameter.Base, value => parameter.Base = value).SetWidth(NumberColumnWidth),
+                NumberCell(() => parameter.Base, value => parameter.Base = value).Width(NumberColumnWidth),
                 NumberCell(() => parameter.Random, value => parameter.Random = Math.Abs(value))
-                    .SetWidth(NumberColumnWidth),
-                UI.DynamicElementOnStatusChanged(
+                    .Width(NumberColumnWidth),
+                _ui.Dynamic(
                     () => parameter.GetBinding() != null,
-                    bound => bound
-                        ? DepthField(parameter).SetWidth(NumberColumnWidth)
-                        : UI.Label("-").SetWidth(NumberColumnWidth).SetColor(PresetEditorPalette.DragSource))
-                    .SetWidth(NumberColumnWidth),
-                UnitColumn(parameter, quantity).SetWidth(UnitColumnWidth),
-                UI.Label(() => NowText(parameter, quantity, copies)).SetWidth(NowColumnWidth)
+                    () => parameter.GetBinding() != null
+                        ? DepthField(parameter).Width(NumberColumnWidth)
+                        : EmptyCell(NumberColumnWidth)).Width(NumberColumnWidth),
+                UnitColumn(parameter, quantity).Width(UnitColumnWidth),
+                _ui.Label(() => NowText(parameter, quantity, copies)).Width(NowColumnWidth)
             };
             if (withFlip)
             {
-                cells.Add(UI.DynamicElementOnStatusChanged(
+                cells.Add(_ui.Dynamic(
                         () => parameter.GetBinding() != null,
-                        bound => bound
+                        () => parameter.GetBinding() != null
                             ? Choice(null, () => (int)parameter.Flip, value =>
                             {
                                 parameter.Flip = (PresetFlip)value;
                                 Changed();
-                            }, FlipNames).SetWidth(FlipColumnWidth)
-                            : UI.Label("-").SetWidth(FlipColumnWidth).SetColor(PresetEditorPalette.DragSource))
-                    .SetWidth(FlipColumnWidth));
+                            }, FlipNames).Width(FlipColumnWidth)
+                            : EmptyCell(FlipColumnWidth))
+                    .Width(FlipColumnWidth));
             }
 
-            cells.Add(BindButton(parameter, initialDepth, name).SetWidth(BindColumnWidth));
-            return UI.Column(UI.Row(cells.ToArray()), RandomStepsLine(parameter));
+            cells.Add(BindButton(parameter, initialDepth, name).Width(BindColumnWidth));
+            return Stack(Line(cells.ToArray()), RandomStepsLine(parameter));
         }
 
         /// <summary>
         /// Shown under the row only while Rand is set: Steps 0 keeps any value in ±Rand, 2 or more picks one of that
         /// many evenly spaced values (5 → one of five fixed positions). Placed under the Rand column.
         /// </summary>
-        private Element RandomStepsLine(PresetParameter parameter)
+        private VisualElement RandomStepsLine(PresetParameter parameter)
         {
-            return UI.DynamicElementIf(() => parameter.Random != 0, () => UI.Row(
-                UI.Space().SetWidth(NameColumnWidth + NumberColumnWidth),
-                UI.Field("Steps", () => parameter.RandomSteps, value =>
+            return Show(() => parameter.Random != 0, () => Line(
+                Gap(NameColumnWidth + NumberColumnWidth),
+                _ui.Number("Steps", () => parameter.RandomSteps, value =>
                 {
                     parameter.RandomSteps = Math.Clamp(value, 0, RandomRange.MaxSteps);
                     Changed();
-                }).SetWidth(StepsFieldWidth)));
+                }).Width(StepsFieldWidth)));
         }
 
-        private Element DepthField(PresetParameter parameter)
+        private VisualElement DepthField(PresetParameter parameter)
         {
             return NumberCell(() => parameter.GetBinding()?.Depth ?? 0, value =>
             {
@@ -129,9 +126,9 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         /// <summary>A label-less number in the Parameter's unit; stored values are shown as they are.</summary>
-        private Element NumberCell(Func<double> read, Action<double> write)
+        private VisualElement NumberCell(Func<double> read, Action<double> write)
         {
-            return UI.Field((LabelElement)null, () => (float)read(), value =>
+            return _ui.Number(null, () => (float)read(), value =>
             {
                 write(value);
                 Changed();
@@ -139,10 +136,10 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         /// <summary>A dropdown when the quantity has several units, otherwise the fixed unit as text.</summary>
-        private Element UnitColumn(PresetParameter parameter, PresetQuantity quantity)
+        private VisualElement UnitColumn(PresetParameter parameter, PresetQuantity quantity)
         {
             var units = PresetUnits.Choices(quantity);
-            if (units.Count == 1) return UI.Label(PresetUnits.Symbol(units[0]));
+            if (units.Count == 1) return _ui.Label(PresetUnits.Symbol(units[0]));
 
             return Choice(
                 null,

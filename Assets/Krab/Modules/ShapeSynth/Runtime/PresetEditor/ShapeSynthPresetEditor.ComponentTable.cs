@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -20,13 +20,13 @@ namespace Krab.ShapeSynth.PresetEditor
         private static readonly string[] WaveformNames = Enum.GetNames(typeof(LfoWaveform));
         private static readonly string[] CurveNames = Enum.GetNames(typeof(EasingCurve));
 
-        private IEnumerable<Element> ComponentFields(PresetValue value, PresetComponent component)
+        private IEnumerable<VisualElement> ComponentFields(PresetValue value, PresetComponent component)
         {
-            yield return UI.Row(
-                UI.Label("Weight").SetWidth(StageColumnWidth),
-                NumberCell(() => component.Weight, weight => component.Weight = weight).SetWidth(NumberColumnWidth),
-                UI.Space(),
-                UI.Button("Remove", () => RemoveComponent(value, component)));
+            yield return Line(
+                _ui.Label("Weight").Width(StageColumnWidth),
+                NumberCell(() => component.Weight, weight => component.Weight = weight).Width(NumberColumnWidth),
+                Gap().Grow(),
+                _ui.Button("Remove", () => RemoveComponent(value, component)));
             switch (component.Kind)
             {
                 case ModulatorKind.Adsr:
@@ -42,7 +42,7 @@ namespace Krab.ShapeSynth.PresetEditor
                     yield return StageRow("Sustain",
                         BeatsCell(() => component.SustainTime, beats => component.SustainTime = beats),
                         NumberCell(() => component.SustainLevel, level => component.SustainLevel = level)
-                            .SetWidth(NumberColumnWidth),
+                            .Width(NumberColumnWidth),
                         EmptyCell(CurveColumnWidth));
                     yield return StageRow("Release",
                         BeatsCell(() => component.Release, beats => component.Release = beats),
@@ -52,52 +52,52 @@ namespace Krab.ShapeSynth.PresetEditor
                 default:
                     yield return TableHeader(("Wave", WaveColumnWidth), ("Cycles / Beat", CyclesColumnWidth),
                         ("Phase", NumberColumnWidth));
-                    yield return UI.Row(
+                    yield return Line(
                         Choice(null, () => (int)component.Waveform, index =>
                         {
                             component.Waveform = (LfoWaveform)index;
                             Changed();
-                        }, WaveformNames).SetWidth(WaveColumnWidth),
+                        }, WaveformNames).Width(WaveColumnWidth),
                         NumberCell(() => component.CyclesPerBeat, rate => component.CyclesPerBeat = rate)
-                            .SetWidth(CyclesColumnWidth),
+                            .Width(CyclesColumnWidth),
                         NumberCell(() => component.PhaseOffset, phase => component.PhaseOffset = phase)
-                            .SetWidth(NumberColumnWidth));
+                            .Width(NumberColumnWidth));
                     break;
             }
         }
 
-        private static Element TableHeader(params (string Text, float Width)[] columns)
+        private VisualElement TableHeader(params (string Text, float Width)[] columns)
         {
-            var headings = new Element[columns.Length];
+            var headings = new VisualElement[columns.Length];
             for (var i = 0; i < columns.Length; i++)
             {
-                headings[i] = UI.Label(columns[i].Text).SetWidth(columns[i].Width).SetColor(PresetEditorPalette.Title);
+                headings[i] = _ui.Label(columns[i].Text).Width(columns[i].Width).Tint(PresetEditorPalette.Title);
             }
 
-            return UI.Row(headings);
+            return Line(headings);
         }
 
-        private static Element StageRow(string stage, params Element[] cells)
+        private VisualElement StageRow(string stage, params VisualElement[] cells)
         {
-            var row = new Element[cells.Length + 1];
-            row[0] = UI.Label(stage).SetWidth(StageColumnWidth);
+            var row = new VisualElement[cells.Length + 1];
+            row[0] = _ui.Label(stage).Width(StageColumnWidth);
             Array.Copy(cells, 0, row, 1, cells.Length);
-            return UI.Row(row);
+            return Line(row);
         }
 
-        private Element BeatsCell(Func<double> read, Action<double> write) =>
-            NumberCell(read, write).SetWidth(NumberColumnWidth);
+        private VisualElement BeatsCell(Func<double> read, Action<double> write) =>
+            NumberCell(read, write).Width(NumberColumnWidth);
 
-        private Element CurveCell(Func<EasingCurve> read, Action<EasingCurve> write)
+        private VisualElement CurveCell(Func<EasingCurve> read, Action<EasingCurve> write)
         {
             return Choice(null, () => (int)read(), index =>
             {
                 write((EasingCurve)index);
                 Changed();
-            }, CurveNames).SetWidth(CurveColumnWidth);
+            }, CurveNames).Width(CurveColumnWidth);
         }
 
-        private static Element EmptyCell(float width) =>
-            UI.Label("-").SetWidth(width).SetColor(PresetEditorPalette.DragSource);
+        private VisualElement EmptyCell(float width) =>
+            _ui.Label("-").Width(width).Tint(PresetEditorPalette.DragSource);
     }
 }

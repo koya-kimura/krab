@@ -2,7 +2,7 @@ using System;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Evaluation;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -25,15 +25,13 @@ namespace Krab.ShapeSynth.PresetEditor
         /// The row's Bind column: the bound Value's name, or None. Pressing it opens the Bind picker for this
         /// Parameter, where the Values are shown as graphs.
         /// </summary>
-        private Element BindButton(PresetParameter parameter, InitialDepth initialDepth, string parameterName)
+        private VisualElement BindButton(PresetParameter parameter, InitialDepth initialDepth, string parameterName)
         {
-            ButtonElement button = null;
-            button = LeftAligned(UI.Button(
-                UI.Label(() => FindValue(parameter.GetBinding()?.ValueId) is { } value ? DisplayName(value) : NoValueName),
-                () => OpenBindPicker(button, parameter, initialDepth, $"{Selected.Name} / {parameterName}")));
-            button.RegisterUpdateCallback(element =>
-                element.Style.Color = parameter.GetBinding() != null ? PresetEditorPalette.Bound : null);
-            return button;
+            Button button = null;
+            button = TextButton(
+                () => FindValue(parameter.GetBinding()?.ValueId) is { } value ? DisplayName(value) : NoValueName,
+                () => OpenBindPicker(button, parameter, initialDepth, $"{Selected.Name} / {parameterName}"));
+            return TintWhile(button, () => parameter.GetBinding() != null ? PresetEditorPalette.Bound : null);
         }
 
         private void BindValue(PresetParameter parameter, InitialDepth initialDepth, PresetValue value)

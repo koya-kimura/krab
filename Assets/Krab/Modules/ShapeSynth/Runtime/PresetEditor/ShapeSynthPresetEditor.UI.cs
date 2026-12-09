@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
+using Krab.Common.Views;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
-using RosettaUI.UIToolkit.Builder;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -21,38 +19,62 @@ namespace Krab.ShapeSynth.PresetEditor
         private string _presetFilesSignature;
         private double _nextPresetCheck;
 
+        private ISettingsWindow _visualWindow;
+        private ISettingsWindow _valuesWindow;
+        private ISettingsWindow _galleryWindow;
+        private ISettingsWindow _valueGalleryWindow;
+
+        public string SettingsTitle => "Preset Editor";
+
         /// <summary>
-        /// Authoring and gallery windows, shown by <see cref="PresetEditorWindows"/>. Visual owns the document and
-        /// playback, Values edits its signals, Gallery compares saved presets without replacing the draft,
-        /// and Value Gallery lists every Value as a graph. The Bind picker opens from the Bind buttons instead.
-        /// The edited preset stays in the background output. Each window can scroll in both directions.
+        /// Buttons that open the authoring and gallery windows. Visual owns the document and playback, Values edits
+        /// its signals, Gallery compares saved presets without replacing the draft, and Value Gallery lists every
+        /// Value as a graph. The Bind picker opens from the Bind buttons instead. The edited preset stays in the
+        /// background output. Each window can scroll in both directions.
         /// </summary>
-        public IReadOnlyList<(string Name, Element Content)> CreateWindows()
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
+            _ui = ui;
             EnsureDocument();
-            return new[]
-            {
-                ("Visual", BuildVisualWindow()),
-                ("Values", BuildValuesWindow()),
-                ("Gallery", BuildGalleryWindow()),
-                ("Value Gallery", BuildValueGalleryWindow())
-            };
+            _visualWindow = ui.Window("Preset Editor - Visual", BuildVisualWindow);
+            _valuesWindow = ui.Window("Preset Editor - Values", BuildValuesWindow);
+            _galleryWindow = ui.Window("Preset Editor - Gallery", BuildGalleryWindow);
+            _valueGalleryWindow = ui.Window("Preset Editor - Value Gallery", BuildValueGalleryWindow);
+            _bindWindow = ui.Window("Preset Editor - Bind", BuildBindPickerWindow);
+            _galleryDetailsWindow = ui.Window("Preset Editor - Parameters", BuildGalleryDetailsWindow);
+            return ui.Column(
+                WindowButton("Visual", _visualWindow),
+                WindowButton("Values", _valuesWindow),
+                WindowButton("Gallery", _galleryWindow),
+                WindowButton("Value Gallery", _valueGalleryWindow));
         }
 
-        private Element BuildVisualWindow()
+        private Button WindowButton(string name, ISettingsWindow window)
         {
-            return Scrollable(
+            Button button = null;
+            button = _ui.Button(name, () =>
+            {
+                if (window.IsOpen) window.Close();
+                else window.Open(button);
+            });
+            return button;
+        }
+
+        private VisualElement BuildVisualWindow()
+        {
+            return Stack(
                 BuildFileBar(),
                 BuildTransportBar(),
                 BuildMessages(),
-                UI.Row(
-                    BuildHierarchyPane().SetWidth(170),
-                    BuildInspectorPane().SetWidth(620)));
+                Line(
+                    BuildHierarchyPane().Width(170),
+                    Gap(8),
+                    BuildInspectorPane().Width(620)));
         }
 
-        private Element BuildValuesWindow()
+        private VisualElement BuildValuesWindow()
         {
-            return Scrollable(
+            return Stack(
                 BuildValueMessages(),
                 BuildValuesView());
         }
@@ -61,68 +83,55 @@ namespace Krab.ShapeSynth.PresetEditor
         /// The Values windows show only what concerns the shared Values: an unreadable library and failed Value
         /// operations. Preset messages, such as a missing ADSR Lifetime for Preview, stay in the Visual window.
         /// </summary>
-        private Element BuildValueMessages()
+        private VisualElement BuildValueMessages()
         {
-            return UI.Column(
-                UI.DynamicElementIf(
-                    () => _valuesLoadError != null,
-                    () => UI.Label(() => _valuesLoadError).SetColor(PresetEditorPalette.Error)),
-                UI.DynamicElementIf(
-                    () => _valueError != null,
-                    () => UI.Label(() => _valueError).SetColor(PresetEditorPalette.Error)));
+            return Stack(
+                ErrorLine(() => _valuesLoadError),
+                ErrorLine(() => _valueError));
         }
 
-        private Element BuildMessages()
+        private VisualElement BuildMessages()
         {
-            return UI.Column(
-                UI.DynamicElementIf(
-                    () => _error != null,
-                    () => UI.Label(() => _error).SetColor(PresetEditorPalette.Error)),
-                UI.DynamicElementIf(
-                    () => _listWarning != null,
-                    () => UI.Label(() => _listWarning).SetColor(PresetEditorPalette.Error)));
+            return Stack(
+                ErrorLine(() => _error),
+                ErrorLine(() => _listWarning));
         }
 
-        // Blocks keep their natural height; otherwise a short window squeezes the inner panes instead of scrolling.
-        private static Element Scrollable(params Element[] contents) =>
-            UI.ScrollViewVerticalAndHorizontal(null, null, contents.Select(content => content.SetFlexShrink(0)));
+        private VisualElement ErrorLine(Func<string> message) =>
+            Show(() => message() != null, () => _ui.Label(() => message() ?? string.Empty).Tint(PresetEditorPalette.Error));
 
-        private Element BuildFileBar()
+        private VisualElement BuildFileBar()
         {
-            return UI.Column(
+            return Stack(
                 // "group/name" files the preset under a Performance tab named after the group.
-                UI.Field("Name (group/name)", () => Document.Name, value =>
+                _ui.Text("Name (group/name)", () => Document.Name, value =>
                 {
                     Document.Name = value;
                     _dirty = true;
                 }),
-                UI.Row(
-                    UI.Button("New", NewDocument),
-                    UI.Button("Duplicate", DuplicateDocument),
-                    UI.DynamicElementOnStatusChanged(() => _savedRevision, _ => BuildOpenChoice()),
+                Line(
+                    _ui.Button("New", NewDocument),
+                    _ui.Button("Duplicate", DuplicateDocument),
+                    _ui.Dynamic(() => _savedRevision, BuildOpenChoice),
                     // Saving is the Settings Save button or Cmd+S, as for Prefs; this only shows that it is due.
-                    UI.Label(() => _dirty ? "● Unsaved (Cmd+S)" : "Saved")
-                        .SetColor(PresetEditorPalette.Title)));
+                    _ui.Label(() => _dirty ? "● Unsaved (Cmd+S)" : "Saved").Tint(PresetEditorPalette.Title)));
         }
 
-        private Element BuildOpenChoice()
+        private VisualElement BuildOpenChoice()
         {
             var presets = _savedPresets;
-            return UI.Row(
-                Choice(
+            var open = _ui.Button("Open", () =>
+            {
+                if (_openIndex < presets.Count) OpenDocument(presets[_openIndex].Id);
+            });
+            open.SetEnabled(presets.Count > 0);
+            return Line(
+                _ui.Dropdown(
                     null,
+                    presets.Select(preset => preset.Name).ToList(),
                     () => Math.Min(_openIndex, Math.Max(0, presets.Count - 1)),
-                    index => _openIndex = index,
-                    presets.Select(preset => preset.Name)).SetMinWidth(160),
-                UI.Button("Open", () =>
-                {
-                    if (_openIndex < presets.Count) OpenDocument(presets[_openIndex].Id);
-                }).SetInteractable(presets.Count > 0));
-        }
-
-        private static Element PaneTitle(string title)
-        {
-            return UI.Label(title).SetColor(PresetEditorPalette.Title);
+                    index => _openIndex = index).Width(200),
+                open);
         }
 
         /// <summary>Reloads the Open list; unreadable files stay out of it and their reasons go to the warning line.</summary>
@@ -152,37 +161,5 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         private string PresetFilesSignature() => Repository.FilesSignature();
-
-        // RosettaUI's custom dropdown menu uses a Unity internal interface removed in this Unity version.
-        // Keep Rosetta's value binding and fall back to Unity's default runtime menu.
-        private static DropdownElement Choice(
-            LabelElement label,
-            Func<int> read,
-            Action<int> write,
-            IEnumerable<string> options)
-        {
-            var element = UI.Dropdown(label, read, write, options);
-            element.RegisterUpdateCallback(_ => DisableCustomMenu(element));
-            return element;
-        }
-
-        private static void DisableCustomMenu(Element element)
-        {
-            var view = UIToolkitBuilder.Instance.GetUIObj(element);
-            if (view == null || view.userData is DropdownElement) return;
-
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            for (var type = view.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField("createMenuCallback", flags);
-                if (field == null) continue;
-
-                field.SetValue(view, null);
-                break;
-            }
-
-            // Marks the view as patched; RosettaUI does not use userData on dropdown views.
-            view.userData = element;
-        }
     }
 }

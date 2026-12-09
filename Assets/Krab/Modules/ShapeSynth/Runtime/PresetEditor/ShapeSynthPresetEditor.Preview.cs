@@ -5,8 +5,8 @@ using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Evaluation;
 using Krab.ShapeSynth.Core.Modulation;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -102,29 +102,25 @@ namespace Krab.ShapeSynth.PresetEditor
         }
 
         /// <summary>Playback of the background output. Shown in the Visual window; the Values graph follows its Beat.</summary>
-        private Element BuildTransportBar()
+        private VisualElement BuildTransportBar()
         {
-            return UI.Column(
-                UI.Row(
-                    UI.Button(UI.Label(() => _playing ? "Stop" : "Play"), () =>
+            return Stack(
+                Line(
+                    TextButton(() => _playing ? "Stop" : "Play", () =>
                     {
                         if (_playing) Stop();
                         else Play();
                     }),
                     LoopButton(),
-                    UI.Field("BPM", () => _bpm, value => _bpm = Mathf.Max(0, value))),
+                    _ui.Number("BPM", () => _bpm, value => _bpm = Mathf.Max(0, value)).Grow()),
                 // Own row: sharing one with labeled fields pushed the slider past the edge.
-                UI.Slider("Beat", () => _beat, SetBeat, 0f, PresetSignalSampler.MaxPreviewBeats));
+                _ui.Slider("Beat", () => _beat, SetBeat, 0f, PresetSignalSampler.MaxPreviewBeats,
+                    "ShapeSynth Preset Editor.Beat"));
         }
 
-        /// <summary>A compact toggle button; highlighted while Loop is on.</summary>
-        private Element LoopButton()
-        {
-            var button = UI.Button("Loop", () => _loop = !_loop);
-            button.RegisterUpdateCallback(element =>
-                element.Style.BackgroundColor = _loop ? PresetEditorPalette.Selected : null);
-            return button;
-        }
+        private VisualElement LoopButton() =>
+            TintWhile(_ui.Button("Loop", () => _loop = !_loop), () => _loop ? PresetEditorPalette.Selected : null,
+                true);
 
         private void QueuePreview()
         {

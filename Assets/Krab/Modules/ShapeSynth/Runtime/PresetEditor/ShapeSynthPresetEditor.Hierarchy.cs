@@ -1,9 +1,8 @@
 using System;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
-using RosettaUI.UIToolkit.Builder;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -15,56 +14,49 @@ namespace Krab.ShapeSynth.PresetEditor
         private PresetHierarchyDrag _hierarchyDrag;
         private PresetNodeKind _addKind = PresetNodeKind.Circle;
 
-        private Element BuildHierarchyPane()
+        private VisualElement BuildHierarchyPane()
         {
-            return UI.Column(
+            return Stack(
                 PaneTitle("Hierarchy"),
-                UI.ScrollViewVertical(
-                    320,
-                    UI.DynamicElementOnStatusChanged(() => _documentRevision, _ => NodeRow(Document.RootGroup, 0))),
+                _ui.Scroll(_ui.Dynamic(() => _documentRevision, () => NodeRow(Document.RootGroup, 0)), 320),
                 // Two short rows keep the pane narrow: the Shape kind sits beside the button that adds it.
-                UI.Row(
+                Line(
                     Choice(
                         null,
                         () => Array.IndexOf(ShapeKinds, _addKind),
                         value => _addKind = ShapeKinds[value],
-                        ShapeKinds.Select(kind => kind.ToString())).SetWidth(92),
-                    UI.Button("+ Shape", () => AddNode(_addKind))),
-                UI.Row(
-                    UI.Button("+ Group", () => AddNode(PresetNodeKind.Group)),
-                    UI.Button("Delete", DeleteSelected)));
+                        ShapeKinds.Select(kind => kind.ToString())).Width(92),
+                    _ui.Button("+ Shape", () => AddNode(_addKind))),
+                Line(
+                    _ui.Button("+ Group", () => AddNode(PresetNodeKind.Group)),
+                    _ui.Button("Delete", DeleteSelected)));
         }
 
-        private Element NodeRow(PresetNode node, int depth)
+        private VisualElement NodeRow(PresetNode node, int depth)
         {
             var isGroup = node.Kind == PresetNodeKind.Group;
-            var title = UI.Button(
-                UI.Label(() => Icon(node.Kind) + "  " + node.Name + CopiesSuffix(node)),
-                () => SelectNode(node.Id));
+            var title = TextButton(() => Icon(node.Kind) + "  " + node.Name + CopiesSuffix(node), () => SelectNode(node.Id));
             _hierarchyDrag ??= new PresetHierarchyDrag(id => id != Document.RootGroup.Id, CanDropNode, DropNode);
-            title.RegisterUpdateCallback(element =>
-            {
-                _hierarchyDrag.Track(UIToolkitBuilder.Instance.GetUIObj(element), node.Id);
-                element.Style.BackgroundColor = RowColor(node.Id);
-                element.Style.Color = node.Id == _hierarchyDrag.DraggingId ? PresetEditorPalette.DragSource : null;
-            });
+            _hierarchyDrag.Track(title, node.Id);
+            TintWhile(title, () => RowColor(node.Id), true);
+            TintWhile(title, () => node.Id == _hierarchyDrag.DraggingId ? PresetEditorPalette.DragSource : null);
 
-            Element expander = isGroup
-                ? UI.Button(UI.Label(() => _expandedGroups.Contains(node.Id) ? "▼" : "►"), () =>
+            VisualElement expander = isGroup
+                ? TextButton(() => _expandedGroups.Contains(node.Id) ? "▼" : "►", () =>
                 {
                     if (!_expandedGroups.Remove(node.Id)) _expandedGroups.Add(node.Id);
-                }).SetWidth(24)
-                : UI.Space().SetWidth(24);
-            var row = UI.Row(UI.Space().SetWidth(depth * 14), expander, title.SetFlexGrow(1));
+                }).Width(24)
+                : Gap(24);
+            var row = Line(Gap(depth * 14), expander, title.Grow());
             if (!isGroup) return row;
 
-            return UI.Column(
+            return Stack(
                 row,
-                UI.DynamicElementIf(
+                Show(
                     () => _expandedGroups.Contains(node.Id),
-                    () => UI.DynamicElementOnStatusChanged(
+                    () => _ui.Dynamic(
                         () => ChildRevision(node.Id),
-                        _ => UI.Column(node.Children.Select(child => NodeRow(child, depth + 1))))));
+                        () => Stack(node.Children.Select(child => NodeRow(child, depth + 1)).ToArray()))));
         }
 
         /// <summary>While dragging, colors where the Node can go; otherwise marks the selection.</summary>
@@ -91,7 +83,7 @@ namespace Krab.ShapeSynth.PresetEditor
 
         private static string Icon(PresetNodeKind kind)
         {
-            // Only glyphs present in RosettaUI's default font.
+            // Only glyphs present in the default UI font.
             if (kind == PresetNodeKind.Circle) return "○";
             if (kind == PresetNodeKind.Rectangle) return "◻";
 

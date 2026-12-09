@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor
 {
@@ -40,20 +40,13 @@ namespace Krab.ShapeSynth.PresetEditor
         /// One tab per Value group. The tab named by <paramref name="tab"/> is selected when it still exists, and the
         /// user's tab choice is written back through <paramref name="setTab"/>.
         /// </summary>
-        private Element ValueTabs(Func<IReadOnlyList<PresetValue>, Element> page, string tab, Action<string> setTab)
+        private VisualElement ValueTabs(Func<IReadOnlyList<PresetValue>, VisualElement> page, string tab,
+            Action<string> setTab)
         {
             var content = ValueTabsContent();
-            var labels = content.Select(entry => entry.Tab).ToList();
-            var tabs = UI.Tabs(content.Select(entry => (entry.Tab, page(entry.Values))));
-            var selected = labels.IndexOf(tab);
-            if (selected >= 0) tabs.CurrentTabIndex = selected;
-
-            tabs.RegisterUpdateCallback(_ =>
-            {
-                var index = tabs.CurrentTabIndex;
-                if (index >= 0 && index < labels.Count) setTab(labels[index]);
-            });
-            return tabs;
+            return _ui.Tabs(tab, setTab, content
+                .Select(entry => (entry.Tab, (Func<VisualElement>)(() => page(entry.Values))))
+                .ToArray());
         }
     }
 }
