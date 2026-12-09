@@ -19,6 +19,14 @@ namespace Krab.TypeLayout.Performance
         public const string DefaultTimeFormat = "HH:mm:ss";
         public const string DefaultDateFormat = "yyyy.MM.dd";
 
+        /// <summary>How {main} and {sub} are chosen: the chosen ones, the list in turn, or at random from the list.</summary>
+        public static readonly string[] ModeNames = { "メインだけ", "順番に", "ランダム" };
+
+        /// <summary>How often the words change in turn or at random (beats).</summary>
+        public static readonly string[] ModeBeatNames = { "1拍", "2拍", "4拍", "8拍", "16拍" };
+
+        private static readonly int[] ModeBeats = { 1, 2, 4, 8, 16 };
+
         private const string TokenHelp =
             "{main} {sub}  chosen words\n" +
             "{word1} {word2} ...  words by number\n" +
@@ -33,6 +41,8 @@ namespace Krab.TypeLayout.Performance
             new List<string> { "KIMURA", "Middle Model", "KRAB" });
         private readonly PrefsInt _mainIndex = new("TypeLayout Words Main", 0);
         private readonly PrefsInt _subIndex = new("TypeLayout Words Sub", 1);
+        private readonly PrefsInt _mode = new("TypeLayout Words Mode", 0);
+        private readonly PrefsInt _modeBeats = new("TypeLayout Words Mode Beats", 2);
         private readonly PrefsString _eventName = new("TypeLayout Words Event", "MIDDLE MODEL NIGHT");
         private readonly PrefsString _timeFormat = new("TypeLayout Words Time Format", DefaultTimeFormat);
         private readonly PrefsString _dateFormat = new("TypeLayout Words Date Format", DefaultDateFormat);
@@ -65,8 +75,9 @@ namespace Krab.TypeLayout.Performance
         public void BeginFrame(double beats, float bpm, DateTime now)
         {
             var changed = UpdateWords();
-            changed |= Assign(ref _main, Word(_mainIndex.Get()));
-            changed |= Assign(ref _sub, Word(_subIndex.Get()));
+            PickWords(beats, out var main, out var sub);
+            changed |= Assign(ref _main, Word(main));
+            changed |= Assign(ref _sub, Word(sub));
             changed |= Assign(ref _event, _eventName.Get() ?? string.Empty);
             changed |= Assign(ref _bpm, bpm.ToString("0", CultureInfo.InvariantCulture));
 
@@ -95,6 +106,50 @@ namespace Krab.TypeLayout.Performance
             return resolved;
         }
 
+        /// <summary>The list of words and how {main} and {sub} are taken from it, for a show's own panel.</summary>
+        public VisualElement CreateListSettings(ISettingsUi ui)
+        {
+            return ui.Column(
+                ui.Dynamic(() => _words.Count, () => CreateWordList(ui)),
+                ui.Choice(_mode, "表示", ModeNames),
+                ui.Choice(_modeBeats, "変わる間隔", ModeBeatNames),
+                ui.Dynamic(() => WordsVersion, () => ui.Column(
+                    WordChoice(ui, "メイン", _mainIndex),
+                    WordChoice(ui, "サブ", _subIndex))));
+        }
+
+        // {main} and {sub}: the chosen words, or, every few beats, the next ones in the list or two at random.
+        private void PickWords(double beats, out int main, out int sub)
+        {
+            main = _mainIndex.Get();
+            sub = _subIndex.Get();
+            var count = _wordsSnapshot.Count;
+            var mode = Math.Clamp(_mode.Get(), 0, ModeNames.Length - 1);
+            if (mode == 0 || count == 0) return;
+
+            var step = (long)Math.Floor(beats / ModeBeats[Math.Clamp(_modeBeats.Get(), 0, ModeBeats.Length - 1)]);
+            if (mode == 1)
+            {
+                main = (int)(((step % count) + count) % count);
+                sub = (main + 1) % count;
+                return;
+            }
+
+            main = (int)(Hash(step, 1) % (uint)count);
+            sub = count > 1 ? (main + 1 + (int)(Hash(step, 2) % (uint)(count - 1))) % count : main;
+        }
+
+        private static uint Hash(long step, uint salt)
+        {
+            var x = (uint)step * 0x9E3779B1u ^ salt * 0x85EBCA77u;
+            x ^= x >> 16;
+            x *= 0x7FEB352Du;
+            x ^= x >> 15;
+            x *= 0x846CA68Bu;
+            x ^= x >> 16;
+            return x;
+        }
+
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             var formatError = ui.Label(() => FormatError ?? string.Empty);
@@ -102,10 +157,7 @@ namespace Krab.TypeLayout.Performance
             return ui.Column(
                 ui.Label("Patterns show these through tokens such as {main}.\n" +
                          "Edit a pattern's text to change which token it uses."),
-                ui.Dynamic(() => _words.Count, () => CreateWordList(ui)),
-                ui.Dynamic(() => WordsVersion, () => ui.Column(
-                    WordChoice(ui, "Main", _mainIndex),
-                    WordChoice(ui, "Sub", _subIndex))),
+                CreateListSettings(ui),
                 ui.Space(),
                 ui.Text(_eventName, "Event"),
                 ui.Text(_timeFormat, "Time Format"),

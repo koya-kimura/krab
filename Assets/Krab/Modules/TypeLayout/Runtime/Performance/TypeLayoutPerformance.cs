@@ -90,6 +90,9 @@ namespace Krab.TypeLayout.Performance
 
         public IReadOnlyList<TypePattern> Patterns => _patterns;
 
+        /// <summary>The words the patterns show ({main}, {sub} and the list).</summary>
+        public TypeWords Words => _words;
+
         [Inject]
         public void Construct(IBPMManager bpmManager)
         {

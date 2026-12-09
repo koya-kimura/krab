@@ -19,10 +19,30 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private readonly Dictionary<TypePattern, string> _textMidiIds = new();
         private TypeLayoutPerformance _type;
 
-        private IReadOnlyList<TypePattern> Patterns => _type ? _type.Patterns : System.Array.Empty<TypePattern>();
+        // The patterns the show uses; the others stay off and out of the panel.
+        private static readonly string[] ShownPatterns =
+            { "Ticker", "Columns", "Wave", "Orbit", "Letter Grid", "Diagonal", "Big Letter", "Dial" };
+
+        private List<TypePattern> _shownPatterns;
+
+        private IReadOnlyList<TypePattern> Patterns => _type
+            ? _shownPatterns ??= _type.Patterns.Where(pattern => ShownPatterns.Contains(pattern.Name)).ToList()
+            : System.Array.Empty<TypePattern>();
+
+        // Patterns the show does not use, turned off in case they were saved on.
+        private void HideOtherPatterns()
+        {
+            if (!_type) return;
+
+            foreach (var pattern in _type.Patterns)
+            {
+                if (!ShownPatterns.Contains(pattern.Name)) pattern.Enabled = false;
+            }
+        }
 
         private void RegisterTextMidi()
         {
+            HideOtherPatterns();
             if (!_type || !_midi) return;
 
             foreach (var pattern in Patterns)
@@ -65,7 +85,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 chips.Add(chip);
             }
 
-            var root = ConsoleUi.Stack(head, ConsoleUi.Wrap(chips.ToArray()));
+            var words = ConsoleUi.Stack(ConsoleUi.Label("文言", "kc-dim", "kc-small"), _type.Words.CreateListSettings(_ui));
+            var root = ConsoleUi.Stack(head, ConsoleUi.Wrap(chips.ToArray()), words);
             root.schedule.Execute(() =>
             {
                 if (solo.Value != _textSolo.Get()) solo.SetValueWithoutNotify(_textSolo.Get());

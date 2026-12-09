@@ -22,7 +22,7 @@ namespace Krab.TypeLayout.Performance.Patterns
         public ColumnsPattern() : base("Columns", "Vertical runs of text falling at different speeds.")
         {
             _text = new PrefsString(Key("Text"), "{main}");
-            _size = new PrefsFloat(Key("Size"), 48);
+            _size = new PrefsFloat(Key("Size"), 80);
             _columns = new PrefsInt(Key("Columns"), 6);
             _speed = new PrefsFloat(Key("Speed"), 40);
         }
