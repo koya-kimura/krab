@@ -13,7 +13,7 @@ Common.Looping.Core  ←  ShapeSynth.Performance
                         ├ 実時間の秒を渡す
                         ├ 手動TriggerでプリセットIDを記録
                         ├ 再生イベントでShapeSynthを発火
-                        └ RosettaUIと既存MIDIへの接続
+                        └ 設定UIと既存MIDIへの接続
 ```
 
 将来、文字や画像等にも適用する場合は、それぞれがPayloadと発火処理を用意する。共通Coreへ描画種別を追加しない。現段階では共通の汎用イベントバスや永続化まで広げない。
@@ -22,10 +22,10 @@ Common.Looping.Core  ←  ShapeSynth.Performance
 
 - `LooperBank<T>`（Core）：複数のEventLooper。時計は全スロット共通の `Func<double>` か、スロットごとの `Func<int, double>` で渡す。スロットごとのグリッド長 `Func<int, double>`（0で自由長）を渡すと、録音停止時にそのグリッドへ合わせる（`GetGridLength(slot)`）。時計の単位を変えるスロットは先にClearする。`Cycle(slot)` で Idle → Recording → Playing → Idle（p5版の1ボタン操作）、`Clear(slot)`、`Record(payload)` は録音中の全スロットへ記録、`Advance(slot, output)` で再生。状態が変わると `StateChanged(slot)`。
 - `ILooperBank`（Core）：Payloadに依存しない操作面。UIやMIDIなどの入力部品はこれだけを見る。
-- `LooperBankUi`（`Views/`、namespace `Krab.Common.Looping.Views`）：RosettaUIの行。MIDI学習ボタンなど入力系の部品は `Func<int, Element>` で外から差し込むため、MIDIを参照しない。
+- `LooperBankUi`（`Views/`、namespace `Krab.Common.Looping.Views`）：`ISettingsUi` で作る行（Cycle・Clear・状態）。`LooperBankMidi` の接頭辞を渡すとボタンにMIDIのIDが付き（ConsoleでLearnできる）、`IMidiBindingUi` を渡すと各ボタンの横にMIDI設定ボタンが付く。スロットごとの設定（時計の切り替えなど）は `Func<int, VisualElement>` で差し込む。
 - `LooperBankMidi`（`Midi/`、namespace `Krab.Common.Looping.Midi`）：任意。`MidiBindingManager` に、スロットごとの3状態Cycle（LED：灰／赤／緑）とClearのActionを `{接頭辞}.{番号}.Cycle|Clear` で登録する。保存されたState値は復元せず、常に実際のスロット状態へ揃える。Disposeで登録を解除する。
 
-CommonのMidiはasmdefを持たないため、Coreのasmdef（`noEngineReferences`）でMIDI非依存を保証し、ViewsとMidiはフォルダとnamespaceで分ける。MIDIを使わない利用側は `LooperBankMidi` を生成しなければよい。
+CommonのMidiはasmdefを持たないため、Coreのasmdef（`noEngineReferences`）でMIDI非依存を保証し、ViewsとMidiはフォルダとnamespaceで分ける（ViewsはMIDIのIDとボタンを受け取るだけ）。MIDIを使わない利用側は `LooperBankMidi` を生成しなければよい。
 
 ## 操作とAPI
 

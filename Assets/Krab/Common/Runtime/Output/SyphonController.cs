@@ -2,16 +2,15 @@ using System.Collections.Generic;
 using Klak.Syphon;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Common.Output
 {
     [RequireComponent(typeof(SyphonServer))]
-    [UiTarget("Common/Output", "Syphon", 40)]
-    public sealed class SyphonController : MonoBehaviour, IUiTarget
+    [SettingsCategory("Common/Output", 40)]
+    public sealed class SyphonController : MonoBehaviour, ISettingsTarget
     {
         private readonly PrefsString _syphonName = new("SpoutName", "krab");
         private bool _subscribed;
@@ -45,11 +44,13 @@ namespace Krab.Common.Output
             Unsubscribe();
         }
 
-        public Element CreateElement()
-        {
-            if (!IsSupported) return UI.Label("Syphon is available on macOS only.");
+        public string SettingsTitle => "Syphon";
 
-            return UI.Column(_syphonName.CreateElement(), UI.Button("Apply", ApplyName));
+        public VisualElement CreateSettings(ISettingsUi ui)
+        {
+            if (!IsSupported) return ui.Label("Syphon is available on macOS only.");
+
+            return ui.Column(ui.Text(_syphonName, "Syphon Name"), ui.Button("Apply", ApplyName));
         }
 
         [Inject]

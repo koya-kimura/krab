@@ -2,7 +2,7 @@
 
 演奏用の操作画面（コンソール）を組むためのUIライブラリ。UI Toolkitで、Ayu Dark配色の「タイトルバー・パネルのドック・ステータスバー」と、つまみ・フェーダー・パッドなどの部品を提供する。各公演やモジュールは、パネルを登録するだけで画面に並べられる。
 
-設定UI（Common/Views の RosettaUI＋`UiBuilder`）とは別の画面で、併用できる。見た目の元は `Shows/2612_shirt-meets-lausbub/Docs/UIMock/`（HTMLモック）。
+Commonの設定UI（`Common/Runtime/Views` の `ISettingsTarget`・`UiBuilder`）を描く部品と窓も、ここが提供する（`Runtime/Prefs/ConsoleSettingsUi.cs`・`ConsoleSettingsWindow.cs`、`Prefabs/SettingsWindow.prefab`）。見た目の元は `Shows/2612_shirt-meets-lausbub/Docs/UIMock/`（HTMLモック）。
 
 状態：**試作中**（ライブラリと検証Sceneのみ。公演への接続はまだない）。
 

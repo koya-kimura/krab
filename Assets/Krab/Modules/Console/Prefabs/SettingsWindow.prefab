@@ -11,10 +11,10 @@ GameObject:
   - component: {fileID: 2565558099650713739}
   - component: {fileID: 9128611566016575940}
   - component: {fileID: 7068385788488430949}
-  - component: {fileID: 4757347120228586088}
+  - component: {fileID: 5310672480913357201}
   - component: {fileID: 8529108389809975842}
   m_Layer: 0
-  m_Name: UiBuilder
+  m_Name: SettingsWindow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47,7 +47,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 90ba62be0d3544e649f36549d80d2113, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 64fd62cd6c64409baa85c8814e29fb78, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 0}
   m_SortingOrder: 0
@@ -121,95 +121,6 @@ MonoBehaviour:
       m_Action: Toggle UI
       m_Flags: 0
     m_Flags: 0
---- !u!114 &4757347120228586088
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 88490007510232223}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de292b76e20316349842181a7da14d32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RosettaUI.UIToolkit::RosettaUI.UIToolkit.RosettaUIRootUIToolkit
-  disableKeyboardInputWhileUIFocused: 1
-  disablePointerInputOverUI: 1
-  disableMouseInputOverUI: 1
-  undoAction:
-    m_Name: Undo
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: 1fdeced9-66b6-48a8-a4a6-5727a7b2b325
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: One Modifier
-      m_Id: 4af2a9fc-ca2f-45b0-8715-992fd37935cc
-      m_Path: OneModifier
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Undo
-      m_Flags: 4
-    - m_Name: modifier
-      m_Id: 6de61ec0-cf9d-459d-b28e-b2f697fef008
-      m_Path: <Keyboard>/leftMeta
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Undo
-      m_Flags: 8
-    - m_Name: binding
-      m_Id: d0962f86-cf23-4592-b5e0-28a3c1b63483
-      m_Path: 
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Undo
-      m_Flags: 8
-    m_Flags: 0
-  redoAction:
-    m_Name: Redo
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: d3f9158a-7f0c-48b8-b92c-bb0a9eb012c6
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: Two Modifiers
-      m_Id: 4c24f5a8-e593-4f42-aeea-904697b84133
-      m_Path: TwoModifiers
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Redo
-      m_Flags: 4
-    - m_Name: modifier1
-      m_Id: 07a7e446-26ad-4f2f-9ba5-21e1fb1df6f6
-      m_Path: <Keyboard>/leftMeta
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Redo
-      m_Flags: 8
-    - m_Name: modifier2
-      m_Id: d4074104-8d4b-430f-a56f-d6b29885dcc6
-      m_Path: <Keyboard>/shift
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Redo
-      m_Flags: 8
-    - m_Name: binding
-      m_Id: 1e79d73f-b8d9-4951-8e35-b6b5f4d66f2b
-      m_Path: <Keyboard>/z
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Redo
-      m_Flags: 8
-    m_Flags: 0
 --- !u!114 &8529108389809975842
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -224,3 +135,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: PrefsGUI::PrefsGUI.Kvs.PrefsKvsPathCustom
   platform: 12
   _path: '%dataPath%/../../%productName%Prefs'
+--- !u!114 &5310672480913357201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 889fe80683974d5e8ad7f94a2223c717, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Console.Prefs.ConsoleSettingsWindow
+  _midi: {fileID: 0}
+  _width: 380
+  _position: {x: 12, y: 12}

@@ -3,33 +3,54 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using PrefsGUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnitySimpleContainer;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace Krab.Common.Views
 {
-    [RequireComponent(typeof(RosettaUIRoot))]
+    /// <summary>
+    /// The settings window: every <see cref="ISettingsTarget"/> in the loaded scenes, one fold each, under headings from
+    /// <see cref="SettingsCategoryAttribute"/>. The controls come from an <see cref="ISettingsUiProvider"/> on the same
+    /// GameObject. The toggle key hides it (not while typing); Save (and the save key) saves Prefs and every
+    /// <see cref="IUiSaveTarget"/> in the scene.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
     public sealed class UiBuilder : MonoBehaviour
     {
+        private const string OtherCategory = "Other";
+
         [SerializeField] private string _title = "Settings";
         [SerializeField] private InputAction _prefsSaveAction;
         [SerializeField] private InputAction _toggleUIAction;
-        private RosettaUIRoot _root;
+        [SerializeField] private bool _visible = true;
 
-        private List<IUiTarget> _targets;
+        private UIDocument _document;
+        private ISettingsUiProvider _provider;
+        private List<ISettingsTarget> _targets;
+        private VisualElement _window;
+        private bool _started;
+
+        private void Awake()
+        {
+            _document = GetComponent<UIDocument>();
+            _provider = GetComponent<ISettingsUiProvider>();
+            if (_provider == null) Debug.LogError($"{nameof(UiBuilder)}: no {nameof(ISettingsUiProvider)} on {name}.", this);
+        }
 
         private void Start()
         {
-            _root = GetComponent<RosettaUIRoot>();
-            _root.Build(CreateElement());
+            _targets = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISettingsTarget>()
+                .ToList();
+            _started = true;
+            Build();
         }
 
         private void Update()
         {
             // The toggle key is a plain letter; typing it into a text field must not close the UI.
-            if (_toggleUIAction.WasPressedThisFrame() && !_root.WillUseKeyInput()) _root.enabled = !_root.enabled;
+            if (_toggleUIAction.WasPressedThisFrame() && !IsTyping) SetVisible(!_visible);
             if (_prefsSaveAction.WasPressedThisFrame()) SaveAll();
         }
 
@@ -37,6 +58,8 @@ namespace Krab.Common.Views
         {
             _toggleUIAction.Enable();
             _prefsSaveAction.Enable();
+            // UIDocument recreates its tree when re-enabled.
+            if (_started) Build();
         }
 
         private void OnDisable()
@@ -45,76 +68,72 @@ namespace Krab.Common.Views
             _prefsSaveAction.Disable();
         }
 
-        [Inject]
-        public void Constructs(IEnumerable<IUiTarget> targets)
+        private bool IsTyping =>
+            _document && _document.rootVisualElement?.focusController?.focusedElement is VisualElement focused &&
+            (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
+
+        private void SetVisible(bool visible)
         {
-            _targets = targets.ToList();
+            _visible = visible;
+            if (_window != null) _window.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void SaveAll()
         {
             Prefs.Save();
-            if (_targets == null) return;
-
-            foreach (var target in _targets.OfType<IUiSaveTarget>())
-            {
+            foreach (var target in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IUiSaveTarget>())
                 target.Save();
-            }
         }
 
-        private Element CreateElement()
+        private void Build()
         {
-            var entries = (_targets ?? new List<IUiTarget>())
-                .Select(target => new TargetEntry(target)).ToList();
-            var tabs = entries.GroupBy(entry => entry.Path[0])
+            if (_provider == null || !_document) return;
+
+            var root = _document.rootVisualElement;
+            root.Clear();
+            var ui = _provider.CreateUi();
+            var entries = _targets.Select(target => new Entry(target)).ToList();
+            var headings = entries.GroupBy(entry => entry.Path[0])
                 .OrderBy(group => group.Min(entry => entry.Order))
                 .ThenBy(group => group.Key, StringComparer.Ordinal)
-                .Select(group => (group.Key, (Element)UI.Page(CreateCategory(group.ToList(), 1))));
-
-            return UI.Window(_title, UI.Tabs(tabs).SetWidth(360f), UI.Button("Save", SaveAll)).SetClosable(false);
+                .SelectMany(group => CreateCategory(ui, group.ToList(), 1).Prepend(ui.Section(group.Key)));
+            var body = ui.Column(headings.Append(ui.Button("Save", SaveAll)).ToArray());
+            _window = _provider.CreateWindow(root, _title, body);
+            root.Add(_window);
+            SetVisible(_visible);
         }
 
-        private static IEnumerable<Element> CreateCategory(List<TargetEntry> entries, int depth)
+        // Targets at this depth and nested categories, in order; a category uses its lowest order.
+        private static IEnumerable<VisualElement> CreateCategory(ISettingsUi ui, List<Entry> entries, int depth)
         {
-            // Categories use the lowest descendant order; equal orders sort by display name.
             var items = entries.Where(entry => entry.Path.Length == depth)
-                .Select(entry => (entry.Order, Name: entry.Title, Element: CreateLauncher(entry)))
+                .Select(entry => (entry.Order, Name: entry.Title, Create: (Func<VisualElement>)(() =>
+                    ui.Fold(entry.Title, entry.Target.CreateSettings(ui)))))
                 .Concat(entries.Where(entry => entry.Path.Length > depth)
                     .GroupBy(entry => entry.Path[depth])
                     .Select(group => (group.Min(entry => entry.Order), Name: group.Key,
-                        Element: (Element)UI.Fold(group.Key, CreateCategory(group.ToList(), depth + 1)))));
+                        Create: (Func<VisualElement>)(() =>
+                            ui.Fold(group.Key, CreateCategory(ui, group.ToList(), depth + 1).ToArray())))));
             return items.OrderBy(item => item.Item1)
                 .ThenBy(item => item.Name, StringComparer.Ordinal)
-                .Select(item => item.Element).ToList();
+                .Select(item => item.Create()).ToList();
         }
 
-        private static Element CreateLauncher(TargetEntry entry)
+        private sealed class Entry
         {
-            if (!(entry.Target is IUiWindowsTarget windows)) return Launcher(entry.Title, entry.Target.CreateElement());
-
-            return UI.Column(windows.CreateWindows()
-                .Select(window => Launcher($"{entry.Title} - {window.Name}", window.Content)));
-        }
-
-        private static Element Launcher(string title, Element content) =>
-            UI.WindowLauncher(title, UI.Window(title, UI.Page(content)));
-
-        private sealed class TargetEntry
-        {
-            public IUiTarget Target { get; }
+            public ISettingsTarget Target { get; }
             public string[] Path { get; }
             public string Title { get; }
             public int Order { get; }
 
-            public TargetEntry(IUiTarget target)
+            public Entry(ISettingsTarget target)
             {
                 Target = target;
-                var type = target.GetType();
-                var attribute = type.GetCustomAttribute<UiTargetAttribute>(true);
-                Path = (attribute?.CategoryPath ?? string.Empty).Split('/')
+                var attribute = target.GetType().GetCustomAttribute<SettingsCategoryAttribute>(true);
+                Path = (attribute?.Path ?? string.Empty).Split('/')
                     .Select(segment => segment.Trim()).Where(segment => segment.Length > 0).ToArray();
-                if (Path.Length == 0) Path = new[] { "Other" };
-                Title = string.IsNullOrWhiteSpace(attribute?.Title) ? type.Name : attribute.Title;
+                if (Path.Length == 0) Path = new[] { OtherCategory };
+                Title = string.IsNullOrWhiteSpace(target.SettingsTitle) ? target.GetType().Name : target.SettingsTitle;
                 Order = attribute?.Order ?? 0;
             }
         }

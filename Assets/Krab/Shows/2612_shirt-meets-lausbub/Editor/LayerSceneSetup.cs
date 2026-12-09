@@ -40,7 +40,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private static readonly string[] CommonPrefabs =
         {
             "Assets/Krab/Common/Prefabs/SceneContainer.prefab",
-            "Assets/Krab/Common/Prefabs/UiBuilder.prefab",
+            "Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab",
             "Assets/Krab/Common/Prefabs/OutputSender.prefab",
             "Assets/Krab/Common/Prefabs/OutputPreview.prefab",
             "Assets/Krab/Common/Prefabs/ApplicationFrameSetting.prefab",

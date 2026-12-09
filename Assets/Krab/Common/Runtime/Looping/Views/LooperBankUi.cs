@@ -1,48 +1,52 @@
 using System;
-using System.Collections.Generic;
 using Krab.Common.Looping.Core;
-using RosettaUI;
+using Krab.Common.Looping.Midi;
+using Krab.Common.Midi.Views;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.Common.Looping.Views
 {
     /// <summary>
-    /// Settings UI rows for a looper bank. Input-specific controls (e.g. MIDI learn buttons) are passed in
-    /// as accessories so this UI does not depend on any input system.
+    /// Settings rows for a looper bank: Cycle and Clear per slot, with the slot's state. Given the MIDI action prefix
+    /// (<see cref="LooperBankMidi"/>), the buttons can be learned onto pads; given an <see cref="IMidiBindingUi"/>, each
+    /// also gets a MIDI settings button.
     /// </summary>
     public static class LooperBankUi
     {
-        public static Element Create(ILooperBank bank, string durationUnit,
-            Func<int, Element> cycleAccessory = null, Func<int, Element> clearAccessory = null)
-        {
-            return Create(bank, _ => durationUnit, cycleAccessory, clearAccessory);
-        }
-
         /// <param name="durationUnit">The unit shown after a slot's length; slots may use different clocks.</param>
         /// <param name="settingsAccessory">Per-slot settings placed after the status, e.g. a clock switch.</param>
-        public static Element Create(ILooperBank bank, Func<int, string> durationUnit,
-            Func<int, Element> cycleAccessory = null, Func<int, Element> clearAccessory = null,
-            Func<int, Element> settingsAccessory = null)
+        public static VisualElement Create(ISettingsUi ui, ILooperBank bank, Func<int, string> durationUnit,
+            string midiPrefix = null, IMidiBindingUi midiUi = null, Func<int, VisualElement> settingsAccessory = null)
         {
+            if (ui == null) throw new ArgumentNullException(nameof(ui));
             if (bank == null) throw new ArgumentNullException(nameof(bank));
             if (durationUnit == null) throw new ArgumentNullException(nameof(durationUnit));
 
-            var rows = new List<Element>();
+            var rows = new VisualElement[bank.Count];
             for (var slot = 0; slot < bank.Count; slot++)
             {
                 var index = slot;
-                rows.Add(UI.Row(
-                    UI.Label($"Loop {index + 1}").SetWidth(50),
-                    UI.Button(UI.Label(() => ButtonTitle(bank.GetState(index))), () => bank.Cycle(index))
-                        .SetWidth(150),
-                    cycleAccessory?.Invoke(index) ?? UI.Space(),
-                    UI.Button("Clear", () => bank.Clear(index)),
-                    clearAccessory?.Invoke(index) ?? UI.Space(),
-                    UI.Label(() => Status(bank, index, durationUnit(index))).SetWidth(190),
-                    settingsAccessory?.Invoke(index) ?? UI.Space()));
+                var name = $"Loop {index + 1}";
+                var cycleId = midiPrefix == null ? null : LooperBankMidi.CycleActionId(midiPrefix, index);
+                var clearId = midiPrefix == null ? null : LooperBankMidi.ClearActionId(midiPrefix, index);
+                var cycle = ui.Button(ButtonTitle(bank.GetState(index)), () => bank.Cycle(index), cycleId, name);
+                ui.Every(cycle, () => cycle.text = ButtonTitle(bank.GetState(index)));
+                rows[slot] = ui.Row(
+                    ui.Label(name),
+                    cycle,
+                    MidiButton(ui, midiUi, cycleId, name),
+                    ui.Button("Clear", () => bank.Clear(index), clearId, $"Clear {name}"),
+                    MidiButton(ui, midiUi, clearId, $"Clear {name}"),
+                    ui.Label(() => Status(bank, index, durationUnit(index))),
+                    settingsAccessory?.Invoke(index) ?? ui.Space());
             }
 
-            return UI.Fold("Loopers", rows);
+            return ui.Fold("Loopers", rows);
         }
+
+        private static VisualElement MidiButton(ISettingsUi ui, IMidiBindingUi midiUi, string id, string name) =>
+            midiUi == null || id == null ? ui.Space() : midiUi.CreateButton(ui, id, name);
 
         private static string ButtonTitle(EventLooperState state)
         {

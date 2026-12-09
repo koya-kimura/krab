@@ -1,118 +1,82 @@
-using System;
-using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Midi.Devices.ApcMiniMk2;
 using Krab.Common.Midi.Devices.Mpd218;
+using Krab.Common.Views;
 using PrefsGUI;
-using RosettaUI;
-using RosettaUI.Reactive;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Common.Midi.Views
 {
-    /// <summary>Creates MIDI launchers beside parameters and keeps only one settings window open.</summary>
+    /// <summary>
+    /// MIDI buttons beside parameters; each opens the parameter's MIDI settings below it, and only one is open at a time.
+    /// </summary>
     public sealed class MidiBindingUi : MonoBehaviour, IMidiBindingUi
     {
-        private const float WindowWidth = 430f;
+        private const float ButtonWidth = 64f;
 
-        private readonly List<(string ParamId, WindowElement Window)> _windows = new();
-        private readonly List<IDisposable> _openSubscriptions = new();
         private MidiBindingManager _bindings;
-        private WindowElement _activeWindow;
-
-        private void OnDestroy()
-        {
-            if (_bindings != null) _bindings.BindingChanged -= OnBindingChanged;
-
-            foreach (var subscription in _openSubscriptions) subscription.Dispose();
-        }
+        private VisualElement _openDetails;
 
         [Inject]
         public void Construct(IMidiBindingProvider midi)
         {
-            if (_bindings != null) _bindings.BindingChanged -= OnBindingChanged;
-
             _bindings = midi.Bindings;
-            _bindings.BindingChanged += OnBindingChanged;
         }
 
-        public Element CreateButton(string paramId, string displayName)
+        public VisualElement CreateButton(ISettingsUi ui, string paramId, string displayName)
         {
-            var title = string.IsNullOrEmpty(displayName) ? paramId : displayName;
-            var window = UI.Window(
-                    $"MIDI: {title}",
-                    UI.DynamicElementOnStatusChanged(
-                        readStatus: () => _bindings.GetBinding(paramId),
-                        build: _ => CreateSelectedContents(paramId)))
-                .SetWidth(WindowWidth);
-            _windows.Add((paramId, window));
-            _openSubscriptions.Add(window.IsOpenRx.Subscribe(isOpen =>
+            var title = ui.Label($"MIDI: {(string.IsNullOrEmpty(displayName) ? paramId : displayName)}");
+            var details = ui.Column(title,
+                ui.Dynamic(() => _bindings.GetBinding(paramId), () => CreateContents(ui, paramId)));
+            details.style.display = DisplayStyle.None;
+            var button = ui.Button("MIDI", () => SetOpen(details, details.style.display == DisplayStyle.None));
+            button.style.width = ButtonWidth;
+            ui.Every(button, () =>
             {
-                if (isOpen)
-                {
-                    if (_activeWindow != null && _activeWindow != window)
-                        _activeWindow.IsOpen = false;
-                    _activeWindow = window;
-                }
-                else if (_activeWindow == window)
-                {
-                    _activeWindow = null;
-                }
-            }));
-
-            var launcher = UI.WindowLauncher(
-                UI.Label(() => _bindings.GetBinding(paramId)?.HasControl == true ? "MIDI ●" : "MIDI"),
-                window).SetWidth(70f);
-            launcher.RegisterUpdateCallback(element => element.Interactable = _bindings.GetBinding(paramId) != null);
-            return launcher;
+                var binding = _bindings.GetBinding(paramId);
+                button.text = binding?.HasControl == true ? "MIDI ●" : "MIDI";
+                button.SetEnabled(binding != null);
+                if (binding == null && details.style.display == DisplayStyle.Flex) SetOpen(details, false);
+            });
+            return ui.Column(button, details);
         }
 
-        private void OnBindingChanged(string paramId)
+        private void SetOpen(VisualElement details, bool open)
         {
-            if (_bindings.GetBinding(paramId) != null) return;
-
-            foreach (var entry in _windows)
-            {
-                if (entry.ParamId == paramId) entry.Window.IsOpen = false;
-            }
+            if (open && _openDetails != null && _openDetails != details) _openDetails.style.display = DisplayStyle.None;
+            details.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            _openDetails = open ? details : _openDetails == details ? null : _openDetails;
         }
 
-        private Element CreateSelectedContents(string paramId)
+        private VisualElement CreateContents(ISettingsUi ui, string paramId)
         {
-            if (string.IsNullOrEmpty(paramId)) return UI.Label("Select a parameter's MIDI button.");
-
             var binding = _bindings.GetBinding(paramId);
-            if (binding == null) return UI.Label("This parameter is no longer registered.");
+            if (binding == null) return ui.Label("This parameter is no longer registered.");
 
-            return UI.Column(
-                UI.Label($"Action: {binding.Action.DisplayName}"),
-                CreateControlRow(paramId, "APC mini mk2", MidiDeviceKind.ApcMiniMk2),
-                CreateControlRow(paramId, "MPD218", MidiDeviceKind.Mpd218),
-                UI.Label(() => _bindings.LearningParamId == paramId
+            var cancel = ui.Button("Cancel", _bindings.CancelLearn);
+            ui.Every(cancel, () => cancel.SetEnabled(_bindings.LearningParamId == paramId));
+            return ui.Column(
+                ui.Label($"Action: {binding.Action.DisplayName}"),
+                CreateControlRow(ui, paramId, "APC mini mk2", MidiDeviceKind.ApcMiniMk2),
+                CreateControlRow(ui, paramId, "MPD218", MidiDeviceKind.Mpd218),
+                ui.Label(() => _bindings.LearningParamId == paramId
                     ? "Learning: press a control on a device or simulator"
                     : ""),
-                UI.Row(
-                    UI.Button("Learn", () => _bindings.Learn(paramId)),
-                    UI.Button("Cancel", _bindings.CancelLearn)
-                        .RegisterUpdateCallback(element =>
-                            element.Interactable = _bindings.LearningParamId == paramId)),
-                UI.DynamicElementIf(
-                    () => SupportsLedColor(binding),
-                    () => UI.Field("Pad LED color", () => binding.LedColor.Get(),
-                        color => binding.LedColor.Set(color))),
-                UI.DynamicElementIf(
-                    () => !SupportsLedColor(binding),
-                    () => UI.Label("LED color is available for pads and the simulated Shift button.")),
-                UI.Button("Save", Prefs.Save));
+                ui.Row(ui.Button("Learn", () => _bindings.Learn(paramId)), cancel),
+                ui.Dynamic(() => SupportsLedColor(binding), () => SupportsLedColor(binding)
+                    ? ui.Plain(binding.LedColor, "Pad LED color")
+                    : ui.Label("LED color is available for pads and the simulated Shift button.")),
+                ui.Button("Save", Prefs.Save));
         }
 
-        private Element CreateControlRow(string paramId, string deviceName, MidiDeviceKind device)
+        private VisualElement CreateControlRow(ISettingsUi ui, string paramId, string deviceName, MidiDeviceKind device)
         {
-            return UI.Row(
-                UI.Label(() => $"{deviceName}: {DescribeControl(_bindings.GetControl(paramId, device))}"),
-                UI.Button("Clear", () => _bindings.Unbind(paramId, device)).SetWidth(60f));
+            return ui.Row(
+                ui.Label(() => $"{deviceName}: {DescribeControl(_bindings.GetControl(paramId, device))}"),
+                ui.Button("Clear", () => _bindings.Unbind(paramId, device)));
         }
 
         private static bool SupportsLedColor(MidiBinding binding)

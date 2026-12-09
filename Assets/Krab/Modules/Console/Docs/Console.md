@@ -88,7 +88,7 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 
 ## テーマ
 
-- `Runtime/Unity/Resources/KrabConsole/ConsoleTheme.uss` が配色と形。クラスはすべて `kc-` で始まり、RosettaUIやUnity標準と衝突しない。`ConsoleRoot` が自分のrootにだけ読み込む。
+- `Runtime/Unity/Resources/KrabConsole/ConsoleTheme.uss` が配色と形。クラスはすべて `kc-` で始まり、Unity標準と衝突しない。`ConsoleRoot` が自分のrootにだけ読み込む。
 - 自分で描く部品（つまみの弧など）と、色を指定して塗る部品の色は `ConsolePalette`（`ConsoleAccent`）。USSの変数と同じ値なので、色を変えるときは両方を変える。
 - `PanelSettings` のテーマには `ConsoleRuntimeTheme.tss`（Unity標準のテーマ＋上のUSS）を使う。
 
@@ -97,4 +97,4 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 - 公演側（`Shows/<公演>/`）で、`IConsolePanel` を実装したMonoBehaviourを置くか、組み立て用のコンポーネントで `Register` する。Consoleから公演を参照しない。
 - Commonを参照するのは asmdef のない `Runtime/Midi/` だけ（CommonがAssembly-CSharpにあるため）。Core・Unity（`Krab.Console.Core` / `Krab.Console.Unity`）はCommonを知らない。パッケージへ切り出すときは、Commonのasmdef化か、`Runtime/Midi/` を公演側へ移すかを決める。
 - BPM（`IBPMManager`）・出力（`OutputTextureProvider`）などとの接続は公演側に書く。`TexturePreview.Texture` に出力のRenderTextureを渡し、`TextureChanged` で差し替える。
-- 設定UI（RosettaUI）は今のまま `D` キーなどで出せる。2つの `UIDocument` が重なるときは `PanelSettings` の Sort Order で前後を決める。
+- 設定ウインドウ（`Prefabs/SettingsWindow.prefab`）は `D` キーで出せる。2つの `UIDocument` が重なるときは `PanelSettings` の Sort Order で前後を決める（設定ウインドウは10）。

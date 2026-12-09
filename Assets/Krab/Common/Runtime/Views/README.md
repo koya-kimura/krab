@@ -1,24 +1,35 @@
-# Settings UI hierarchy
+# Settings UI
 
-`IUiTarget` のクラスに `Krab.Common.Views.UiTargetAttribute` を付けると、
-`UiBuilder` が注入された対象を自動的に分類します。RosettaUI本体の変更は不要です。
+コンポーネントの設定画面は、`ISettingsTarget` を実装して `ISettingsUi` で組み立てる。どう描くか（見た目・MIDIラーン）は `ISettingsUi` の実装側が決めるので、CommonはUIライブラリに依存しない。
 
 ```csharp
-[UiTarget("Common/Timing", "BPM", 0)]
-public class BPMManager : MonoBehaviour, IBPMManager, IUiTarget
+[SettingsCategory("Common/Timing", 0)]
+public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
+{
+    public string SettingsTitle => "BPM";
+
+    public VisualElement CreateSettings(ISettingsUi ui) => ui.Column(ui.Slider(_bpm, "BPM", 40f, 240f));
+}
 ```
 
-- `CategoryPath`: `/` 区切り。最初はタブ、それ以降は折りたたみカテゴリ。
-- `Title`: 設定を開くボタンとウィンドウの表示名。
-- `Order`: 小さい順。同値なら表示名のOrdinal順。カテゴリの順序は配下の最小値。
-- 属性は継承可能。未指定・空のパスは `Other`、空のタイトルは型名。
-  パスの各要素の前後の空白と空要素は除去します。
-- 実際にDIから渡された対象のみ表示します。`Save` ボタンと ⌘S は同じ処理で、Prefsを保存したあと、`IUiSaveTarget` を実装した対象の `Save()` も呼びます（例：Preset Editorは未保存の変更があるときだけPresetとValueを保存）。UIの表示切り替えキー（D）は、入力欄に文字を入力している間は効きません。
-- `IUiWindowsTarget` を実装した対象は、1つのウインドウの代わりに `CreateWindows()` の各ウインドウを「タイトル - 名前」のランチャーとして並べます（例：Preset Editor - Visual / Values）。
+| 型 | 役割 |
+| --- | --- |
+| `ISettingsTarget` | 設定画面を持つコンポーネント。`SettingsTitle` と `CreateSettings(ISettingsUi)` |
+| `ISettingsUi` | 部品を作る（Column・Row・Fold・Slider・Toggle・Choice・Text・Tabs・Dynamic・Every…）。PrefsGUIの設定や get / set に追従する |
+| `SettingsCategoryAttribute` | `UiBuilder` での置き場所。`/` 区切りで、最初が見出し、それ以降は折りたたみ。`Order` の小さい順、同じならタイトル順 |
+| `UiBuilder` | 設定ウインドウ。Scene内のすべての `ISettingsTarget` を、見出しと折りたたみで縦に並べる |
+| `ISettingsUiProvider` | `UiBuilder` が描くときに使う部品と窓。同じGameObjectに置く |
+| `IUiSaveTarget` | `Save` ボタンと ⌘S で、Prefsの保存と一緒に呼ばれる（例：Preset Editorの未保存の変更） |
+
+- Sceneには `Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab` を置く。`UiBuilder` と、Consoleの部品で描く `ConsoleSettingsWindow`、PrefsGUIの保存先（`PrefsKvsPathCustom`）が入っている。
+- 表示切り替えキー（D）は、入力欄に文字を入力している間は効かない。窓はタイトルバーでドラッグできる。
+- 公演のConsoleでは、同じ `ISettingsTarget` が「保管庫」にも並ぶ（`Modules/Console/Runtime/Prefs/ConsoleSettingsPanels.cs`）。
+- MIDIの割り当て（APC mini mk2・MPD218のLearn）は、`IMidiBindingUi`（`Midi/Views/MidiBindingUi.cs`）の `CreateButton(ui, id, name)` で、パラメーターの横にボタンを出す。
+- ShapeSynthのPreset Editorは、まだRosettaUIの広い窓で書かれているため、`PresetEditorWindows` が別に表示する。
 
 現在の分類:
 
-| タブ | カテゴリ | 設定 |
+| 見出し | カテゴリ | 設定 |
 | --- | --- | --- |
 | Common | Timing | BPM, Tap Tempo |
 | Common | Application | Frame Rate |
@@ -26,8 +37,7 @@ public class BPMManager : MonoBehaviour, IBPMManager, IUiTarget
 | Layers | — | Layers（描画レイヤーの重なり順と表示） |
 | MIDI | Devices | APC mini mk2 Simulator, MPD218 Simulator |
 | ShapeSynth | Performance | Performance |
-| ShapeSynth | Authoring | Preset Editor |
 | TypeLayout | Performance | Type Layout |
 | ImageLayer | Performance | Image Layer |
-
-各タブの中身はScene内にある対象だけが出る。`Assets/Krab/Modules/ShapeSynth/Samples/UiHierarchyValidation.unity` は分類の確認用Scene。
+| Labs | — | 各試作 |
+| Other | — | 属性のない対象（公演の世界など） |

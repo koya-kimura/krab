@@ -1,14 +1,13 @@
 using System;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Common.Timing
 {
-    [UiTarget("Common/Timing", "BPM", 0)]
-    public sealed class BPMManager : MonoBehaviour, IBPMManager, IUiTarget
+    [SettingsCategory("Common/Timing", 0)]
+    public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
     {
         private const float _minBpm = 10f;
         private const float _maxBpm = 500f;
@@ -55,9 +54,11 @@ namespace Krab.Common.Timing
             _pendingBpm = bpm;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "BPM";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(_bpm.CreateElement());
+            return ui.Column(ui.Slider(_bpm, "BPM", 40f, 240f));
         }
     }
 }

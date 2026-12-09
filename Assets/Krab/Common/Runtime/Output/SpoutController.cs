@@ -2,16 +2,15 @@ using System.Collections.Generic;
 using Klak.Spout;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Common.Output
 {
     [RequireComponent(typeof(SpoutSender))]
-    [UiTarget("Common/Output", "Spout", 41)]
-    public sealed class SpoutController : MonoBehaviour, IUiTarget
+    [SettingsCategory("Common/Output", 41)]
+    public sealed class SpoutController : MonoBehaviour, ISettingsTarget
     {
         // SyphonController already owns the "SpoutName" key, so Spout uses its own key.
         private readonly PrefsString _spoutName = new("SpoutSenderName", "krab");
@@ -48,11 +47,13 @@ namespace Krab.Common.Output
             Unsubscribe();
         }
 
-        public Element CreateElement()
-        {
-            if (!IsSupported) return UI.Label("Spout is available on Windows only.");
+        public string SettingsTitle => "Spout";
 
-            return UI.Column(_spoutName.CreateElement(), UI.Button("Apply", ApplyName));
+        public VisualElement CreateSettings(ISettingsUi ui)
+        {
+            if (!IsSupported) return ui.Label("Spout is available on Windows only.");
+
+            return ui.Column(ui.Text(_spoutName, "Spout Name"), ui.Button("Apply", ApplyName));
         }
 
         [Inject]

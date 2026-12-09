@@ -1,15 +1,14 @@
 using System;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Common.Output
 {
     [RequireComponent(typeof(Camera))]
-    [UiTarget("Common/Output", "Output Texture", 30)]
-    public sealed class OutputTextureProvider : MonoBehaviour, IOutputTextureContainer, IUiTarget
+    [SettingsCategory("Common/Output", 30)]
+    public sealed class OutputTextureProvider : MonoBehaviour, IOutputTextureContainer, ISettingsTarget
     {
         private readonly PrefsVector2Int _resolution = new("OutputResolution", new Vector2Int(1920, 1080));
         private Camera _camera;
@@ -42,9 +41,21 @@ namespace Krab.Common.Output
 
         public event Action TextureChanged;
 
-        public Element CreateElement()
+        public string SettingsTitle => "Output Texture";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(_resolution.CreateElement(), UI.Button("Apply", ApplyResolution));
+            return ui.Column(ui.Text("Resolution", () => $"{_resolution.Get().x}x{_resolution.Get().y}", SetResolution),
+                ui.Button("Apply", ApplyResolution));
+        }
+
+        // "1920x1080"; anything else is ignored.
+        private void SetResolution(string text)
+        {
+            var parts = text.ToLowerInvariant().Split('x');
+            if (parts.Length == 2 && int.TryParse(parts[0].Trim(), out var width) &&
+                int.TryParse(parts[1].Trim(), out var height) && width > 0 && height > 0)
+                _resolution.Set(new Vector2Int(width, height));
         }
 
         private bool TryEnsureCamera()

@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Common.Output.Layers
 {
@@ -13,8 +12,8 @@ namespace Krab.Common.Output.Layers
     /// Shows, hides and reorders the drawing layers stacked on the output camera from one settings page.
     /// Each layer is an <see cref="OverlayLayerCamera"/>; the saved order is a list of layer names, front first.
     /// </summary>
-    [UiTarget("Layers", "Layers", 0)]
-    public sealed class LayerMixer : MonoBehaviour, IUiTarget
+    [SettingsCategory("Layers", 0)]
+    public sealed class LayerMixer : MonoBehaviour, ISettingsTarget
     {
         private const int OrderStep = 10;
         private const char NameSeparator = ',';
@@ -54,12 +53,12 @@ namespace Krab.Common.Output.Layers
                 layer.ApplyVisibility();
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Layers";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label("Top draws in front."),
-                UI.DynamicElementOnStatusChanged(() => _appliedOrder, _ => UI.Column(
-                    _frontToBack.Select(CreateRow).ToArray())));
+            return ui.Column(ui.Label("Top draws in front."),
+                ui.Dynamic(() => _appliedOrder, () => ui.Column(_frontToBack.Select(layer => CreateRow(ui, layer)).ToArray())));
         }
 
         private void ApplyOrder(string order)
@@ -85,12 +84,10 @@ namespace Krab.Common.Output.Layers
             _appliedOrder = order;
         }
 
-        private Element CreateRow(Layer layer)
+        private VisualElement CreateRow(ISettingsUi ui, Layer layer)
         {
-            return UI.Row(
-                UI.Button("Up", () => Move(layer, -1)),
-                UI.Button("Down", () => Move(layer, 1)),
-                layer.CreateVisibleElement());
+            return ui.Row(ui.Button("Up", () => Move(layer, -1)), ui.Button("Down", () => Move(layer, 1)),
+                ui.Toggle(layer.Visible, layer.Name));
         }
 
         private void Move(Layer layer, int offset)
@@ -119,7 +116,7 @@ namespace Krab.Common.Output.Layers
 
             public OverlayLayerCamera Camera => _camera;
 
-            private PrefsBool Visible => _visible ??= new PrefsBool($"Layers {_name} Visible", true);
+            public PrefsBool Visible => _visible ??= new PrefsBool($"Layers {_name} Visible", true);
 
             public void ApplyVisibility()
             {
@@ -127,11 +124,6 @@ namespace Krab.Common.Output.Layers
 
                 var visible = Visible.Get();
                 if (_camera.enabled != visible) _camera.enabled = visible;
-            }
-
-            public Element CreateVisibleElement()
-            {
-                return Visible.CreateElement(_name);
             }
         }
     }

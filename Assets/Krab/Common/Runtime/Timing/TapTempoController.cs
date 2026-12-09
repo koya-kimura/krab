@@ -1,16 +1,15 @@
 using System.Collections.Generic;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Common.Timing
 {
-    [UiTarget("Common/Timing", "Tap Tempo", 10)]
-    public sealed class TapTempoController : MonoBehaviour, IUiTarget
+    [SettingsCategory("Common/Timing", 10)]
+    public sealed class TapTempoController : MonoBehaviour, ISettingsTarget
     {
         private const double TapTimeoutSeconds = 2.0;
 
@@ -40,9 +39,11 @@ namespace Krab.Common.Timing
             _tapTimes.Clear();
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Tap Tempo";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(_tapCount.CreateElement(), UI.Button("Tap", Tap));
+            return ui.Column(ui.Slider(_tapCount, "Tap Count", 2, 16), ui.Button("Tap", Tap));
         }
 
         [Inject]

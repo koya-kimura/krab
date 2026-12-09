@@ -5,8 +5,8 @@ using Krab.Common.Midi.Devices.ApcMiniMk2;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Views;
 using Krab.Common.Output;
-using Krab.Common.Timing;
 using Krab.Common.Output.Layers;
+using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.Console.Midi;
 using Krab.Console.Unity;
@@ -30,13 +30,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         // Graphy is replaced by the console's Stats panel; the console shows the output, so no preview either; the
         // console shows every setting, so no RosettaUI window (its save path is kept, see KeepPrefsPath).
-        private const string UiBuilderPrefabPath = "Assets/Krab/Common/Prefabs/UiBuilder.prefab";
+        private const string SettingsWindowPrefabPath = "Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab";
 
         private static readonly string[] ReplacedPrefabs =
         {
             "Packages/com.tayx.graphy/Prefab/[Graphy].prefab",
             "Assets/Krab/Common/Prefabs/OutputPreview.prefab",
-            UiBuilderPrefabPath
+            SettingsWindowPrefabPath
         };
 
         // Layers the show does not use: module layers, and the old cutout collage's.
@@ -117,12 +117,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
-        // PrefsGUI finds where settings are saved from a PrefsKvsPathCustom in the Scene, which sits on the UiBuilder
-        // prefab: copy it to a GameObject of its own before the UiBuilder goes.
+        // PrefsGUI finds where settings are saved from a PrefsKvsPathCustom in the Scene, which sits on the settings
+        // window prefab: copy it to a GameObject of its own before the settings window goes.
         private static void KeepPrefsPath(GameObject[] roots)
         {
             var source = roots.SelectMany(root => root.GetComponentsInChildren<PrefsKvsPathCustom>(true))
-                .FirstOrDefault(path => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(path) == UiBuilderPrefabPath);
+                .FirstOrDefault(path => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(path) == SettingsWindowPrefabPath);
             if (source == null) return;
 
             var holder = new GameObject("Prefs Path");

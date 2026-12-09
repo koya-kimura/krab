@@ -1,13 +1,12 @@
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Common.Timing
 {
-    [UiTarget("Common/Application", "Frame Rate", 20)]
-    public sealed class ApplicationFrameSettings : MonoBehaviour, IUiTarget, IFrameRateContainer
+    [SettingsCategory("Common/Application", 20)]
+    public sealed class ApplicationFrameSettings : MonoBehaviour, ISettingsTarget, IFrameRateContainer
     {
         private const int MinTargetFrameRate = 15;
         private const int MaxTargetFrameRate = 240;
@@ -31,11 +30,13 @@ namespace Krab.Common.Timing
 
         public int TargetFrameRate => _targetFrameRate;
 
-        public Element CreateElement()
+        public string SettingsTitle => "Frame Rate";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(_capFrameRate.CreateElement(),
-                _targetFrameRate.CreateSlider(MinTargetFrameRate, MaxTargetFrameRate), _vSyncCount.CreateElement(),
-                _runInBackground.CreateElement());
+            return ui.Column(ui.Toggle(_capFrameRate, "Cap Frame Rate"),
+                ui.Slider(_targetFrameRate, "Target Frame Rate", MinTargetFrameRate, MaxTargetFrameRate),
+                ui.Choice(_vSyncCount, "VSync Count", new[] { 0, 1, 2 }), ui.Toggle(_runInBackground, "Run In Background"));
         }
 
         private void ApplyIfChanged()
