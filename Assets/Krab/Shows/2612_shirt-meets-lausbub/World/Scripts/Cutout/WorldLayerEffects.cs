@@ -11,8 +11,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     /// <item>for the background layer and the subject layer each: a fill pattern on a screen grid (square cells,
     /// dots, shapes, letters, X; sized by brightness, split finer where the picture changes), paint (each object a
     /// palette color, the rest the ground color), one ink, monochrome, posterize and outlines;</item>
-    /// <item>feedback: the subject layer stamped over its trails, which stay or fade, zoomed, turned and moved;</item>
-    /// <item>stretch: on the background, vertical strips each drawing one column out sideways;</item>
     /// <item>held frames: the whole frame, the background or the subject layer (<see cref="WorldCutoutFill"/>'s)
     /// kept a few frames, or until the next beat, while the show runs at its fixed frame rate.</item>
     /// </list>
@@ -27,7 +25,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly int PaletteId = Shader.PropertyToID("_Palette");
         private static readonly int PaletteInfoId = Shader.PropertyToID("_PaletteInfo");
         private static readonly int LineColorId = Shader.PropertyToID("_LineColor");
-        private static readonly int StretchId = Shader.PropertyToID("_Stretch");
         private static readonly int KindsId = Shader.PropertyToID("_SubjectKinds");
         private static readonly int ScenicKindsId = Shader.PropertyToID("_SubjectScenicKinds");
         private static readonly int PickId = Shader.PropertyToID("_SubjectPick");
@@ -68,7 +65,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private void Update()
         {
             UpdateHold();
-            UpdateFeedbackClear();
             if (_material) Apply();
         }
 
@@ -101,7 +97,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             var palette = CurrentPalette;
             var count = palette.Count;
             for (var i = 0; i < PaletteSize; i++) _paletteColors[i] = i < count ? palette.Colors[i].Get().linear : Vector4.zero;
-            // Where the subjects were and are no longer (held frames, feedback), the background's ground color if it
+            // Where the subjects were and are no longer (held frames), the background's ground color if it
             // is painted.
             var background = _background.Paint.Get() ? Mathf.Abs(_background.Ground.Get()) % count : -1;
 
@@ -110,10 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _material.SetVector(PaletteInfoId, new Vector4(count, background, _colorSeed, 0f));
             _material.SetVector(LineColorId, _lineColor.Get().linear);
             ApplyLayers(count);
-            _material.SetVector(StretchId, new Vector4(0f,
-                Mathf.Max(1f, _stretchWidth.Get()), _stretchShare.Get(), _stretchSeed));
             _material.SetVector(HoldId, new Vector4((float)Hold.Target, 0f, 0f, 0f));
-            ApplyFeedback();
 
             if (_fill)
             {

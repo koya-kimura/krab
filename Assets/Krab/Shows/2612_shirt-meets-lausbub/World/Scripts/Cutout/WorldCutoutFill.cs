@@ -12,7 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     /// The world's subjects (animals, sea life, cars, buckets, buildings, trees), found by the ids they draw. Says which
     /// of them make the subject layer (by kind and a share of them); the rest is the background layer. Runs
     /// <see cref="WorldCutoutFillPass"/> on the world camera, after its screen effects, with
-    /// <see cref="WorldLayerEffects"/>'s look (paint, lines, mosaic, stretch, held frames).
+    /// <see cref="WorldLayerEffects"/>'s look (paint, lines, mosaic, held frames).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
@@ -87,7 +87,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 return;
 
             _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
-            _pass.Setup(_subjects, _effects.Material, _effects.Hold, _effects.FeedbackOn, _effects.FeedbackClears);
+            _pass.Setup(_subjects, _effects.Material, _effects.Hold);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
         }
     }

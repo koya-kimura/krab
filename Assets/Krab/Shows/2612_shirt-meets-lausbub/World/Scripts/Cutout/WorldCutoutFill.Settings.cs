@@ -41,7 +41,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
-                ui.Section("被写体の層（コマ落としと引き伸ばしで背景と分ける）"),
+                ui.Section("被写体の層（コマ落としで背景と分ける）"),
                 ui.Row(_kinds.Select(kind => ui.Toggle(kind.On, kind.Label)).ToArray()),
                 ui.Label("選んだ種類はすべて被写体の層に入る"));
         }

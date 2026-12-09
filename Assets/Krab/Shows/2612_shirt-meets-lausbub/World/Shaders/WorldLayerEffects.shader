@@ -35,8 +35,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
         ENDHLSL
 
-        // The look, by layer (0 the background, 1 the subjects, 2 the arrangement in front; a pixel's layer is its own object's): the background
-        // reads through the stretch; then the layer's pattern lays a screen grid of cells (split finer where the picture
+        // The look, by layer (0 the background, 1 the subjects, 2 the arrangement in front; a pixel's layer is its own
+        // object's): the layer's pattern lays a screen grid of cells (split finer where the picture
         // changes, with the quadtree), each drawing a shape, letter or X in the color at its center (painted, inked,
         // monochrome, posterized) over the layer's ground color, sized by its brightness. Outlines on top.
         // MRT 1 is the layer mask (1 where the subject layer is).
@@ -70,9 +70,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
             float4 _LayerColor[3];
             // x = outline width (px, 0 off), y = X lines (0 both, 1 /, 2 \).
             float4 _LayerLines[3];
-            // x = 0 off, else 1 + reach (how many strips away the column may be read), y = strip width (px),
-            // z = share of the strips drawn out, w = seed.
-            float4 _Stretch;
             // Kinds in the subject layer: animals, sea life, cars, buckets; then buildings, trees.
             float4 _SubjectKinds;
             float4 _SubjectScenicKinds;
@@ -167,22 +164,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
             {
                 if (id >= 60000.0) return 2;
                 return IsSubject(id) ? 1 : 0;
-            }
-
-            // Vertical strips; a chosen one reads one column all across, up to reach strips away.
-            float2 Stretch(float2 position)
-            {
-                if (_Stretch.x < 0.5) return position;
-
-                float width = max(_Stretch.y, 1.0);
-                uint strip = (uint)floor(position.x / width);
-                uint seed = Bits(_Stretch.w);
-                if (Hash(strip, seed * 3u) >= _Stretch.z) return position;
-
-                float reach = _Stretch.x - 1.0;
-                float from = strip + floor((Hash(strip, seed * 3u + 2u) * 2.0 - 1.0) * (reach + 0.999));
-                float column = from * width + floor(Hash(strip, seed * 3u + 1u) * width);
-                return float2(clamp(column, 0.0, Size().x - 1.0) + 0.5, position.y);
             }
 
             float3 ViewPosition(int2 pixel)
@@ -380,7 +361,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 float own = IdAt(pixel);
                 int layer = LayerOf(own);
                 float2 position = pixel + 0.5;
-                if (layer == 0) position = Stretch(position);
                 int2 at = Clamp(int2(floor(position)));
                 float alpha = LOAD_TEXTURE2D(_BlitTexture, Clamp(pixel)).a;
 
@@ -456,73 +436,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 }
 
                 return half4(color, look.a);
-            }
-
-            ENDHLSL
-        }
-
-        // Feedback: the trails kept (premultiplied, half float), faded by keep and read zoomed, turned and moved
-        // about the screen's center (read exactly when none of these), the subjects stamped over them when asked.
-        // MRT 0: the background (the plain color where the subjects are now, if on) with the trails over it, the
-        // last stamp on top; MRT 1: the trails for the next frame.
-        Pass
-        {
-            Name "WorldFeedback"
-            ZWrite Off
-            ZTest Always
-            Cull Off
-            Blend Off
-
-            HLSLPROGRAM
-
-            #pragma vertex Vert
-            #pragma fragment frag
-            #pragma target 4.5
-
-            TEXTURE2D(_ArborLayerMask);
-            TEXTURE2D(_ArborFeedbackPrevious);
-            float _ArborFeedbackValid;
-            float _ArborFeedbackStamp;
-            // x = keep (0..1 a frame), y = zoom, z = turn (radians), all a frame.
-            float4 _Feedback;
-            // xy = move (px a frame).
-            float4 _FeedbackDrift;
-
-            struct Output
-            {
-                half4 color : SV_Target0;
-                half4 trails : SV_Target1;
-            };
-
-            Output frag(Varyings input)
-            {
-                float2 size = _ArborFillIdsSize.xy;
-                int2 pixel = int2(input.texcoord * size);
-                float4 look = LOAD_TEXTURE2D(_BlitTexture, pixel);
-                float mask = LOAD_TEXTURE2D(_ArborLayerMask, pixel).r;
-
-                // Where this pixel was a frame ago, undoing the move, the turn and the zoom.
-                float2 center = size * 0.5;
-                float2 position = input.texcoord * size - center - _FeedbackDrift.xy;
-                float angle = -_Feedback.z;
-                position = float2(position.x * cos(angle) - position.y * sin(angle),
-                                  position.x * sin(angle) + position.y * cos(angle));
-                float2 uv = (position / max(_Feedback.y, 0.01) + center) / size;
-
-                bool still = abs(_Feedback.y - 1.0) < 1e-4 && abs(_Feedback.z) < 1e-6 && all(abs(_FeedbackDrift.xy) < 1e-3);
-                float4 previous = 0.0;
-                if (_ArborFeedbackValid > 0.5 && still)
-                    previous = LOAD_TEXTURE2D(_ArborFeedbackPrevious, pixel) * _Feedback.x;
-                else if (_ArborFeedbackValid > 0.5 && all(uv >= 0.0) && all(uv <= 1.0))
-                    previous = SAMPLE_TEXTURE2D_LOD(_ArborFeedbackPrevious, sampler_LinearClamp, uv, 0) * _Feedback.x;
-
-                float4 trails = _ArborFeedbackStamp > 0.5 ? lerp(previous, float4(look.rgb, 1.0), mask) : previous;
-                float3 under = _PaletteInfo.y >= 0.0 ? lerp(look.rgb, BackgroundColor(), mask) : look.rgb;
-
-                Output output;
-                output.trails = half4(trails);
-                output.color = half4(under * (1.0 - trails.a) + trails.rgb, look.a);
-                return output;
             }
 
             ENDHLSL

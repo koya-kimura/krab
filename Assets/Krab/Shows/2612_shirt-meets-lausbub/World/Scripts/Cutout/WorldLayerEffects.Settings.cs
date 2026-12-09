@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
 {
-    // The layers' looks, the palette, the outline color, feedback and stretch; the console settings and the MIDI pads.
+    // The layers' looks, the palette and the outline color; the console settings and the MIDI pads.
     public sealed partial class WorldLayerEffects : ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.";
@@ -15,14 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
 
         private readonly PrefsColor _lineColor = new(Key + "Line Color", new Color(0.06f, 0.06f, 0.07f));
 
-        private readonly PrefsBool _stretch = new(Key + "Stretch", false);
-        private readonly PrefsFloat _stretchWidth = new(Key + "Stretch Width", 120f);
-        private readonly PrefsFloat _stretchShare = new(Key + "Stretch Share", 0.7f);
-        private readonly PrefsInt _stretchReach = new(Key + "Stretch Reach", 5);
-
         private readonly WorldMidiActions _midi = new();
-
-        private int _stretchSeed;
 
         public string SettingsTitle => "Arbor Look";
 
@@ -41,7 +34,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             get
             {
-                // 残像・引き伸ばし were retired; nothing here for now.
                 yield break;
             }
         }
@@ -87,8 +79,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 CreatePaletteSettings(ui));
         }
 
-        private void ShuffleStretch() => _stretchSeed = (_stretchSeed + 1) % 4096;
-
         private void AllOff()
         {
             foreach (var (_, _, on) in Effects) on.Set(false);
@@ -104,8 +94,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _midi.Add(MidiPrefix + "Look Off", AllOff);
             _midi.Add(MidiPrefix + "Look Palette", NextPalette);
             _midi.Add(MidiPrefix + "Look Colors", ShuffleColors);
-            _midi.Add(MidiPrefix + "Look Stretch Shuffle", ShuffleStretch);
-            _midi.Add(MidiPrefix + "Look Feedback Clear", ClearFeedback);
             _midi.Add(MidiPrefix + "Frames Next", NextRate);
             _midi.Add(MidiPrefix + "Frames Target", NextTarget);
             _midi.Add(MidiPrefix + "Frames Off", FramesOff);

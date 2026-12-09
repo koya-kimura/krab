@@ -14,9 +14,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     /// <list type="number">
     /// <item>draws the subjects' ids with the camera's depth;</item>
     /// <item>runs <see cref="WorldLayerEffects"/>' look over the frame (from the ids and the depth: paint, shade,
-    /// lines, mosaic, stretch) and the layer mask (1 where the subject layer is);</item>
-    /// <item>feedback: lays the subject layer over its kept trails (two textures in turn) and the trails over the
-    /// background;</item>
+    /// lines, mosaic) and the layer mask (1 where the subject layer is);</item>
     /// <item>holds frames: the whole frame, the background or the subjects drawn from the frame kept last.</item>
     /// </list>
     /// Enqueued per frame on the world camera only.
@@ -25,7 +23,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     {
         private const int EffectsPass = 0;
         private const int HoldPass = 1;
-        private const int FeedbackPass = 2;
 
         private static readonly int IdsId = Shader.PropertyToID("_ArborFillIds");
         private static readonly int IdsSizeId = Shader.PropertyToID("_ArborFillIdsSize");
@@ -33,9 +30,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly int LayerMaskId = Shader.PropertyToID("_ArborLayerMask");
         private static readonly int HeldId = Shader.PropertyToID("_ArborHeld");
         private static readonly int HeldMaskId = Shader.PropertyToID("_ArborHeldMask");
-        private static readonly int FeedbackPreviousId = Shader.PropertyToID("_ArborFeedbackPrevious");
-        private static readonly int FeedbackValidId = Shader.PropertyToID("_ArborFeedbackValid");
-        private static readonly int FeedbackStampId = Shader.PropertyToID("_ArborFeedbackStamp");
         private static readonly int ColorEncodedId = Shader.PropertyToID("_ArborColorEncoded");
 
         private IReadOnlyList<IWorldCutoutSubjects> _subjects;
@@ -44,11 +38,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private RTHandle _held;
         private RTHandle _heldMask;
         private bool _heldValid;
-        private bool _feedback;
-        private int _feedbackClears;
-        private readonly RTHandle[] _trails = new RTHandle[2];
-        private int _trail;
-        private bool _trailsValid;
 
         public WorldCutoutFillPass()
         {
@@ -59,25 +48,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         }
 
         /// <param name="material">The look's material: pass 0 the effects, pass 1 the held frames.</param>
-        /// <param name="feedback">True to leave the subjects' trails.</param>
-        /// <param name="feedbackClears">When it changes, the trails start again.</param>
-        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, Material material, ArborFrameHold hold,
-            bool feedback, int feedbackClears)
+        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, Material material, ArborFrameHold hold)
         {
             _subjects = subjects;
             _material = material;
             _hold = hold;
-            _feedback = feedback;
-            if (feedbackClears == _feedbackClears) return;
-
-            _feedbackClears = feedbackClears;
-            _trailsValid = false;
         }
 
         public void Dispose()
         {
             ReleaseHeld();
-            ReleaseTrails();
         }
 
         private void ReleaseHeld()
@@ -157,10 +137,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 });
             }
 
-            look = Feedback(renderGraph, look, mask, colorDescription, size);
-
-            // With the trails, held subjects are the stamps themselves: nothing more to hold.
-            if (_hold.Target == ArborHoldTarget.None || (_feedback && _hold.Target == ArborHoldTarget.Subjects))
+            if (_hold.Target == ArborHoldTarget.None)
             {
                 _heldValid = false;
                 renderGraph.AddBlitPass(look, source, Vector2.one, Vector2.zero, passName: "Arbor Look Copy");
@@ -215,88 +192,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _heldMask = RTHandles.Alloc(size.x, size.y, colorFormat: GraphicsFormat.R8_UNorm, filterMode: FilterMode.Point,
                 name: "Arbor Held Mask");
             return true;
-        }
-
-        // The look with the trails under the subjects; the trails kept for the next frame.
-        private TextureHandle Feedback(RenderGraph renderGraph, TextureHandle look, TextureHandle mask,
-            TextureDesc colorDescription, Vector2Int size)
-        {
-            if (!_feedback)
-            {
-                _trailsValid = false;
-                return look;
-            }
-
-            if (AllocateTrails(size)) _trailsValid = false;
-
-            var previous = renderGraph.ImportTexture(_trails[_trail]);
-            _trail = 1 - _trail;
-            var next = renderGraph.ImportTexture(_trails[_trail]);
-            colorDescription.name = "Arbor Look Trails";
-            var output = renderGraph.CreateTexture(colorDescription);
-            using (var builder = renderGraph.AddRasterRenderPass<FeedbackData>("Arbor Feedback", out var passData))
-            {
-                passData.Material = _material;
-                passData.Look = look;
-                passData.Mask = mask;
-                passData.Previous = previous;
-                passData.Valid = _trailsValid ? 1f : 0f;
-                // Held subjects (alone or with the whole frame) are stamped only when renewed.
-                passData.Stamp = _hold.Target is ArborHoldTarget.None or ArborHoldTarget.Background || _hold.Refresh ||
-                                 !_trailsValid ? 1f : 0f;
-                builder.UseTexture(look);
-                builder.UseTexture(mask);
-                builder.UseTexture(previous);
-                builder.SetRenderAttachment(output, 0, AccessFlags.Write);
-                builder.SetRenderAttachment(next, 1, AccessFlags.Write);
-                builder.AllowGlobalStateModification(true);
-                builder.SetRenderFunc(static (FeedbackData data, RasterGraphContext context) =>
-                {
-                    context.cmd.SetGlobalTexture(LayerMaskId, data.Mask);
-                    context.cmd.SetGlobalTexture(FeedbackPreviousId, data.Previous);
-                    context.cmd.SetGlobalFloat(FeedbackValidId, data.Valid);
-                    context.cmd.SetGlobalFloat(FeedbackStampId, data.Stamp);
-                    Blitter.BlitTexture(context.cmd, data.Look, new Vector4(1f, 1f, 0f, 0f), data.Material, FeedbackPass);
-                });
-            }
-
-            _trailsValid = true;
-            return output;
-        }
-
-        // Half floats, so the trails fade smoothly. True when (re)allocated.
-        private bool AllocateTrails(Vector2Int size)
-        {
-            var trail = _trails[0];
-            if (trail != null && trail.rt && trail.rt.width == size.x && trail.rt.height == size.y) return false;
-
-            ReleaseTrails();
-            for (var i = 0; i < _trails.Length; i++)
-            {
-                _trails[i] = RTHandles.Alloc(size.x, size.y, colorFormat: GraphicsFormat.R16G16B16A16_SFloat,
-                    filterMode: FilterMode.Bilinear, wrapMode: TextureWrapMode.Clamp, name: $"Arbor Trails {i}");
-            }
-
-            return true;
-        }
-
-        private void ReleaseTrails()
-        {
-            for (var i = 0; i < _trails.Length; i++)
-            {
-                _trails[i]?.Release();
-                _trails[i] = null;
-            }
-        }
-
-        private sealed class FeedbackData
-        {
-            public Material Material;
-            public TextureHandle Look;
-            public TextureHandle Mask;
-            public TextureHandle Previous;
-            public float Valid;
-            public float Stamp;
         }
 
         private sealed class IdsData
