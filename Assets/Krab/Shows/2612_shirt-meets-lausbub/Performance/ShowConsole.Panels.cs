@@ -88,10 +88,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             MarkTrigger(shuffle, ShuffleShotMidiId, "Camera Random Shot");
             var jump = ConsoleUi.Button("時間を飛ばす", rig.Jump, "kc-button--small");
             MarkTrigger(jump, JumpMidiId, "Camera Jump Time");
+            var freeze = new ToggleChip("静止", ConsolePalette.Accent, value: rig.Frozen);
+            freeze.ValueChanged += (_, value) => rig.Frozen = value;
+            freeze.schedule.Execute(() => freeze.SetValueWithoutNotify(rig.Frozen)).Every(200);
+            MarkTrigger(freeze, FreezeMidiId, "Camera Freeze");
             var unroll = ConsoleUi.Button("ロールを戻す", rig.ResetRoll, "kc-button--small");
             MarkTrigger(unroll, RollResetMidiId, "Camera Roll Reset");
             return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), _settings.CreateLive(WorldCameraRig.CutLive),
-                Pads(shuffle, jump, unroll));
+                Pads(freeze, shuffle, jump, unroll));
         }
 
         // Buttons that act each time they are pressed (for the pads), apart from the choices above them.

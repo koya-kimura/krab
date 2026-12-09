@@ -16,11 +16,5 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 
         /// <summary>How far the things reach from the middle.</summary>
         float SubjectExtent { get; }
-
-        /// <summary>Where each thing is, in order.</summary>
-        IReadOnlyList<Vector3> SubjectPoints { get; }
-
-        /// <summary>About how long one thing is.</summary>
-        float SubjectSize { get; }
     }
 }

@@ -95,7 +95,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             var beat = CurrentBeat();
             var beatDelta = (float)Math.Max(0.0, beat - _lastBeat);
             _lastBeat = beat;
-            UpdateAuto(beat);
+            // Frozen: every shot stays where it is (no path, orbit, roll, shake or beat cuts) until let go.
+            if (_frozen) beatDelta = 0f;
+            else UpdateAuto(beat);
+            if (beatDelta <= 4f) _cameraBeat += beatDelta;
             // A jump of the clock (a new BPM base, a long freeze) does not turn it.
             if (beatDelta <= 4f) _rollAngle = Mathf.Repeat(_rollAngle + beatDelta * _roll.Get(), 360f);
             var dutch = _dutch.Get() + _rollAngle;
@@ -106,7 +109,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 : new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, blendSeconds);
 
             var active = ActiveShot;
-            UpdateSubjectShot(beat, active);
+            UpdateSubjectShot(_cameraBeat, active);
             var loopBeats = Mathf.Max(1f, _loopBeats.Get());
             for (var i = 0; i < _shots.Length; i++)
             {
@@ -124,7 +127,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 }
 
                 if (shot.TryGetComponent<CinemachineBasicMultiChannelPerlin>(out var noise))
-                    noise.AmplitudeGain = _noise.Get();
+                    noise.AmplitudeGain = _frozen ? 0f : _noise.Get();
 
                 if (shot.TryGetComponent<CinemachineSplineDolly>(out var dolly))
                 {
@@ -150,6 +153,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         }
 
         public CinemachineBrain Brain => _brain;
+
+        /// <summary>True while the camera is held still.</summary>
+        public bool Frozen
+        {
+            get => _frozen;
+            set => _frozen = value;
+        }
+
+        /// <summary>Holds the camera still, or lets it go on from where it stopped.</summary>
+        public void ToggleFreeze() => _frozen = !_frozen;
+
+        private bool _frozen;
+        // The camera's own beats: they stop while it is frozen.
+        private double _cameraBeat;
 
         /// <summary>The world being filmed; must be an <see cref="IWorldStage"/>.</summary>
         public MonoBehaviour Stage
@@ -253,6 +270,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 ui.Choice(_autoMode, "拍ごとに：変えるもの（時間は同じショットのまま動きの別の時点へ）", AutoModeNames),
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
+                    ui.Button("静止", ToggleFreeze, MidiPrefix + "Freeze", "Camera Freeze"),
                     ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
                     ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time"),
                     ui.Button("ロールを戻す", ResetRoll, MidiPrefix + "Roll Reset", "Camera Roll Reset")),
@@ -350,6 +368,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             }
 
             _midi.Add(MidiPrefix + "Next", NextShot);
+            _midi.Add(MidiPrefix + "Freeze", ToggleFreeze);
             _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
             _midi.Add(MidiPrefix + "Jump", JumpTime);
             _midi.Add(MidiPrefix + "Roll Reset", ResetRoll);

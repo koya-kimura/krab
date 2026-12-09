@@ -190,8 +190,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         public bool HasSubject => _drawn && _positions.Count > 0;
         public Vector3 SubjectCenter => _frame.position;
         public float SubjectExtent => _extent;
-        public IReadOnlyList<Vector3> SubjectPoints => _positions;
-        public float SubjectSize => _spacing;
 
         public void DrawIds(RasterCommandBuffer commands)
         {
