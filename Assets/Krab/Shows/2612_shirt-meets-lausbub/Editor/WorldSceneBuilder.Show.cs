@@ -24,7 +24,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
     // The show console, and putting the world and the console into the show Scene.
-    public static partial class WorldSceneSetup
+    public static partial class WorldSceneBuilder
     {
         public const string ShowScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity";
 

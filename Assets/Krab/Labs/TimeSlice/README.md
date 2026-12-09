@@ -70,7 +70,7 @@ FORMAT=jpg Assets/Krab/Labs/TimeSlice/Tools~/extract_frames.sh <出力フォル�
 - `Scripts/TimeSliceLayer.UI.cs`：設定UIとMIDIのパッド。
 - `Scripts/TimeSliceFrames.cs`：画像を1フレームに1枚ずつ読み込み、DXTに圧縮してTexture2DArrayにまとめる。
 - `Shaders/TimeSlice.shader`：帯の判定、パターンごとのオフセット、往復再生、コマの間の補間。
-- `Editor/TimeSliceSceneSetup.cs`：メニュー `Krab/Labs/Time Slice/Create Sample Scene` で検証Sceneを作る。
+- `Editor/TimeSliceSceneBuilder.cs`：メニュー `Krab/Labs/Time Slice/Create Sample Scene` で検証Sceneを作る。
 
 ## この先
 

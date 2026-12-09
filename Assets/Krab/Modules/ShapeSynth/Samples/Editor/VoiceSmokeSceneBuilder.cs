@@ -5,9 +5,9 @@ using Krab.ShapeSynth.Unity.Rendering;
 using UnityEditor;
 using UnityEngine;
 
-namespace Krab.ShapeSynth.Editor.Scenes
+namespace Krab.ShapeSynth.Samples.Editor
 {
-    public static class VoiceSmokeSceneSetup
+    public static class VoiceSmokeSceneBuilder
     {
         public static void Configure(GameObject synth, Camera camera)
         {

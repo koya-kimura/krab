@@ -28,7 +28,7 @@ ECサイトの商品一覧のようなカードが、BPMに合わせて上へ流
 
 - 3台のOverlay Cameraに、奥から順に描きます。`Cards`（p5.Uniteのカード背景）、`Photos`（ImageLayerの `ImageCanvas`）、`Text And Motion`（p5.Uniteの文字・モーション・ヘッダー）です。
 - 商品名・価格・評価は、セット名と乱数から自動で作ります（`Scripts/StorefrontCatalog.cs`）。フォントはInter Display Bold（`TypeLayoutFont`）です。
-- `Editor/StorefrontSceneSetup.cs`：メニュー `Krab/Labs/Storefront/Create Sample Scene` で検証Sceneを作ります。
+- `Editor/StorefrontSceneBuilder.cs`：メニュー `Krab/Labs/Storefront/Create Sample Scene` で検証Sceneを作ります。
 
 ## 分かったこと・次に試すこと
 

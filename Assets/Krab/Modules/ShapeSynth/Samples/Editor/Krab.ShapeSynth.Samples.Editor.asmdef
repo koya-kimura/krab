@@ -1,6 +1,6 @@
 {
-  "name": "Krab.ShapeSynth.Editor",
-  "rootNamespace": "Krab.ShapeSynth.Editor",
+  "name": "Krab.ShapeSynth.Samples.Editor",
+  "rootNamespace": "Krab.ShapeSynth.Samples.Editor",
   "references": [
     "Krab.Common",
     "Krab.Common.Editor",

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Views;
+using Krab.ShapeSynth.PresetEditor.Drawing;
 using UnityEngine;
 using UnityEngine.UIElements;
 

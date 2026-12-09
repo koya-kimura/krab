@@ -1,7 +1,7 @@
 using Krab.ShapeSynth.Core.Presets;
 using UnityEngine;
 
-namespace Krab.ShapeSynth.PresetEditor
+namespace Krab.ShapeSynth.PresetEditor.Drawing
 {
     /// <summary>The few state colors layered on the settings window's own look.</summary>
     public static class PresetEditorPalette

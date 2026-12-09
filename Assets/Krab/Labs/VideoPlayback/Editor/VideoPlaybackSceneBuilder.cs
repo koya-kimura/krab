@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 namespace Krab.Labs.VideoPlayback.Editor
 {
     /// <summary>Builds the VideoPlayback sample Scene: the output camera with one overlay layer playing a HAP clip.</summary>
-    public static class VideoPlaybackSceneSetup
+    public static class VideoPlaybackSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Labs/VideoPlayback/Samples/VideoPlayback.unity";
 

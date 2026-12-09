@@ -10,7 +10,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Krab.ShapeSynth.Editor.Scenes
+namespace Krab.ShapeSynth.Samples.Editor
 {
     public static class ShapeSynthPerformanceSceneBuilder
     {

@@ -4,6 +4,7 @@ using System.Linq;
 using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Presets;
 using Krab.Common.Views;
+using Krab.ShapeSynth.PresetEditor.Drawing;
 using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor

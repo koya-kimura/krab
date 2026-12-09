@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
-namespace Krab.ShapeSynth.PresetEditor
+namespace Krab.ShapeSynth.PresetEditor.Drawing
 {
     /// <summary>Renders clipped preset previews into cells of one texture.</summary>
     public sealed class PresetGridRenderer : IDisposable

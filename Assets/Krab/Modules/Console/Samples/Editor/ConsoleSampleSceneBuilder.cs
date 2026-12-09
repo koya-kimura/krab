@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
-namespace Krab.Console.Editor
+namespace Krab.Console.Samples.Editor
 {
     /// <summary>Creates Samples/ConsoleSample.unity without touching the scenes that are open.</summary>
     public static class ConsoleSampleSceneBuilder

@@ -45,7 +45,7 @@
 - `Scripts/SplitMatteLayer.cs`：起動時に画像を読み込み、Overlay Cameraに全画面の四角形を1枚描く。設定UIもここで持つ。
 - `Scripts/SplitMatteWindows.cs`：窓の位置・大きさ・傾きを、Seedから毎フレーム計算する。
 - `Shaders/SplitMatte.shader`：境界線のどちら側か、マスク、窓から色を決める。窓の中では結果を反転するので、被写体の上の窓は単色になる。
-- `Editor/SplitMatteSceneSetup.cs`：メニュー `Krab/Labs/Split Matte/Create Sample Scene` で検証Sceneを作る。LayerMixerは使わず、このレイヤー1枚だけを載せる。
+- `Editor/SplitMatteSceneBuilder.cs`：メニュー `Krab/Labs/Split Matte/Create Sample Scene` で検証Sceneを作る。LayerMixerは使わず、このレイヤー1枚だけを載せる。
 
 ## 分かったこと・次に試すこと
 

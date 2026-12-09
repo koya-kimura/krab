@@ -30,7 +30,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
     /// Puts the TypeLayout, ShapeSynth and ImageLayer layers on the output camera, each on its own overlay camera,
     /// under one <see cref="LayerMixer"/>. Builds the sample Scene and sets up performance Scenes the same way.
     /// </summary>
-    public static class LayerSceneSetup
+    public static class LayerSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/Samples/LayerMixer.unity";
 

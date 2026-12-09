@@ -15,7 +15,7 @@ TypeLayout・ShapeSynth・ImageLayerの3つの描画レイヤーを、設定UI�
 | --- | --- |
 | `Common/Runtime/Output/Layers/OverlayLayerCamera.cs` | Overlay CameraをBaseのStackへ `Order` 順に入れる。無効にするとCameraを止めてStackから外す（＝非表示） |
 | `Common/Runtime/Output/Layers/LayerMixer.cs` | `[UiTarget("Layers", "Layers")]`。各レイヤーの名前と `OverlayLayerCamera` を持ち、順番と表示をPrefsへ保存して反映する |
-| `Shows/2612_shirt-meets-lausbub/Editor/LayerSceneSetup.cs` | メニュー `Krab/Layers/...`。検証Sceneの作成と、開いているSceneへのレイヤー追加 |
+| `Shows/2612_shirt-meets-lausbub/Editor/LayerSceneBuilder.cs` | メニュー `Krab/Layers/...`。検証Sceneの作成と、開いているSceneへのレイヤー追加 |
 | `Shows/2612_shirt-meets-lausbub/Samples/LayerMixer.unity` | 検証Scene |
 
 各レイヤーは1つのGameObjectにまとまっている：Camera＋`OverlayLayerCamera`＋描画Component（`TypeLayoutPerformance` / `ShapeSynthController`＋`ShapeSynthPerformance` / `ImageLayerCanvas`＋`ImageLayerPerformance`）。描画サイズはそのCameraから取り、`OverlayLayerCamera` が出力RTを同期するので出力解像度になる。

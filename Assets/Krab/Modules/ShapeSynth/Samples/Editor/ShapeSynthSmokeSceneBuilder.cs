@@ -11,7 +11,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Krab.ShapeSynth.Editor.Scenes
+namespace Krab.ShapeSynth.Samples.Editor
 {
     public static class ShapeSynthSmokeSceneBuilder
     {
@@ -167,7 +167,7 @@ namespace Krab.ShapeSynth.Editor.Scenes
             rendererSettings.FindProperty("_invertTargetY").boolValue = true;
             rendererSettings.ApplyModifiedPropertiesWithoutUndo();
 
-            VoiceSmokeSceneSetup.Configure(synth, camera);
+            VoiceSmokeSceneBuilder.Configure(synth, camera);
 
             // Resolving Single above also validates the copied reference's BPM/output cardinality.
             if (!bpm)

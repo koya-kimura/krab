@@ -8,7 +8,7 @@
 | `Runtime/Unity/` | `ShapeSynthController`、描画Adapter、`PresetRepository`（`Krab.ShapeSynth.Unity`、asmdef） |
 | `Runtime/Performance/` | 演奏UI、ユーザープリセット、ルーパー（`Krab.ShapeSynth.Performance`） |
 | `Runtime/PresetEditor/` | プリセット編集UI、Gallery（`Krab.ShapeSynth.PresetEditor`） |
-| `Editor/Scenes/` | 検証Sceneの構築ツール |
+| `Samples/Editor/` | 検証Sceneの構築ツール（`Krab.ShapeSynth.Samples.Editor`） |
 | `Tests/Editor/` | CoreとAdapterのEditModeテスト |
 | `Samples/` | 検証Scene（PresetEditor、Performance、Looper、SmokeTestなど）。操作は [Samples/README.md](Samples/README.md) |
 | `Docs/` | 仕様と設計判断。入口は [Docs/README.md](Docs/README.md) |

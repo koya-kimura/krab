@@ -5,6 +5,7 @@ using Krab.ShapeSynth.Core.Definitions;
 using Krab.ShapeSynth.Core.Evaluation;
 using Krab.ShapeSynth.Core.Modulation;
 using Krab.ShapeSynth.Core.Presets;
+using Krab.ShapeSynth.PresetEditor.Drawing;
 using UnityEngine;
 using UnityEngine.UIElements;
 

@@ -24,7 +24,7 @@ using UnityEngine.Splines;
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
     // Updates: menu items that bring a World Scene built before up to date in place, instead of building it again.
-    public static partial class WorldSceneSetup
+    public static partial class WorldSceneBuilder
     {
         /// <summary>The World sample built before, with the look in place of the old cutout and 静. Open it first, in Edit Mode.</summary>
         [MenuItem("Krab/Shows/2612/Update World Sample Cutout")]

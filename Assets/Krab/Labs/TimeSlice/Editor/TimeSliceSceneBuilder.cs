@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 namespace Krab.Labs.TimeSlice.Editor
 {
     /// <summary>Builds the TimeSlice sample Scene: the output camera with one overlay layer drawing the slices.</summary>
-    public static class TimeSliceSceneSetup
+    public static class TimeSliceSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Labs/TimeSlice/Samples/TimeSlice.unity";
 

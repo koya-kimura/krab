@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
+using Krab.ShapeSynth.PresetEditor.Drawing;
 using UnityEngine;
 using UnityEngine.UIElements;
 

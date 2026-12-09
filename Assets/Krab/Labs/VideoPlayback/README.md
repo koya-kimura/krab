@@ -54,7 +54,7 @@ Assets/Krab/Labs/VideoPlayback/Tools~/convert_to_hap.sh <出力フォルダ> <�
 - `Scripts/VideoPlaybackLayer.cs`：再生位置を毎フレーム計算して `HapPlayer.time` に渡し、デコード結果のRenderTextureをOverlay Cameraに全画面で描く。クリップを替えるときは `HapPlayer` を作り直す（1つのHapPlayerは1回しか開けない）。
 - `Scripts/VideoPlaybackLayer.UI.cs`：設定UIとMIDIアクション。
 - `Shaders/VideoPlayback.shader`：Cover / Containの合わせ方と、アルファでの重ね。
-- `Editor/VideoPlaybackSceneSetup.cs`：メニュー `Krab/Labs/Video Playback/Create Sample Scene` で検証Sceneを作る。
+- `Editor/VideoPlaybackSceneBuilder.cs`：メニュー `Krab/Labs/Video Playback/Create Sample Scene` で検証Sceneを作る。
 - `Tools~/convert_to_hap.sh`：HAPへの変換とテスト動画の作成（`~` 付きなのでUnityは取り込まない）。
 
 ## 分かったこと・次に試すこと

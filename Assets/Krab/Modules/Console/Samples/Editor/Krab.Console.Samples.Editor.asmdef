@@ -1,6 +1,6 @@
 {
-  "name": "Krab.Console.Editor",
-  "rootNamespace": "Krab.Console.Editor",
+  "name": "Krab.Console.Samples.Editor",
+  "rootNamespace": "Krab.Console.Samples.Editor",
   "references": [
     "Krab.Common",
     "Krab.Console.Core",

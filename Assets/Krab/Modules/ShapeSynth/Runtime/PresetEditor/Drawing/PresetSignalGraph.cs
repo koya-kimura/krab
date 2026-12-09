@@ -8,7 +8,7 @@ using Krab.ShapeSynth.Core.Voices;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.ShapeSynth.PresetEditor
+namespace Krab.ShapeSynth.PresetEditor.Drawing
 {
     /// <summary>Samples authoring settings through the Core signal instances. Seconds equal beats at 60 BPM.</summary>
     public static class PresetSignalSampler

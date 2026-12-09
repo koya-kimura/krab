@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Krab.Labs.Storefront.Editor
 {
     /// <summary>Builds the Storefront sample Scene: three overlay cameras (cards, photos, text) on the output camera.</summary>
-    public static class StorefrontSceneSetup
+    public static class StorefrontSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Labs/Storefront/Samples/Storefront.unity";
 

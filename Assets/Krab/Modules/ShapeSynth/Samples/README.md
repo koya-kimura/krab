@@ -44,7 +44,7 @@ Sceneを開いてPlayすれば確認できる。どのSceneも共通のDI・UI�
 
 ## Sceneの再構築
 
-`Krab > Shape Synth` のメニュー（`Create Smoke Test Scene` / `Create Performance Scene` / `Create Preset Editor Scene`）が、`Editor/Scenes/` のBuilderで検証Sceneを作る。既存のSceneファイルがあるときは上書きを拒否するので、作り直すときは既存のSceneを退避してから実行する。意図的な上書きはSmoke Test Builderの `BuildFromReference(true)` をEditorから呼ぶ（参照Sceneまたは既存のSmoke Testに未保存変更があると拒否する）。Looper SceneはPerformance Sceneと同じ構成で、Editorツールはない。
+`Krab > Shape Synth` のメニュー（`Create Smoke Test Scene` / `Create Performance Scene` / `Create Preset Editor Scene`）が、`Samples/Editor/` のBuilderで検証Sceneを作る。既存のSceneファイルがあるときは上書きを拒否するので、作り直すときは既存のSceneを退避してから実行する。意図的な上書きはSmoke Test Builderの `BuildFromReference(true)` をEditorから呼ぶ（参照Sceneまたは既存のSmoke Testに未保存変更があると拒否する）。Looper SceneはPerformance Sceneと同じ構成で、Editorツールはない。
 
 ## ディレクトリ
 

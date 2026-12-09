@@ -16,7 +16,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 
 | パス | 役割 |
 | --- | --- |
-| `Assets/Krab/Common/` | 共通基盤。`Runtime/`（Timing、Midi、Output、Views、Looping、Utils）、`Editor/`、`Tests/`、`Prefabs/`、`Settings/`、`Docs/` |
+| `Assets/Krab/Common/` | 共通基盤。`Runtime/`（Timing、Midi、Output、Views、Looping、Utils）、`Editor/`、`Tests/`、`Prefabs/`、`Docs/` |
 | `Assets/Krab/Common/Runtime/Timing/` | `IBPMManager` / `BPMManager`、Tap Tempo、フレームレート設定 |
 | `Assets/Krab/Common/Runtime/Midi/` | MIDI入出力、Action、Binding、APC mini mk2 / MPD218対応 |
 | `Assets/Krab/Common/Runtime/Views/` | `ISettingsTarget` と `UiBuilder` による設定UIの集約。部品は `ISettingsUi` 経由で使う |
@@ -27,7 +27,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 
 | `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`ImageLayer`）。将来は別パッケージへ切り出す可能性がある |
 | `Assets/Krab/Modules/<名前>/Runtime/` | `Core/`（Unity非依存・`noEngineReferences`）、`Unity/`（Unity接続）、`Performance/`（演奏UI）など |
-| `Assets/Krab/Modules/<名前>/Editor/` / `Tests/` / `Samples/` / `Docs/` | Editorツール、テスト、検証Scene、設計資料と計画 |
+| `Assets/Krab/Modules/<名前>/Tests/` / `Samples/` / `Docs/` | テスト、検証Scene（作るツールは `Samples/Editor/` の `〜SceneBuilder`）、設計資料と計画 |
 | `Assets/Krab/Labs/<名前>/` | 使い心地を試す試作モジュール。asmdef・Core分割・テストは不要。良ければ `Modules/` へ移す（`Assets/Krab/Labs/README.md`） |
 | `Assets/Krab/Shows/<公演>/` | 公演ごとのSceneと、その組み立て用Editorツール・検証Scene |
 | `Assets/Krab/Docs/` | プロジェクト全体の資料（`CodingStyle.md`、`WindowsSupport.md`、`VJ/`） |

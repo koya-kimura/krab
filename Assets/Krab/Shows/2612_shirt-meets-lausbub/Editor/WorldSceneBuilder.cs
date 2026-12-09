@@ -28,7 +28,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
     /// forest in a ring around the city, all drawn by one overlay layer and filmed by the Arbor cameras.
     /// <see cref="WorldZones"/> moves between them. Settings are kept under "World." apart from the Labs.
     /// </summary>
-    public static partial class WorldSceneSetup
+    public static partial class WorldSceneBuilder
     {
         public const string ScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/Samples/World.unity";
 

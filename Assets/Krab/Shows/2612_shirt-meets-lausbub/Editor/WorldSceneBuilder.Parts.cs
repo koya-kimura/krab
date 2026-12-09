@@ -15,7 +15,7 @@ using UnityEngine.Splines;
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
     // The parts every world Scene starts from: the output camera, Common, the light, the camera rig and its shots.
-    public static partial class WorldSceneSetup
+    public static partial class WorldSceneBuilder
     {
         private const string VolumeProfilePath = Root + "Settings/WorldVolume.asset";
         private const string NoisePath = "Packages/com.unity.cinemachine/Presets/Noise/Handheld_normal_mild.asset";

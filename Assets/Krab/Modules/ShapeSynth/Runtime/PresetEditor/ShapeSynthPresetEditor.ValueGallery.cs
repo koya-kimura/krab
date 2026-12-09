@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
+using Krab.ShapeSynth.PresetEditor.Drawing;
 using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.PresetEditor

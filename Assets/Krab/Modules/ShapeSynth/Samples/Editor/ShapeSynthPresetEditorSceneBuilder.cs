@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
-namespace Krab.ShapeSynth.Editor.Scenes
+namespace Krab.ShapeSynth.Samples.Editor
 {
     public static class ShapeSynthPresetEditorSceneBuilder
     {

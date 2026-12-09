@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 namespace Krab.Labs.SplitMatte.Editor
 {
     /// <summary>Builds the SplitMatte sample Scene: the output camera with one overlay layer drawing the split.</summary>
-    public static class SplitMatteSceneSetup
+    public static class SplitMatteSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Labs/SplitMatte/Samples/SplitMatte.unity";
 
