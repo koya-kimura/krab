@@ -45,8 +45,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     _properties[i] = new MaterialPropertyBlock();
             }
 
-            /// <summary>How much nearer their depth is drawn (WorldOverlay.hlsl); 1 is where they are.</summary>
-            public float OverlayDepth { get; set; } = 1f;
+            /// <summary>How their depth is squeezed near (WorldOverlay.hlsl); zero leaves it.</summary>
+            public Vector4 OverlayDepth { get; set; }
 
             public void Clear() => _animals.Clear();
 
@@ -135,7 +135,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     properties.SetBuffer(AgentTurnsId, _turnBuffer);
                     properties.SetFloat(AgentTurnedId, 1f);
                     properties.SetInt(IdOffsetId, _idBase);
-                    properties.SetFloat(OverlayDepthId, OverlayDepth);
+                    properties.SetVector(OverlayDepthId, OverlayDepth);
                     properties.SetInt(VertexOffsetId, fauna._vertexOffsets[s]);
                     properties.SetInt(AgentOffsetId, _offsets[s]);
                     properties.SetColor(ColorId, all[s].Color);

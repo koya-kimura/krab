@@ -31,8 +31,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
         private const string BuildingShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
-        // Their depth is pulled near so the nearest stands just past the camera's near plane (at this share of it).
-        private const float OverlayNearShare = 0.9f;
+        // Their depth, nearest to farthest, is squeezed between these many times the camera's near plane.
+        private const float OverlayNear = 1.2f;
+        private const float OverlayFar = 2.5f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
 
@@ -67,6 +68,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private Pose _frame;
         private bool _hasFrame;
         private float _nearest;
+        private float _farthest;
         private float _extent;
         private float _spacing;
         private bool _drawn;
@@ -199,15 +201,28 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             Arrange(CurrentBeat(), view);
-            Draw(held ? OverlayDepth() : 1f);
+            Draw(held ? OverlayDepth() : Vector4.zero);
         }
 
-        // How much nearer to draw the depth, so the nearest copy stands just past the near plane: in front of all
-        // but the world's nearest few tens of centimetres.
-        private float OverlayDepth()
+        // The straight map of clip depth that takes the copies' depths (nearest to farthest, a whole length of room
+        // each side) into a slab just past the near plane: in front of all but the world's nearest few tens of
+        // centimetres. Worked out with the camera's own projection, so it holds whichever way the depth runs.
+        private Vector4 OverlayDepth()
         {
+            var projection = GL.GetGPUProjectionMatrix(_camera.projectionMatrix, true);
             var near = Mathf.Max(_camera.nearClipPlane, 0.01f);
-            return Mathf.Max(1f, OverlayNearShare * _nearest / near);
+            var nearest = Mathf.Max(_nearest, near * 1.01f);
+            var farthest = Mathf.Max(_farthest, nearest + 0.01f);
+            var from = Depth(nearest);
+            var span = Depth(farthest) - from;
+            if (Mathf.Abs(span) < 1e-9f) return Vector4.zero;
+
+            var to = Depth(near * OverlayNear);
+            var scale = (Depth(near * OverlayFar) - to) / span;
+            return new Vector4(scale, to - scale * from, 0f, 1f);
+
+            // z / w of a point this far ahead.
+            float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;
         }
 
         // The things and their poses, all again each frame (a few hundred at most), so every setting shows at once.
@@ -239,6 +254,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _positions.Clear();
             _extent = 1f;
             _nearest = float.MaxValue;
+            _farthest = 0f;
             for (var i = 0; i < _things.Count && i < _poses.Count; i++)
             {
                 var thing = _things[i];
@@ -250,8 +266,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                            Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
-                _nearest = Mathf.Min(_nearest,
-                    Vector3.Dot(position - view.position, view.forward) - thing.Length * 0.5f);
+                var ahead = Vector3.Dot(position - view.position, view.forward);
+                _nearest = Mathf.Min(_nearest, ahead - thing.Length);
+                _farthest = Mathf.Max(_farthest, ahead + thing.Length);
                 thing.AddTo(this, position, turn);
             }
         }
@@ -266,7 +283,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _animals?.Clear();
         }
 
-        private void Draw(float overlayDepth)
+        private void Draw(Vector4 overlayDepth)
         {
             var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
             var layer = gameObject.layer;
@@ -277,9 +294,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             if (_lake) _lake.ApplyLook(_lifeMaterial);
-            _pieceMaterial.SetFloat(OverlayDepthId, overlayDepth);
-            _lifeMaterial.SetFloat(OverlayDepthId, overlayDepth);
-            _buildingMaterial.SetFloat(OverlayDepthId, overlayDepth);
+            _pieceMaterial.SetVector(OverlayDepthId, overlayDepth);
+            _lifeMaterial.SetVector(OverlayDepthId, overlayDepth);
+            _buildingMaterial.SetVector(OverlayDepthId, overlayDepth);
             if (_trees != null) _trees.OverlayDepth = overlayDepth;
             if (_animals != null) _animals.OverlayDepth = overlayDepth;
             _vehicles.Draw(_camera, layer, bounds);
