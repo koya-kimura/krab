@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Krab.Common.Views;
 using Krab.Console.Prefs;
 using Krab.ImageLayer.Core.Presets;
 using Krab.ImageLayer.Unity.Loading;
@@ -10,11 +11,11 @@ using UnityEngine.UIElements;
 namespace Krab.ImageLayer.Performance
 {
     /// <summary>Console settings: the same tabs as the RosettaUI version, built with ConsoleSettingsUi.</summary>
-    public sealed partial class ImageLayerPerformance : IConsoleSettings
+    public sealed partial class ImageLayerPerformance : ISettingsTarget
     {
         public string SettingsTitle => "Image Layer";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Tabs(
                 ("Decks", () => CreateDecksTab(ui)),
@@ -24,7 +25,7 @@ namespace Krab.ImageLayer.Performance
                 ("Display", () => CreateDisplayTab(ui)));
         }
 
-        private VisualElement CreateDecksTab(ConsoleSettingsUi ui)
+        private VisualElement CreateDecksTab(ISettingsUi ui)
         {
             var elements = new List<VisualElement>
             {
@@ -37,7 +38,7 @@ namespace Krab.ImageLayer.Performance
             return ui.Column(elements.ToArray());
         }
 
-        private VisualElement CreateDeckElement(ConsoleSettingsUi ui, ImageDeck deck)
+        private VisualElement CreateDeckElement(ISettingsUi ui, ImageDeck deck)
         {
             return ui.Fold($"Deck {deck.Name}",
                 ui.Label(() => DeckStatus(deck)),
@@ -46,7 +47,7 @@ namespace Krab.ImageLayer.Performance
                     ui.Column(CreateImageRadio(ui, deck).ToArray()))));
         }
 
-        private IEnumerable<VisualElement> CreateLayoutRadio(ConsoleSettingsUi ui, ImageDeck deck)
+        private IEnumerable<VisualElement> CreateLayoutRadio(ISettingsUi ui, ImageDeck deck)
         {
             yield return ui.Label("Layout");
             yield return RadioButton(ui, () => deck.LayoutKey == ImageDeck.OffKey, "Off",
@@ -60,7 +61,7 @@ namespace Krab.ImageLayer.Performance
             }
         }
 
-        private IEnumerable<VisualElement> CreateImageRadio(ConsoleSettingsUi ui, ImageDeck deck)
+        private IEnumerable<VisualElement> CreateImageRadio(ISettingsUi ui, ImageDeck deck)
         {
             yield return ui.Label("Image");
             if (_imageEntries.Count == 0) yield return ui.Label("(no images: load a library)");
@@ -74,14 +75,14 @@ namespace Krab.ImageLayer.Performance
         }
 
         // The mark shows the selection, so the button is rebuilt when it changes; the MIDI id rides on the button.
-        private static VisualElement RadioButton(ConsoleSettingsUi ui, Func<bool> isSelected, string name,
+        private static VisualElement RadioButton(ISettingsUi ui, Func<bool> isSelected, string name,
             Action select, string bindingId, string midiName)
         {
             return ui.Dynamic(() => isSelected(),
                 () => ui.Button((isSelected() ? "● " : "○ ") + name, select, bindingId, midiName));
         }
 
-        private VisualElement CreateLayoutsTab(ConsoleSettingsUi ui)
+        private VisualElement CreateLayoutsTab(ISettingsUi ui)
         {
             var patternNames = _patterns.Select(pattern => pattern.Name).ToList();
             return ui.Column(
@@ -94,7 +95,7 @@ namespace Krab.ImageLayer.Performance
                     .ToArray())));
         }
 
-        private VisualElement CreateLayoutRow(ConsoleSettingsUi ui, LayoutPreset preset)
+        private VisualElement CreateLayoutRow(ISettingsUi ui, LayoutPreset preset)
         {
             var pattern = FindPattern(preset.Pattern);
             var elements = new List<VisualElement>
@@ -121,7 +122,7 @@ namespace Krab.ImageLayer.Performance
                 ui.Fold($"Edit Layout: {preset.Name}", elements.ToArray()));
         }
 
-        private VisualElement CreateParameterElement(ConsoleSettingsUi ui, LayoutPreset preset,
+        private VisualElement CreateParameterElement(ISettingsUi ui, LayoutPreset preset,
             PatternParameter parameter)
         {
             var values = preset.Values;
@@ -149,7 +150,7 @@ namespace Krab.ImageLayer.Performance
             }
         }
 
-        private VisualElement CreateImagesTab(ConsoleSettingsUi ui)
+        private VisualElement CreateImagesTab(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Row(
@@ -162,7 +163,7 @@ namespace Krab.ImageLayer.Performance
                     .ToArray())));
         }
 
-        private VisualElement CreateImageRow(ConsoleSettingsUi ui, ImageEntry entry)
+        private VisualElement CreateImageRow(ISettingsUi ui, ImageEntry entry)
         {
             var setNames = new List<string>(_setNames);
             if (!setNames.Contains(entry.SetName)) setNames.Insert(0, entry.SetName);
@@ -203,7 +204,7 @@ namespace Krab.ImageLayer.Performance
                     }, 0f, MaxFramesPerBeatSlider, $"{id} Frames Per Beat")));
         }
 
-        private static VisualElement SaveRow(ConsoleSettingsUi ui, Action save, Action revert, Func<bool> isDirty,
+        private static VisualElement SaveRow(ISettingsUi ui, Action save, Action revert, Func<bool> isDirty,
             Func<string> status)
         {
             return ui.Row(
@@ -213,10 +214,10 @@ namespace Krab.ImageLayer.Performance
         }
 
         /// <summary>Rebuilt only when items come or go, not on every edit.</summary>
-        private VisualElement RebuildOnStructureChange(ConsoleSettingsUi ui, Func<VisualElement> build) =>
+        private VisualElement RebuildOnStructureChange(ISettingsUi ui, Func<VisualElement> build) =>
             ui.Dynamic(() => _structureVersion, build);
 
-        private VisualElement CreateLibraryTab(ConsoleSettingsUi ui)
+        private VisualElement CreateLibraryTab(ISettingsUi ui)
         {
             var libraries = new List<string>(ImageLibraryPaths.ListLibraries());
             if (!libraries.Contains(_libraryName.Get())) libraries.Insert(0, _libraryName.Get());
@@ -230,7 +231,7 @@ namespace Krab.ImageLayer.Performance
                 ui.Dynamic(() => _issuesText, () => _issuesText.Length > 0 ? ui.Label(() => _issuesText) : null));
         }
 
-        private VisualElement CreateDisplayTab(ConsoleSettingsUi ui)
+        private VisualElement CreateDisplayTab(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Color(_dark, "Dark"),

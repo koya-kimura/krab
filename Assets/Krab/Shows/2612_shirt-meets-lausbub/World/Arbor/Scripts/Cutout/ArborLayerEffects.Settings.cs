@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Krab.Common.Views;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
@@ -8,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
 {
     // The layers' looks, the palette, the outline color, feedback and stretch; the console settings and the MIDI pads.
-    public sealed partial class ArborLayerEffects : IConsoleSettings
+    public sealed partial class ArborLayerEffects : ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.";
         private const string Key = "Arbor Look ";
@@ -89,7 +90,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
             ("コマ落とし", new[] { Key + "Frames Rate|更新", Key + "Frames Target|対象" })
         };
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Row(Effects.Select(effect => ui.Toggle(effect.On, effect.Label, MidiPrefix + "Look " + effect.Midi,

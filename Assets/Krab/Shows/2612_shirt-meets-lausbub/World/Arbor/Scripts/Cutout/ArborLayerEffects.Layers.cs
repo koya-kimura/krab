@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -184,7 +184,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
                 midi.Add(_midi + "Ground", NextGround);
             }
 
-            public VisualElement CreateSettings(ConsoleSettingsUi ui)
+            public VisualElement CreateSettings(ISettingsUi ui)
             {
                 return ui.Column(
                     ui.Section($"{_label}の層"),

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
+using Krab.Common.Views;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Cinemachine;
@@ -20,7 +21,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
     /// few beats on the beat.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed partial class ArborCameraRig : MonoBehaviour, IConsoleSettings
+    public sealed partial class ArborCameraRig : MonoBehaviour, ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.Camera.";
         private const float BeatsPerBar = 4f;
@@ -239,7 +240,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
             ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
         };
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"Shot: {ShotName(ActiveShot)}"),

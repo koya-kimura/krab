@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Krab.Common.Views;
 using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
@@ -8,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 {
     // The settings, the console panel's keys, the MIDI pads and placing anew every few beats.
-    public sealed partial class WorldArrangement : IConsoleSettings
+    public sealed partial class WorldArrangement : ISettingsTarget
     {
         private const string Key = "World Arrangement ";
         private const string MidiPrefix = "World.Arrangement.";
@@ -62,7 +63,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private bool IsOn => Layout > 0;
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             var layouts = new[] { "オフ" }.Concat(ArrangementSamplers.All.Select(sampler => sampler.Name)).ToArray();
             return ui.Column(

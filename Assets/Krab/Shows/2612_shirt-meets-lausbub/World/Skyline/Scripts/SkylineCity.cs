@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Console.Prefs;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using PrefsGUI;
 using Unity.Mathematics;
@@ -20,7 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class SkylineCity : MonoBehaviour, IConsoleSettings, IArborStage, IWorldCutoutSubjects
+    public sealed class SkylineCity : MonoBehaviour, ISettingsTarget, IArborStage, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
         private const int VerticesPerBox = 36;
@@ -191,7 +191,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 
         public string SettingsTitle => "Skyline City";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_buildingCount} buildings · {_visibleCount} / {_boxCount} boxes drawn"),

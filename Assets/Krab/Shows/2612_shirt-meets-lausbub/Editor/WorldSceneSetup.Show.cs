@@ -7,6 +7,7 @@ using Krab.Common.Midi.Views;
 using Krab.Common.Output;
 using Krab.Common.Timing;
 using Krab.Common.Output.Layers;
+using Krab.Common.Views;
 using Krab.Console.Midi;
 using Krab.Console.Unity;
 using Krab.Shows.ShirtMeetsLausbub.Performance;
@@ -146,7 +147,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // The console replaces the RosettaUI settings window: performing panels and every IConsoleSettings.
+        // The console replaces the RosettaUI settings window: performing panels and every ISettingsTarget.
         private static void CreateConsole(WorldZones zones)
         {
             // The output camera draws into a texture; this one gives the Game view a camera so the console sits on black.

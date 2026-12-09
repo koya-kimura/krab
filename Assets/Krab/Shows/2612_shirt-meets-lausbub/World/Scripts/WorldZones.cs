@@ -5,8 +5,8 @@ using System.Linq;
 using System.Text;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
+using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Console.Prefs;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using PrefsGUI;
 using Unity.Cinemachine;
@@ -23,7 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
     /// was set while in a world is stored for it when leaving (and every second).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed partial class WorldZones : MonoBehaviour, IConsoleSettings
+    public sealed partial class WorldZones : MonoBehaviour, ISettingsTarget
     {
         private const string MidiPrefix = "World.Zones.";
         private const int MaxZones = 8;
@@ -162,7 +162,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         public string SettingsTitle => "World Zones";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(StatusText),
@@ -246,7 +246,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         private double CurrentBeat() => _bpmManager?.Beat ?? Time.time * FallbackBeatsPerSecond;
 
-        private VisualElement ZoneButton(ConsoleSettingsUi ui, int index)
+        private VisualElement ZoneButton(ISettingsUi ui, int index)
         {
             var name = _zones[index] ? _zones[index].DisplayName : $"Zone {index}";
             return ui.Button(name, () => Select(index), MidiPrefix + $"Zone.{index}", $"World {name}");

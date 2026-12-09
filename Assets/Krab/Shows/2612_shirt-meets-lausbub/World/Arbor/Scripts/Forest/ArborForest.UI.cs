@@ -1,5 +1,5 @@
 using System.Linq;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,7 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
         public string SettingsTitle => "Arbor Forest";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(StatusText),
@@ -67,7 +67,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                    "triangles";
         }
 
-        private VisualElement PresetButton(ConsoleSettingsUi ui, int index)
+        private VisualElement PresetButton(ISettingsUi ui, int index)
         {
             return ui.Button(ArborPresets.All[index].Name, () => SelectPreset(index));
         }

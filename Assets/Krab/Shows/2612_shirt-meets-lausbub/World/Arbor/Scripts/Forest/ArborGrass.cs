@@ -1,5 +1,5 @@
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,7 +14,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborGrass : MonoBehaviour, IConsoleSettings
+    public sealed class ArborGrass : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGrass";
         private const string MidiPrefix = "World.Arbor.";
@@ -154,7 +154,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
         public string SettingsTitle => "Arbor Grass";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Grass", MidiPrefix + "Grass", "Grass On / Off"),

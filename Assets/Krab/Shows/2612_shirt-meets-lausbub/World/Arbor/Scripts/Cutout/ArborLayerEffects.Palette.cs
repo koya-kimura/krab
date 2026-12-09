@@ -1,5 +1,5 @@
 using System.Linq;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -33,7 +33,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
 
         private void ShuffleColors() => _colorSeed = (_colorSeed + 1) % 4096;
 
-        private VisualElement CreatePaletteSettings(ConsoleSettingsUi ui)
+        private VisualElement CreatePaletteSettings(ISettingsUi ui)
         {
             return ui.Column(_palettes.Select(palette => ui.Fold($"パレット {palette.Number}：{palette.Name}",
                 new[] { ui.Slider(palette.CountPrefs, "色の数", 1, PaletteSize) }

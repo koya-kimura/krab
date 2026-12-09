@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using PrefsGUI;
 using UnityEngine;
@@ -20,7 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-50)]
-    public sealed partial class ArborForest : MonoBehaviour, IConsoleSettings, IArborStage, IWorldCutoutSubjects
+    public sealed partial class ArborForest : MonoBehaviour, ISettingsTarget, IArborStage, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube";
         private const string LeafShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf";

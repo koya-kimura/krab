@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,7 +13,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class LakeWater : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
+    public sealed class LakeWater : MonoBehaviour, ISettingsTarget, IWorldCutoutSubjects
     {
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
         private const string WaterShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeWater";
@@ -135,7 +135,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
 
         public string SettingsTitle => "Lake";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_lifeCount} things in the lake"),

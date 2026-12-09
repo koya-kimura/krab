@@ -1,4 +1,4 @@
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,7 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     /// both. Puts back the frame rate and VSync it found when destroyed.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ShowFrameRate : MonoBehaviour, IConsoleSettings
+    public sealed class ShowFrameRate : MonoBehaviour, ISettingsTarget
     {
         private const int MinFrameRate = 15;
         private const int MaxFrameRate = 240;
@@ -52,7 +52,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         public string SettingsTitle => "Frame Rate";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_fixed, "Fix FPS"),

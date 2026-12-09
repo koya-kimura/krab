@@ -1,7 +1,7 @@
 using System;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,7 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborAtmosphere : MonoBehaviour, IConsoleSettings
+    public sealed class ArborAtmosphere : MonoBehaviour, ISettingsTarget
     {
         private const string SkyShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborSky";
         private const string MidiPrefix = "World.Arbor.";
@@ -142,7 +142,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
 
         public string SettingsTitle => "Arbor Atmosphere";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_fog, "Fog", MidiPrefix + "Fog", "Fog On / Off"),

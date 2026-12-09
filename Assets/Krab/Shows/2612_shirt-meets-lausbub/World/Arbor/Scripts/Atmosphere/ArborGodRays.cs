@@ -1,7 +1,7 @@
 using System;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -16,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborGodRays : MonoBehaviour, IConsoleSettings
+    public sealed class ArborGodRays : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGodRays";
         private const string MidiPrefix = "World.Arbor.";
@@ -116,7 +116,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
 
         public string SettingsTitle => "Arbor God Rays";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Rays", MidiPrefix + "Rays", "Rays On / Off"),

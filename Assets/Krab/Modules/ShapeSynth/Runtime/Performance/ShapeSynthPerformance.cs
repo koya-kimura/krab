@@ -2,7 +2,6 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Views;
 using Krab.Common.Timing;
 using Krab.Common.Views;
-using Krab.Console.Prefs;
 using Krab.ShapeSynth.Core.Voices;
 using Krab.ShapeSynth.Unity;
 using RosettaUI;
@@ -17,7 +16,7 @@ namespace Krab.ShapeSynth.Performance
     /// </summary>
     [RequireComponent(typeof(ShapeSynthController))]
     [UiTarget("ShapeSynth/Performance", "Performance", 200)]
-    public sealed partial class ShapeSynthPerformance : MonoBehaviour, IUiTarget, IConsoleSettings
+    public sealed partial class ShapeSynthPerformance : MonoBehaviour, IUiTarget, ISettingsTarget
     {
         private IBPMManager _bpm;
         private ShapeSynthController _controller;

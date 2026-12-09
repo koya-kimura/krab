@@ -1,5 +1,5 @@
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
@@ -24,7 +24,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Hud
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborHud : MonoBehaviour, IConsoleSettings
+    public sealed class ArborHud : MonoBehaviour, ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.";
         private const int UiLayer = 5;
@@ -122,7 +122,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Hud
 
         public string SettingsTitle => "Arbor HUD";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "HUD", MidiPrefix + "HUD", "HUD On / Off"),

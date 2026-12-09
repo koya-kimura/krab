@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Krab.Common.Views;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using PrefsGUI;
@@ -11,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace Krab.Console.Prefs
 {
     /// <summary>
-    /// The settings of a scene on the console: "settings" (保管庫) lists every <see cref="IConsoleSettings"/> in the
+    /// The settings of a scene on the console: "settings" (保管庫) lists every <see cref="ISettingsTarget"/> in the
     /// scene with a search field, plus "その他" for PrefsGUI settings no component shows; "live" shows a chosen few
     /// again (by PrefsGUI key or MIDI id), sharing values with the 保管庫. Build runs once, so MIDI pads and learned
     /// knobs of every setting work before a panel is opened.
@@ -55,7 +56,7 @@ namespace Krab.Console.Prefs
         {
             if (_entries.Count > 0) return;
 
-            var targets = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IConsoleSettings>()
+            var targets = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISettingsTarget>()
                 .OrderBy(target => target.SettingsTitle, StringComparer.Ordinal);
             foreach (var target in targets)
             {

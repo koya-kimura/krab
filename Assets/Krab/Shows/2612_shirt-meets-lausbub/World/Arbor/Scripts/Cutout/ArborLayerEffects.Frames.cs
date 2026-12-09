@@ -1,4 +1,4 @@
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -89,7 +89,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
 
         private void FramesOff() => _rate.Set(0);
 
-        private VisualElement CreateFramesSettings(ConsoleSettingsUi ui)
+        private VisualElement CreateFramesSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Section("コマ落とし（fpsは固定のまま、絵の更新だけ減らす）"),

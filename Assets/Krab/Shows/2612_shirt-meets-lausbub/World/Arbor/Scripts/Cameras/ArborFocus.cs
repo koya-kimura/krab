@@ -1,7 +1,7 @@
 using System;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
     /// near or a far distance; the rack pad pulls focus between them over a few beats.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class ArborFocus : MonoBehaviour, IConsoleSettings
+    public sealed class ArborFocus : MonoBehaviour, ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.";
         private const float DustBlurScale = 0.01f;
@@ -96,7 +96,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
 
         public string SettingsTitle => "Arbor Focus";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Depth Of Field", MidiPrefix + "Focus", "Depth Of Field On / Off"),

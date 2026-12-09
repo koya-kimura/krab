@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,7 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
     [RequireComponent(typeof(Camera))]
     [RequireComponent(typeof(SkylineCity))]
     [DisallowMultipleComponent]
-    public sealed class SkylineTraffic : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
+    public sealed class SkylineTraffic : MonoBehaviour, ISettingsTarget, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const float MaxStep = 0.05f;
@@ -137,7 +137,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 
         public string SettingsTitle => "Skyline Traffic";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Label(() => $"{_vehicles.Count} vehicles ({_vehicles.Buses} buses) · {_lamps.Count / 3} traffic lights · " +

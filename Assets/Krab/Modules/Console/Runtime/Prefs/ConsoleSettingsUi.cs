@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Krab.Common.Views;
 using Krab.Console.Core.Parameters;
 using Krab.Console.Midi;
 using Krab.Console.Unity;
@@ -18,7 +19,7 @@ namespace Krab.Console.Prefs
     /// registered itself) can be learned onto pads. Every slider, toggle and MIDI button can be shown again elsewhere
     /// (the Live panel) with <see cref="TryCreateLive"/>; both views share one parameter and move together.
     /// </summary>
-    public sealed partial class ConsoleSettingsUi
+    public sealed partial class ConsoleSettingsUi : ISettingsUi
     {
         /// <summary>Each setting row; its userData is the lower-case text that search matches.</summary>
         public const string RowClass = "show-setting";
@@ -283,8 +284,11 @@ namespace Krab.Console.Prefs
                 : (label, null);
         }
 
-        private static void Every(VisualElement element, Action update) =>
+        public T Every<T>(T element, Action update) where T : VisualElement
+        {
             element.schedule.Execute(update).Every(RefreshMilliseconds);
+            return element;
+        }
 
         private static string FormatWhole(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 

@@ -1,5 +1,5 @@
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,7 +13,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class ArborDust : MonoBehaviour, IConsoleSettings
+    public sealed class ArborDust : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborDust";
         private const string MidiPrefix = "World.Arbor.";
@@ -93,7 +93,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere
 
         public string SettingsTitle => "Arbor Dust";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Dust", MidiPrefix + "Dust", "Dust On / Off"),

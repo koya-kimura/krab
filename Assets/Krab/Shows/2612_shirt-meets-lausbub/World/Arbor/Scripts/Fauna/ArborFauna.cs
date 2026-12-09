@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Krab.Common.Midi.Bindings;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using PrefsGUI;
 using UnityEngine;
@@ -20,7 +20,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed partial class ArborFauna : MonoBehaviour, IConsoleSettings, IWorldCutoutSubjects
+    public sealed partial class ArborFauna : MonoBehaviour, ISettingsTarget, IWorldCutoutSubjects
     {
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna";
         private const string MidiPrefix = "World.Arbor.";
@@ -177,7 +177,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
 
         public string SettingsTitle => "Arbor Fauna";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Toggle(_on, "Animals", MidiPrefix + "Fauna", "Animals On / Off"),

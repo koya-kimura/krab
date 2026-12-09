@@ -1,18 +1,18 @@
 using System.Linq;
 using Krab.Common.Looping.Core;
 using Krab.Common.Looping.Midi;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using Krab.ShapeSynth.Core.Presets;
 using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.Performance
 {
     /// <summary>The same loopers and preset triggers as <see cref="CreateElement"/>, built for the console.</summary>
-    public sealed partial class ShapeSynthPerformance : IConsoleSettings
+    public sealed partial class ShapeSynthPerformance : ISettingsTarget
     {
         public string SettingsTitle => "Performance";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 BuildLoopersConsole(ui),
@@ -21,7 +21,7 @@ namespace Krab.ShapeSynth.Performance
                 ui.Dynamic(() => _error != null, () => ErrorLabel(ui, () => _error)));
         }
 
-        private static VisualElement ErrorLabel(ConsoleSettingsUi ui, System.Func<string> text)
+        private static VisualElement ErrorLabel(ISettingsUi ui, System.Func<string> text)
         {
             if (text() == null) return null;
 
@@ -30,7 +30,7 @@ namespace Krab.ShapeSynth.Performance
             return label;
         }
 
-        private VisualElement BuildLoopersConsole(ConsoleSettingsUi ui)
+        private VisualElement BuildLoopersConsole(ISettingsUi ui)
         {
             var rows = new VisualElement[LooperCount];
             for (var slot = 0; slot < LooperCount; slot++) rows[slot] = BuildLooperRow(ui, slot);
@@ -38,7 +38,7 @@ namespace Krab.ShapeSynth.Performance
             return ui.Fold("Loopers", rows);
         }
 
-        private VisualElement BuildLooperRow(ConsoleSettingsUi ui, int slot)
+        private VisualElement BuildLooperRow(ISettingsUi ui, int slot)
         {
             var number = slot + 1;
             return ui.Row(
@@ -68,7 +68,7 @@ namespace Krab.ShapeSynth.Performance
         }
 
         /// <summary>One tab per group, as <see cref="BuildUserPresetRows"/>; rebuilt when presets or names change.</summary>
-        private VisualElement BuildUserPresetRowsConsole(ConsoleSettingsUi ui)
+        private VisualElement BuildUserPresetRowsConsole(ISettingsUi ui)
         {
             if (_userPresets.Count == 0) return ui.Label("No presets yet. Save one in the Preset Editor.");
 
@@ -80,7 +80,7 @@ namespace Krab.ShapeSynth.Performance
             return ui.Tabs(pages);
         }
 
-        private VisualElement PresetRowConsole(ConsoleSettingsUi ui, string presetId, PresetPath path)
+        private VisualElement PresetRowConsole(ISettingsUi ui, string presetId, PresetPath path)
         {
             var name = path.ToString();
             return ui.Row(

@@ -1,4 +1,4 @@
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -56,7 +56,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
             _feedbackClearStep = step;
         }
 
-        private VisualElement CreateFeedbackSettings(ConsoleSettingsUi ui)
+        private VisualElement CreateFeedbackSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Section("残像（被写体の層をスタンプのように残す。被写体をコマ落としすると、更新のたびに1つずつ残る）"),

@@ -1,5 +1,5 @@
 using System.Linq;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
 {
     // Which subjects make the subject layer, the console settings and the MIDI pad.
-    public sealed partial class ArborCutoutFill : IConsoleSettings
+    public sealed partial class ArborCutoutFill : ISettingsTarget
     {
         private const string MidiPrefix = "World.Arbor.";
 
@@ -38,7 +38,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
             }
         }
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
                 ui.Section("被写体の層（コマ落としと引き伸ばしで背景と分ける）"),

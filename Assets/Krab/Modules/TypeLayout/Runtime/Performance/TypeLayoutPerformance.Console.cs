@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Krab.Console.Prefs;
+using Krab.Common.Views;
 using Krab.TypeLayout.Unity.Fonts;
 using UnityEngine.UIElements;
 
@@ -9,7 +9,7 @@ namespace Krab.TypeLayout.Performance
     {
         public string SettingsTitle => "Type Layout";
 
-        public VisualElement CreateSettings(ConsoleSettingsUi ui)
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Tabs(
                 ("Patterns", () => CreatePatternsPage(ui)),
@@ -18,7 +18,7 @@ namespace Krab.TypeLayout.Performance
 
         // Each pattern's parameters and the Words tab are built by RosettaUI-only code in other files, so only the
         // on/off toggles and the skip reason are offered here.
-        private VisualElement CreatePatternsPage(ConsoleSettingsUi ui)
+        private VisualElement CreatePatternsPage(ISettingsUi ui)
         {
             var elements = new List<VisualElement>
             {
@@ -38,7 +38,7 @@ namespace Krab.TypeLayout.Performance
             return ui.Column(elements.ToArray());
         }
 
-        private VisualElement CreateDisplayPage(ConsoleSettingsUi ui)
+        private VisualElement CreateDisplayPage(ISettingsUi ui)
         {
             var fonts = new List<string>(TypeLayoutFont.ListFonts());
             var current = CurrentFontName();
