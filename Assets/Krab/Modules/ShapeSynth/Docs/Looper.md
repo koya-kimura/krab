@@ -9,7 +9,7 @@ Performanceの上部に、8スロットのルーパーがある。プリセッ�
 ```text
 Common/Runtime/Looping/
   Core/   EventLooper・LooperBank（8スロットの録音→再生→クリア）  ← Unity・MIDIに非依存
-  Views/  LooperBankUi（RosettaUIの行）                          ← MIDIに非依存
+  Views/  LooperBankUi（設定UIの行）                          ← MIDIに非依存
   Midi/   LooperBankMidi（Cycle / ClearのMIDI Action・LED）       ← CommonのMidiを使う部分
 ```
 

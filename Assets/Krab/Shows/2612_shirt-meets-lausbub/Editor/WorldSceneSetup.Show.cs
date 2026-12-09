@@ -29,7 +29,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         public const string ShowScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity";
 
         // Graphy is replaced by the console's Stats panel; the console shows the output, so no preview either; the
-        // console shows every setting, so no RosettaUI window (its save path is kept, see KeepPrefsPath).
+        // console shows every setting, so no settings window (its save path is kept, see KeepPrefsPath).
         private const string SettingsWindowPrefabPath = "Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab";
 
         private static readonly string[] ReplacedPrefabs =
@@ -42,7 +42,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // Layers the show does not use: module layers, and the old cutout collage's.
         private static readonly string[] UnusedLayers = { "Shape Synth", "Image Layer", "Cutout" };
 
-        // RosettaUI windows of Common's MIDI, replaced by the console's MPD218 panel and MIDI learn.
+        // Settings windows of Common's MIDI, replaced by the console's MPD218 panel and MIDI learn.
         private static readonly Type[] ReplacedComponents =
         {
             typeof(MidiBindingUi), typeof(ApcMiniMk2Simulator), typeof(Mpd218Simulator)
@@ -72,7 +72,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         /// <summary>
         /// Adds the world (behind the existing layers) and the console to the show
-        /// Scene, which must be open and active. Graphy, the output preview and the RosettaUI windows are removed: the
+        /// Scene, which must be open and active. Graphy, the output preview and the settings windows are removed: the
         /// console shows every setting, the module layers' included.
         /// </summary>
         [MenuItem("Krab/Shows/2612/Add World And Console To Show Scene")]
@@ -147,7 +147,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // The console replaces the RosettaUI settings window: performing panels and every ISettingsTarget.
+        // The console replaces the settings window: performing panels and every ISettingsTarget.
         private static void CreateConsole(WorldZones zones)
         {
             // The output camera draws into a texture; this one gives the Game view a camera so the console sits on black.

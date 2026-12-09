@@ -19,7 +19,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 | `Assets/Krab/Common/` | 共通基盤。`Runtime/`（Timing、Midi、Output、Views、Looping、Utils）、`Editor/`、`Tests/`、`Prefabs/`、`Settings/`、`Docs/` |
 | `Assets/Krab/Common/Runtime/Timing/` | `IBPMManager` / `BPMManager`、Tap Tempo、フレームレート設定 |
 | `Assets/Krab/Common/Runtime/Midi/` | MIDI入出力、Action、Binding、APC mini mk2 / MPD218対応 |
-| `Assets/Krab/Common/Runtime/Views/` | `IUiTarget` と `UiBuilder` による設定UIの集約 |
+| `Assets/Krab/Common/Runtime/Views/` | `ISettingsTarget` と `UiBuilder` による設定UIの集約。部品は `ISettingsUi` 経由で使う |
 | `Assets/Krab/Common/Runtime/Output/` | Camera→RenderTexture、プレビュー、Syphon（macOS）/ Spout（Windows）出力、`Layers/`（描画レイヤーの重なり順） |
 | `Assets/Krab/Common/Resources/ProjectContainer.prefab` | プロジェクト共通のDI構成 |
 | `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`ImageLayer`）。将来は別パッケージへ切り出す可能性がある |
@@ -33,7 +33,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 
 - namespaceはフォルダに対応させ、配置だけのための `Modules` と `Runtime` は含めない（例：`Modules/ShapeSynth/Runtime/Core/Voices/` → `Krab.ShapeSynth.Core.Voices`、`Shows/2612_shirt-meets-lausbub/Editor/` → `Krab.Shows.ShirtMeetsLausbub.Editor`）。
 - DIはUnitySimpleContainerを使用。既存のContainer・`[Inject]` による注入方式を確認して接続する。
-- UIはRosettaUI、設定保存はPrefsGUIを使用。`IUiTarget.CreateElement()` を `UiBuilder` が集約する。
+- 設定UIは `ISettingsTarget.CreateSettings(ISettingsUi)` を `UiBuilder` が集約し、`Modules/Console` の部品（`SettingsWindow.prefab`）が描く。部品は `ISettingsUi` だけを通して使い、Consoleの具象型（`ConsoleUi`・`kc-*` クラス）に直接依存しない。設定保存はPrefsGUIを使用。
 - MIDI関連はMinis、映像出力はKlak Syphon（macOS）とKlak Spout（Windows）（`Assets/Krab/Docs/WindowsSupport.md`）、描画にはp5.Uniteが利用可能。実装前に実際の利用箇所とAPIを確認する。
 - 出力は `OutputTextureProvider` / `IOutputTextureContainer` を再利用し、`TextureChanged` の通知と購読解除を維持する。
 - 設計資料の計画と実装済み機能を区別する。ShapeSynthの後続フェーズは `Assets/Krab/Modules/ShapeSynth/Docs/ShapeSynthImplementationPlan.md` を参照し、今回の依頼範囲を越えて実装しない。

@@ -5,7 +5,7 @@
 - Unity非依存のCore：VoiceTime、ADSR、LFO、Parameter / Binding、Shape / Group / Transform、VoiceとLifetime、Random / Delay / Flip。
 - p5.Unite描画Adapter。指定Cameraへ描き、既存のCamera → RenderTexture → Preview / Syphonへつなぐ。
 - `PresetDocument` / `PresetCompiler` / `PresetRepository`：編集・Compile・JSON保存（現行SchemaVersion 7）。共通Valueとプリセットは `Assets/StreamingAssets/Krab/ShapeSynth/` でGit管理する。
-- RosettaUIのPreset Editor（Visual / Values / Gallery / Value Gallery）。
+- 設定UI（ISettingsUi）で組んだPreset Editor（Visual / Values / Gallery / Value Gallery）。
 - ユーザープリセットの演奏UI、MIDI Trigger / Hold、8スロットルーパー。
 
 対応する仕様は [Docs/README.md](README.md) の各文書を参照。
@@ -18,7 +18,7 @@
 
 - Core asmdefの `noEngineReferences` を維持する。CoreからCommon・UI・描画へ依存しない。
 - Trigger時の `IBPMManager.CurrentBpm` とゲーム時間を取得して `VoiceTime` へ渡す。生成済みVoiceのBPMは固定する。累積BeatやBPMの予約値をVoiceの時計にしない。
-- 共通のDI、RosettaUI / UiBuilder、MIDI Action / Bindingを再利用する。MIDI割り当ての永続化は明示的なPrefsのSaveで行い、プリセットJSONの保存とは別。
+- 共通のDI、設定UI（UiBuilder / ISettingsUi）、MIDI Action / Bindingを再利用する。MIDI割り当ての永続化は明示的なPrefsのSaveで行い、プリセットJSONの保存とは別。
 - `OutputTextureProvider` がRenderTextureの生成・再生成・解放を所有する。Preview / SyphonはTextureChanged経由で更新する。
 
 ## 未決（未実装・未合意）

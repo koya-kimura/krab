@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 namespace Krab.Console.Prefs
 {
     /// <summary>
-    /// Builds console controls for PrefsGUI settings, shaped like the RosettaUI calls they replace (Column, Row, Fold,
+    /// Builds console controls for PrefsGUI settings, through Common's ISettingsUi (Column, Row, Fold,
     /// Slider…). Each control follows its setting while shown, so changes from MIDI, world fades or code appear.
     /// Faders can be learned onto MPD218 knobs; buttons and toggles given a MIDI id (the OneShot the component
     /// registered itself) can be learned onto pads. Every slider, toggle and MIDI button can be shown again elsewhere

@@ -49,5 +49,4 @@ Sceneを開いてPlayすれば確認できる。どのSceneも共通のDI・UI�
 ## ディレクトリ
 
 - `Scripts/`：検証用MonoBehaviour（`Krab.ShapeSynth.Samples`）。
-- `Settings/`：Preset Editor Sceneが使うUI設定資産（`WorkspacePanelSettings.asset`）。
 - `Generators/`：Gen系プリセットの生成スクリプト（[同梱プリセット](../Docs/MotionPresets.md)）。

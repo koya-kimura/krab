@@ -25,7 +25,7 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 - 表示切り替えキー（D）は、入力欄に文字を入力している間は効かない。窓はタイトルバーでドラッグできる。
 - 公演のConsoleでは、同じ `ISettingsTarget` が「保管庫」にも並ぶ（`Modules/Console/Runtime/Prefs/ConsoleSettingsPanels.cs`）。
 - MIDIの割り当て（APC mini mk2・MPD218のLearn）は、`IMidiBindingUi`（`Midi/Views/MidiBindingUi.cs`）の `CreateButton(ui, id, name)` で、パラメーターの横にボタンを出す。
-- ShapeSynthのPreset Editorは、まだRosettaUIの広い窓で書かれているため、`PresetEditorWindows` が別に表示する。
+- 設定の項から別の窓を開くときは `ISettingsUi.Window(title, content)` を使う（例：ShapeSynthのPreset Editor）。窓は設定ウインドウと同じ文書に浮かび、Dで一緒に隠れる。
 
 現在の分類:
 

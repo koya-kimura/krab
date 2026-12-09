@@ -269,7 +269,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
                 instance.transform.SetParent(common.transform, false);
             }
 
-            // The show console (WorldSceneSetup) is the UI: no RosettaUI window, simulators or MIDI binding UI.
+            // The show console (WorldSceneSetup) is the UI: no settings window, simulators or MIDI binding UI.
             _ = new GameObject("MIDI", typeof(MidiOutput), typeof(MidiInputManager));
             _ = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }

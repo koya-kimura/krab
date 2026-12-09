@@ -29,6 +29,6 @@ Commonの設定UI（`Common/Runtime/Views` の `ISettingsTarget`・`UiBuilder`�
 
 ## 依存
 
-- Coreは何にも依存しない。UnityはCoreとUI Toolkitだけに依存し、Common・RosettaUI・PrefsGUI・DIには依存しない（他のモジュールや公演と独立に使えるように）。
+- Coreは何にも依存しない。UnityはCoreとUI Toolkitだけに依存し、Common・PrefsGUI・DIには依存しない（他のモジュールや公演と独立に使えるように）。
 - `Runtime/Midi/` だけがCommonのMidiとDI（UnitySimpleContainer）を使う。Commonと同じAssembly-CSharpに入る。
 - `Samples/` と `Editor/` は Assembly-CSharp。Samplesだけが Input System を使う。検証SceneにはCommonの SceneContainer・BPMManager・MidiInputManager を置く。

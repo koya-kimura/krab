@@ -6,7 +6,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## 試す
 
-1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynth・ImageLayerのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番SceneにRosettaUIはない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
+1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynth・ImageLayerのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
 2. 画面はConsole（`Modules/Console`）。右上（またはF1〜F3）で3つのレイアウトを切り替える。
    - Perform（F1）：本番。Program・Worlds・Camera・Live・MPD218。
    - Bind（F2）：MIDIの割り当て。MPD218のパッド・つまみを右クリック→Learn→Live・Worlds・Cameraの部品を押す。
@@ -106,7 +106,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## Labsからの変更
 
-- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIはRosettaUIではなく `Krab.Common.Views.ISettingsTarget`（Consoleでは `Modules/Console/Runtime/Prefs/` の `ConsoleSettingsUi` が描く）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
+- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIは `Krab.Common.Views.ISettingsTarget`（Consoleでは `Modules/Console/Runtime/Prefs/` の `ConsoleSettingsUi` が描く）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の丸い空き地（`ClearRadius`、湖の分）。湖を渡る道の車を走らせない（`SkylineStreets` の穴）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoSea` → `LakeWater`・`SentoSeaLife` → `LakeLife`：四角い海を丸い湖に（すり鉢の湖底・岸の石・水草・緑の水、珊瑚なし）。水面は湖の円の外を描かない。銭湯（`SentoBath`・`SentoLayout`）は外した。
 - `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。
@@ -115,4 +115,4 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## Sceneを作り直す
 
-`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。本番Sceneへは、世界とコンソールのない状態で開いてアクティブにし、`Krab/Shows/2612/Add World And Console To Show Scene`（Graphy・出力プレビュー・RosettaUI（UiBuilderとMIDIのシミュレーター・バインドUI）も外す。設定の保存先 `PrefsKvsPathCustom` は `Common/Prefs Path` に移す）。
+`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。本番Sceneへは、世界とコンソールのない状態で開いてアクティブにし、`Krab/Shows/2612/Add World And Console To Show Scene`（Graphy・出力プレビュー・設定ウインドウ（UiBuilderとMIDIのシミュレーター・バインドUI）も外す。設定の保存先 `PrefsKvsPathCustom` は `Common/Prefs Path` に移す）。

@@ -1,10 +1,10 @@
 # Preset Editor
 
-プリセットの編集・比較UI。操作はRosettaUI標準の部品（Window / Tabs / Fold / Field / Dropdown / Button）だけで組み、独自テーマやレイアウトは持たない。説明文やステータスバーも置かず、表示するのは処理に失敗したときのエラー文だけ。色分けは `PresetEditorPalette` にまとめ、記号はRosettaUI既定フォントにあるもの（○ ◻ ▲ ■ ● ◆ ▼ ►）に限る。
+プリセットの編集・比較UI。操作は設定UI（`Krab.Common.Views.ISettingsUi`）の部品（Window / Tabs / Fold / Number / Text / Dropdown / Button）だけで組み、見た目は設定ウインドウ（Console）に任せる。表の列幅や行の並びだけはUI Toolkitで直接決める（`ShapeSynthPresetEditor.Layout.cs`）。説明文やステータスバーも置かず、表示するのは処理に失敗したときのエラー文だけ。色分けは `PresetEditorPalette` にまとめ、記号はUI既定フォントにあるもの（○ ◻ ▲ ■ ● ◆ ▼ ►）に限る。
 
 ## 開き方
 
-`Assets/Krab/Modules/ShapeSynth/Samples/ShapeSynthPresetEditor.unity` を開いてPlayし、共通Settingsの **ShapeSynth → Authoring** から次のウィンドウを開く（自動では開かない）。編集中のプリセットは常に背景の出力へ描画される。
+`Assets/Krab/Modules/ShapeSynth/Samples/ShapeSynthPresetEditor.unity` を開いてPlayし、設定ウインドウ（Dで表示切り替え）の **ShapeSynth → Authoring → Preset Editor** のボタンで次のウィンドウを開く・閉じる（自動では開かない）。編集中のプリセットは常に背景の出力へ描画される。
 
 | ウィンドウ | 役割 |
 | --- | --- |
@@ -63,6 +63,6 @@ Playを止めずに、Unity CLIで作ったプリセットをGalleryで見なが
 
 ## 実装メモ
 
-- `Samples/Settings/WorkspacePanelSettings.asset` はScale With Screen Size（1600×900、Match 0.5）。このSceneだけが使う。
-- RosettaUIのDropdownメニューはUnity 6000.3で削除された内部APIに依存するため、`Choice` で `createMenuCallback` を外してUnity標準のメニューを使う互換処理を残している（`ShapeSynthPresetEditor.UI.cs`）。
+- 窓は `ISettingsUi.Window` で作り、設定ウインドウの **ShapeSynth → Authoring → Preset Editor** のボタンから開く。Bindの選び窓とGalleryの詳細窓は押したボタンの横に開く。
+- 閉じた窓は表示から外れて更新も止まり、次に開くときに作り直す。Galleryは窓が見えている間だけ描画し、閉じるとRenderTextureを解放する。
 - 保存形式はSchemaVersion 7。Bindingは `ValueId` でValueを指す（[共通Valueライブラリ](SharedValueLibrary.md)）。

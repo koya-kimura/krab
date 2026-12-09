@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
     /// <summary>
     /// The show's console: the program preview, worlds, camera shots and BPM for performing, and the settings of
-    /// every <see cref="ISettingsTarget"/> in the scene in place of the RosettaUI window: a few in Live, all in 保管庫.
+    /// every <see cref="ISettingsTarget"/> in the scene in place of the settings window: a few in Live, all in 保管庫.
     /// Settings are built at Start, so their MIDI pads and learned knobs work before a panel is opened.
     /// Save writes PrefsGUI (also Cmd/Ctrl+S); F1–F3 switch the Perform / Bind / Tune layouts.
     /// </summary>

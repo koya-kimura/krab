@@ -1,6 +1,6 @@
 /* Krab Console — Ayu Dark.
    Surface and text colours are variables here; accent colours for drawn controls live in ConsolePalette.cs
-   with the same values. Every class is prefixed with kc- so it never collides with RosettaUI or Unity styles. */
+   with the same values. Every class is prefixed with kc- so it never collides with Unity's own styles. */
 
 :root {
     --kc-bg: #0B0E14;

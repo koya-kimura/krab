@@ -98,7 +98,7 @@ namespace Krab.ShapeSynth.Core.Presets
             unit == PresetUnit.ScreenWidth || unit == PresetUnit.ScreenHeight
                                             || unit == PresetUnit.ScreenMin || unit == PresetUnit.ScreenMax;
 
-        /// <summary>ASCII labels; RosettaUI's default font lacks some symbols.</summary>
+        /// <summary>ASCII labels; the default UI font lacks some symbols.</summary>
         public static string Symbol(PresetUnit unit)
         {
             switch (unit)
