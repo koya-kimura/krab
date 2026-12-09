@@ -52,7 +52,8 @@ namespace Krab.Common.Timing
             _bpmManager = manager;
         }
 
-        private void Tap()
+        /// <summary>One tap; from the second within the timeout on, sets the BPM from the last taps.</summary>
+        public void Tap()
         {
             var now = Time.unscaledTimeAsDouble;
             if (_tapTimes.Count > 0 && now - _tapTimes[^1] > TapTimeoutSeconds)

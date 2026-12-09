@@ -65,6 +65,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             _settings?.Build();
             RegisterTextMidi();
+            RegisterTempoMidi();
         }
 
         // What is on the screen now, over the tabs.

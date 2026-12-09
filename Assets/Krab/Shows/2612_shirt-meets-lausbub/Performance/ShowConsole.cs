@@ -30,6 +30,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     {
         private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
         private const string JumpMidiId = "World.Arbor.Camera.Jump";
+        private const string TapTempoMidiId = "Tempo.Tap";
         private const string RollResetMidiId = "World.Arbor.Camera.Roll Reset";
         private const string ZoneMidiPrefix = "World.Zones.Zone.";
         private const string CutWorldMidiId = "World.Zones.Cut Next";
@@ -48,6 +49,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private ConsoleSettingsUi _ui;
         private float _fps;
         private ShowFrameRate _frameRate;
+        private TapTempoController _tapTempo;
 
         private void Awake()
         {

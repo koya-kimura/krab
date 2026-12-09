@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Krab.Console.Unity;
+using Krab.Common.Timing;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
@@ -103,8 +104,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             var readout = ConsoleUi.Readout(out _bpmLabel, "BPM");
             _beats = new BeatIndicator();
+            var tap = ConsoleUi.Button("TAP", TapTempo, "kc-button--small");
+            ConsoleBind.Trigger(tap, TapTempoMidiId);
             return ConsoleUi.Group(ConsoleUi.IconButton("−", () => NudgeBpm(-BpmStep), "BPM −1"), readout,
-                ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), _beats);
+                ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), tap, _beats);
+        }
+
+        // The common tap tempo (its Tap Count of taps averaged); a MIDI pad can be bound to it.
+        private void TapTempo()
+        {
+            if (!_tapTempo) _tapTempo = FindFirstObjectByType<TapTempoController>();
+            if (_tapTempo) _tapTempo.Tap();
+        }
+
+        private void RegisterTempoMidi()
+        {
+            if (_midi) _midi.RegisterTrigger(TapTempoMidiId, "Tap Tempo", ConsolePalette.Accent, TapTempo);
         }
 
         private void MarkTrigger(VisualElement element, string midiId, string label)
