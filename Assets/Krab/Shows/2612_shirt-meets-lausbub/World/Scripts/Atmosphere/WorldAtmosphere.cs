@@ -15,7 +15,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed class WorldAtmosphere : MonoBehaviour, ISettingsTarget
+    public sealed partial class WorldAtmosphere : MonoBehaviour, ISettingsTarget
     {
         private const string SkyShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSky";
         private const string MidiPrefix = "World.Arbor.";
@@ -99,21 +99,26 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _fogAmount = fadeBeats <= 0f ? target : Mathf.MoveTowards(_fogAmount, target, beatDelta / fadeBeats);
             _drift += beatDelta * _driftPerBeat.Get();
 
-            // The stage lights' dimming takes the sky (and so the fog and the ambient) and the sun down with it.
+            // The time of day turns the world's own look (day) toward dusk, night or fog; the stage lights' dimming
+            // takes the sky (and so the fog and the ambient) and the sun down with it.
+            var time = TimeOfDay(beat);
+            var day = new Sky(_zenith.Get(), _horizon.Get(), _ground.Get(), _ambientColor.Get(), 1f,
+                _lightPitch.Get(), 1f);
+            var sky = AtTime(day, time, out var yawTurn);
             var lit = 1f - (_spotlights ? _spotlights.Dim : 0f);
-            Shader.SetGlobalColor(SkyZenithId, _zenith.Get() * lit);
-            Shader.SetGlobalColor(SkyHorizonId, _horizon.Get() * lit);
-            Shader.SetGlobalColor(SkyGroundId, _ground.Get() * lit);
+            Shader.SetGlobalColor(SkyZenithId, sky.Zenith * lit);
+            Shader.SetGlobalColor(SkyHorizonId, sky.Horizon * lit);
+            Shader.SetGlobalColor(SkyGroundId, sky.Ground * lit);
             Shader.SetGlobalVector(SkyParamsId,
                 new Vector4(_horizonSpread.Get(), _mottling.Get(), _mottlingScale.Get(), _drift));
             Shader.SetGlobalVector(FogParamsId,
-                new Vector4(_fogDensity.Get(), _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
+                new Vector4(_fogDensity.Get() * sky.Fog, _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
             WorldCulling.FogCulling = _fogCull.Get() && _sky.Get();
-            Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get() * lit, 0f, 0f));
-            Shader.SetGlobalColor(AmbientColorId, _ambientColor.Get());
+            Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get() * sky.Key * lit, 0f, 0f));
+            Shader.SetGlobalColor(AmbientColorId, sky.Ambient);
             Shader.SetGlobalVector(GroundParamsId,
                 new Vector4(_groundPlane.Get() ? 1f : 0f, _groundMottlingScale.Get(), 0f, 0f));
-            if (_light) _light.transform.rotation = Quaternion.Euler(_lightPitch.Get(), _lightYaw.Get(), 0f);
+            if (_light) _light.transform.rotation = Quaternion.Euler(sky.Pitch, _lightYaw.Get() + yawTurn, 0f);
 
             if (!_sky.Get() || !_skyMaterial) return;
 
@@ -167,6 +172,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                     ui.Slider(_mottling, "Mottling", 0f, 0.5f),
                     ui.Slider(_mottlingScale, "Mottling Scale", 0.2f, 10f),
                     ui.Slider(_driftPerBeat, "Drift Per Beat", 0f, 0.1f)),
+                ui.Fold("Time of Day",
+                    ui.Slider(_timeOfDay, "時刻（0 昼・0.25 夕・0.5 夜・0.75 霧）", 0f, 1f),
+                    ui.Choice(_timeCycle, "周回（1日の拍）", TimeCycleNames)),
                 ui.Fold("Light",
                     ui.Slider(_ambient, "Ambient", 0f, 2f),
                     ui.Color(_ambientColor, "Ambient Color"),

@@ -102,7 +102,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateLights()
         {
             var summary = Summary(() => _spotlights ? _spotlights.Summary : "照明がありません");
-            return ConsoleUi.Stack(summary, _settings.CreateLive(WorldSpotlights.Live));
+            return ConsoleUi.Stack(summary, _settings.CreateLive(WorldSpotlights.Live),
+                _settings.CreateLive(WorldAtmosphere.TimeLive));
         }
 
         private static Label Summary(Func<string> text)
