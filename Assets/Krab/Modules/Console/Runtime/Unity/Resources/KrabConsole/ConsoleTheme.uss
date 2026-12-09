@@ -358,8 +358,8 @@
 .kc-pad {
     flex-grow: 1;
     flex-basis: 0;
-    margin: 3px;
-    padding: 5px 6px 6px 6px;
+    margin: 2px;
+    padding: 2px 5px 3px 5px;
     border-width: 1px;
     border-color: var(--kc-line);
     border-radius: 0;
@@ -373,7 +373,7 @@
 .kc-pad:hover { border-color: var(--kc-fg-dim); }
 .kc-pad__top { flex-direction: row; justify-content: space-between; }
 .kc-root .kc-pad__number, .kc-root .kc-pad__note { font-size: 9px; color: var(--kc-fg-faint); }
-.kc-root .kc-pad__label { font-size: 11px; white-space: normal; }
+.kc-root .kc-pad__label { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kc-pad--empty .kc-pad__label { color: var(--kc-fg-faint); }
 .kc-pad__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
 .kc-pad--hit { transition-duration: 0s; }

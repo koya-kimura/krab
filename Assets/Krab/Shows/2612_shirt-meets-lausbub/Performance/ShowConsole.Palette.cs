@@ -7,11 +7,13 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // The palette tab: each palette as a row of its colors (press to use it), the one in use with its colors to edit
-    // on a color wheel that opens in a small window, and the outlines' color picked from those colors (or black or white).
+    // The palette tab: a line for each palette, its name (press to use it, lit while in use), its colors (press one
+    // to edit it on a color wheel in a small window) and how many colors it has; then the outlines' color picked from
+    // the colors in use (or black or white).
     public sealed partial class ShowConsole
     {
-        private const float PaletteSwatchSize = 28f;
+        private const float PaletteSwatchSize = 24f;
+        private const int MaxPaletteColors = 5;
 
         private static readonly Color[] LineExtras = { Color.black, Color.white };
 
@@ -27,31 +29,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 ColorPopup.Close();
                 root.Clear();
                 var palettes = new List<VisualElement>();
-                for (var p = 0; p < _effects.PaletteCount; p++) palettes.Add(PaletteRow(p, Rebuild));
-                root.Add(ConsoleUi.Fold("パレット（押すと使う）", "Show Palette List", palettes.ToArray()));
+                for (var p = 0; p < _effects.PaletteCount; p++) palettes.Add(PaletteLine(p, Rebuild));
+                root.Add(ConsoleUi.Fold("パレット（名前で使う・色を押して編集）", "Show Palette List", palettes.ToArray()));
 
-                var selected = _effects.SelectedPalette;
-                var colors = _effects.PaletteColors(selected);
-                var edit = new SwatchRow(colors, -1);
-                Size(edit);
-                edit.Pressed += index => ColorPopup.Show(edit.Swatch(index), $"{_effects.PaletteName(selected)} の {index + 1} 色目",
-                    "Show Palette", colors[index], color =>
-                    {
-                        _effects.SetPaletteColor(selected, index, color);
-                        colors[index] = color;
-                        edit.Swatch(index).style.backgroundColor = color;
-                    });
-                var counts = new[] { ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5") };
-                var count = new SegmentedControl(counts, _effects.PaletteColorCount(selected).ToString());
-                count.ValueChanged += value =>
-                {
-                    _effects.SetPaletteColorCount(selected, int.Parse(value));
-                    Rebuild();
-                };
-                root.Add(ConsoleUi.Fold($"色を編集：{_effects.PaletteName(selected)}（押すとカラーホイール）",
-                    "Show Palette Edit", edit, ConsoleUi.Field("色の数", count)));
-
-                var lineChoices = new List<Color>(colors);
+                var lineChoices = new List<Color>(_effects.PaletteColors(_effects.SelectedPalette));
                 lineChoices.AddRange(LineExtras);
                 var line = new SwatchRow(lineChoices, IndexOf(lineChoices, _effects.LineColor));
                 Size(line);
@@ -60,7 +41,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 lastState = State();
             }
 
-            // Rebuilt when the palette or its colors change elsewhere (a pad, the vault).
+            // Rebuilt when the palette in use or the outline changes elsewhere (a pad, the vault).
             string State()
             {
                 var selected = _effects.SelectedPalette;
@@ -75,28 +56,56 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             return ConsoleUi.Stack(root, _settings.CreateLive(WorldLayerEffects.PaletteLive));
         }
 
-        // A palette as a card: its name and its colors; pressing it puts it in use.
-        private VisualElement PaletteRow(int palette, System.Action changed)
+        // One palette: its name to use it, its colors to edit, − / + for how many.
+        private VisualElement PaletteLine(int palette, System.Action changed)
         {
-            var colors = _effects.PaletteColors(palette);
-            var row = new SwatchRow(colors, -1);
-            row.pickingMode = PickingMode.Ignore;
-            foreach (var swatch in row.Children()) swatch.pickingMode = PickingMode.Ignore;
-            var button = new Button(() =>
+            var selected = palette == _effects.SelectedPalette;
+            var use = ConsoleUi.Button($"{palette + 1} {_effects.PaletteName(palette)}", () =>
             {
                 _effects.SelectedPalette = palette;
                 changed();
-            });
-            button.AddToClassList("kc-button");
-            button.style.flexDirection = FlexDirection.Row;
-            button.style.alignItems = Align.Center;
-            button.style.justifyContent = Justify.FlexStart;
-            ConsoleUi.SetOn(button, palette == _effects.SelectedPalette);
-            var name = ConsoleUi.Label($"{palette + 1} {_effects.PaletteName(palette)}");
-            name.style.width = 110f;
-            button.Add(name);
-            button.Add(row);
-            return button;
+            }, "kc-button--small");
+            use.style.width = 96f;
+            use.style.unityTextAlign = TextAnchor.MiddleLeft;
+            ConsoleUi.SetOn(use, selected);
+
+            var colors = _effects.PaletteColors(palette);
+            var swatches = new SwatchRow(colors, -1);
+            Size(swatches);
+            swatches.style.flexWrap = Wrap.NoWrap;
+            swatches.Pressed += index => ColorPopup.Show(swatches.Swatch(index),
+                $"{_effects.PaletteName(palette)} の {index + 1} 色目", "Show Palette", colors[index], color =>
+                {
+                    _effects.SetPaletteColor(palette, index, color);
+                    colors[index] = color;
+                    swatches.Swatch(index).style.backgroundColor = color;
+                });
+
+            var count = _effects.PaletteColorCount(palette);
+            var fewer = ConsoleUi.Button("−", () =>
+            {
+                _effects.SetPaletteColorCount(palette, Mathf.Max(1, count - 1));
+                changed();
+            }, "kc-button--small");
+            var more = ConsoleUi.Button("+", () =>
+            {
+                _effects.SetPaletteColorCount(palette, Mathf.Min(MaxPaletteColors, count + 1));
+                changed();
+            }, "kc-button--small");
+            fewer.SetEnabled(count > 1);
+            more.SetEnabled(count < MaxPaletteColors);
+            fewer.tooltip = "色を減らす";
+            more.tooltip = "色を増やす";
+
+            var spacer = new VisualElement();
+            spacer.style.flexGrow = 1f;
+            var line = ConsoleUi.Row(use, swatches, spacer, fewer, more);
+            line.style.alignItems = Align.Center;
+            line.style.paddingLeft = line.style.paddingRight = 2f;
+            line.style.paddingTop = line.style.paddingBottom = 2f;
+            line.style.borderLeftWidth = 2f;
+            line.style.borderLeftColor = selected ? ConsolePalette.Accent : Color.clear;
+            return line;
         }
 
         private static void Size(SwatchRow row)

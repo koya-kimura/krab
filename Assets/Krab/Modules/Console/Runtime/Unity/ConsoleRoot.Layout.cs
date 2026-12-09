@@ -11,10 +11,13 @@ namespace Krab.Console.Unity
         private const string LayoutPrefsPrefix = "Krab.Console.Layout.";
         private const int AutoColumnCount = 3;
 
+        private string _basePreset;
+
+        /// <summary>A preset's layout: as saved from the title bar, else as set in the Inspector.</summary>
         public void ApplyPreset(string presetName)
         {
             var preset = _presets.FirstOrDefault(candidate => candidate.Name == presetName);
-            if (preset == null || !DockLayoutText.TryParse(preset.Layout, out var layout))
+            if (preset == null || !TryPresetLayout(preset, out var layout))
             {
                 Debug.LogWarning($"{nameof(ConsoleRoot)}: preset '{presetName}' is missing or malformed.", this);
                 return;
@@ -22,6 +25,39 @@ namespace Krab.Console.Unity
 
             SetLayout(layout, preset.Name);
         }
+
+        /// <summary>
+        /// Keeps the layout as it is now (panels, where, how large) as the preset it came from (else the first), so
+        /// that preset gives it back; written to disk at once. Settings are not saved.
+        /// </summary>
+        public void SaveLayoutToPreset()
+        {
+            if (_dock == null || _presets.Count == 0) return;
+
+            var name = _presets.Any(preset => preset.Name == _basePreset) ? _basePreset : _presets[0].Name;
+            PlayerPrefs.SetString(PresetPrefsKey(name), DockLayoutText.Format(_dock.Layout));
+            SaveLayout();
+            PlayerPrefs.Save();
+            OnLayoutEdited(name);
+            Log.Add("ui", $"layout saved as {name}");
+        }
+
+        /// <summary>The preset the layout came from back as set in the Inspector, forgetting a saved one.</summary>
+        public void ForgetSavedPreset()
+        {
+            var name = _basePreset ?? (_presets.Count > 0 ? _presets[0].Name : null);
+            if (name == null) return;
+
+            PlayerPrefs.DeleteKey(PresetPrefsKey(name));
+            PlayerPrefs.Save();
+            ApplyPreset(name);
+        }
+
+        private string PresetPrefsKey(string name) => LayoutPrefsPrefix + _layoutKey + ".Preset." + name;
+
+        private bool TryPresetLayout(ConsoleLayoutPreset preset, out DockLayout layout) =>
+            DockLayoutText.TryParse(PlayerPrefs.GetString(PresetPrefsKey(preset.Name), null), out layout) ||
+            DockLayoutText.TryParse(preset.Layout, out layout);
 
         public void ShowPanel(string id)
         {
@@ -57,13 +93,13 @@ namespace Krab.Console.Unity
                 // A saved layout still equal to a preset lights that preset's button.
                 var formatted = DockLayoutText.Format(layout);
                 var match = _presets.FirstOrDefault(preset =>
-                    DockLayoutText.TryParse(preset.Layout, out var presetLayout) && DockLayoutText.Format(presetLayout) == formatted);
+                    TryPresetLayout(preset, out var presetLayout) && DockLayoutText.Format(presetLayout) == formatted);
                 return (layout, match?.Name);
             }
 
             foreach (var preset in _presets)
             {
-                if (DockLayoutText.TryParse(preset.Layout, out layout)) return (layout, preset.Name);
+                if (TryPresetLayout(preset, out layout)) return (layout, preset.Name);
 
                 Debug.LogWarning($"{nameof(ConsoleRoot)}: preset '{preset.Name}' is malformed.", this);
             }
@@ -87,6 +123,7 @@ namespace Krab.Console.Unity
         {
             _dock.Layout = layout;
             _activePreset = preset;
+            if (preset != null) _basePreset = preset;
             _presetControl?.SetValueWithoutNotify(preset);
             if (notify) OnLayoutEdited(preset);
         }
@@ -94,6 +131,7 @@ namespace Krab.Console.Unity
         private void OnLayoutEdited(string preset)
         {
             _activePreset = preset;
+            if (preset != null) _basePreset = preset;
             _presetControl?.SetValueWithoutNotify(preset);
             SaveLayout();
             CloseViewMenu();

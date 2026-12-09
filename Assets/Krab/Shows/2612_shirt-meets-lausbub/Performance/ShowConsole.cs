@@ -108,6 +108,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             var modifier = keyboard.leftMetaKey.isPressed || keyboard.rightMetaKey.isPressed ||
                            keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
             if (modifier && keyboard.sKey.wasPressedThisFrame) Save();
+            // The parts' size: ⌘ = (or ⌘ ;, as on a JIS keyboard, or the keypad's +) larger, ⌘ - smaller, ⌘ 0 back.
+            if (modifier && _console)
+            {
+                if (keyboard.equalsKey.wasPressedThisFrame || keyboard.semicolonKey.wasPressedThisFrame ||
+                    keyboard.numpadPlusKey.wasPressedThisFrame) _console.ZoomIn();
+                if (keyboard.minusKey.wasPressedThisFrame || keyboard.numpadMinusKey.wasPressedThisFrame)
+                    _console.ZoomOut();
+                if (keyboard.digit0Key.wasPressedThisFrame || keyboard.numpad0Key.wasPressedThisFrame)
+                    _console.ResetZoom();
+            }
             if (keyboard.f1Key.wasPressedThisFrame) ApplyLayout("Perform");
             if (keyboard.f2Key.wasPressedThisFrame) ApplyLayout("Bind");
             if (keyboard.f3Key.wasPressedThisFrame) ApplyLayout("Tune");

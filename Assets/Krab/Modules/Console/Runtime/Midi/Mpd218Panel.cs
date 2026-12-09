@@ -39,7 +39,8 @@ namespace Krab.Console.Midi
             _padBanks = new SegmentedControl(Enumerable.Range(0, Mpd218.PadBankCount)
                 .Select(bank => (bank.ToString(), "Pad " + Mpd218.GetPadBankName(bank))), _padBank.ToString());
             _padBanks.ValueChanged += value => SetPadBank(int.Parse(value));
-            _pads = new PadGrid(Mpd218.PadGridSize, Mpd218.PadGridSize);
+            // Flat pads, just tall enough for their number, note and label.
+            _pads = new PadGrid(Mpd218.PadGridSize, Mpd218.PadGridSize) { HeightRatio = 0.48f };
             _pads.PadPressed += OnPadPressed;
             _pads.PadContextRequested += OnPadContext;
             _knobBanks = new SegmentedControl(Enumerable.Range(0, Mpd218.KnobBankCount)

@@ -46,8 +46,11 @@ namespace Krab.Console.Unity
         private void Awake()
         {
             _document = GetComponent<UIDocument>();
+            ApplyScale();
             RegisterLogPanel();
         }
+
+        private void OnDestroy() => DestroyOwnSettings();
 
         private void Start()
         {
@@ -160,8 +163,12 @@ namespace Krab.Console.Unity
             var right = CreateSlot(ConsoleBarSlot.TitleRight, "kc-bar-slot--right");
             bar.Add(right);
 
+            right.Add(CreateScaleControl());
             if (_presets.Count > 0)
             {
+                var save = ConsoleUi.Button("配置を保存", SaveLayoutToPreset, "kc-button--small");
+                save.tooltip = "今のパネルの配置と大きさを、今のプリセットとして保存する";
+                right.Add(save);
                 _presetControl = new SegmentedControl(_presets.Select(preset => (preset.Name, preset.Name)));
                 _presetControl.ValueChanged += ApplyPreset;
                 right.Add(_presetControl);
@@ -197,8 +204,8 @@ namespace Krab.Console.Unity
             if (element == null || !_slots.TryGetValue(item.Slot, out var slot)) return;
 
             element.userData = item;
-            // Title-right keeps the preset switch and View button last.
-            var fixedTail = item.Slot == ConsoleBarSlot.TitleRight ? (_presetControl != null ? 2 : 1) : 0;
+            // Title-right keeps the size control, the layout save, the preset switch and the View button last.
+            var fixedTail = item.Slot == ConsoleBarSlot.TitleRight ? (_presetControl != null ? 4 : 2) : 0;
             var index = 0;
             while (index < slot.childCount - fixedTail &&
                    (slot[index].userData is not IConsoleBarItem other || other.Order <= item.Order)) index++;

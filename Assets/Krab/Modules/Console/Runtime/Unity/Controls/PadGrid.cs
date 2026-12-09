@@ -10,6 +10,9 @@ namespace Krab.Console.Unity.Controls
     {
         private const float MinHeight = 160f;
         private const float MaxHeight = 440f;
+        private const float DefaultHeightRatio = 0.8f;
+        // Enough for a pad's number, note and one line of label.
+        private const float MinPadHeight = 36f;
 
         private readonly List<Pad> _pads = new();
 
@@ -44,6 +47,9 @@ namespace Krab.Console.Unity.Controls
         public event Action<int> PadPressed;
         public event Action<int, Vector2> PadContextRequested;
 
+        /// <summary>A pad's height over its width (0.8 by default; smaller for flat pads).</summary>
+        public float HeightRatio { get; set; } = DefaultHeightRatio;
+
         public int Columns { get; }
         public int Rows { get; }
         public int Count => _pads.Count;
@@ -55,8 +61,10 @@ namespace Krab.Console.Unity.Controls
 
         private void OnGeometryChanged(GeometryChangedEvent evt)
         {
-            // Keep pads roughly square: inside a scrolling panel there is no height to grow into.
-            var height = Mathf.Clamp(evt.newRect.width * Rows / Columns * 0.8f, MinHeight, MaxHeight);
+            // Keep pads to their shape: inside a scrolling panel there is no height to grow into.
+            var ratio = HeightRatio / DefaultHeightRatio;
+            var height = Mathf.Max(Rows * MinPadHeight, Mathf.Clamp(evt.newRect.width * Rows / Columns * HeightRatio,
+                MinHeight * ratio, MaxHeight * ratio));
             if (Mathf.Abs(resolvedStyle.height - height) > 1f) style.height = height;
         }
     }

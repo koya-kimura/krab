@@ -32,6 +32,8 @@ namespace Krab.Console.Unity
             separator.AddToClassList("kc-menu__separator");
             _viewMenu.Add(separator);
             _viewMenu.Add(CreateMenuItem(string.Empty, "Reset layout", ResetLayout));
+            if (_presets.Count > 0)
+                _viewMenu.Add(CreateMenuItem(string.Empty, "保存した配置を消す（今のプリセット）", ForgetSavedPreset));
 
             var anchor = _overlay.WorldToLocal(_viewButton.worldBound.position);
             _viewMenu.style.top = anchor.y + _viewButton.worldBound.height + 4;
