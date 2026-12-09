@@ -31,5 +31,5 @@
 | [VideoPlayback](VideoPlayback/README.md) | HAP動画をKlakHapで再生する。BPM同期、速度、逆再生、頭出し、透過 | 試作中 |
 | [Storefront](Storefront/README.md) | ECサイトの商品一覧のようなカードがBPMで上へ流れる。セール・カート・品切れなどをパッドで入れる | 試作中 |
 | [TimeSlice](TimeSlice/README.md) | 同じ場所の時刻違いの画像を帯ごとにずらして再生する。オフセットのパターン（グラデーション・奇数偶数・左右対称・ランダム）を叩いて変える | 試作中 |
-| [Cutout](Cutout/README.md) | シーンに置いたメッシュをライト・フォグ付きで透明な背景に描き、切り抜き素材をリアルタイムに作る。回転・反転させてコラージュに貼る | 試作中 |
-| [Camerawork](Camerawork/README.md) | サイズ・アングル・動き（パン〜ドリーズーム、手持ち）・カットのつなぎ方を、プリミティブの世界で設定UIから切り替えて体感する | 試作中 |
+
+Cutout（切り抜き素材のコラージュ）とCamerawork（カメラワークの練習台）は、12/12公演の被写体の層（`WorldCutoutFill`）とカメラリグ（`WorldCameraRig`）に引き継いで消した。残っていたものはgitの履歴にある。
