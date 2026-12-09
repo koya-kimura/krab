@@ -12,29 +12,71 @@ using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
-    // The settings worth touching during the show, in four panels: 塗り (the look: each layer's pattern and colors,
-    // feedback, stretch and the palette, under a line saying what is on), コマ (held frames and the subject layer they
-    // may keep apart) and 文字・演出 (Type Layout's patterns, the world's few live settings), 配置 (the world's objects floated in a layout). 保管庫: every setting,
-    // searchable.
+    // The settings worth touching during the show, each with what it is about: 塗り (each layer's pattern and colors and
+    // the palette, under a line saying what is on), コマ (held frames), 文字 (Type Layout's patterns and words), 配置
+    // (the world's objects floated in a layout), 照明 (stage lights and the time of day); the world's and the camera's
+    // few live settings sit in their own panels. 保管庫: every setting, by group, searchable.
     public sealed partial class ShowConsole
     {
         private const string SelectedSettingsKey = "Krab.Shows.2612.Console.Settings";
         private const string PaintTabKey = "Krab.Shows.2612.Console.PaintTab";
-        private const string LookTabKey = "Krab.Shows.2612.Console.LookTab";
         private const string PaintPanelId = "paint";
         private const string FramesPanelId = "frames";
-        private const string LookPanelId = "look";
+        private const string TextPanelId = "text";
         private const string ArrangementPanelId = "arrangement";
         private const string LightsPanelId = "lights";
 
         // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
         // "|" and the name to show. Add or remove freely; the rest stays in 保管庫.
 
-        private static readonly (string Group, string[] Keys)[] LookSettings =
+        private static readonly (string Group, string[] Keys)[] WorldSettings =
         {
-            ("世界", new[] { "World Zone Fade Beats|切り替え（拍）", "World Zone Whiteout|白飛び", "Arbor Fog Density|霧" }),
-            ("カメラ", new[] { "Arbor Camera Zoom|ズーム", "Arbor Camera Noise|揺れ" }),
-            ("レイヤー", new[] { "Layers Type Layout Visible|文字", "Layers World Visible|世界" })
+            ("切り替え", new[] { "World Zone Fade Beats|フェード（拍、0でカット）", "World Zone Whiteout|白飛び" }),
+            ("見え方", new[] { "Arbor Fog Density|霧", "Layers World Visible|世界を出す" })
+        };
+
+        private static readonly (string Group, string[] Keys)[] CameraSettings =
+        {
+            ("構図", new[] { "Arbor Camera Zoom|ズーム", "Arbor Camera Noise|揺れ" })
+        };
+
+        private static readonly (string Group, string[] Keys)[] TextSettings =
+        {
+            ("表示", new[] { "Layers Type Layout Visible|文字を出す" })
+        };
+
+        // How the 保管庫 lists the components: by what they are about, named in Japanese.
+        private static readonly (string Title, string Group, string Name)[] VaultDirectory =
+        {
+            ("World Zones", "世界", "世界の切り替え"),
+            ("World Arrangement", "世界", "配置"),
+            ("Skyline City", "世界", "街"),
+            ("Skyline Traffic", "世界", "街の車"),
+            ("Lake", "世界", "湖"),
+            ("Arbor Forest", "世界", "森の木"),
+            ("Arbor Grass", "世界", "森の草"),
+            ("Arbor Fauna", "世界", "森の動物"),
+            ("Arbor Path", "世界", "森の道"),
+            ("Arbor Wind", "世界", "風"),
+            ("Arbor Atmosphere", "空気と光", "空・霧・光・時刻"),
+            ("World Spotlights", "空気と光", "スポットライト"),
+            ("Arbor God Rays", "空気と光", "光芒"),
+            ("Arbor Dust", "空気と光", "塵"),
+            ("Arbor Grade", "空気と光", "色調"),
+            ("Arbor Focus", "空気と光", "ピント"),
+            ("Arbor Look", "塗り", "塗り・パレット・コマ"),
+            ("Arbor Subjects", "塗り", "被写体の種類"),
+            ("Arbor Camera", "カメラ", "カメラ"),
+            ("Type Layout", "文字", "文字"),
+            ("BPM", "テンポと出力", "BPM"),
+            ("Tap Tempo", "テンポと出力", "タップテンポ"),
+            ("Frame Rate", "テンポと出力", "フレームレート"),
+            ("Layers", "テンポと出力", "レイヤー"),
+            ("Output Texture", "テンポと出力", "出力"),
+            ("Syphon", "テンポと出力", "Syphon"),
+            ("Spout", "テンポと出力", "Spout"),
+            ("MPD218 Simulator", "MIDI", "MPD218"),
+            ("APC mini mk2 Simulator", "MIDI", "APC mini mk2")
         };
 
         private ConsoleSettingsPanels _settings;
@@ -48,9 +90,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             _settings = new ConsoleSettingsPanels(_ui, _settingsTargets, Array.Empty<(string, string[])>(),
                 SelectedSettingsKey);
+            _settings.SetDirectory(VaultDirectory);
             _console.Register(new ConsolePanel(PaintPanelId, "塗り", CreatePaint, "◐"));
             _console.Register(new ConsolePanel(FramesPanelId, "コマ", CreateFrames, "▦"));
-            _console.Register(new ConsolePanel(LookPanelId, "文字・演出", CreateLook, "◇"));
+            _console.Register(new ConsolePanel(TextPanelId, "文字", CreateTextPanel, "◇"));
             _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
             _console.Register(new ConsolePanel(LightsPanelId, "照明", CreateLights, "✦"));
             _settings.Register(_console);
@@ -81,13 +124,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             return ConsoleUi.Stack(_settings.CreateLive(WorldLayerEffects.FramesLive), summary);
         }
 
-        private VisualElement CreateLook()
-        {
-            return new ConsoleTabs(LookTabKey)
-                .Page("文字", CreateText)
-                .Page("演出", () => _settings.CreateLive(LookSettings))
-                .Build();
-        }
+        private VisualElement CreateTextPanel() => ConsoleUi.Stack(_settings.CreateLive(TextSettings), CreateText());
 
         private VisualElement CreateArrangement()
         {

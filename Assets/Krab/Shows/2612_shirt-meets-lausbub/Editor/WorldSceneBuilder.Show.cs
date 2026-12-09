@@ -59,14 +59,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // Below any other UI Document of the Scene.
         private const int ConsoleSortingOrder = -10;
 
-        // Perform plays the show (worlds and shots small under the program, the look, the held frames and the arrangement, the MPD218 over the text and the lights), Bind puts the
+        // Perform plays the show (worlds and shots small under the program; the paint, the held frames and the
+        // arrangement; the MPD218 over the text and the lights), Bind puts the
         // MPD218 beside what can be learned, Tune opens every setting (保管庫). The layout key changes with the panels,
         // so a layout saved before does not hide new ones.
-        private const string ConsoleLayoutKey = "2612.7";
+        private const string ConsoleLayoutKey = "2612.8";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.6,frames:0.6,arrangement:0.9|1;mpd:1.1,look:1,lights:0.9"),
-            ("Bind", "1;worlds,camera,paint:2|1;frames,look,arrangement,lights|1.3;mpd:2,log"),
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.6,frames:0.6,arrangement:0.9|1;mpd:1.1,text:1,lights:0.9"),
+            ("Bind", "1;worlds,camera,paint:2|1;frames,text,arrangement,lights|1.3;mpd:2,log"),
             ("Tune", "1;program,stats,paint:1.5|2.2;settings")
         };
 

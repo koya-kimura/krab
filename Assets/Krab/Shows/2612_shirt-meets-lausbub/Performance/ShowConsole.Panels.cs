@@ -67,7 +67,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             // The world behind changes in one frame, the camera and the arrangement held in front staying.
             var cut = ConsoleUi.Button("カットで次の世界へ", _zones.CutNext, "kc-button--small");
             MarkTrigger(cut, CutWorldMidiId, "Cut to Next World");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), Pads(cut));
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), Pads(cut),
+                _settings.CreateLive(WorldSettings));
         }
 
         private VisualElement CreateCamera()
@@ -94,8 +95,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             MarkTrigger(freeze, FreezeMidiId, "Camera Freeze");
             var unroll = ConsoleUi.Button("ロールを戻す", rig.ResetRoll, "kc-button--small");
             MarkTrigger(unroll, RollResetMidiId, "Camera Roll Reset");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), _settings.CreateLive(WorldCameraRig.CutLive),
-                Pads(freeze, shuffle, jump, unroll));
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, shuffle, jump, unroll),
+                _settings.CreateLive(CameraSettings), _settings.CreateLive(WorldCameraRig.CutLive));
         }
 
         // Buttons that act each time they are pressed (for the pads), apart from the choices above them.

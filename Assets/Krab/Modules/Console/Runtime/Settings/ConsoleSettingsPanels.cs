@@ -22,13 +22,16 @@ namespace Krab.Console.Settings
         public const string LiveId = "live";
 
         private const string OtherTitle = "その他";
+        private const string UnlistedGroup = "ほか";
 
         private readonly ConsoleSettingsUi _ui;
         private readonly IEnumerable<ISettingsTarget> _targets;
         private readonly IReadOnlyList<(string Group, string[] Keys)> _live;
         private readonly string _selectionKey;
         private readonly List<Entry> _entries = new();
+        private readonly List<(string Title, string Group, string Name)> _directory = new();
         private VisualElement _body;
+        private Label _heading;
         private int _selected;
         private string _query = string.Empty;
 
@@ -48,6 +51,16 @@ namespace Krab.Console.Settings
             _selectionKey = selectionKey;
         }
 
+        /// <summary>
+        /// How the 保管庫 lists the components: by group, in this order, each under a name of its own (a component's
+        /// <see cref="ISettingsTarget.SettingsTitle"/> as the key). Components not listed come last, under their title.
+        /// </summary>
+        public void SetDirectory(IEnumerable<(string Title, string Group, string Name)> directory)
+        {
+            _directory.Clear();
+            if (directory != null) _directory.AddRange(directory);
+        }
+
         public void Register(ConsoleRoot console)
         {
             if (_live.Count > 0) console.Register(new ConsolePanel(LiveId, "Live", () => CreateLive(_live), "◇"));
@@ -60,7 +73,8 @@ namespace Krab.Console.Settings
             if (_entries.Count > 0) return;
 
             foreach (var target in SceneTargets.Active(_targets)
-                         .OrderBy(target => target.SettingsTitle, StringComparer.Ordinal))
+                         .OrderBy(target => Order(target.SettingsTitle))
+                         .ThenBy(target => target.SettingsTitle, StringComparer.Ordinal))
             {
                 _ui.BeginOwner(target.SettingsTitle);
                 AddEntry(target.SettingsTitle, target.CreateSettings(_ui));
@@ -97,8 +111,23 @@ namespace Krab.Console.Settings
         private void AddEntry(string title, VisualElement content)
         {
             var index = _entries.Count;
-            var tab = ConsoleUi.Button(title, () => Select(index), "kc-button--small");
-            _entries.Add(new Entry(title, content, tab));
+            var (group, name) = Listed(title);
+            var tab = ConsoleUi.Button(name, () => Select(index), "kc-button--small");
+            tab.tooltip = title;
+            tab.style.unityTextAlign = TextAnchor.MiddleLeft;
+            _entries.Add(new Entry(title, group, name, content, tab));
+        }
+
+        private int Order(string title)
+        {
+            var index = _directory.FindIndex(item => item.Title == title);
+            return index < 0 ? int.MaxValue : index;
+        }
+
+        private (string Group, string Name) Listed(string title)
+        {
+            var index = _directory.FindIndex(item => item.Title == title);
+            return index < 0 ? (UnlistedGroup, title) : (_directory[index].Group, _directory[index].Name);
         }
 
         /// <summary>
@@ -149,23 +178,51 @@ namespace Krab.Console.Settings
             label.tooltip = name;
         }
 
-        // A search field over the list of components (left) and the chosen one's settings (right).
+        // A search field over the list of components by group (left) and the chosen one's settings (right), under
+        // its name.
         private VisualElement CreateVault()
         {
             Build();
-            var list = ConsoleUi.Stack(_entries.Select(entry => (VisualElement)entry.Tab).ToArray());
-            list.style.width = 150f;
+            var list = ConsoleUi.Stack();
+            string lastGroup = null;
+            foreach (var entry in _entries)
+            {
+                if (entry.Group != lastGroup)
+                {
+                    var section = ConsoleUi.Label(entry.Group, "kc-dim", "kc-small");
+                    section.style.marginTop = lastGroup == null ? 0f : 8f;
+                    list.Add(section);
+                    lastGroup = entry.Group;
+                }
+
+                entry.Tab.style.marginLeft = 0f;
+                list.Add(entry.Tab);
+            }
+
+            list.style.width = 170f;
             list.style.flexShrink = 0f;
             list.style.marginRight = 8f;
+            _heading = ConsoleUi.Label(string.Empty);
+            _heading.style.color = ConsolePalette.Accent;
+            _heading.style.marginBottom = 6f;
             _body = new VisualElement();
             _body.style.flexGrow = 1f;
-            var row = ConsoleUi.Row(list, _body);
+            var right = ConsoleUi.Stack(_heading, _body);
+            right.style.flexGrow = 1f;
+            var row = ConsoleUi.Row(list, right);
             row.style.alignItems = Align.FlexStart;
 
             var saved = string.IsNullOrEmpty(_selectionKey) ? string.Empty : PlayerPrefs.GetString(_selectionKey, "");
             _selected = Mathf.Max(0, _entries.FindIndex(entry => entry.Title == saved));
             Show();
-            return ConsoleUi.Stack(ConsoleUi.SearchField(Search, "検索（名前・コンポーネント）"), row);
+            var search = ConsoleUi.SearchField(Search, "検索（設定の名前・部品の名前）");
+            search.style.flexGrow = 1f;
+            var clear = ConsoleUi.Button("×", () =>
+            {
+                search.value = string.Empty;
+                Search(string.Empty);
+            }, "kc-button--small");
+            return ConsoleUi.Stack(ConsoleUi.Row(search, clear), row);
         }
 
         private void Select(int index)
@@ -191,7 +248,8 @@ namespace Krab.Console.Settings
             for (var index = 0; index < _entries.Count; index++)
             {
                 var entry = _entries[index];
-                var titleMatch = !searching || entry.Title.ToLowerInvariant().Contains(_query);
+                var titleMatch = !searching || entry.Title.ToLowerInvariant().Contains(_query) ||
+                                 entry.Name.ToLowerInvariant().Contains(_query);
                 var rowMatch = false;
                 foreach (var row in entry.Content.Query(className: ConsoleSettingsUi.RowClass).ToList())
                 {
@@ -208,23 +266,35 @@ namespace Krab.Console.Settings
                 ConsoleUi.SetOn(entry.Tab, !searching && index == _selected);
                 if (!searching || !shown) continue;
 
-                _body.Add(ConsoleUi.Section(entry.Title));
+                _body.Add(ConsoleUi.Section(entry.Name));
                 _body.Add(entry.Content);
             }
 
-            if (!searching) _body.Add(_entries[Mathf.Clamp(_selected, 0, _entries.Count - 1)].Content);
+            if (searching)
+            {
+                if (_heading != null) _heading.text = $"「{_query}」の検索結果";
+                return;
+            }
+
+            var selected = _entries[Mathf.Clamp(_selected, 0, _entries.Count - 1)];
+            if (_heading != null) _heading.text = $"{selected.Group} ／ {selected.Name}";
+            _body.Add(selected.Content);
         }
 
         private sealed class Entry
         {
-            public Entry(string title, VisualElement content, Button tab)
+            public Entry(string title, string group, string name, VisualElement content, Button tab)
             {
                 Title = title;
+                Group = group;
+                Name = name;
                 Content = content;
                 Tab = tab;
             }
 
             public string Title { get; }
+            public string Group { get; }
+            public string Name { get; }
             public VisualElement Content { get; }
             public Button Tab { get; }
         }

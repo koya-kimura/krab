@@ -2488,13 +2488,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Krab.Console.Unity::Krab.Console.Unity.ConsoleRoot
   _title: krab
   _subtitle: in the blue shirt
-  _layoutKey: 2612.7
+  _layoutKey: 2612.8
   _styleSheet: {fileID: 0}
   _presets:
   - _name: Perform
-    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.6,frames:0.6,arrangement:0.9|1;mpd:1.1,look:1,lights:0.9
+    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.6,frames:0.6,arrangement:0.9|1;mpd:1.1,text:1,lights:0.9
   - _name: Bind
-    _layout: 1;worlds,camera,paint:2|1;frames,look,arrangement,lights|1.3;mpd:2,log
+    _layout: 1;worlds,camera,paint:2|1;frames,text,arrangement,lights|1.3;mpd:2,log
   - _name: Tune
     _layout: 1;program,stats,paint:1.5|2.2;settings
   _logPanel: 1

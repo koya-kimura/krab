@@ -64,7 +64,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **点き方**：`常時`・`拍`（拍の頭で光って減衰）・`順に`（拍ごとに1灯ずつ）・`ランダム`（拍ごとに半分ほど）・`ストロボ`（1/4拍ごと）。
 - **色**：`単色`（色A）・`交互`（色A・B）・`グラデーション`（AからB）・`虹`（拍ごとに少しずつ回る）。
 - **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（2〜32拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
-- コンソールは `照明` パネル（スポットライトと時刻。Perform・Bindのレイアウトに入れた。保存キーは `2612.7`）。MIDIは `World.Spotlights.On`・`Next Move`・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
+- コンソールは `照明` パネル（スポットライトと時刻。Perform・Bindのレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Next Move`・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
 
 ## カリング
 
@@ -104,7 +104,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 15 / 12 / 10 / 7.5（フレーム数から。12は3・2フレームの交互）か、1/4拍・1/2拍・1拍ごとに減らす。対象は全体・背景・被写体。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
 - パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
-- コンソールのPerformは「塗り」（一番上に今の状態、タブは背景・被写体・残像と引き伸ばし・パレット）、「コマ」（コマ落としと被写体の層）、「文字・演出」（文字タブはType Layoutのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`。演出タブは世界の切り替え・白飛び・霧・ズーム・揺れ・レイヤー表示だけ）。それ以外の世界の設定は保管庫にある。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
+- コンソールのPerformは「塗り」（一番上に今の状態、タブは背景・被写体・前面・パレット）、「コマ」（コマ落とし）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.8`。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
