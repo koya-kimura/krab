@@ -1,0 +1,22 @@
+{
+  "name": "Krab.ShapeSynth.Performance",
+  "rootNamespace": "Krab.ShapeSynth.Performance",
+  "references": [
+    "Krab.Common",
+    "Krab.Common.Looping.Core",
+    "Krab.ShapeSynth.Core",
+    "Krab.ShapeSynth.Unity",
+    "PrefsGUI",
+    "UnitySimpleContainer",
+    "Unite.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Krab.Common",
+  "rootNamespace": "Krab.Common",
+  "references": [
+    "Krab.Common.Looping.Core",
+    "UnitySimpleContainer",
+    "PrefsGUI",
+    "Minis",
+    "RtMidi.Runtime",
+    "Klak.Syphon.Runtime",
+    "Klak.Spout.Runtime",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Krab.TypeLayout.Performance",
+  "rootNamespace": "Krab.TypeLayout.Performance",
+  "references": [
+    "Krab.Common",
+    "Krab.TypeLayout.Core",
+    "Krab.TypeLayout.Unity",
+    "PrefsGUI",
+    "UnitySimpleContainer",
+    "Unite.Runtime",
+    "Unite.Text"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

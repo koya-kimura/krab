@@ -1,0 +1,25 @@
+{
+  "name": "Krab.ImageLayer.Samples",
+  "rootNamespace": "Krab.ImageLayer.Samples",
+  "references": [
+    "Krab.Common",
+    "Krab.ImageLayer.Core",
+    "Krab.ImageLayer.Unity",
+    "Krab.TypeLayout.Core",
+    "Krab.TypeLayout.Unity",
+    "UnitySimpleContainer",
+    "Unite.Runtime",
+    "Unite.Text",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

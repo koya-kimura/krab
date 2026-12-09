@@ -1,0 +1,30 @@
+{
+  "name": "Krab.ImageLayer.Samples.Editor",
+  "rootNamespace": "Krab.ImageLayer.Samples.Editor",
+  "references": [
+    "Krab.Common",
+    "Krab.Common.Editor",
+    "Krab.ImageLayer.Core",
+    "Krab.ImageLayer.Unity",
+    "Krab.ImageLayer.Performance",
+    "Krab.ImageLayer.Samples",
+    "Krab.TypeLayout.Core",
+    "Krab.TypeLayout.Unity",
+    "Krab.TypeLayout.Performance",
+    "Unite.Runtime",
+    "Unite.Text",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

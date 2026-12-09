@@ -14,4 +14,4 @@
 | `Docs/` | 仕様と設計判断。入口は [Docs/README.md](Docs/README.md) |
 
 - プリセット・共通Value・評価は `Assets/StreamingAssets/Krab/ShapeSynth/`（Git管理）。
-- `Performance` と `PresetEditor` はCommonのBPM・MIDI・UI・Prefsに依存する（Assembly-CSharp）。
+- `Performance`（`Krab.ShapeSynth.Performance`）と `PresetEditor`（`Krab.ShapeSynth.PresetEditor`）はCommon（`Krab.Common`）のBPM・MIDI・UI・Prefsに依存する。

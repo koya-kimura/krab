@@ -84,7 +84,7 @@ p5.Uniteのスクリーン描画は出力テクスチャ上で「y=0が上」に
 |---|---|---|
 | Core | `Runtime/Core/`（`Krab.ImageLayer.Core`、`noEngineReferences`） | 自然順、セット/クリップ、切り出し→元座標、フィット、コマ選択、プリセット |
 | Unity | `Runtime/Unity/`（`Krab.ImageLayer.Unity`） | 走査・非同期読み込み、トリミング、`ImageCanvas`、シェーダー |
-| Performance | `Runtime/Performance/`（Assembly-CSharp、namespace `Krab.ImageLayer.Performance`） | 演奏用パターン、Deck、UI、Prefs、BPM |
+| Performance | `Runtime/Performance/`（asmdef `Krab.ImageLayer.Performance`） | 演奏用パターン、Deck、UI、Prefs、BPM |
 
 CoreとUnity層は `Krab.Common`・TypeLayout・ShapeSynthを参照しない。Performance層は、拍のステップ（`BeatSteps`）、乱数（`TextPicker.Hash`）、UIの折り返し（`UiText`）をTypeLayoutから再利用している。
 

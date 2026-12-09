@@ -22,6 +22,9 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 | `Assets/Krab/Common/Runtime/Views/` | `ISettingsTarget` と `UiBuilder` による設定UIの集約。部品は `ISettingsUi` 経由で使う |
 | `Assets/Krab/Common/Runtime/Output/` | Camera→RenderTexture、プレビュー、Syphon（macOS）/ Spout（Windows）出力、`Layers/`（描画レイヤーの重なり順） |
 | `Assets/Krab/Common/Resources/ProjectContainer.prefab` | プロジェクト共通のDI構成 |
+
+- asmdef：Commonは `Krab.Common`（Runtime）・`Krab.Common.Editor`。モジュールは `Core`・`Unity`・`Performance` などフォルダごとに `Krab.<名前>.<フォルダ>`。ShowsとLabsはasmdefを持たずAssembly-CSharpに入る。モジュールのasmdefからShows・Labsは参照できない。
+
 | `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`ImageLayer`）。将来は別パッケージへ切り出す可能性がある |
 | `Assets/Krab/Modules/<名前>/Runtime/` | `Core/`（Unity非依存・`noEngineReferences`）、`Unity/`（Unity接続）、`Performance/`（演奏UI）など |
 | `Assets/Krab/Modules/<名前>/Editor/` / `Tests/` / `Samples/` / `Docs/` | Editorツール、テスト、検証Scene、設計資料と計画 |

@@ -25,7 +25,7 @@ Common.Looping.Core  ←  ShapeSynth.Performance
 - `LooperBankUi`（`Views/`、namespace `Krab.Common.Looping.Views`）：`ISettingsUi` で作る行（Cycle・Clear・状態）。`LooperBankMidi` の接頭辞を渡すとボタンにMIDIのIDが付き（ConsoleでLearnできる）、`IMidiBindingUi` を渡すと各ボタンの横にMIDI設定ボタンが付く。スロットごとの設定（時計の切り替えなど）は `Func<int, VisualElement>` で差し込む。
 - `LooperBankMidi`（`Midi/`、namespace `Krab.Common.Looping.Midi`）：任意。`MidiBindingManager` に、スロットごとの3状態Cycle（LED：灰／赤／緑）とClearのActionを `{接頭辞}.{番号}.Cycle|Clear` で登録する。保存されたState値は復元せず、常に実際のスロット状態へ揃える。Disposeで登録を解除する。
 
-CommonのMidiはasmdefを持たないため、Coreのasmdef（`noEngineReferences`）でMIDI非依存を保証し、ViewsとMidiはフォルダとnamespaceで分ける（ViewsはMIDIのIDとボタンを受け取るだけ）。MIDIを使わない利用側は `LooperBankMidi` を生成しなければよい。
+ViewsとMidiはCommon本体（`Krab.Common`）の同じasmdefに入るため、Coreのasmdef（`noEngineReferences`）でMIDI非依存を保証し、ViewsとMidiはフォルダとnamespaceで分ける（ViewsはMIDIのIDとボタンを受け取るだけ）。MIDIを使わない利用側は `LooperBankMidi` を生成しなければよい。
 
 ## 操作とAPI
 

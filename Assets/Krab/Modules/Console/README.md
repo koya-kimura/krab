@@ -10,7 +10,8 @@ Commonの設定UI（`Common/Runtime/Views` の `ISettingsTarget`・`UiBuilder`�
 | --- | --- |
 | `Runtime/Core/` | Unity非依存のCore（`Krab.Console.Core`、`noEngineReferences`）。ドックのレイアウト（列・パネル・重み・折りたたみ・移動）とテキスト形式、共有パラメーター |
 | `Runtime/Unity/` | UI Toolkit側（`Krab.Console.Unity`）。`ConsoleRoot`（共通ログ `Log` と log パネル付き）、ドック（`Dock/`）、部品（`Controls/`）、テーマ（`Resources/KrabConsole/`） |
-| `Runtime/Midi/` | CommonのMIDIバインドへの橋渡し（`Krab.Console.Midi`、asmdefなし）。`ConsoleMidi`（右クリックのLearn）、MPD218パネル |
+| `Runtime/Midi/` | CommonのMIDIバインドへの橋渡し（`Krab.Console.Midi`）。`ConsoleMidi`（右クリックのLearn）、MPD218パネル |
+| `Runtime/Settings/` | Commonの設定UI（`ISettingsUi` / `ISettingsWindow`）の実装（`Krab.Console.Settings`） |
 | `Editor/` | 検証Sceneの構築ツール |
 | `Tests/Editor/` | CoreのEditModeテスト |
 | `Samples/` | HTMLモックをこのライブラリで組み直した検証Scene |
@@ -30,5 +31,5 @@ Commonの設定UI（`Common/Runtime/Views` の `ISettingsTarget`・`UiBuilder`�
 ## 依存
 
 - Coreは何にも依存しない。UnityはCoreとUI Toolkitだけに依存し、Common・PrefsGUI・DIには依存しない（他のモジュールや公演と独立に使えるように）。
-- `Runtime/Midi/` だけがCommonのMidiとDI（UnitySimpleContainer）を使う。Commonと同じAssembly-CSharpに入る。
-- `Samples/` と `Editor/` は Assembly-CSharp。Samplesだけが Input System を使う。検証SceneにはCommonの SceneContainer・BPMManager・MidiInputManager を置く。
+- `Runtime/Midi/`（`Krab.Console.Midi`）と `Runtime/Settings/`（`Krab.Console.Settings`）だけがCommon（`Krab.Common`）を参照する。MidiはDI（UnitySimpleContainer）、SettingsはPrefsGUIも使う。
+- `Samples/`（`Krab.Console.Samples`）と `Editor/`（`Krab.Console.Editor`）にもasmdefがある。Samplesだけが Input System を使う。検証SceneにはCommonの SceneContainer・BPMManager・MidiInputManager を置く。

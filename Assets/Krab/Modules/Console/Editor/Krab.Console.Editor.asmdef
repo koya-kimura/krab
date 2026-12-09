@@ -1,0 +1,22 @@
+{
+  "name": "Krab.Console.Editor",
+  "rootNamespace": "Krab.Console.Editor",
+  "references": [
+    "Krab.Common",
+    "Krab.Console.Core",
+    "Krab.Console.Unity",
+    "Krab.Console.Midi",
+    "Krab.Console.Samples"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

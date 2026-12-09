@@ -6,7 +6,7 @@
 | --- | --- |
 | `Runtime/Core/` | 自然順、セット/クリップ、切り出し座標、フィット、コマ選択、プリセット（`Krab.ImageLayer.Core`、asmdef・`noEngineReferences`） |
 | `Runtime/Unity/` | 非同期読み込み、`ImageCanvas`、シェーダー（`Krab.ImageLayer.Unity`、asmdef） |
-| `Runtime/Performance/` | `ImageLayerPerformance`、Deck、パターン、プリセット保存（Assembly-CSharp、namespace `Krab.ImageLayer.Performance`） |
+| `Runtime/Performance/` | `ImageLayerPerformance`、Deck、パターン、プリセット保存（`Krab.ImageLayer.Performance`、asmdef。Commonに依存） |
 | `Tests/Editor/` | CoreのEditModeテスト |
 | `Samples/` | 検証Scene（Performance、SmokeTest、LayerOrder）。操作は [Samples/README.md](Samples/README.md) |
 | `Docs/` | [設計](Docs/ImageLayerDesign.md)、[Layoutプリセット](Docs/LayoutPresets.md) |

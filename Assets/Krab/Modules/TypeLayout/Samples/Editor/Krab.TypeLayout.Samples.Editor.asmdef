@@ -1,0 +1,27 @@
+{
+  "name": "Krab.TypeLayout.Samples.Editor",
+  "rootNamespace": "Krab.TypeLayout.Samples.Editor",
+  "references": [
+    "Krab.Common",
+    "Krab.Common.Editor",
+    "Krab.TypeLayout.Core",
+    "Krab.TypeLayout.Unity",
+    "Krab.TypeLayout.Performance",
+    "Krab.TypeLayout.Samples",
+    "Unite.Runtime",
+    "Unite.Text",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

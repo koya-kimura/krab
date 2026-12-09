@@ -1,0 +1,20 @@
+{
+  "name": "Krab.Console.Samples",
+  "rootNamespace": "Krab.Console.Samples",
+  "references": [
+    "Krab.Common",
+    "Krab.Console.Core",
+    "Krab.Console.Unity",
+    "Krab.Console.Midi",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

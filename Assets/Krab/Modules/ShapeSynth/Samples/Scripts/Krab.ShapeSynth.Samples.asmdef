@@ -1,0 +1,21 @@
+{
+  "name": "Krab.ShapeSynth.Samples",
+  "rootNamespace": "Krab.ShapeSynth.Samples",
+  "references": [
+    "Krab.Common",
+    "Krab.ShapeSynth.Core",
+    "Krab.ShapeSynth.Unity",
+    "UnitySimpleContainer",
+    "Unite.Runtime",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

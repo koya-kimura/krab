@@ -8,8 +8,8 @@
 Assets/Krab/Modules/TypeLayout/
   Runtime/Core/         Krab.TypeLayout.Core（noEngineReferences）配置計算のみ
   Runtime/Unity/        Krab.TypeLayout.Unity：Core + Unite.Runtime + Unite.Text
-  Runtime/Performance/  演奏用コンポーネントとパターン（Assembly-CSharp。Common のBPM・DI・UI・Prefsと接続）
-  Samples/              検証Sceneとデモ（Assembly-CSharp）
+  Runtime/Performance/  Krab.TypeLayout.Performance：演奏用コンポーネントとパターン（Common のBPM・DI・UI・Prefsと接続）
+  Samples/              検証Sceneとデモ（Krab.TypeLayout.Samples / .Samples.Editor）
   Tests/Editor/         CoreのEditModeテスト
 Assets/StreamingAssets/Krab/TypeLayout/Fonts/  Jost / Inter Display Bold / Archivo Expanded（SIL OFL 1.1、ライセンス同梱）
 ```

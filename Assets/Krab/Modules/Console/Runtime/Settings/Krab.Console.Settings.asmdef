@@ -1,0 +1,20 @@
+{
+  "name": "Krab.Console.Settings",
+  "rootNamespace": "Krab.Console.Settings",
+  "references": [
+    "Krab.Common",
+    "Krab.Console.Core",
+    "Krab.Console.Unity",
+    "Krab.Console.Midi",
+    "PrefsGUI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

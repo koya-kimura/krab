@@ -1,0 +1,29 @@
+{
+  "name": "Krab.ShapeSynth.Editor",
+  "rootNamespace": "Krab.ShapeSynth.Editor",
+  "references": [
+    "Krab.Common",
+    "Krab.Common.Editor",
+    "Krab.Common.Looping.Core",
+    "Krab.ShapeSynth.Core",
+    "Krab.ShapeSynth.Unity",
+    "Krab.ShapeSynth.Performance",
+    "Krab.ShapeSynth.PresetEditor",
+    "Krab.ShapeSynth.Samples",
+    "UnitySimpleContainer",
+    "Unite.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

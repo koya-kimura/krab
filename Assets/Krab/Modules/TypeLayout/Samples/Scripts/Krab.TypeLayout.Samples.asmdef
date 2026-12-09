@@ -1,0 +1,21 @@
+{
+  "name": "Krab.TypeLayout.Samples",
+  "rootNamespace": "Krab.TypeLayout.Samples",
+  "references": [
+    "Krab.Common",
+    "Krab.TypeLayout.Core",
+    "Krab.TypeLayout.Unity",
+    "Unite.Runtime",
+    "Unite.Text",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

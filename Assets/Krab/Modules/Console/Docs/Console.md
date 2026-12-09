@@ -95,6 +95,6 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 ## 公演・モジュールから使うとき
 
 - 公演側（`Shows/<公演>/`）で、`IConsolePanel` を実装したMonoBehaviourを置くか、組み立て用のコンポーネントで `Register` する。Consoleから公演を参照しない。
-- Commonを参照するのは asmdef のない `Runtime/Midi/` だけ（CommonがAssembly-CSharpにあるため）。Core・Unity（`Krab.Console.Core` / `Krab.Console.Unity`）はCommonを知らない。パッケージへ切り出すときは、Commonのasmdef化か、`Runtime/Midi/` を公演側へ移すかを決める。
+- Commonを参照するのは `Runtime/Midi/`（`Krab.Console.Midi`）と `Runtime/Settings/`（`Krab.Console.Settings`）だけ。Core・Unity（`Krab.Console.Core` / `Krab.Console.Unity`）はCommonを知らない。パッケージへ切り出すときは、Common（`Krab.Common`）に依存するパッケージになる。
 - BPM（`IBPMManager`）・出力（`OutputTextureProvider`）などとの接続は公演側に書く。`TexturePreview.Texture` に出力のRenderTextureを渡し、`TextureChanged` で差し替える。
 - 設定ウインドウ（`Prefabs/SettingsWindow.prefab`）は `D` キーで出せる。2つの `UIDocument` が重なるときは `PanelSettings` の Sort Order で前後を決める（設定ウインドウは10）。

@@ -1,0 +1,13 @@
+{
+  "name": "Krab.Common.Tests",
+  "rootNamespace": "Krab.Common.Tests.Editor",
+  "references": [
+    "Krab.Common"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

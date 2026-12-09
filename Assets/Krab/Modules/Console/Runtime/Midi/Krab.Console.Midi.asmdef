@@ -1,0 +1,19 @@
+{
+  "name": "Krab.Console.Midi",
+  "rootNamespace": "Krab.Console.Midi",
+  "references": [
+    "Krab.Common",
+    "Krab.Console.Core",
+    "Krab.Console.Unity",
+    "UnitySimpleContainer"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
