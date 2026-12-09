@@ -30,6 +30,7 @@ namespace Krab.Console.Unity.Dock
             _narrowScroll = new ScrollView(ScrollViewMode.Vertical)
             {
                 horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
             };
             _narrowScroll.AddToClassList("kc-dock__scroll");
             _drag = new DockDragController(this);

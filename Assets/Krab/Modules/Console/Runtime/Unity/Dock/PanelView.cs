@@ -61,6 +61,7 @@ namespace Krab.Console.Unity.Dock
                 var scroll = new ScrollView(ScrollViewMode.Vertical)
                 {
                     horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                    verticalScrollerVisibility = ScrollerVisibility.Hidden,
                 };
                 scroll.AddToClassList("kc-panel__scroll");
                 scroll.Add(content);
