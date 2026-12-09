@@ -245,6 +245,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;
         }
 
+        // How wide the camera sees at the arrangement's distance.
+        private float FrameWidth()
+        {
+            var height = 2f * Mathf.Max(1f, _distance.Get()) * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            return height * Mathf.Max(1f, _camera.aspect);
+        }
+
         // The things and their poses, all again each frame (a few hundred at most), so every setting shows at once.
         private void Arrange(double beat, Transform view)
         {
@@ -265,7 +272,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _poses.Clear();
             ArrangementSamplers.All[Layout - 1]
                 .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
-                    Mathf.Max(1f, _distance.Get())), _poses);
+                    Mathf.Max(1f, _distance.Get()), FrameWidth()), _poses);
 
             var beats = (float)beat;
             var spin = Quaternion.Euler(0f, beats * _spin.Get(), 0f);

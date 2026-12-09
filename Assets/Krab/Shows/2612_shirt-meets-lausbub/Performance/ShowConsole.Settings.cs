@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
     // The settings worth touching during the show, each with what it is about: 塗り (each layer's pattern and colors and
-    // the palette, under a line saying what is on), コマ (held frames), 文字 (Type Layout's patterns and words), 配置
+    // the palette), コマ (held frames), 文字 (Type Layout's patterns and words), 配置
     // (the world's objects floated in a layout), 照明 (stage lights and the time of day); the world's and the camera's
     // few live settings sit in their own panels. 保管庫: every setting, by group, searchable.
     public sealed partial class ShowConsole
@@ -106,46 +106,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             RegisterTempoMidi();
         }
 
-        // What is on the screen now, over the tabs.
         private VisualElement CreatePaint()
         {
-            var summary = Summary(() => _effects ? _effects.Summary : "塗りがありません");
             var tabs = new ConsoleTabs(PaintTabKey);
             foreach (var (tab, groups) in WorldLayerEffects.LiveTabs)
                 tabs.Page(tab, () => _settings.CreateLive(groups));
             tabs.Page("パレット", CreatePalette);
-
-            return ConsoleUi.Stack(summary, tabs.Build());
+            return tabs.Build();
         }
 
-        private VisualElement CreateFrames()
-        {
-            var summary = Summary(() => _fill ? _fill.Summary : "被写体の層がありません");
-            return ConsoleUi.Stack(_settings.CreateLive(WorldLayerEffects.FramesLive), summary);
-        }
+        private VisualElement CreateFrames() => _settings.CreateLive(WorldLayerEffects.FramesLive);
 
         private VisualElement CreateTextPanel() => ConsoleUi.Stack(_settings.CreateLive(TextSettings), CreateText());
 
-        private VisualElement CreateArrangement()
-        {
-            var summary = Summary(() => _arrangement ? _arrangement.Summary : "配置がありません");
-            return ConsoleUi.Stack(summary, _settings.CreateLive(WorldArrangement.Live));
-        }
+        private VisualElement CreateArrangement() => _settings.CreateLive(WorldArrangement.Live);
 
-        private VisualElement CreateLights()
-        {
-            var summary = Summary(() => _spotlights ? _spotlights.Summary : "照明がありません");
-            return ConsoleUi.Stack(summary, _settings.CreateLive(WorldSpotlights.Live),
-                _settings.CreateLive(WorldAtmosphere.TimeLive));
-        }
-
-        private static Label Summary(Func<string> text)
-        {
-            var summary = ConsoleUi.Label(string.Empty);
-            summary.style.color = ConsolePalette.Accent;
-            summary.style.marginBottom = 4f;
-            summary.schedule.Execute(() => summary.text = text()).Every(200);
-            return summary;
-        }
+        private VisualElement CreateLights() => ConsoleUi.Stack(_settings.CreateLive(WorldSpotlights.Live),
+            _settings.CreateLive(WorldAtmosphere.TimeLive));
     }
 }

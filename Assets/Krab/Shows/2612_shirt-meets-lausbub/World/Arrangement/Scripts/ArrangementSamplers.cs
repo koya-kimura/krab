@@ -18,12 +18,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// <summary>
     /// How many, how far out, how far apart neighbors stand (about one object's length), the seed, how far the
     /// flow has gone (in times through the layout; any value, it wraps) and how far the camera is behind the middle
-    /// (along -Z, when held in front of it).
+    /// (along -Z, when held in front of it), and how wide the frame is at the middle (rows at least that long run
+    /// out of it, however few are on them).
     /// </summary>
     public readonly struct ArrangementShape
     {
-        public ArrangementShape(int count, float radius, float spacing, int seed, float flow, float toward)
+        public ArrangementShape(int count, float radius, float spacing, int seed, float flow, float toward,
+            float span)
         {
+            Span = span;
             Count = count;
             Radius = radius;
             Spacing = spacing;
@@ -38,6 +41,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         public int Seed { get; }
         public float Flow { get; }
         public float Toward { get; }
+        public float Span { get; }
+
+        // A row's length: its objects side by side, or past both edges of the frame when they are few.
+        public float RowLength(float packed) => Mathf.Max(packed, Span + Spacing * 2f);
     }
 
     public static class ArrangementSamplers
@@ -138,7 +145,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         /// <summary>
         /// A straight row, side by side, all facing the same way; the flow carries it sideways like a belt, the last
-        /// one coming in at the other end. A row longer than the frame runs in and out of it.
+        /// one coming in at the other end. The row is at least as long as the frame is wide, so
+        /// it runs in and out of it.
         /// </summary>
         private sealed class Line : IArrangementSampler
         {
@@ -146,9 +154,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             public void Sample(in ArrangementShape shape, List<Pose> poses)
             {
-                var length = shape.Spacing * 0.8f * shape.Count;
-                // The belt goes as fast however many are on it.
-                var flow = shape.Flow * ReferenceCount / Mathf.Max(1, shape.Count);
+                var length = shape.RowLength(shape.Spacing * 0.8f * shape.Count);
+                // The belt goes as fast however many are on it and however long it is.
+                var flow = shape.Flow * ReferenceCount * shape.Spacing * 0.8f / length;
                 for (var i = 0; i < shape.Count; i++)
                 {
                     var x = (Slot(i, shape.Count, flow) - 0.5f) * length;
@@ -167,13 +175,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 var side = Mathf.CeilToInt(Mathf.Sqrt(shape.Count));
                 var step = shape.Spacing * 1.5f;
                 var half = (side - 1) * 0.5f;
+                var length = shape.RowLength(side * step);
+                // The rows slide as fast however long they are.
+                var speed = shape.Flow * Mathf.Sqrt(ReferenceCount) * step / length;
                 for (var i = 0; i < shape.Count; i++)
                 {
                     var row = i / side;
-                    // The rows slide as fast however long they are.
-                    var speed = shape.Flow * Mathf.Sqrt(ReferenceCount) / side;
                     var flow = row % 2 == 0 ? speed : -speed;
-                    var x = (Slot(i % side, side, flow) - 0.5f) * side * step;
+                    var x = (Slot(i % side, side, flow) - 0.5f) * length;
                     poses.Add(new Pose(new Vector3(x, 0f, (row - half) * step), Quaternion.identity));
                 }
             }
