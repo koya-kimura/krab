@@ -24,8 +24,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         [Tooltip("Scales each shot's own height above the path; 0 keeps every shot on the path (under water).")]
         [SerializeField] private float _heightScale = 1f;
         [SerializeField] private Color _lightColor = new(1f, 0.97f, 0.92f);
-        [Tooltip("A bare world: no trees, grass, animals, buildings, cars or lake are drawn (the ground and path stay).")]
-        [SerializeField] private bool _bare;
+        // What of the shared world is drawn while in this one: each world shows only its own (no city at the back of
+        // the forest); none of them makes a bare world of ground and path.
+        [SerializeField] private bool _showsCity = true;
+        [SerializeField] private bool _showsLake = true;
+        [SerializeField] private bool _showsForest = true;
         [Tooltip("With a half size above 0, lays a square loop of that half size at Loop Height into the path.")]
         [SerializeField] private float _loopHalf;
         [SerializeField] private float _loopHeight;
@@ -69,10 +72,33 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             set => _heightScale = value;
         }
 
-        public bool Bare
+        /// <summary>The city's buildings and cars are drawn in this world.</summary>
+        public bool ShowsCity
         {
-            get => _bare;
-            set => _bare = value;
+            get => _showsCity;
+            set => _showsCity = value;
+        }
+
+        /// <summary>The lake's water and life are drawn in this world.</summary>
+        public bool ShowsLake
+        {
+            get => _showsLake;
+            set => _showsLake = value;
+        }
+
+        /// <summary>The forest's trees, grass and animals are drawn in this world.</summary>
+        public bool ShowsForest
+        {
+            get => _showsForest;
+            set => _showsForest = value;
+        }
+
+        /// <summary>Shows only what is given.</summary>
+        public void Show(bool city, bool lake, bool forest)
+        {
+            _showsCity = city;
+            _showsLake = lake;
+            _showsForest = forest;
         }
 
         public Color LightColor

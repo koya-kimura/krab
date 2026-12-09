@@ -240,17 +240,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private void ApplyCamera(int index)
         {
             var zone = _zones[index];
-            // A bare world: only the ground and the path, nothing standing on it, far or near.
+            // Each world only its own: no city at the back of the forest, no forest beyond the lake.
             _forest ??= FindFirstObjectByType<ArborForest>();
             _grass ??= FindFirstObjectByType<ArborGrass>();
             _fauna ??= FindFirstObjectByType<ArborFauna>();
             _city ??= FindFirstObjectByType<SkylineCity>();
             _lake ??= FindFirstObjectByType<LakeWater>();
-            if (_forest) _forest.Hidden = zone.Bare;
-            if (_grass) _grass.Hidden = zone.Bare;
-            if (_fauna) _fauna.Hidden = zone.Bare;
-            if (_city) _city.Hidden = zone.Bare;
-            if (_lake) _lake.Hidden = zone.Bare;
+            if (_forest) _forest.Hidden = !zone.ShowsForest;
+            if (_grass) _grass.Hidden = !zone.ShowsForest;
+            if (_fauna) _fauna.Hidden = !zone.ShowsForest;
+            if (_city) _city.Hidden = !zone.ShowsCity;
+            if (_lake) _lake.Hidden = !zone.ShowsLake;
             _rig.Stage = zone;
             _rig.HeightScale = zone.HeightScale;
             if (_focus) _focus.position = zone.Focus;

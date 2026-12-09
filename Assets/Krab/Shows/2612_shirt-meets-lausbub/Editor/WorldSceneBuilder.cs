@@ -151,7 +151,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             // Only the forest's ground and path: no trees, grass, animals, buildings, cars or lake, far or near.
             var bare = CreateZone(zonesObject.transform, "Bare Land", forestPath, layer.GetComponent<ArborForest>(),
                 new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
-            bare.Bare = true;
+            bare.Show(false, false, false);
+            cityZone.Show(true, false, false);
+            under.Show(false, true, false);
+            forest.Show(false, false, true);
             zones.Zones = new[] { cityZone, under, forest, bare };
             AddArrangement(layer.gameObject, rig);
 
