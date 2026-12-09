@@ -4,7 +4,7 @@ using System.Linq;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -82,7 +82,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             MarkTrigger(shuffle, ShuffleShotMidiId, "Camera Random Shot");
             var jump = ConsoleUi.Button("時間を飛ばす", rig.Jump, "kc-button--small");
             MarkTrigger(jump, JumpMidiId, "Camera Jump Time");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), _settings.CreateLive(ArborCameraRig.CutLive),
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), _settings.CreateLive(WorldCameraRig.CutLive),
                 Pads(shuffle, jump));
         }
 

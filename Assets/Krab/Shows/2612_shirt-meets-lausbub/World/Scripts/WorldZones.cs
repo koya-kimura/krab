@@ -7,7 +7,7 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using PrefsGUI;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -32,7 +32,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private const float MinWhiteoutDensity = 0.08f;
         private const string FogDensityKey = "Arbor Fog Density";
 
-        // The look a world keeps: settings of ArborAtmosphere, the post effects and the camera.
+        // The look a world keeps: settings of WorldAtmosphere, the post effects and the camera.
         private static readonly string[] LookKeys =
         {
             "Arbor Sky Zenith", "Arbor Sky Horizon", "Arbor Sky Ground", "Arbor Sky Mottling", "Arbor Ground Plane",
@@ -41,11 +41,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             "Arbor Camera Loop Beats", "Arbor Camera Orbit Distance", "Arbor Camera Orbit Elevation"
         };
 
-        private ArborCameraRig _rig;
+        private WorldCameraRig _rig;
         [Tooltip("The point the orbit shot circles; moved to each world's focus.")]
         [SerializeField] private Transform _focus;
         [SerializeField] private Light _light;
-        private ArborPrefsScope _scope;
+        private WorldPrefsScope _scope;
         [SerializeField] private WorldZone[] _zones = Array.Empty<WorldZone>();
 
         private readonly PrefsInt _zone = new("World Zone", 0);
@@ -106,7 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             UnregisterMidi();
         }
 
-        public ArborCameraRig Rig => _rig;
+        public WorldCameraRig Rig => _rig;
 
         public Transform Focus
         {
@@ -120,7 +120,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             set => _light = value;
         }
 
-        public ArborPrefsScope Scope => _scope;
+        public WorldPrefsScope Scope => _scope;
 
         public WorldZone[] Zones
         {
@@ -166,7 +166,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] ArborCameraRig rig, [Nullable] ArborPrefsScope scope)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] WorldCameraRig rig, [Nullable] WorldPrefsScope scope)
         {
             _rig = rig;
             _scope = scope;

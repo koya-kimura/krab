@@ -4,10 +4,9 @@ using System.Linq;
 using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Atmosphere;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor;
+using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
@@ -54,7 +53,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 if (data.renderType == CameraRenderType.Base) data.cameraStack.RemoveAll(overlay => !overlay);
             }
 
-            foreach (var fill in roots.SelectMany(root => root.GetComponentsInChildren<ArborCutoutFill>(true)))
+            foreach (var fill in roots.SelectMany(root => root.GetComponentsInChildren<WorldCutoutFill>(true)))
             {
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(fill.gameObject);
                 AddEffects(fill);
@@ -133,7 +132,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             var roots = scene.GetRootGameObjects();
             var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
-            var rig = roots.SelectMany(root => root.GetComponentsInChildren<ArborCameraRig>(true)).FirstOrDefault();
+            var rig = roots.SelectMany(root => root.GetComponentsInChildren<WorldCameraRig>(true)).FirstOrDefault();
             if (!city) throw new InvalidOperationException($"{scene.path} has no world.");
 
             AddArrangement(city.gameObject, rig);

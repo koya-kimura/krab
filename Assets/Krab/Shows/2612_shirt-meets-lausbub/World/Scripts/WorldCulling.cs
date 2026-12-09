@@ -23,7 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private float _fogStartDensity;
 
         /// <summary>
-        /// Set each frame by ArborAtmosphere: on while the fog is fully in and the sky is drawn (with the sky off a
+        /// Set each frame by WorldAtmosphere: on while the fog is fully in and the sky is drawn (with the sky off a
         /// culled box would show the layers behind instead of the fog).
         /// </summary>
         public static bool FogCulling { get; set; }
@@ -35,7 +35,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             _eye = camera.transform.position;
             _maxDistanceSquared = maxDistance > 0f ? maxDistance * maxDistance : float.PositiveInfinity;
 
-            // The same fog as ArborFogAmount in ArborAtmosphere.hlsl.
+            // The same fog as ArborFogAmount in WorldAtmosphere.hlsl.
             var fog = Shader.GetGlobalVector(FogParamsId);
             _fogged = FogCulling && fog.x > 0f && fog.w >= 1f;
             _fogFalloff = Mathf.Max(fog.y, MinFalloff);

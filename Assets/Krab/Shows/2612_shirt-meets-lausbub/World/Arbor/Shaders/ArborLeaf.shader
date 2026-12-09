@@ -15,7 +15,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "ArborAtmosphere.hlsl"
+            #include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldAtmosphere.hlsl"
             #include "ArborWind.hlsl"
 
             struct Leaf

@@ -5,7 +5,7 @@ using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout;
+using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using UnityEngine.UIElements;
 
@@ -41,8 +41,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         };
 
         private ConsoleSettingsPanels _settings;
-        private ArborCutoutFill _fill;
-        private ArborLayerEffects _effects;
+        private WorldCutoutFill _fill;
+        private WorldLayerEffects _effects;
         private WorldArrangement _arrangement;
         private IEnumerable<ISettingsTarget> _settingsTargets;
 
@@ -68,7 +68,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             var summary = Summary(() => _effects ? _effects.Summary : "塗りがありません");
             var tabs = new ConsoleTabs(PaintTabKey);
-            foreach (var (tab, groups) in ArborLayerEffects.LiveTabs)
+            foreach (var (tab, groups) in WorldLayerEffects.LiveTabs)
                 tabs.Page(tab, () => _settings.CreateLive(groups));
 
             return ConsoleUi.Stack(summary, tabs.Build());
@@ -77,7 +77,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateFrames()
         {
             var summary = Summary(() => _fill ? _fill.Summary : "被写体の層がありません");
-            return ConsoleUi.Stack(_settings.CreateLive(ArborLayerEffects.FramesLive), summary,
+            return ConsoleUi.Stack(_settings.CreateLive(WorldLayerEffects.FramesLive), summary,
                 _settings.CreateLive(SubjectSettings));
         }
 

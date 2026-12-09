@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using Krab.Shows.ShirtMeetsLausbub.World.Lake;
@@ -18,13 +18,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// Takes things of the world out of their order (cars and buses, fish, small things, trees, animals, buildings)
     /// and floats them in front of the camera, placed by one of <see cref="ArrangementSamplers"/> (a circle, a wave,
     /// a helix, a row, a grid, a ball, a tower, scattered), turning together and each tumbling on its own. They are
-    /// placed again in front of the camera when turned on, on each cut of <see cref="ArborCameraRig"/> to a shot of
+    /// placed again in front of the camera when turned on, on each cut of <see cref="WorldCameraRig"/> to a shot of
     /// its own, and by hand; the rig's subject shots film them. While shown, the moving originals (cars, fish,
     /// animals) are hidden. Drawn with the world's own shaders, so they keep their look and their cutout ids.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    public sealed partial class WorldArrangement : MonoBehaviour, IWorldCutoutSubjects, IArborCameraSubject
+    public sealed partial class WorldArrangement : MonoBehaviour, IWorldCutoutSubjects, IWorldCameraSubject
     {
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
@@ -51,7 +51,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private LakeWater _lake;
         private ArborForest _forest;
         private ArborFauna _fauna;
-        private ArborCameraRig _rig;
+        private WorldCameraRig _rig;
         private Material _pieceMaterial;
         private Material _lifeMaterial;
         private Material _buildingMaterial;

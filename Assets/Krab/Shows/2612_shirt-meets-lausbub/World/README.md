@@ -33,7 +33,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - 切り替えると、`Fade Beats` 拍かけて空・霧・光が移る。真ん中で霧が濃くなり（`Whiteout` 倍）、その瞬間にカメラのループを次の世界へ切り替える。
 - 世界ごとに見た目（空の3色、霧、環境光、光の向き、Grade・Dust・Focus・光の筋のオンオフ、カメラのループの拍数と周回）を持つ。その世界にいる間に変えた値は、離れるときと1秒ごとに保存される（`World Zone N Look`）。`Reset This World's Look` で初期値に戻す。
 - MIDI：`World.Zones.Zone.0`〜`2`（City・Under the Lake・Forest）、`World.Zones.Next`。
-- カメラ（`ArborCameraRig`）：ショットは `切り替え` が `カット` ならCinemachineのブレンドを使わずに一度に変わる（`なめらか` で秒数のブレンド）。`時間を飛ばす` は同じショットのまま、動きの1/4〜3/4先へ一度に飛ぶ（ダンピングで滑らないよう、その場で置き直す）。`拍ごとに` の間隔（1・2・4・8・16・32拍、拍0から数えた拍の頭）で、`ショット`（ランダムな別のショット）・`時間`・`両方`（どちらかをランダム）を変える。パッドは `World.Arbor.Camera.Next` / `Shuffle` / `Jump`。
+- カメラ（`WorldCameraRig`）：ショットは `切り替え` が `カット` ならCinemachineのブレンドを使わずに一度に変わる（`なめらか` で秒数のブレンド）。`時間を飛ばす` は同じショットのまま、動きの1/4〜3/4先へ一度に飛ぶ（ダンピングで滑らないよう、その場で置き直す）。`拍ごとに` の間隔（1・2・4・8・16・32拍、拍0から数えた拍の頭）で、`ショット`（ランダムな別のショット）・`時間`・`両方`（どちらかをランダム）を変える。パッドは `World.Arbor.Camera.Next` / `Shuffle` / `Jump`。
 
 ## オブジェクトの配置（World Arrangement）
 
@@ -44,7 +44,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - 配置中、動いている元の物（車・魚・動物）は消える（車と動物は見えないまま動き続ける）。ビル・木・小物は元の場所にも残る。
 - **置く場所**：カメラが向いている先、`カメラからの距離` に置く。置き直すのは、オンにしたとき・`目の前へ`・リグのカット（配置を撮るショットへのカットを除く）・カメラが遠く離れたとき（世界の切り替えなど）。CinemachineのBrainがカメラを動かした後（`CinemachineCore.CameraUpdatedEvent`）に置いて描く。
 - **動き**：`全体の回転`（度／拍）、`ころがり`（1つずつ自分の軸で、度／拍）、`ゆれ`（上下）、`大きさ`（倍）。`拍ごとに並べ方` で、N拍ごとにランダムな別の並べ方へ一度に変わる。`seed` は、ものの混ざり方・種類・色・ころがりの軸・散らばりの乱数を変える。
-- **カメラ**：配置専用のカメラはない。`ArborCameraRig` にショット `Around`（外から回る）・`Inside`（中心から外を見回す）・`Along`（並びの順に横を進み、少し先を見る）・`Close`（1つのまわりを回る）を足した（`IArborCameraSubject`、スクリプトで動かす1台のCinemachineカメラ）。配置がオフのときは世界の中心（`World Focus`）を撮る。カット・`時間を飛ばす`・`拍ごとに` もそのまま効く。
+- **カメラ**：配置専用のカメラはない。`WorldCameraRig` にショット `Around`（外から回る）・`Inside`（中心から外を見回す）・`Along`（並びの順に横を進み、少し先を見る）・`Close`（1つのまわりを回る）を足した（`IWorldCameraSubject`、スクリプトで動かす1台のCinemachineカメラ）。配置がオフのときは世界の中心（`World Focus`）を撮る。カット・`時間を飛ばす`・`拍ごとに` もそのまま効く。
 - コンソールは `配置` パネル（Perform・Bindのレイアウトに入れた。レイアウトの保存キーは `2612.6`）。MIDIは `World.Arrangement.Shuffle`（seed）・`Here`（目の前へ）、画面にボタンのない `On`（オフと直前の並べ方を行き来）・`Next`（次の並べ方）もパッドには使える。古いSceneは `Krab/Shows/2612/Update World Arrangement` で加える（公演Sceneと `Samples/World.unity` は加えてある）。
 
 ## カリング
@@ -65,7 +65,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## 層ごとの塗りパターン・コマ落とし（Look）
 
-`ArborCutoutFill`（被写体層の選び方とパス）・`ArborLayerEffects`（見た目）は、Worldカメラの `IWorldCutoutSubjects` が描くID（物体ごとに1つ、0は何もなし）と深度から、画面効果（霧・色調・ぼかし）の後の絵を作り直す。IDの範囲は `WorldCutoutIds`。
+`WorldCutoutFill`（被写体層の選び方とパス）・`WorldLayerEffects`（見た目）は、Worldカメラの `IWorldCutoutSubjects` が描くID（物体ごとに1つ、0は何もなし）と深度から、画面効果（霧・色調・ぼかし）の後の絵を作り直す。IDの範囲は `WorldCutoutIds`。
 
 | 対象 | ID | 描くもの |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 | 森の木 | 40000〜 | `ArborForest` |
 
 - IDを持たない草・道・空・地面・塵・光芒、湖底と水面は背景として扱う。世界のコンポーネントが無効のときはIDを描かない。
-- **層ごと**：背景の層と被写体の層（`ArborCutoutFill` の種類と割合で決まる）が、それぞれ別の設定を持つ（キーは `Arbor Look Background …` / `Arbor Look Subjects …`、MIDIは `World.Arbor.Look Background Pattern` など）。画素の層は、その画素の物体で決まる。
+- **層ごと**：背景の層と被写体の層（`WorldCutoutFill` の種類と割合で決まる）が、それぞれ別の設定を持つ（キーは `Arbor Look Background …` / `Arbor Look Subjects …`、MIDIは `World.Arbor.Look Background Pattern` など）。画素の層は、その画素の物体で決まる。
 - **塗りパターン**：`ベタ`・`四角`（モザイク）・`丸`・`図形`（丸・四角・三角・ひし形・十字・星・輪・マスごとにランダム）・`文字`（5×7のドットで ` .:-=+*#%@`、暗いほど詰まった字）・`X`（マスの対角線、`／`・`＼` だけも）。マスは画面の中心から並ぶ格子で、マスの中心の色（中心が別の層ならその画素の色）の形を、層の `地の色`（パレットの1色）の上に描く。`明るさで大きさ` で、暗いところほど形を大きく・線を太くする（街は明るいので、明るさを引き伸ばしてから使う）。
 - **四分木**：マスの4点の明るさの差と、違う物体が入っているかを見て、`しきい値` を越えたら4つに分ける。`分ける段` まで。
 - **色・加工**：`塗り` は物体をパレットの色（地の色は除く。`色 seed` で選び直し）、IDのないところを地の色にする。`単色` は層を地の次の1色で塗る（`塗り` と一緒なら、IDのないところは地の色）。`モノクロ`・`ポスタリゼーション`（段階）・`輪郭`（IDが変わる境目、手前の物体の側、色は `輪郭の色`）。陰影の作り込み・線画・反転は外した。
@@ -85,24 +85,29 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **引き伸ばし**：背景の層だけ、縦の帯ごとに1列を横へ引き伸ばす（`帯の幅`・`割合`・`届く範囲`、`帯 seed`）。読んだ列が物体を横切ると、その物体も色ごと引き伸ばされる。
 - **被写体の層**：動物・湖の生き物・車・桶（今は無し）・ビル・木の種類ごとのオンオフ（キーはもとの `Arbor Cutout Animals` などのまま）と、その中で選ぶ割合（`Arbor Fill Share`、`被写体 seed`）。コマ落としの対象と引き伸ばしで背景と分けるのに使う。
 - **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 15 / 12 / 10 / 7.5（フレーム数から。12は3・2フレームの交互）か、1/4拍・1/2拍・1拍ごとに減らす。対象は全体・背景・被写体。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
-- パスは `ArborCutoutFillPass`（IDを描く → 見た目と層のマスク → 残像 → コマ落としの合成）。シェーダーは `ArborLayerEffects.shader`（パス0が見た目、パス1がコマ落とし、パス2が残像）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。
+- パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → 残像 → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし、パス2が残像）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
 - コンソールのPerformは「塗り」（一番上に今の状態、タブは背景・被写体・残像と引き伸ばし・パレット）、「コマ」（コマ落としと被写体の層）、「文字・演出」（文字タブはType Layoutのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`。演出タブは世界の切り替え・白飛び・霧・ズーム・揺れ・レイヤー表示だけ）。それ以外の世界の設定は保管庫にある。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`被写体 seed`・`色 seed`・`帯 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
-## Arborのスクリプトの構成
+## スクリプトの構成
 
-`Arbor/Scripts/` は役割ごとにフォルダと名前空間（`Krab.Shows.ShirtMeetsLausbub.World.Arbor.<フォルダ>`）を分けています。`ArborPrefsScope` だけは親の `Arbor` に置きます。
+世界全体で使うものは `Scripts/` に、世界ごとのものは `Arbor/`（森）・`Skyline/`（街）・`Lake/`（湖）・`Arrangement/`（配置）に置きます。フォルダごとに名前空間（`Krab.Shows.ShirtMeetsLausbub.World.<フォルダ>`、`Scripts` は含めない）を分けています。
 
 | フォルダ | 中身 |
 | --- | --- |
-| `Forest/` | 森（L-systemの木・配置・道・草・風） |
-| `Cameras/` | カメラリグ、撮る対象（`IArborStage`・`IArborCameraSubject`）、被写界深度 |
-| `Atmosphere/` | 空・霧・光・チリ・光の筋・色調整 |
-| `Fauna/` | 動物 |
-| `Cutout/` | 切り抜きの塗りと、層ごとの塗りパターン・コマ落とし（`ArborLayerEffects`） |
-| `Hud/` | カメラ表示とミニマップ |
+| `Scripts/` | 世界の切り替え（`WorldZones`）、時計、カリング、MIDIパッド、設定キーの接頭辞（`WorldPrefsScope`） |
+| `Scripts/Cameras/` | カメラリグ（`WorldCameraRig`）、撮る対象（`IWorldStage`・`IWorldCameraSubject`）、被写界深度（`WorldFocus`） |
+| `Scripts/Atmosphere/` | 空・霧・光（`WorldAtmosphere`）、チリ、光の筋、色調整 |
+| `Scripts/Cutout/` | 被写体の層（`WorldCutoutFill`）と、層ごとの塗りパターン・コマ落とし（`WorldLayerEffects`） |
+| `Shaders/` | 上のシェーダーと、各世界のシェーダーが読む霧・光（`WorldAtmosphere.hlsl`） |
+| `Settings/` | 被写界深度のVolume Profile（`WorldVolume.asset`） |
+| `Arbor/Scripts/Forest/` | 森（L-systemの木・配置・道・草・風） |
+| `Arbor/Scripts/Fauna/` | 動物 |
+
+- もとはArbor（森）の部品だったので、設定のキー（`Arbor Fog Density` など）、MIDI id（`World.Arbor.Camera.Next` など）、シェーダーの共通プロパティ（`_ArborFog…` など）、設定UIの見出し（`Arbor Atmosphere` など）は `Arbor` のまま。保存した設定と割り当てを保つため変えない。
+- 参照の取り方：同じGameObject（Worldカメラ）の部品は `GetComponent`、別のGameObjectのもの（`WorldZones`・`WorldCameraRig`・`WorldPrefsScope` など）は `[Inject]` で受ける（`Assets/Krab/Docs/CodingStyle.md`）。
 
 ## Labsからの変更
 
@@ -110,7 +115,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の丸い空き地（`ClearRadius`、湖の分）。湖を渡る道の車を走らせない（`SkylineStreets` の穴）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoSea` → `LakeWater`・`SentoSeaLife` → `LakeLife`：四角い海を丸い湖に（すり鉢の湖底・岸の石・水草・緑の水、珊瑚なし）。水面は湖の円の外を描かない。銭湯（`SentoBath`・`SentoLayout`）は外した。
 - `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。
-- `ArborCameraRig`：世界ごとのショットの高さの倍率（`HeightScale`）。
+- `WorldCameraRig`：世界ごとのショットの高さの倍率（`HeightScale`）。
 - `ArborPathway`：道の地図を2048pxにした（森が広くなったため）。
 
 ## Sceneを作り直す

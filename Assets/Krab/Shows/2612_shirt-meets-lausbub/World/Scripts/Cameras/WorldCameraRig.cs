@@ -1,0 +1,382 @@
+using System;
+using System.Linq;
+using Krab.Common.Midi.Bindings;
+using Krab.Common.Timing;
+using Krab.Common.Views;
+using PrefsGUI;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.Serialization;
+using UnityEngine.UIElements;
+using UnitySimpleContainer;
+
+namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
+{
+    /// <summary>
+    /// Picks one Cinemachine shot at a time and drives every shot from the beat. Dolly shots travel the forest path
+    /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside; the subject
+    /// shots film one thing up close (<see cref="IWorldCameraSubject"/>, the arrangement, else the focus). Shots change
+    /// with a cut (or a blend), and a shot may jump to another point of its own motion at once; both by hand or every
+    /// few beats on the beat.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed partial class WorldCameraRig : MonoBehaviour, ISettingsTarget
+    {
+        private const string MidiPrefix = "World.Arbor.Camera.";
+        private const float BeatsPerBar = 4f;
+        private const int ActivePriority = 10;
+
+        private static readonly string[] SwitchNames = { "カット", "なめらか" };
+        private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
+        private static readonly string[] AutoBeatNames = { "オフ", "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
+        private static readonly string[] AutoModeNames = { "ショット", "時間", "両方" };
+
+        // Dolly shots first, in the order of the camera children; the last is the orbit.
+        private static readonly ShotStyle[] Styles =
+        {
+            new("Walk", 2.5f, 0f, 0f, 55f, 1f),
+            new("Low", 0.6f, -22f, 0f, 75f, 0.7f),
+            new("Truck", 4f, 0f, 90f, 40f, 0.6f),
+            new("Canopy", 32f, 30f, 0f, 50f, 0.5f),
+            new("Orbit", 0f, 0f, 0f, 45f, 1f)
+        };
+
+        private CinemachineBrain _brain;
+        [Tooltip("The world being filmed: a component that is an IWorldStage (the forest, the city).")]
+        [FormerlySerializedAs("_forest")]
+        [SerializeField] private MonoBehaviour _stage;
+        [SerializeField] private CinemachineCamera[] _shots = Array.Empty<CinemachineCamera>();
+
+        private readonly PrefsInt _shot = new("Arbor Camera Shot", 0);
+        private readonly PrefsFloat _loopBeats = new("Arbor Camera Loop Beats", 256f);
+        private readonly PrefsFloat _zoom = new("Arbor Camera Zoom", 1f);
+        private readonly PrefsFloat _heightOffset = new("Arbor Camera Height Offset", 0f);
+        private readonly PrefsFloat _tiltOffset = new("Arbor Camera Tilt Offset", 0f);
+        private readonly PrefsFloat _dutch = new("Arbor Camera Dutch", 0f);
+        private readonly PrefsFloat _noise = new("Arbor Camera Noise", 0.4f);
+        private readonly PrefsInt _switch = new("Arbor Camera Switch", 0);
+        private readonly PrefsFloat _blendSeconds = new("Arbor Camera Blend Seconds", 2f);
+        private readonly PrefsInt _autoBeats = new("Arbor Camera Auto Beats", 0);
+        private readonly PrefsInt _autoMode = new("Arbor Camera Auto Mode", 2);
+        private readonly PrefsFloat _orbitDistance = new("Arbor Camera Orbit Distance", 1.3f);
+        private readonly PrefsFloat _orbitElevation = new("Arbor Camera Orbit Elevation", 12f);
+        private readonly PrefsFloat _orbitDegreesPerBeat = new("Arbor Camera Orbit Degrees Per Beat", 1f);
+
+        private readonly WorldMidiActions _midi = new();
+
+        private float[] _pathPositions = Array.Empty<float>();
+        private IBPMManager _bpmManager;
+        private double _lastBeat;
+        private long _autoStep = long.MinValue;
+        private float _orbitDegrees;
+        private readonly System.Random _random = new();
+
+        private void Start()
+        {
+            if (!_brain || _stage is not IWorldStage || _shots.Length != Styles.Length)
+            {
+                Debug.LogError($"{nameof(WorldCameraRig)} requires a {nameof(CinemachineBrain)}, an " +
+                               $"{nameof(IWorldStage)} and {Styles.Length} shots.", this);
+                enabled = false;
+                return;
+            }
+
+            _pathPositions = new float[_shots.Length];
+            _lastBeat = CurrentBeat();
+            StartSubjectShot();
+            RegisterMidi();
+        }
+
+        // Runs before the Brain's LateUpdate, so this frame's settings are what it blends.
+        private void Update()
+        {
+            var beat = CurrentBeat();
+            var beatDelta = (float)Math.Max(0.0, beat - _lastBeat);
+            _lastBeat = beat;
+            UpdateAuto(beat);
+
+            var blendSeconds = _blendSeconds.Get();
+            _brain.DefaultBlend = _switch.Get() == 0 || blendSeconds <= 0f
+                ? new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f)
+                : new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, blendSeconds);
+
+            var active = ActiveShot;
+            UpdateSubjectShot(beat, active);
+            var loopBeats = Mathf.Max(1f, _loopBeats.Get());
+            for (var i = 0; i < _shots.Length; i++)
+            {
+                var shot = _shots[i];
+                var style = Styles[i];
+                shot.Priority = i == active ? ActivePriority : 0;
+                shot.Lens.FieldOfView = style.FieldOfView;
+
+                if (shot.TryGetComponent<CinemachineRecomposer>(out var recomposer))
+                {
+                    recomposer.Tilt = style.Tilt + _tiltOffset.Get();
+                    recomposer.Pan = style.Pan;
+                    recomposer.Dutch = _dutch.Get();
+                    recomposer.ZoomScale = Mathf.Max(0.05f, _zoom.Get());
+                }
+
+                if (shot.TryGetComponent<CinemachineBasicMultiChannelPerlin>(out var noise))
+                    noise.AmplitudeGain = _noise.Get();
+
+                if (shot.TryGetComponent<CinemachineSplineDolly>(out var dolly))
+                {
+                    _pathPositions[i] = (_pathPositions[i] + beatDelta * style.Pace / loopBeats) % 1f;
+                    dolly.CameraPosition = _pathPositions[i];
+                    dolly.SplineOffset = new Vector3(0f, style.Height * HeightScale + _heightOffset.Get(), 0f);
+                }
+
+                if (shot.TryGetComponent<CinemachineOrbitalFollow>(out var orbit))
+                {
+                    _orbitDegrees = (_orbitDegrees + beatDelta * _orbitDegreesPerBeat.Get()) % 360f;
+                    orbit.Radius = ((IWorldStage)_stage).AreaRadius * _orbitDistance.Get();
+                    orbit.HorizontalAxis.Value = Mathf.Repeat(_orbitDegrees + 180f, 360f) - 180f;
+                    orbit.VerticalAxis.Value = _orbitElevation.Get();
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            UnregisterMidi();
+            StopSubjectShot();
+        }
+
+        public CinemachineBrain Brain => _brain;
+
+        /// <summary>The world being filmed; must be an <see cref="IWorldStage"/>.</summary>
+        public MonoBehaviour Stage
+        {
+            get => _stage;
+            set => _stage = value;
+        }
+
+        public CinemachineCamera[] Shots
+        {
+            get => _shots;
+            set => _shots = value;
+        }
+
+        /// <summary>
+        /// After each cut: true when the shot changed, false when the shot jumped in its own motion. Another camera
+        /// (WorldArrangement's) can cut along with it.
+        /// </summary>
+        public event Action<bool> Cut;
+
+        public int ShotCount => Styles.Length + SubjectShotNames.Length;
+        public int CurrentShot => ActiveShot;
+
+        public float Zoom
+        {
+            get => _zoom.Get();
+            set => _zoom.Set(value);
+        }
+
+        public float HeightOffset
+        {
+            get => _heightOffset.Get();
+            set => _heightOffset.Set(value);
+        }
+
+        public float TiltOffset
+        {
+            get => _tiltOffset.Get();
+            set => _tiltOffset.Set(value);
+        }
+
+        /// <summary>Scales each shot's own height above the path (0 keeps every shot on the path), per world.</summary>
+        public float HeightScale { get; set; } = 1f;
+
+        public float Dutch
+        {
+            get => _dutch.Get();
+            set => _dutch.Set(value);
+        }
+
+        public float Noise
+        {
+            get => _noise.Get();
+            set => _noise.Set(value);
+        }
+
+        public float BlendSeconds
+        {
+            get => _blendSeconds.Get();
+            set => _blendSeconds.Set(value);
+        }
+
+        public float LoopBeats
+        {
+            get => _loopBeats.Get();
+            set => _loopBeats.Set(value);
+        }
+
+        public string ShotName(int index) =>
+            index < Styles.Length ? Styles[index].Name : SubjectShotNames[index - Styles.Length];
+
+        public void Select(int index) => SelectShot(Mathf.Clamp(index, 0, ShotCount - 1));
+
+        public void Next() => NextShot();
+
+        /// <summary>Cuts to another shot, picked at random.</summary>
+        public void Shuffle() => CutToRandomShot();
+
+        /// <summary>Jumps the shot to another point of its motion at once.</summary>
+        public void Jump() => JumpTime();
+
+        public string SettingsTitle => "Arbor Camera";
+
+        /// <summary>The keys of the cuts for the show console, as ConsoleSettingsPanels takes them.</summary>
+        public static (string Group, string[] Keys)[] CutLive => new[]
+        {
+            ("切り替え", new[] { "Arbor Camera Switch|切り替え", "Arbor Camera Blend Seconds|なめらかの秒" }),
+            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
+        };
+
+        public VisualElement CreateSettings(ISettingsUi ui)
+        {
+            return ui.Column(
+                ui.Label(() => $"Shot: {ShotName(ActiveShot)}"),
+                ui.Choice("ショット", Enumerable.Range(0, ShotCount).Select(ShotName).ToArray(), () => ActiveShot,
+                    SelectShot),
+                ui.Choice(_switch, "切り替え", SwitchNames),
+                ui.Slider(_blendSeconds, "なめらかの秒", 0f, 8f),
+                ui.Choice(_autoBeats, "拍ごとに：間隔", AutoBeats.Select((_, i) => AutoBeatNames[i]).ToArray()),
+                ui.Choice(_autoMode, "拍ごとに：変えるもの（時間は同じショットのまま動きの別の時点へ）", AutoModeNames),
+                ui.Section("パッド（押すたびに）"),
+                ui.Row(
+                    ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
+                    ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time")),
+                ui.Section("構図"),
+                ui.Slider(_zoom, "Zoom (< 1 close, > 1 wide)", 0.3f, 2.5f),
+                ui.Slider(_heightOffset, "Height Offset", -5f, 60f),
+                ui.Slider(_tiltOffset, "Tilt Offset (- up, + down)", -45f, 45f),
+                ui.Slider(_dutch, "Dutch (roll)", -45f, 45f),
+                ui.Slider(_noise, "Handheld Noise", 0f, 3f),
+                ui.Slider(_loopBeats, "Loop Beats (path once around)", 16f, 4096f),
+                ui.Fold("Orbit",
+                    ui.Slider(_orbitDistance, "Distance (x area)", 0.3f, 3f),
+                    ui.Slider(_orbitElevation, "Elevation", -10f, 80f),
+                    ui.Slider(_orbitDegreesPerBeat, "Degrees Per Beat", -10f, 10f)));
+        }
+
+        [Inject]
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] CinemachineBrain brain)
+        {
+            _brain = brain;
+            _bpmManager = bpmManager;
+            _midi.Bind(midi);
+        }
+
+        private int ActiveShot => Mathf.Clamp(_shot.Get(), 0, ShotCount - 1);
+
+        // On every N-th beat (counted from beat 0, so it lands on the grid), a cut, a jump or either.
+        private void UpdateAuto(double beat)
+        {
+            var index = Mathf.Clamp(_autoBeats.Get(), 0, AutoBeats.Length - 1);
+            var beats = AutoBeats[index];
+            if (beats <= 0)
+            {
+                _autoStep = long.MinValue;
+                return;
+            }
+
+            var step = (long)Math.Floor(beat / beats);
+            if (_autoStep != long.MinValue && step != _autoStep)
+            {
+                var mode = Mathf.Clamp(_autoMode.Get(), 0, AutoModeNames.Length - 1);
+                if (mode == 0 || (mode == 2 && _random.NextDouble() < 0.5)) CutToRandomShot();
+                else JumpTime();
+            }
+
+            _autoStep = step;
+        }
+
+        private void SelectShot(int index)
+        {
+            var changed = index != ActiveShot;
+            if (changed) Snap(index);
+            _shot.Set(index);
+            if (changed) Cut?.Invoke(true);
+        }
+
+        private void NextShot() => SelectShot((ActiveShot + 1) % ShotCount);
+
+        private void CutToRandomShot()
+        {
+            var index = _random.Next(ShotCount - 1);
+            SelectShot(index >= ActiveShot ? index + 1 : index);
+        }
+
+        // The active shot to another point of its own motion, a quarter to three quarters of the way round, at once.
+        private void JumpTime()
+        {
+            var active = ActiveShot;
+            var offset = 0.25f + (float)_random.NextDouble() * 0.5f;
+            if (active >= Styles.Length)
+                _subjectPhase = (_subjectPhase + offset) % 1f;
+            else if (active < _pathPositions.Length && _shots[active].TryGetComponent<CinemachineSplineDolly>(out _))
+                _pathPositions[active] = (_pathPositions[active] + offset) % 1f;
+            else
+                _orbitDegrees = (_orbitDegrees + offset * 360f) % 360f;
+            Snap(active);
+            Cut?.Invoke(false);
+        }
+
+        // Forget where the shot was, so it lands on its new place this frame instead of gliding there (damping).
+        private void Snap(int index)
+        {
+            if (index >= 0 && index < _shots.Length && _shots[index]) _shots[index].PreviousStateIsValid = false;
+            if (index >= Styles.Length && _subjectShot) _subjectShot.PreviousStateIsValid = false;
+        }
+
+        // The world's beat, which stops while the world is frozen.
+        private double CurrentBeat() => WorldClock.Beat(_bpmManager);
+
+        private void RegisterMidi()
+        {
+            for (var i = 0; i < ShotCount; i++)
+            {
+                var index = i;
+                _midi.Add(MidiPrefix + $"Shot.{index}", () => SelectShot(index));
+            }
+
+            _midi.Add(MidiPrefix + "Next", NextShot);
+            _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
+            _midi.Add(MidiPrefix + "Jump", JumpTime);
+        }
+
+        private void UnregisterMidi()
+        {
+            _midi.Clear();
+        }
+
+        /// <summary>A shot's framing: height above the path, tilt (+ down), pan (+ right), lens and pace.</summary>
+        private readonly struct ShotStyle
+        {
+            public ShotStyle(string name, float height, float tilt, float pan, float fieldOfView, float pace)
+            {
+                Name = name;
+                Height = height;
+                Tilt = tilt;
+                Pan = pan;
+                FieldOfView = fieldOfView;
+                Pace = pace;
+            }
+
+            public string Name { get; }
+
+            public float Height { get; }
+
+            public float Tilt { get; }
+
+            public float Pan { get; }
+
+            public float FieldOfView { get; }
+
+            public float Pace { get; }
+        }
+    }
+}

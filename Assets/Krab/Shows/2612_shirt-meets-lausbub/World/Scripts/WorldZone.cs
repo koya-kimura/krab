@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -13,11 +13,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
     /// point the orbit circles, how high the shots sit, and the look (sky, fog, light) it starts with.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class WorldZone : MonoBehaviour, IArborStage
+    public sealed class WorldZone : MonoBehaviour, IWorldStage
     {
         [SerializeField] private string _displayName = "Zone";
         [SerializeField] private SplineContainer _path;
-        [Tooltip("Optional: the component that builds this world; its area radius is used when it is an IArborStage.")]
+        [Tooltip("Optional: the component that builds this world; its area radius is used when it is an IWorldStage.")]
         [SerializeField] private MonoBehaviour _stage;
         [SerializeField] private float _areaRadius = 10f;
         [SerializeField] private Vector3 _focus;
@@ -53,7 +53,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             set => _stage = value;
         }
 
-        public float AreaRadius => _stage is IArborStage stage ? stage.AreaRadius : _areaRadius;
+        public float AreaRadius => _stage is IWorldStage stage ? stage.AreaRadius : _areaRadius;
 
         public Vector3 Focus
         {

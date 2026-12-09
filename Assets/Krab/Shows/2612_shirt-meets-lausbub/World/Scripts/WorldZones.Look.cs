@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             if (_target < 0) ApplyLook(StartingLook(index));
         }
 
-        // The keys after ArborPrefsScope put its prefix on them.
+        // The keys after WorldPrefsScope put its prefix on them.
         private void FindParams()
         {
             _params.Clear();

@@ -8,7 +8,7 @@ using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout;
+using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.TypeLayout.Performance;
 using PrefsGUI;
@@ -79,7 +79,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         [Inject]
         public void Construct([Nullable] IBPMManager bpmManager, IEnumerable<IOutputTextureContainer> outputs,
             IEnumerable<ISettingsTarget> settingsTargets, [Nullable] WorldZones zones,
-            [Nullable] ArborLayerEffects effects, [Nullable] ArborCutoutFill fill,
+            [Nullable] WorldLayerEffects effects, [Nullable] WorldCutoutFill fill,
             [Nullable] WorldArrangement arrangement, [Nullable] TypeLayoutPerformance type)
         {
             _bpmManager = bpmManager;
