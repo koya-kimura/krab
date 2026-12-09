@@ -85,8 +85,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 chips.Add(chip);
             }
 
-            var words = ConsoleUi.Stack(ConsoleUi.Label("文言", "kc-dim", "kc-small"), _type.Words.CreateListSettings(_ui));
-            var root = ConsoleUi.Stack(head, ConsoleUi.Wrap(chips.ToArray()), words);
+            var root = ConsoleUi.Stack(ConsoleUi.Fold("パターン", "Show Text Patterns", head, ConsoleUi.Wrap(chips.ToArray())),
+                ConsoleUi.Fold("文言", "Show Text Words", _type.Words.CreateListSettings(_ui)));
             root.schedule.Execute(() =>
             {
                 if (solo.Value != _textSolo.Get()) solo.SetValueWithoutNotify(_textSolo.Get());

@@ -8,14 +8,12 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
     // The palette tab: each palette as a row of its colors (press to use it), the one in use with its colors to edit
-    // on a color wheel, and the outlines' color picked from those colors (or black or white).
+    // on a color wheel that opens in a small window, and the outlines' color picked from those colors (or black or white).
     public sealed partial class ShowConsole
     {
         private const float PaletteSwatchSize = 28f;
 
         private static readonly Color[] LineExtras = { Color.black, Color.white };
-
-        private int _editedColor;
 
         private VisualElement CreatePalette()
         {
@@ -26,21 +24,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             void Rebuild()
             {
+                ColorPopup.Close();
                 root.Clear();
-                root.Add(ConsoleUi.Section("パレット（押すと使う）"));
-                for (var p = 0; p < _effects.PaletteCount; p++) root.Add(PaletteRow(p, Rebuild));
+                var palettes = new List<VisualElement>();
+                for (var p = 0; p < _effects.PaletteCount; p++) palettes.Add(PaletteRow(p, Rebuild));
+                root.Add(ConsoleUi.Fold("パレット（押すと使う）", "Show Palette List", palettes.ToArray()));
 
                 var selected = _effects.SelectedPalette;
                 var colors = _effects.PaletteColors(selected);
-                _editedColor = Mathf.Clamp(_editedColor, 0, colors.Length - 1);
-                root.Add(ConsoleUi.Section($"色を編集：{_effects.PaletteName(selected)}（押した色をホイールで）"));
-                var edit = new SwatchRow(colors, _editedColor);
+                var edit = new SwatchRow(colors, -1);
                 Size(edit);
-                edit.SelectionChanged += index =>
-                {
-                    _editedColor = index;
-                    Rebuild();
-                };
+                edit.Pressed += index => ColorPopup.Show(edit.Swatch(index), $"{_effects.PaletteName(selected)} の {index + 1} 色目",
+                    "Show Palette", colors[index], color =>
+                    {
+                        _effects.SetPaletteColor(selected, index, color);
+                        colors[index] = color;
+                        edit.Swatch(index).style.backgroundColor = color;
+                    });
                 var counts = new[] { ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5") };
                 var count = new SegmentedControl(counts, _effects.PaletteColorCount(selected).ToString());
                 count.ValueChanged += value =>
@@ -48,24 +48,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                     _effects.SetPaletteColorCount(selected, int.Parse(value));
                     Rebuild();
                 };
-                root.Add(ConsoleUi.Field("色の数", count));
-                root.Add(edit);
-                var wheel = new ColorWheel("Show Palette", colors[_editedColor]);
-                var edited = _editedColor;
-                wheel.Changed += color =>
-                {
-                    _effects.SetPaletteColor(selected, edited, color);
-                    edit.Swatch(edited).style.backgroundColor = color;
-                };
-                root.Add(wheel);
+                root.Add(ConsoleUi.Fold($"色を編集：{_effects.PaletteName(selected)}（押すとカラーホイール）",
+                    "Show Palette Edit", edit, ConsoleUi.Field("色の数", count)));
 
-                root.Add(ConsoleUi.Section("輪郭の色"));
                 var lineChoices = new List<Color>(colors);
                 lineChoices.AddRange(LineExtras);
                 var line = new SwatchRow(lineChoices, IndexOf(lineChoices, _effects.LineColor));
                 Size(line);
                 line.SelectionChanged += index => _effects.LineColor = lineChoices[index];
-                root.Add(line);
+                root.Add(ConsoleUi.Fold("輪郭の色", "Show Palette Line", line));
                 lastState = State();
             }
 

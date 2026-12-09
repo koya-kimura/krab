@@ -100,10 +100,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         }
 
         // Buttons that act each time they are pressed (for the pads), apart from the choices above them.
-        private static VisualElement Pads(params VisualElement[] buttons)
-        {
-            return ConsoleUi.Stack(ConsoleUi.Label("パッド（押すたびに）", "kc-dim", "kc-small"), ConsoleUi.Wrap(buttons));
-        }
+        private static VisualElement Pads(params VisualElement[] buttons) =>
+            ConsoleUi.Wrap(buttons);
 
         private VisualElement CreateTempo()
         {

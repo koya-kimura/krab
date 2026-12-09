@@ -212,12 +212,12 @@
     overflow: hidden;
 }
 
-.kc-panel--collapsed { flex-grow: 0; min-height: 28px; height: 28px; }
+.kc-panel--collapsed { flex-grow: 0; min-height: 20px; height: 20px; }
 .kc-panel--collapsed > .kc-panel__body { display: none; }
 .kc-panel--dragging { opacity: 0.35; }
 
 .kc-panel__head {
-    height: 28px;
+    height: 20px;
     flex-shrink: 0;
     flex-direction: row;
     align-items: center;
@@ -228,7 +228,7 @@
 }
 
 .kc-root .kc-panel__icon { color: var(--kc-accent); width: 16px; -unity-text-align: middle-center; margin-right: 4px; }
-.kc-root .kc-panel__title { flex-grow: 1; font-size: 11px; letter-spacing: 2px; color: var(--kc-fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc-root .kc-panel__title { flex-grow: 1; font-size: 10px; letter-spacing: 1px; color: var(--kc-fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kc-panel__head:hover .kc-panel__title { color: var(--kc-fg); }
 
 .kc-root Button.kc-panel__tool {
@@ -245,9 +245,9 @@
 .kc-root Button.kc-panel__tool:hover { color: var(--kc-fg); }
 
 .kc-panel__body { flex-grow: 1; overflow: hidden; }
-.kc-panel__content { flex-grow: 1; padding: 8px; }
+.kc-panel__content { flex-grow: 1; padding: 5px; }
 .kc-panel__scroll { flex-grow: 1; }
-.kc-panel__scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding: 8px; }
+.kc-panel__scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding: 5px; }
 
 .kc-dock--narrow .kc-panel { flex-grow: 0; flex-basis: auto; flex-shrink: 0; margin-bottom: 4px; }
 .kc-dock__scroll { flex-grow: 1; }
@@ -298,10 +298,10 @@
 .kc-group > .kc-group__last { margin-right: 0; }
 .kc-wrap { flex-direction: row; flex-wrap: wrap; }
 .kc-root .kc-wrap > Button.kc-button { margin: 0 4px 4px 0; }
-.kc-stack > * { margin-bottom: 8px; }
+.kc-stack > * { margin-bottom: 4px; }
 .kc-grow { flex-grow: 1; }
 
-.kc-field { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.kc-field { flex-direction: row; align-items: center; margin-bottom: 3px; }
 .kc-root .kc-field__label { width: 72px; flex-shrink: 0; font-size: 11px; color: var(--kc-fg-dim); }
 .kc-root .kc-field__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-right: 6px; }
 /* Long setting names (a settings list) get a wider label column. */
@@ -314,12 +314,15 @@
     color: var(--kc-fg-dim);
     -unity-font-style: bold;
     letter-spacing: 1px;
-    margin: 6px 0 4px 0;
-    padding-bottom: 2px;
+    margin: 4px 0 2px 0;
+    padding-bottom: 1px;
     border-bottom-width: 1px;
     border-color: var(--kc-line);
 }
-.kc-root TextField.kc-search { flex-grow: 0; margin-bottom: 8px; }
+.kc-root TextField.kc-search { flex-grow: 0; margin-bottom: 4px; }
+/* A heading that folds what is under it. */
+.kc-root .kc-fold__head { margin-top: 2px; }
+.kc-fold__head:hover { color: var(--kc-fg); }
 .kc-field__content { flex-grow: 1; flex-direction: row; align-items: center; }
 
 /* ===== Knob ===== */

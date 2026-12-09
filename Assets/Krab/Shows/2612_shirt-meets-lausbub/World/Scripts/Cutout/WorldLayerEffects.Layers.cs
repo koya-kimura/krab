@@ -17,10 +17,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly int LayerColorId = Shader.PropertyToID("_LayerColor");
         private static readonly int LayerLinesId = Shader.PropertyToID("_LayerLines");
 
-        private static readonly string[] PatternNames = { "ベタ", "四角", "図形", "三角", "X" };
-        // The shader's pattern and shape for each choice: 図形 a random shape per cell, 三角 the triangle.
-        private static readonly Vector2[] PatternShader =
-            { new(0f, 0f), new(1f, 0f), new(3f, 7f), new(3f, 2f), new(5f, 0f) };
+        // The kinds of pattern, when the pattern is on (off, the layer is flat).
+        private static readonly string[] PatternNames = { "四角", "図形", "三角", "X" };
+        // The shader's pattern and shape for each kind: 図形 a random shape per cell, 三角 the triangle.
+        private static readonly Vector2[] PatternShader = { new(1f, 0f), new(3f, 7f), new(3f, 2f), new(5f, 0f) };
         private static readonly string[] ShapeNames = { "丸", "四角", "三角", "ひし形", "十字", "星", "輪", "ランダム" };
         private static readonly string[] CrossNames = { "X", "／", "＼" };
         private static readonly string[] GroundNames = { "1", "2", "3", "4", "5" };
@@ -64,21 +64,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static (string Group, string[] Keys)[] LayerLive(string name)
         {
             var prefix = Key + name + " ";
+            // The effects' switches first, then each effect's own settings.
             return new[]
             {
+                ("エフェクト", new[]
+                {
+                    prefix + "Pattern On|パターン", prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ",
+                    prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭"
+                }),
                 ("パターン", new[]
                 {
-                    prefix + "Pattern|パターン"
+                    prefix + "Pattern Kind|種類", prefix + "Cell|マスの大きさ", prefix + "Halftone|明るさで大きさ",
+                    prefix + "Quadtree|四分木"
                 }),
-                ("マス", new[]
-                {
-                    prefix + "Cell|マスの大きさ", prefix + "Halftone|明るさで大きさ", prefix + "Quadtree|四分木"
-                }),
-                ("色・加工", new[]
-                {
-                    prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ", prefix + "Posterize|ポスタリゼーション",
-                    prefix + "Outline|輪郭", prefix + "Posterize Levels|段階", prefix + "Outline Width|輪郭の太さ"
-                })
+                ("ポスタリゼーション", new[] { prefix + "Posterize Levels|段階" }),
+                ("輪郭", new[] { prefix + "Outline Width|太さ" })
             };
         }
 
@@ -92,7 +92,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 _label = label;
                 _midi = MidiPrefix + "Look " + name + " ";
                 var key = Key + name + " ";
-                Pattern = new PrefsInt(key + "Pattern", 0);
+                PatternOn = new PrefsBool(key + "Pattern On", false);
+                PatternKind = new PrefsInt(key + "Pattern Kind", 0);
                 Shape = new PrefsInt(key + "Shape", 0);
                 Cross = new PrefsInt(key + "Cross", 0);
                 Cell = new PrefsFloat(key + "Cell", 24f);
@@ -111,7 +112,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 OutlineWidth = new PrefsFloat(key + "Outline Width", 2f);
             }
 
-            public PrefsInt Pattern { get; }
+            public PrefsBool PatternOn { get; }
+            public PrefsInt PatternKind { get; }
             public PrefsInt Shape { get; }
             public PrefsInt Cross { get; }
             public PrefsFloat Cell { get; }
@@ -134,16 +136,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 get
                 {
                     var on = Toggles.Where(toggle => toggle.On.Get()).Select(toggle => toggle.Label).ToList();
-                    var pattern = Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1);
-                    if (pattern > 0) on.Insert(0, PatternNames[pattern] + (Quadtree.Get() ? "（四分木）" : ""));
+                    if (PatternOn.Get())
+                        on.Insert(0, PatternNames[Kind] + (Quadtree.Get() ? "（四分木）" : ""));
                     return $"{_label}：" + (on.Count == 0 ? "そのまま" : string.Join("・", on));
                 }
             }
+
+            private int Kind => Mathf.Clamp(PatternKind.Get(), 0, PatternNames.Length - 1);
 
             private IEnumerable<(string Label, string Midi, PrefsBool On)> Toggles
             {
                 get
                 {
+                    yield return ("パターン", "Pattern", PatternOn);
                     yield return ("塗り", "Paint", Paint);
                     yield return ("単色", "Ink", Ink);
                     yield return ("モノクロ", "Mono", Mono);
@@ -156,7 +161,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 var count = Mathf.Max(1, paletteCount);
                 var ground = Mathf.Abs(Ground.Get()) % count;
-                var shader = PatternShader[Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1)];
+                var shader = PatternOn.Get() ? PatternShader[Kind] : Vector2.zero;
                 pattern = new Vector4(shader.x, shader.y, Mathf.Max(2f, Cell.Get()),
                     Mathf.Clamp(Width.Get(), 0.02f, 1f));
                 cells = new Vector4(Halftone.Get() ? 1f : 0f, Quadtree.Get() ? Mathf.Clamp(QuadLevels.Get(), 1, 4) : 0f,
@@ -167,14 +172,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     0f, 0f, 0f);
             }
 
-            public void NextPattern() => Pattern.Set((Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1) + 1) %
-                                                     PatternNames.Length);
+            public void NextPattern() => PatternKind.Set((Kind + 1) % PatternNames.Length);
 
             public void NextGround() => Ground.Set((Mathf.Abs(Ground.Get()) + 1) % PaletteSize);
 
             public void Off()
             {
-                Pattern.Set(0);
                 Quadtree.Set(false);
                 foreach (var (_, _, on) in Toggles) on.Set(false);
             }
@@ -184,7 +187,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 foreach (var (_, id, on) in Toggles)
                     midi.AddToggle(_midi + id, () => on.Get(), value => on.Set(value));
                 midi.AddToggle(_midi + "Quadtree", () => Quadtree.Get(), value => Quadtree.Set(value));
-                midi.Add(_midi + "Pattern", NextPattern);
+                midi.Add(_midi + "Pattern Kind", NextPattern);
                 midi.Add(_midi + "Ground", NextGround);
             }
 
@@ -192,12 +195,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 return ui.Column(
                     ui.Section($"{_label}の層"),
-                    ui.Choice(Pattern, "パターン", PatternNames),
-                    ui.Slider(Cell, "マスの大きさ（px）", 4f, 160f),
-                    ui.Toggle(Halftone, "明るさで大きさ（暗いほど大きい）"),
-                    ui.Toggle(Quadtree, "四分木（変化の大きいところを細かく）", _midi + "Quadtree", $"Look {_label} Quadtree"),
                     ui.Row(Toggles.Select(toggle => ui.Toggle(toggle.On, toggle.Label, _midi + toggle.Midi,
                         $"Look {_label} {toggle.Midi}")).ToArray()),
+                    ui.Choice(PatternKind, "パターン：種類", PatternNames),
+                    ui.Slider(Cell, "パターン：マスの大きさ（px）", 4f, 160f),
+                    ui.Toggle(Halftone, "パターン：明るさで大きさ（暗いほど大きい）"),
+                    ui.Toggle(Quadtree, "パターン：四分木（変化の大きいところを細かく）", _midi + "Quadtree",
+                        $"Look {_label} Quadtree"),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
                     ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f));
             }

@@ -131,8 +131,8 @@ namespace Krab.Console.Settings
         }
 
         /// <summary>
-        /// Settings already built, shown again by group (for a panel of one's own): faders first, then toggles and
-        /// buttons in a wrapping row. Keys as for the Live panel; unknown ones are skipped.
+        /// Settings already built, shown again by group (for a panel of one's own), each group folding under its
+        /// name: toggles and buttons in a wrapping row first, then faders and choices. Keys as for the Live panel; unknown ones are skipped.
         /// </summary>
         public VisualElement CreateLive(IReadOnlyList<(string Group, string[] Keys)> groups)
         {
@@ -154,9 +154,14 @@ namespace Krab.Console.Settings
 
                 if (faders.Count + switches.Count == 0) continue;
 
-                if (!string.IsNullOrEmpty(group)) root.Add(ConsoleUi.Section(group));
-                foreach (var fader in faders) root.Add(fader);
-                if (switches.Count > 0) root.Add(ConsoleUi.Wrap(switches.ToArray()));
+                // Switches first (an effect's on and off over its settings), then the faders and choices.
+                var body = new List<VisualElement>();
+                if (switches.Count > 0) body.Add(ConsoleUi.Wrap(switches.ToArray()));
+                body.AddRange(faders);
+                if (string.IsNullOrEmpty(group))
+                    foreach (var element in body) root.Add(element);
+                else
+                    root.Add(ConsoleUi.Fold(group, group + "|" + keys[0], body.ToArray()));
             }
 
             return root;

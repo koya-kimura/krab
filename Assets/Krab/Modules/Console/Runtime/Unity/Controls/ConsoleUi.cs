@@ -60,6 +60,36 @@ namespace Krab.Console.Unity.Controls
         /// <summary>A small heading inside a panel, e.g. a group of settings.</summary>
         public static Label Section(string text) => Label(text, "kc-section");
 
+        /// <summary>
+        /// A heading that folds what is under it (▾ open, ▸ closed). With a key, whether it is open is remembered
+        /// (PlayerPrefs), so a panel built again keeps it.
+        /// </summary>
+        public static VisualElement Fold(string title, string key, params VisualElement[] children)
+        {
+            var prefsKey = string.IsNullOrEmpty(key) ? null : "Krab.Console.Fold." + key;
+            var body = Stack(children);
+            var header = Label(string.Empty, "kc-section", "kc-fold__head");
+
+            void Set(bool open)
+            {
+                body.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+                header.text = $"{(open ? "▾" : "▸")} {title}";
+            }
+
+            header.RegisterCallback<ClickEvent>(_ =>
+            {
+                var open = body.style.display == DisplayStyle.None;
+                Set(open);
+                if (prefsKey != null) UnityEngine.PlayerPrefs.SetInt(prefsKey, open ? 1 : 0);
+            });
+            Set(prefsKey == null || UnityEngine.PlayerPrefs.GetInt(prefsKey, 1) == 1);
+            var fold = new VisualElement();
+            fold.AddToClassList("kc-fold");
+            fold.Add(header);
+            fold.Add(body);
+            return fold;
+        }
+
         /// <summary>A text field that reports every edit, for filtering a list.</summary>
         public static TextField SearchField(Action<string> changed, string placeholder = "検索")
         {

@@ -53,8 +53,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private const string ConsoleThemePath =
             "Assets/Krab/Modules/Console/Runtime/Unity/Resources/KrabConsole/ConsoleRuntimeTheme.tss";
 
-        // Above 96 so the console is a little smaller than the panels' own sizes and more fits on the screen.
-        private const float ConsoleReferenceDpi = 120f;
+        // Well above 96 so the console is about 0.7 of the panels' own sizes and much fits on the screen.
+        private const float ConsoleReferenceDpi = 170f;
 
         // Below any other UI Document of the Scene.
         private const int ConsoleSortingOrder = -10;

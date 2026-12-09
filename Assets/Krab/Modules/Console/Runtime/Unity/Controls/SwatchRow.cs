@@ -31,6 +31,9 @@ namespace Krab.Console.Unity.Controls
 
         public event Action<int> SelectionChanged;
 
+        /// <summary>Raised on every press of a swatch, the selected one too.</summary>
+        public event Action<int> Pressed;
+
         public IReadOnlyList<Color> Colors { get; }
         public int SelectedIndex { get; private set; } = -1;
         public Color SelectedColor => SelectedIndex >= 0 ? Colors[SelectedIndex] : Color.clear;
@@ -46,6 +49,7 @@ namespace Krab.Console.Unity.Controls
 
         private void Select(int index)
         {
+            Pressed?.Invoke(index);
             if (index == SelectedIndex) return;
 
             SetSelectedWithoutNotify(index);
