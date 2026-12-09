@@ -25,9 +25,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly string[] CrossNames = { "X", "／", "＼" };
         private static readonly string[] GroundNames = { "1", "2", "3", "4", "5" };
 
-        private readonly LayerLook _background = new("Background", "背景");
-        private readonly LayerLook _subjects = new("Subjects", "被写体");
-        private readonly LayerLook _front = new("Front", "前面");
+        private readonly LayerLook _background = new("Background", "背景", true);
+        private readonly LayerLook _subjects = new("Subjects", "被写体", true);
+        // Held frames keep it with the subjects (the layer mask has no third value), so no switch of its own.
+        private readonly LayerLook _front = new("Front", "前面", false);
 
         private readonly Vector4[] _layerPattern = new Vector4[3];
         private readonly Vector4[] _layerCells = new Vector4[3];
@@ -64,13 +65,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static (string Group, string[] Keys)[] LayerLive(string name)
         {
             var prefix = Key + name + " ";
-            // The effects' switches first, then each effect's own settings.
-            return new[]
+            var holds = name != "Front";
+            var groups = new List<(string Group, string[] Keys)>
             {
                 ("エフェクト", new[]
                 {
                     prefix + "Pattern On|パターン", prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ",
-                    prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭"
+                    prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭", prefix + "Frames|コマ落とし"
                 }),
                 ("パターン", new[]
                 {
@@ -80,6 +81,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 ("ポスタリゼーション", new[] { prefix + "Posterize Levels|段階" }),
                 ("輪郭", new[] { prefix + "Outline Width|太さ" })
             };
+            // The rate is one for the layers that hold.
+            if (holds) groups.Add(("コマ落とし", new[] { Key + "Frames Speed|更新" }));
+            return groups.ToArray();
         }
 
         private sealed class LayerLook
@@ -87,9 +91,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             private readonly string _label;
             private readonly string _midi;
 
-            public LayerLook(string name, string label)
+            private readonly bool _holds;
+
+            public LayerLook(string name, string label, bool holds)
             {
                 _label = label;
+                _holds = holds;
+                Frames = new PrefsBool(Key + name + " Frames", false);
                 _midi = MidiPrefix + "Look " + name + " ";
                 var key = Key + name + " ";
                 PatternOn = new PrefsBool(key + "Pattern On", false);
@@ -113,6 +121,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             }
 
             public PrefsBool PatternOn { get; }
+            /// <summary>Its frames held (コマ落とし), at the shared rate.</summary>
+            public PrefsBool Frames { get; }
             public PrefsInt PatternKind { get; }
             public PrefsInt Shape { get; }
             public PrefsInt Cross { get; }
@@ -154,6 +164,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     yield return ("モノクロ", "Mono", Mono);
                     yield return ("ポスタリゼーション", "Posterize", Posterize);
                     yield return ("輪郭", "Outline", Outline);
+                    if (_holds) yield return ("コマ落とし", "Frames", Frames);
                 }
             }
 

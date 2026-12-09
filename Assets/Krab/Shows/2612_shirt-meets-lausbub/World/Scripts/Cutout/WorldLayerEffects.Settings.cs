@@ -55,12 +55,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             ("パッド（押すたびに）", new[] { MidiPrefix + "Look Colors|色 seed", MidiPrefix + "Look Off|全部オフ" })
         };
 
-        /// <summary>The held frames' keys for the show console, as <see cref="LiveTabs"/>.</summary>
-        public static (string Group, string[] Keys)[] FramesLive => new[]
-        {
-            ("コマ落とし", new[] { Key + "Frames Rate|更新", Key + "Frames Target|対象" })
-        };
-
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
@@ -95,7 +89,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _midi.Add(MidiPrefix + "Look Palette", NextPalette);
             _midi.Add(MidiPrefix + "Look Colors", ShuffleColors);
             _midi.Add(MidiPrefix + "Frames Next", NextRate);
-            _midi.Add(MidiPrefix + "Frames Target", NextTarget);
             _midi.Add(MidiPrefix + "Frames Off", FramesOff);
         }
     }

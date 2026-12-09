@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
 {
     // The settings worth touching during the show, each with what it is about: 塗り (each layer's pattern and colors and
-    // the palette), コマ (held frames), 文字 (Type Layout's patterns and words), 配置
+    // the palette), 文字 (Type Layout's patterns and words), 配置
     // (the world's objects floated in a layout), 照明 (stage lights and the time of day); the world's and the camera's
     // few live settings sit in their own panels. 保管庫: every setting, by group, searchable.
     public sealed partial class ShowConsole
@@ -21,7 +21,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private const string SelectedSettingsKey = "Krab.Shows.2612.Console.Settings";
         private const string PaintTabKey = "Krab.Shows.2612.Console.PaintTab";
         private const string PaintPanelId = "paint";
-        private const string FramesPanelId = "frames";
         private const string TextPanelId = "text";
         private const string ArrangementPanelId = "arrangement";
         private const string LightsPanelId = "lights";
@@ -92,7 +91,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 SelectedSettingsKey);
             _settings.SetDirectory(VaultDirectory);
             _console.Register(new ConsolePanel(PaintPanelId, "塗り", CreatePaint, "◐"));
-            _console.Register(new ConsolePanel(FramesPanelId, "コマ", CreateFrames, "▦"));
             _console.Register(new ConsolePanel(TextPanelId, "文字", CreateTextPanel, "◇"));
             _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
             _console.Register(new ConsolePanel(LightsPanelId, "照明", CreateLights, "✦"));
@@ -114,8 +112,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             tabs.Page("パレット", CreatePalette);
             return tabs.Build();
         }
-
-        private VisualElement CreateFrames() => _settings.CreateLive(WorldLayerEffects.FramesLive);
 
         private VisualElement CreateTextPanel() => ConsoleUi.Stack(_settings.CreateLive(TextSettings), CreateText());
 
