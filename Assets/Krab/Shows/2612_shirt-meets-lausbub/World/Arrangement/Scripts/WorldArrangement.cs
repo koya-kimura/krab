@@ -282,6 +282,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _extent = 1f;
             _nearest = float.MaxValue;
             _farthest = 0f;
+            _now.Clear();
             for (var i = 0; i < shown; i++)
             {
                 var thing = _things[i];
@@ -291,8 +292,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                            Sink(i, shown, beats, Mathf.Max(thing.Length * 2f, _spacing * 1.5f));
                 var local = flip * (facing * offset + Vector3.up * lift);
                 var position = _frame.position + _frame.rotation * local;
-                var turn = _frame.rotation * flip * facing * spin * pose.rotation * Flap(i, shown, beats) *
-                           Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
+                var localTurn = flip * facing * spin * pose.rotation * Flap(i, shown, beats) *
+                                Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
+                var turn = _frame.rotation * localTurn;
+                Remember(local, localTurn);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
                 var ahead = Vector3.Dot(position - view.position, view.forward);
@@ -300,6 +303,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 _farthest = Mathf.Max(_farthest, ahead + thing.Length);
                 thing.AddTo(this, position, turn);
             }
+
+            AddTrail(beat, view);
         }
 
         // The flow goes on by the beats since the last frame, so changing its speed never jumps the objects; a jump

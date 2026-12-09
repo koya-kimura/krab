@@ -56,6 +56,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             {
                 Key + "Motion|動き方", Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
             }),
+            ("残像", new[] { Key + "Trail|残像", Key + "Trail Step|間隔" }),
             ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Flip|ひっくり返す" })
         };
 
@@ -87,6 +88,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Slider(_spin, "全体の回転（度／拍）", -20f, 20f),
                 ui.Slider(_tumble, "ころがり（度／拍）", 0f, 90f),
                 ui.Slider(_float, "ゆれ（m）", 0f, 3f),
+                ui.Slider(_trail, "残像（個）", 0, MaxTrail),
+                ui.Choice(_trailStep, "残像の間隔", TrailStepNames),
                 ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
