@@ -200,7 +200,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
                     input.color.rgb;
 
                 color = lerp(color, input.color.rgb * 1.2, input.color.a);
-                return SkylineFinish(LakeUnderwater(color, input.positionWS), input.positionWS);
+                return SkylineFinish(LakeUnderwater(color, OverlayFogPosition(input.positionWS)), input.positionWS);
             }
 
             // The life's id (_CutoutIdBase + instance + 1), for the world cutout.

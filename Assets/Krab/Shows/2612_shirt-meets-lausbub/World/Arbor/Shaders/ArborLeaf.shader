@@ -137,7 +137,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
                 float through = pow(saturate(dot(view, mainLight.direction)), 4.0) * input.leafInfo.y;
                 light += mainLight.color * through * _LeafLook.y * _ArborLightParams.y;
                 float3 color = _Color.rgb * input.shade * light;
-                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
+                return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(input.positionWS))), 1);
             }
 
             // Same shape and clipping as the colors, but the tree's id, tested against the depth the colors left.

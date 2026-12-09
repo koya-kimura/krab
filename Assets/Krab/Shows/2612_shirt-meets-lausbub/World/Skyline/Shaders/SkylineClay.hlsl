@@ -64,7 +64,7 @@ float3 SkylineClayLight(float3 normal, float3 positionWS)
 // Arbor's fog and grading, the same as the forest gets.
 half4 SkylineFinish(float3 color, float3 positionWS)
 {
-    return half4(ArborGrade(ArborApplyFog(color, positionWS)), 1);
+    return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(positionWS))), 1);
 }
 
 #endif

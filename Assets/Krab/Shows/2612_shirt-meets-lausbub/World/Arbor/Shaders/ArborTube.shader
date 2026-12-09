@@ -90,7 +90,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
                 light += WorldSpotLight(input.positionWS, normal, 0.3);
                 float3 color = _Color.rgb * input.tint * light;
-                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
+                return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(input.positionWS))), 1);
             }
 
             // Same shape as the colors, but the tree's id, tested against the depth the colors left.

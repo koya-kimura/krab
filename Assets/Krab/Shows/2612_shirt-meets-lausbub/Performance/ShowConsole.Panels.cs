@@ -61,7 +61,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 _worldCards.Add(card);
             }
 
-            return ConsoleUi.CardGrid(_worldCards.ToArray());
+            if (count == 0) return ConsoleUi.CardGrid(_worldCards.ToArray());
+
+            // The world behind changes in one frame, the camera and the arrangement held in front staying.
+            var cut = ConsoleUi.Button("カットで次の世界へ", _zones.CutNext, "kc-button--small");
+            MarkTrigger(cut, CutWorldMidiId, "Cut to Next World");
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_worldCards.ToArray()), Pads(cut));
         }
 
         private VisualElement CreateCamera()

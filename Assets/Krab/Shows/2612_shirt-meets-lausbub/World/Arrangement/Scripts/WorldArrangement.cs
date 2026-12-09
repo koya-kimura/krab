@@ -34,6 +34,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // Their depth, nearest to farthest, is squeezed between these many times the camera's near plane.
         private const float OverlayNear = 1.2f;
         private const float OverlayFar = 2.5f;
+        // Held in front, they take the fog of this share of their distance: a layer on top, clear of the world's.
+        private const float OverlayFog = 0.15f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
 
@@ -239,7 +241,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             var to = Depth(near * OverlayNear);
             var scale = (Depth(near * OverlayFar) - to) / span;
-            return new Vector4(scale, to - scale * from, 0f, 1f);
+            return new Vector4(scale, to - scale * from, OverlayFog, 1f);
 
             // z / w of a point this far ahead.
             float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;

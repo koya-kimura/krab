@@ -132,7 +132,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         public int Current => Mathf.Clamp(_zone.Get(), 0, Mathf.Max(0, _zones.Length - 1));
 
         /// <summary>Fades to a world; during a fade, finishes the running one first.</summary>
-        public void Select(int index)
+        public void Select(int index) => Select(index, false);
+
+        /// <summary>
+        /// To a world at once (in one frame), whatever Fade Beats says: the camera jumps to the same point of the new
+        /// world's loop, so what is held in front of it (the arrangement) stays and only the world behind changes.
+        /// </summary>
+        public void Cut(int index) => Select(index, true);
+
+        /// <summary>To the next world at once.</summary>
+        public void CutNext() => Cut(((_target >= 0 ? _target : Current) + 1) % _zones.Length);
+
+        private void Select(int index, bool cut)
         {
             if (index < 0 || index >= _zones.Length) return;
 
@@ -146,7 +157,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             _target = index;
             _swapped = false;
             _fadeStartBeat = CurrentBeat();
-            _fadeLength = Mathf.Max(0f, _fadeBeats.Get());
+            _fadeLength = cut ? 0f : Mathf.Max(0f, _fadeBeats.Get());
             if (_fadeLength <= 0f) FinishFade();
         }
 
@@ -160,6 +171,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
                 ui.Label(StatusText),
                 ui.Row(Enumerable.Range(0, _zones.Length).Select(index => ZoneButton(ui, index)).ToArray()),
                 ui.Button("Next World", Next, MidiPrefix + "Next", "Next World"),
+                ui.Button("Cut to Next World", CutNext, MidiPrefix + "Cut Next", "Cut to Next World"),
                 ui.Slider(_fadeBeats, "Fade Beats (0: cut)", 0f, 32f),
                 ui.Slider(_whiteout, "Whiteout (fog x at the middle of a fade)", 1f, 100f),
                 ui.Button("Reset This World's Look", ResetLook));
@@ -255,6 +267,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             }
 
             _midi.Add(MidiPrefix + "Next", Next);
+            _midi.Add(MidiPrefix + "Cut Next", CutNext);
         }
 
         private void UnregisterMidi()
