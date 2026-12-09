@@ -17,7 +17,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly int LayerColorId = Shader.PropertyToID("_LayerColor");
         private static readonly int LayerLinesId = Shader.PropertyToID("_LayerLines");
 
-        private static readonly string[] PatternNames = { "ベタ", "四角", "丸", "図形", "文字", "X" };
+        private static readonly string[] PatternNames = { "ベタ", "四角", "図形", "三角", "X" };
+        // The shader's pattern and shape for each choice: 図形 a random shape per cell, 三角 the triangle.
+        private static readonly Vector2[] PatternShader =
+            { new(0f, 0f), new(1f, 0f), new(3f, 7f), new(3f, 2f), new(5f, 0f) };
         private static readonly string[] ShapeNames = { "丸", "四角", "三角", "ひし形", "十字", "星", "輪", "ランダム" };
         private static readonly string[] CrossNames = { "X", "／", "＼" };
         private static readonly string[] GroundNames = { "1", "2", "3", "4", "5" };
@@ -63,12 +66,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 ("パターン", new[]
                 {
-                    prefix + "Pattern|パターン", prefix + "Shape|図形", prefix + "Cross|X の向き", prefix + "Ground|地の色"
+                    prefix + "Pattern|パターン"
                 }),
                 ("マス", new[]
                 {
-                    prefix + "Cell|マスの大きさ", prefix + "Width|線の太さ", prefix + "Halftone|明るさで大きさ",
-                    prefix + "Quadtree|四分木", prefix + "Quadtree Levels|分ける段", prefix + "Quadtree Detail|しきい値"
+                    prefix + "Cell|マスの大きさ", prefix + "Halftone|明るさで大きさ", prefix + "Quadtree|四分木"
                 }),
                 ("色・加工", new[]
                 {
@@ -152,15 +154,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 var count = Mathf.Max(1, paletteCount);
                 var ground = Mathf.Abs(Ground.Get()) % count;
-                pattern = new Vector4(Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1),
-                    Mathf.Clamp(Shape.Get(), 0, ShapeNames.Length - 1), Mathf.Max(2f, Cell.Get()),
+                var shader = PatternShader[Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1)];
+                pattern = new Vector4(shader.x, shader.y, Mathf.Max(2f, Cell.Get()),
                     Mathf.Clamp(Width.Get(), 0.02f, 1f));
                 cells = new Vector4(Halftone.Get() ? 1f : 0f, Quadtree.Get() ? Mathf.Clamp(QuadLevels.Get(), 1, 4) : 0f,
                     Mathf.Max(0.001f, QuadDetail.Get()), ground);
                 color = new Vector4(Paint.Get() ? 1f : 0f, Ink.Get() ? (ground + 1) % count : -1f, Mono.Get() ? 1f : 0f,
                     Posterize.Get() ? Mathf.Clamp(Levels.Get(), 2, 16) : 0f);
                 lines = new Vector4(Outline.Get() ? Mathf.Max(1f, OutlineWidth.Get()) : 0f,
-                    Mathf.Clamp(Cross.Get(), 0, CrossNames.Length - 1), 0f, 0f);
+                    0f, 0f, 0f);
             }
 
             public void NextPattern() => Pattern.Set((Mathf.Clamp(Pattern.Get(), 0, PatternNames.Length - 1) + 1) %
@@ -189,15 +191,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 return ui.Column(
                     ui.Section($"{_label}の層"),
                     ui.Choice(Pattern, "パターン", PatternNames),
-                    ui.Choice(Shape, "図形", ShapeNames),
-                    ui.Choice(Cross, "X の向き", CrossNames),
-                    ui.Choice(Ground, "地の色（パレットの番号）", GroundNames),
                     ui.Slider(Cell, "マスの大きさ（px）", 4f, 160f),
-                    ui.Slider(Width, "線の太さ（X・十字・輪、マスに対して）", 0.02f, 0.6f),
                     ui.Toggle(Halftone, "明るさで大きさ（暗いほど大きい）"),
                     ui.Toggle(Quadtree, "四分木（変化の大きいところを細かく）", _midi + "Quadtree", $"Look {_label} Quadtree"),
-                    ui.Slider(QuadLevels, "四分木：分ける段", 1, 4),
-                    ui.Slider(QuadDetail, "四分木：しきい値（小さいほど細かい）", 0.02f, 1f),
                     ui.Row(Toggles.Select(toggle => ui.Toggle(toggle.On, toggle.Label, _midi + toggle.Midi,
                         $"Look {_label} {toggle.Midi}")).ToArray()),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),

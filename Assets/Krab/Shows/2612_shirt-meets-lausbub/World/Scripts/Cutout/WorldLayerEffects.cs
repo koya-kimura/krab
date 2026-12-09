@@ -110,7 +110,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _material.SetVector(PaletteInfoId, new Vector4(count, background, _colorSeed, 0f));
             _material.SetVector(LineColorId, _lineColor.Get().linear);
             ApplyLayers(count);
-            _material.SetVector(StretchId, new Vector4(_stretch.Get() ? 1f + Mathf.Max(0, _stretchReach.Get()) : 0f,
+            _material.SetVector(StretchId, new Vector4(0f,
                 Mathf.Max(1f, _stretchWidth.Get()), _stretchShare.Get(), _stretchSeed));
             _material.SetVector(HoldId, new Vector4((float)Hold.Target, 0f, 0f, 0f));
             ApplyFeedback();

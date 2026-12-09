@@ -26,7 +26,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private long _feedbackClearStep = long.MinValue;
 
         /// <summary>True when the subjects leave trails.</summary>
-        public bool FeedbackOn => _feedback.Get();
+        public bool FeedbackOn => false;
 
         /// <summary>Goes up each time the trails are cleared, so the pass starts them again.</summary>
         public int FeedbackClears => _feedbackClears;

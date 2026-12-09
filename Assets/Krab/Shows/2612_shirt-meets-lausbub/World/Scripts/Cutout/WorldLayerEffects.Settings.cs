@@ -41,8 +41,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             get
             {
-                yield return ("残像", "Feedback", _feedback);
-                yield return ("引き伸ばし", "Stretch", _stretch);
+                // 残像・引き伸ばし were retired; nothing here for now.
+                yield break;
             }
         }
 
@@ -54,24 +54,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             ("背景", LayerLive("Background")),
             ("被写体", LayerLive("Subjects")),
-            ("残像・引き伸ばし", new[]
-            {
-                ("残像（被写体）", new[]
-                {
-                    Key + "Feedback|残像", Key + "Feedback Keep|残り", Key + "Feedback Clear Beats|拍で消す",
-                    Key + "Feedback Zoom|ズーム", Key + "Feedback Turn|回転", Key + "Feedback Drift X|横へ",
-                    Key + "Feedback Drift Y|縦へ"
-                }),
-                ("引き伸ばし（背景）", new[]
-                {
-                    Key + "Stretch|引き伸ばし", Key + "Stretch Width|帯の幅", Key + "Stretch Share|割合",
-                    Key + "Stretch Reach|届く範囲"
-                }),
-                ("パッド（押すたびに）", new[]
-                {
-                    MidiPrefix + "Look Feedback Clear|残像を消す", MidiPrefix + "Look Stretch Shuffle|帯 seed"
-                })
-            }),
             ("パレット", new[]
             {
                 ("パレット", new[] { Key + "Palette|パレット", Key + "Line Color|輪郭の色" }),
@@ -101,12 +83,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 ui.Color(_lineColor, "輪郭の色"),
                 _background.CreateSettings(ui),
                 _subjects.CreateSettings(ui),
-                CreateFeedbackSettings(ui),
-                ui.Section("引き伸ばし（背景の層、縦の帯ごとに1列を横へ）"),
-                ui.Slider(_stretchWidth, "帯の幅（px）", 8f, 480f),
-                ui.Slider(_stretchShare, "割合", 0f, 1f),
-                ui.Slider(_stretchReach, "届く範囲（帯）", 0, 8),
-                ui.Button("帯 seed", ShuffleStretch, MidiPrefix + "Look Stretch Shuffle", "Look Stretch Seed"),
                 CreateFramesSettings(ui),
                 ui.Section("パレット（編集できる）"),
                 CreatePaletteSettings(ui));

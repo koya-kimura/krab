@@ -34,7 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             get
             {
                 var kinds = string.Concat(_kinds.Where(kind => kind.On.Get()).Select(kind => kind.Label[0]));
-                return kinds.Length == 0 ? "被写体なし" : $"被写体 {kinds} {Mathf.RoundToInt(_share.Get() * 100f)}%";
+                return kinds.Length == 0 ? "被写体なし" : $"被写体 {kinds}";
             }
         }
 
@@ -43,8 +43,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             return ui.Column(
                 ui.Section("被写体の層（コマ落としと引き伸ばしで背景と分ける）"),
                 ui.Row(_kinds.Select(kind => ui.Toggle(kind.On, kind.Label)).ToArray()),
-                ui.Slider(_share, "割合", 0f, 1f),
-                ui.Button("被写体 seed", PickOthers, MidiPrefix + "Fill Pick", "Subject Seed"));
+                ui.Label("選んだ種類はすべて被写体の層に入る"));
         }
 
         private void PickOthers() => _pick++;

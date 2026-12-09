@@ -69,7 +69,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         public Vector4 ScenicKinds => new(On(WorldCutoutKind.Building), On(WorldCutoutKind.Tree), 0f, 0f);
 
         /// <summary>The share of the chosen kinds' subjects in the subject layer.</summary>
-        public float Share => _share.Get();
+        // Every subject of the kinds on (the share by hand was retired).
+        public float Share => 1f;
 
         /// <summary>Which subjects the share picks; changed by the pad.</summary>
         public int Pick => _pick;

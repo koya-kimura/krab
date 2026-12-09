@@ -29,11 +29,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
         // "|" and the name to show. Add or remove freely; the rest stays in 保管庫.
-        private static readonly (string Group, string[] Keys)[] SubjectSettings =
-        {
-            ("被写体の層", new[] { "Arbor Fill Share|割合" }),
-            ("パッド（押すたびに）", new[] { "World.Arbor.Fill Pick|被写体 seed" })
-        };
 
         private static readonly (string Group, string[] Keys)[] LookSettings =
         {
@@ -82,8 +77,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateFrames()
         {
             var summary = Summary(() => _fill ? _fill.Summary : "被写体の層がありません");
-            return ConsoleUi.Stack(_settings.CreateLive(WorldLayerEffects.FramesLive), summary,
-                _settings.CreateLive(SubjectSettings));
+            return ConsoleUi.Stack(_settings.CreateLive(WorldLayerEffects.FramesLive), summary);
         }
 
         private VisualElement CreateLook()
