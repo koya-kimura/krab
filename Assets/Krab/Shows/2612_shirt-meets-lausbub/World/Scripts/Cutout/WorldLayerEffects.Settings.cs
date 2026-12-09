@@ -33,7 +33,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 var on = Effects.Where(effect => effect.On.Get()).Select(effect => effect.Label).ToArray();
                 var effects = on.Length == 0 ? "" : " ・ " + string.Join("・", on);
-                return $"{CurrentPalette.Name} ・ {_background.Summary} ・ {_subjects.Summary}{effects} ・ コマ {FramesSummary}";
+                return $"{CurrentPalette.Name} ・ {_background.Summary} ・ {_subjects.Summary} ・ {_front.Summary}{effects} ・ コマ {FramesSummary}";
             }
         }
 
@@ -54,6 +54,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             ("背景", LayerLive("Background")),
             ("被写体", LayerLive("Subjects")),
+            ("前面", LayerLive("Front")),
         };
 
         /// <summary>The palette tab's pads, under the console's own palette editor.</summary>
@@ -80,6 +81,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 ui.Color(_lineColor, "輪郭の色"),
                 _background.CreateSettings(ui),
                 _subjects.CreateSettings(ui),
+                _front.CreateSettings(ui),
                 CreateFramesSettings(ui),
                 ui.Section("パレット（編集できる）"),
                 CreatePaletteSettings(ui));

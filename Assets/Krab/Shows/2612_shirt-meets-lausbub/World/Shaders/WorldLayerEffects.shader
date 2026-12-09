@@ -35,7 +35,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
         ENDHLSL
 
-        // The look, by layer (0 the background, 1 the subjects; a pixel's layer is its own object's): the background
+        // The look, by layer (0 the background, 1 the subjects, 2 the arrangement in front; a pixel's layer is its own object's): the background
         // reads through the stretch; then the layer's pattern lays a screen grid of cells (split finer where the picture
         // changes, with the quadtree), each drawing a shape, letter or X in the color at its center (painted, inked,
         // monochrome, posterized) over the layer's ground color, sized by its brightness. Outlines on top.
@@ -63,13 +63,13 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
             float4 _LineColor;
             // By layer: x = pattern, y = shape (7 random), z = cell (px), w = line width (of the cell).
-            float4 _LayerPattern[2];
+            float4 _LayerPattern[3];
             // x = size by brightness on, y = quadtree levels (0 off), z = its threshold, w = ground (palette index).
-            float4 _LayerCells[2];
+            float4 _LayerCells[3];
             // x = paint on, y = ink (palette index, -1 off), z = monochrome on, w = posterize levels (0 off).
-            float4 _LayerColor[2];
+            float4 _LayerColor[3];
             // x = outline width (px, 0 off), y = X lines (0 both, 1 /, 2 \).
-            float4 _LayerLines[2];
+            float4 _LayerLines[3];
             // x = 0 off, else 1 + reach (how many strips away the column may be read), y = strip width (px),
             // z = share of the strips drawn out, w = seed.
             float4 _Stretch;
@@ -161,8 +161,11 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 return on > 0.5 && Hash(Bits(id), Bits(_SubjectPick.x) + 7u) < _SubjectPick.y;
             }
 
+            // 0 the background, 1 the subjects, 2 what is held in front (WorldArrangement's copies), with a look of
+            // its own; held frames treat it as a subject.
             int LayerOf(float id)
             {
+                if (id >= 60000.0) return 2;
                 return IsSubject(id) ? 1 : 0;
             }
 
@@ -403,7 +406,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
                 Output output;
                 output.color = half4(color, alpha);
-                output.mask = layer;
+                output.mask = layer > 0 ? 1 : 0;
                 return output;
             }
 

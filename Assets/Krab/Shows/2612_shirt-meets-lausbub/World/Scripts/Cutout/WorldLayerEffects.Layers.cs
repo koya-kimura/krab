@@ -27,11 +27,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
 
         private readonly LayerLook _background = new("Background", "背景");
         private readonly LayerLook _subjects = new("Subjects", "被写体");
+        private readonly LayerLook _front = new("Front", "前面");
 
-        private readonly Vector4[] _layerPattern = new Vector4[2];
-        private readonly Vector4[] _layerCells = new Vector4[2];
-        private readonly Vector4[] _layerColor = new Vector4[2];
-        private readonly Vector4[] _layerLines = new Vector4[2];
+        private readonly Vector4[] _layerPattern = new Vector4[3];
+        private readonly Vector4[] _layerCells = new Vector4[3];
+        private readonly Vector4[] _layerColor = new Vector4[3];
+        private readonly Vector4[] _layerLines = new Vector4[3];
 
         private IEnumerable<LayerLook> Layers
         {
@@ -39,10 +40,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 yield return _background;
                 yield return _subjects;
+                yield return _front;
             }
         }
 
-        // Index 0 the background layer, 1 the subject layer, as the shader reads them.
+        // Index 0 the background layer, 1 the subject layer, 2 the arrangement in front, as the shader reads them.
         private void ApplyLayers(int paletteCount)
         {
             var i = 0;
