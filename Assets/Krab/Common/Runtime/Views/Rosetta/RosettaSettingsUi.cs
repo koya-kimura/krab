@@ -19,7 +19,6 @@ namespace Krab.Common.Views.Rosetta
     public sealed partial class RosettaSettingsUi : ISettingsUi
     {
         private const long RefreshMilliseconds = 50;
-        private const float SectionMargin = 6f;
 
         private readonly IMidiBindingUi _midi;
 
@@ -56,19 +55,12 @@ namespace Krab.Common.Views.Rosetta
 
         public VisualElement Fold(Func<string> title, bool open, params VisualElement[] children)
         {
-            // One indent step instead of UI.Fold's two: folds inside folds stay readable in a narrow window.
-            var fold = new FoldElement(UI.Label(title), new Element[] { UI.Indent(Host(children)) });
+            var fold = UI.Fold(UI.Label(title), Host(children));
             fold.IsOpen = open;
             return Build(fold);
         }
 
-        public Label Section(string text)
-        {
-            var label = Label(text);
-            label.style.unityFontStyleAndWeight = FontStyle.Bold;
-            label.style.marginTop = SectionMargin;
-            return label;
-        }
+        public Label Section(string text) => Label(text);
 
         public Label Label(string text) => (Label)Build(UI.Label(text));
 

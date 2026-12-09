@@ -25,14 +25,16 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 | `ISettingsUi` | 部品を作る（Column・Row・Fold・Scroll・Slider・Toggle・Choice・Dropdown・Number・Text・Color・Tabs・Dynamic・Every…）。PrefsGUIの設定や get / set に追従する |
 | `ISettingsWindow` | `ISettingsUi.Window` で作る浮かぶ窓。`Open(anchor)` で押したボタンの横に開き、`Close()` で閉じる |
 | `SettingsCategoryAttribute` | `UiBuilder` での置き場所。`/` 区切りで、最初が見出し、それ以降は折りたたみ。`Order` の小さい順、同じならタイトル順 |
-| `UiBuilder` | 設定ウインドウ。Scene内のすべての `ISettingsTarget` を、見出しと折りたたみで縦に並べる |
-| `ISettingsUiProvider` | `UiBuilder` が描くときに使う部品と窓。同じGameObjectに置く |
+| `UiBuilder` | 設定ウインドウ。Scene内のすべての `ISettingsTarget` を、見出し・カテゴリ・対象の木（`SettingsNode`）にまとめてプレハブ側に渡す |
+| `ISettingsUiProvider` | `SettingsNode` の木をどう並べ、何の部品で描くかを決める。同じGameObjectに置く |
 | `IUiSaveTarget` | `Save` ボタンと ⌘S で、Prefsの保存と一緒に呼ばれる（例：Preset Editorの未保存の変更） |
 
 - 描き方は、Sceneに置く設定ウインドウのプレハブで選ぶ。どちらにも `UiBuilder` とPrefsGUIの保存先（`PrefsKvsPathCustom`）が入っている。
   - `Assets/Krab/Common/Prefabs/RosettaSettingsWindow.prefab`：RosettaUIで描く（`Views/Rosetta/` の `RosettaSettingsWindow` と `RosettaSettingsUi`、asmdefは `Krab.Common.Views.Rosetta`）。公演以外の検証Sceneと、`SampleSceneBuilder` で作るSceneはこちら。
   - `Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab`：Consoleの部品で描く（`ConsoleSettingsWindow`）。12/12公演の本番SceneとLayerMixerはこちら。
-- RosettaUI版は、部品をその場でRosettaUIで作り、そのUI Toolkitの要素を返す。列・行・折りたたみ・タブ・窓はRosettaUIの入れ物で、渡された要素を包む。`Krab.Common` 本体はRosettaUIに依存しない。
+- RosettaUI版の設定ウインドウは、以前のRosettaUIの素の形にする。見出しごとのタブ、カテゴリの折りたたみ、対象ごとのボタン（WindowLauncher）で、押すとその設定が横に別窓で開く。
+- Console版は、見出しを太字で、カテゴリと対象を折りたたみで縦に並べる。
+- RosettaUI版の `ISettingsUi` は、部品をその場でRosettaUIで作り、そのUI Toolkitの要素を返す。列・行・折りたたみ・タブ・窓はRosettaUIの入れ物で、渡された要素を包む。`Krab.Common` 本体はRosettaUIに依存しない。
 - RosettaUI版では、`midiId` を付けたボタンとトグルの横に、Sceneの `IMidiBindingUi` のMIDIボタンが出る。スライダーのMIDIラーン（Console版の右クリック）はない。
 - 表示切り替えキー（D）は、入力欄に文字を入力している間は効かない。窓はタイトルバーでドラッグできる。
 - 公演のConsoleでは、同じ `ISettingsTarget` が「保管庫」にも並ぶ（`Modules/Console/Runtime/Settings/ConsoleSettingsPanels.cs`）。

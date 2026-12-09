@@ -11,9 +11,9 @@ using UnitySimpleContainer;
 namespace Krab.Common.Views
 {
     /// <summary>
-    /// The settings window: every <see cref="ISettingsTarget"/> injected by the scene container (active ones), one fold each, under headings from
-    /// <see cref="SettingsCategoryAttribute"/>. The controls come from an <see cref="ISettingsUiProvider"/> on the same
-    /// GameObject. The toggle key hides it (not while typing); Save (and the save key) saves Prefs and every
+    /// The settings window: every <see cref="ISettingsTarget"/> injected by the scene container (active ones), under headings from
+    /// <see cref="SettingsCategoryAttribute"/>. An <see cref="ISettingsUiProvider"/> on the same GameObject decides how
+    /// they are shown and draws the controls. The toggle key hides it (not while typing); Save (and the save key) saves Prefs and every
     /// <see cref="IUiSaveTarget"/> injected.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -109,32 +109,29 @@ namespace Krab.Common.Views
 
             var root = _document.rootVisualElement;
             root.Clear();
-            var ui = _provider.CreateUi();
             var entries = _targets.Select(target => new Entry(target)).ToList();
             var headings = entries.GroupBy(entry => entry.Path[0])
                 .OrderBy(group => group.Min(entry => entry.Order))
                 .ThenBy(group => group.Key, StringComparer.Ordinal)
-                .SelectMany(group => CreateCategory(ui, group.ToList(), 1).Prepend(ui.Section(group.Key)));
-            var body = ui.Column(headings.Append(ui.Button("Save", SaveAll)).ToArray());
-            _window = _provider.CreateWindow(root, _title, body);
-            root.Add(_window);
+                .Select(group => SettingsNode.Group(group.Key, CreateCategory(group.ToList(), 1)))
+                .ToList();
+            _window = _provider.CreateWindow(root, _title, headings, SaveAll);
+            if (_window != null && _window.parent != root) root.Add(_window);
             SetVisible(_visible);
         }
 
         // Targets at this depth and nested categories, in order; a category uses its lowest order.
-        private static IEnumerable<VisualElement> CreateCategory(ISettingsUi ui, List<Entry> entries, int depth)
+        private static IReadOnlyList<SettingsNode> CreateCategory(List<Entry> entries, int depth)
         {
             var items = entries.Where(entry => entry.Path.Length == depth)
-                .Select(entry => (entry.Order, Name: entry.Title, Create: (Func<VisualElement>)(() =>
-                    ui.Fold(entry.Title, entry.Target.CreateSettings(ui)))))
+                .Select(entry => (entry.Order, Node: SettingsNode.Target(entry.Title, entry.Target.CreateSettings)))
                 .Concat(entries.Where(entry => entry.Path.Length > depth)
                     .GroupBy(entry => entry.Path[depth])
-                    .Select(group => (group.Min(entry => entry.Order), Name: group.Key,
-                        Create: (Func<VisualElement>)(() =>
-                            ui.Fold(group.Key, CreateCategory(ui, group.ToList(), depth + 1).ToArray())))));
+                    .Select(group => (group.Min(entry => entry.Order),
+                        Node: SettingsNode.Group(group.Key, CreateCategory(group.ToList(), depth + 1)))));
             return items.OrderBy(item => item.Item1)
-                .ThenBy(item => item.Name, StringComparer.Ordinal)
-                .Select(item => item.Create()).ToList();
+                .ThenBy(item => item.Node.Name, StringComparer.Ordinal)
+                .Select(item => item.Node).ToList();
         }
 
         private sealed class Entry
