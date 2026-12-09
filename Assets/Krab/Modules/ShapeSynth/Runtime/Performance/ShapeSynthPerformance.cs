@@ -4,7 +4,6 @@ using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.ShapeSynth.Core.Voices;
 using Krab.ShapeSynth.Unity;
-using RosettaUI;
 using UnityEngine;
 using UnitySimpleContainer;
 
@@ -15,8 +14,8 @@ namespace Krab.ShapeSynth.Performance
     /// binding. Each Trigger reloads and compiles the file, so saved edits apply to the next Voice.
     /// </summary>
     [RequireComponent(typeof(ShapeSynthController))]
-    [UiTarget("ShapeSynth/Performance", "Performance", 200)]
-    public sealed partial class ShapeSynthPerformance : MonoBehaviour, IUiTarget, ISettingsTarget
+    [SettingsCategory("ShapeSynth/Performance", 200)]
+    public sealed partial class ShapeSynthPerformance : MonoBehaviour, ISettingsTarget
     {
         private IBPMManager _bpm;
         private ShapeSynthController _controller;
@@ -54,10 +53,5 @@ namespace Krab.ShapeSynth.Performance
             _midiUi = midiUi;
         }
 
-        public Element CreateElement()
-        {
-            return UI.ScrollViewVerticalAndHorizontal(null, null,
-                UI.Column(BuildLoopers(), BuildUserPresets()).SetWidth(700).SetFlexShrink(0));
-        }
     }
 }

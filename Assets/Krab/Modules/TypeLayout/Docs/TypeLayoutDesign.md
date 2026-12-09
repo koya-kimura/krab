@@ -14,7 +14,7 @@ Assets/Krab/Modules/TypeLayout/
 Assets/StreamingAssets/Krab/TypeLayout/Fonts/  Jost / Inter Display Bold / Archivo Expanded（SIL OFL 1.1、ライセンス同梱）
 ```
 
-CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI・RosettaUI・Prefsとの接続は `Runtime/Performance` とSamplesに置く。描画はp5.Unite 0.2.1とText 0.2.0を使う（`Packages/manifest.json`）。
+CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI・設定UI（`ISettingsTarget`）・Prefsとの接続は `Runtime/Performance` とSamplesに置く。描画はp5.Unite 0.2.1とText 0.2.0を使う（`Packages/manifest.json`）。
 
 ## 座標と単位
 

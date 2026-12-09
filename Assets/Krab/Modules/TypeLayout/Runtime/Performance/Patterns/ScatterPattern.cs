@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Motion;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using Krab.TypeLayout.Core.Text;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -41,14 +41,14 @@ namespace Krab.TypeLayout.Performance.Patterns
             _seed = new PrefsInt(Key("Seed"), 3);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _text.CreateElement("Text (entries split by |)"),
-                _size.CreateSlider("Size", 8f, 300f),
-                _count.CreateSlider("Count", 1, CellCount),
-                _beatsPerChange.CreateSlider("Beats Per Change", 0.25f, 16f),
-                _seed.CreateElement("Seed"));
+            return ui.Column(
+                ui.Text(_text, "Text (entries split by |)"),
+                ui.Slider(_size, "Size", 8f, 300f),
+                ui.Slider(_count, "Count", 1, CellCount),
+                ui.Slider(_beatsPerChange, "Beats Per Change", 0.25f, 16f),
+                ui.Plain(_seed, "Seed"));
         }
 
         protected override void DrawPattern(in PatternContext context)

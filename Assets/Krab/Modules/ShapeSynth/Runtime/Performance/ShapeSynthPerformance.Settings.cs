@@ -1,13 +1,17 @@
+using System;
 using System.Linq;
-using Krab.Common.Looping.Core;
-using Krab.Common.Looping.Midi;
+using Krab.Common.Looping.Views;
 using Krab.Common.Views;
 using Krab.ShapeSynth.Core.Presets;
 using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.Performance
 {
-    /// <summary>The same loopers and preset triggers as <see cref="CreateElement"/>, built for the console.</summary>
+    /// <summary>
+    /// Settings: the loopers and one Trigger / Hold row per user preset, in tabs by group. The buttons carry their
+    /// MIDI action ids, so the console can learn them onto pads; a <see cref="Krab.Common.Midi.Views.IMidiBindingUi"/>
+    /// in the scene adds a MIDI settings button to each.
+    /// </summary>
     public sealed partial class ShapeSynthPerformance : ISettingsTarget
     {
         public string SettingsTitle => "Performance";
@@ -15,13 +19,15 @@ namespace Krab.ShapeSynth.Performance
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
-                BuildLoopersConsole(ui),
+                LooperBankUi.Create(ui, Loopers, slot => IsLoopBpmSynced(slot) ? "beats" : "s", LooperActionPrefix,
+                    _midiUi, slot => ui.Toggle($"Loop {slot + 1} BPM Sync", () => IsLoopBpmSynced(slot),
+                        synced => SetLoopBpmSync(slot, synced))),
                 ui.Dynamic(() => _looperError != null, () => ErrorLabel(ui, () => _looperError)),
-                ui.Dynamic(() => _userPresetRevision, () => BuildUserPresetRowsConsole(ui)),
+                ui.Dynamic(() => _userPresetRevision, () => BuildUserPresetRows(ui)),
                 ui.Dynamic(() => _error != null, () => ErrorLabel(ui, () => _error)));
         }
 
-        private static VisualElement ErrorLabel(ISettingsUi ui, System.Func<string> text)
+        private static VisualElement ErrorLabel(ISettingsUi ui, Func<string> text)
         {
             if (text() == null) return null;
 
@@ -30,69 +36,34 @@ namespace Krab.ShapeSynth.Performance
             return label;
         }
 
-        private VisualElement BuildLoopersConsole(ISettingsUi ui)
-        {
-            var rows = new VisualElement[LooperCount];
-            for (var slot = 0; slot < LooperCount; slot++) rows[slot] = BuildLooperRow(ui, slot);
-
-            return ui.Fold("Loopers", rows);
-        }
-
-        private VisualElement BuildLooperRow(ISettingsUi ui, int slot)
-        {
-            var number = slot + 1;
-            return ui.Row(
-                ui.Label($"Loop {number}"),
-                ui.Label(() => LooperStatus(slot)),
-                ui.Button("Cycle", () => Loopers.Cycle(slot), LooperBankMidi.CycleActionId(LooperActionPrefix, slot),
-                    $"Loop {number}"),
-                ui.Button("Clear", () => Loopers.Clear(slot), LooperBankMidi.ClearActionId(LooperActionPrefix, slot),
-                    $"Clear Loop {number}"),
-                ui.Toggle($"Loop {number} BPM Sync", () => IsLoopBpmSynced(slot),
-                    synced => SetLoopBpmSync(slot, synced)));
-        }
-
-        private string LooperStatus(int slot)
-        {
-            var state = Loopers.GetState(slot);
-            var title = state switch
-            {
-                EventLooperState.Recording => "Recording → Play",
-                EventLooperState.Playing => "Playing → Clear",
-                _ => "Record"
-            };
-            var unit = IsLoopBpmSynced(slot) ? "beats" : "s";
-            return state == EventLooperState.Recording
-                ? $"{title} · {Loopers.GetEventCount(slot)} events"
-                : $"{title} · {Loopers.GetEventCount(slot)} events · {Loopers.GetDuration(slot):0.###} {unit}";
-        }
-
-        /// <summary>One tab per group, as <see cref="BuildUserPresetRows"/>; rebuilt when presets or names change.</summary>
-        private VisualElement BuildUserPresetRowsConsole(ISettingsUi ui)
+        /// <summary>One tab per group (see <see cref="GroupUserPresets"/>); rebuilt when presets or names change.</summary>
+        private VisualElement BuildUserPresetRows(ISettingsUi ui)
         {
             if (_userPresets.Count == 0) return ui.Label("No presets yet. Save one in the Preset Editor.");
 
             var pages = GroupUserPresets()
-                .Select(group => (group.Label, (System.Func<VisualElement>)(() => ui.Column(group.Entries
-                    .Select(entry => PresetRowConsole(ui, entry.Document.Id, entry.Path))
+                .Select(group => (group.Label, (Func<VisualElement>)(() => ui.Column(group.Entries
+                    .Select(entry => PresetRow(ui, entry.Document.Id, entry.Path))
                     .ToArray()))))
                 .ToArray();
             return ui.Tabs(pages);
         }
 
-        private VisualElement PresetRowConsole(ISettingsUi ui, string presetId, PresetPath path)
+        private VisualElement PresetRow(ISettingsUi ui, string presetId, PresetPath path)
         {
             var name = path.ToString();
             return ui.Row(
                 ui.Label(path.Title),
                 ui.Button("Trigger", () => TriggerUserPreset(presetId), MidiActionId(presetId), name),
+                MidiButton(ui, MidiActionId(presetId), name),
                 ui.Toggle("Hold", () => IsHeld(presetId), held =>
                 {
                     if (held)
                         StartHold(presetId);
                     else
                         EndHold(presetId);
-                }, MidiHoldActionId(presetId), name + " (Hold)"));
+                }, MidiHoldActionId(presetId), name + " (Hold)"),
+                MidiButton(ui, MidiHoldActionId(presetId), name + " (Hold)"));
         }
     }
 }

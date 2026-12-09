@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Krab.Common.Utils;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using Krab.TypeLayout.Unity.Rendering;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -66,17 +66,17 @@ namespace Krab.TypeLayout.Performance.Patterns
             _seed = new PrefsInt(Key("Seed"), 5);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _text.CreateElement("Text (lines split by |)"),
-                _size.CreateSlider("Size", 8f, 120f),
-                _blocks.CreateSlider("Blocks", 1, MaxBlocks),
-                _beatsPerCycle.CreateSlider("Beats Per Cycle", 1f, 32f),
-                _hold.CreateSlider("Hold", 0f, 0.9f),
-                _flickerBeats.CreateSlider("Flicker Beats", 0.0625f, 2f),
-                _highlightChance.CreateSlider("Highlight Chance", 0f, 1f),
-                _seed.CreateElement("Seed"));
+            return ui.Column(
+                ui.Text(_text, "Text (lines split by |)"),
+                ui.Slider(_size, "Size", 8f, 120f),
+                ui.Slider(_blocks, "Blocks", 1, MaxBlocks),
+                ui.Slider(_beatsPerCycle, "Beats Per Cycle", 1f, 32f),
+                ui.Slider(_hold, "Hold", 0f, 0.9f),
+                ui.Slider(_flickerBeats, "Flicker Beats", 0.0625f, 2f),
+                ui.Slider(_highlightChance, "Highlight Chance", 0f, 1f),
+                ui.Plain(_seed, "Seed"));
         }
 
         protected override void DrawPattern(in PatternContext context)

@@ -4,7 +4,6 @@ using System.Linq;
 using Krab.ShapeSynth.Core.Presets;
 using Krab.ShapeSynth.Core.Voices;
 using Krab.ShapeSynth.Unity.Persistence;
-using RosettaUI;
 using UnityEngine;
 
 namespace Krab.ShapeSynth.Performance
@@ -12,7 +11,6 @@ namespace Krab.ShapeSynth.Performance
     public sealed partial class ShapeSynthPerformance
     {
         private const double RefreshIntervalSeconds = 1;
-        private const float NameColumnWidth = 180;
         private const string UngroupedTab = "Ungrouped";
 
         private static readonly Color ErrorColor = new(1f, 0.45f, 0.4f);
@@ -27,7 +25,6 @@ namespace Krab.ShapeSynth.Performance
         private double _nextRefreshCheck;
 
         // The tab to show again after the list is rebuilt; tabs are rebuilt when presets or names change.
-        private string _selectedTab;
 
         public PresetRepository UserPresetRepository => _presetRepository ??= new PresetRepository();
 
@@ -101,36 +98,6 @@ namespace Krab.ShapeSynth.Performance
 
         private string FilesSignature() => UserPresetRepository.FilesSignature();
 
-        private Element BuildUserPresets()
-        {
-            return UI.Column(
-                UI.DynamicElementOnStatusChanged(() => _userPresetRevision, _ => BuildUserPresetRows()),
-                UI.DynamicElementIf(() => _error != null, () => UI.Label(() => _error).SetColor(ErrorColor)));
-        }
-
-        /// <summary>
-        /// One tab per group ("fx" for "fx/sample"), sorted by name with Ungrouped last; each page lists its
-        /// presets by the rest of the path. The previously selected tab stays selected across rebuilds.
-        /// </summary>
-        private Element BuildUserPresetRows()
-        {
-            if (_userPresets.Count == 0) return UI.Label("No presets yet. Save one in the Preset Editor.");
-
-            var groups = GroupUserPresets();
-            var labels = groups.Select(group => group.Label).ToList();
-            var tabs = UI.Tabs(groups.Select(group => (group.Label,
-                (Element)UI.Column(group.Entries.Select(entry => PresetRow(entry.Document, entry.Path))))));
-            var selected = labels.IndexOf(_selectedTab);
-            if (selected >= 0) tabs.CurrentTabIndex = selected;
-
-            tabs.RegisterUpdateCallback(_ =>
-            {
-                var index = tabs.CurrentTabIndex;
-                if (index >= 0 && index < labels.Count) _selectedTab = labels[index];
-            });
-            return tabs;
-        }
-
         /// <summary>
         /// Presets grouped by the part of the name before "/", sorted by group name with Ungrouped last, then by
         /// title and id.
@@ -149,13 +116,5 @@ namespace Krab.ShapeSynth.Performance
                 .ToList();
         }
 
-        private Element PresetRow(PresetDocument document, PresetPath path)
-        {
-            return UI.Row(
-                UI.Label(path.Title).SetWidth(NameColumnWidth),
-                UI.Button("Trigger", () => TriggerUserPreset(document.Id)),
-                MidiTriggerButton(document.Id, path.ToString()),
-                MidiHoldButton(document.Id, path.ToString()));
-        }
     }
 }

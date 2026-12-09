@@ -1,10 +1,10 @@
 using System;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Motion;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -23,12 +23,12 @@ namespace Krab.TypeLayout.Performance.Patterns
             _beatsPerStep = new PrefsFloat(Key("Beats Per Step"), 1);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _text.CreateElement("Text"),
-                _size.CreateSlider("Size", 50f, 1400f),
-                _beatsPerStep.CreateSlider("Beats Per Step", 0.25f, 16f));
+            return ui.Column(
+                ui.Text(_text, "Text"),
+                ui.Slider(_size, "Size", 50f, 1400f),
+                ui.Slider(_beatsPerStep, "Beats Per Step", 0.25f, 16f));
         }
 
         protected override void DrawPattern(in PatternContext context)

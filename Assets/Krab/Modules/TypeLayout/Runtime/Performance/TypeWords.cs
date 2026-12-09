@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Text;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance
 {
@@ -94,31 +95,49 @@ namespace Krab.TypeLayout.Performance
             return resolved;
         }
 
-        public Element CreateElement()
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label("Patterns show these through tokens such as {main}.\n" +
+            var formatError = ui.Label(() => FormatError ?? string.Empty);
+            formatError.style.color = new Color(1f, 0.75f, 0.3f);
+            return ui.Column(
+                ui.Label("Patterns show these through tokens such as {main}.\n" +
                          "Edit a pattern's text to change which token it uses."),
-                _words.CreateElement("Words"),
-                UI.DynamicElementOnStatusChanged(() => WordsVersion, _ => UI.Column(
-                    WordChoice("Main", _mainIndex),
-                    WordChoice("Sub", _subIndex))),
-                UI.Space(),
-                _eventName.CreateElement("Event"),
-                _timeFormat.CreateElement("Time Format"),
-                UI.Label(() => $"    {_time}"),
-                _dateFormat.CreateElement("Date Format"),
-                UI.Label(() => $"    {_date}"),
-                UI.DynamicElementIf(() => FormatError != null,
-                    () => UI.HelpBox(UI.Label(() => FormatError), HelpBoxType.Warning)),
-                UI.Fold("Tokens", UI.Label(TokenHelp)));
+                ui.Dynamic(() => _words.Count, () => CreateWordList(ui)),
+                ui.Dynamic(() => WordsVersion, () => ui.Column(
+                    WordChoice(ui, "Main", _mainIndex),
+                    WordChoice(ui, "Sub", _subIndex))),
+                ui.Space(),
+                ui.Text(_eventName, "Event"),
+                ui.Text(_timeFormat, "Time Format"),
+                ui.Label(() => $"    {_time}"),
+                ui.Text(_dateFormat, "Date Format"),
+                ui.Label(() => $"    {_date}"),
+                formatError,
+                ui.Fold("Tokens", ui.Label(TokenHelp)));
         }
 
-        private Element WordChoice(string label, PrefsInt index)
+        // One field per word with its Remove button, then Add.
+        private VisualElement CreateWordList(ISettingsUi ui)
+        {
+            var rows = new List<VisualElement> { ui.Section("Words") };
+            for (var i = 0; i < _words.Count; i++)
+            {
+                var index = i;
+                rows.Add(ui.Row(
+                    ui.Text($"{index + 1}", () => index < _words.Count ? _words[index] : string.Empty,
+                        value => _words[index] = value),
+                    ui.Button("Remove", () => _words.RemoveAt(index))));
+            }
+
+            rows.Add(ui.Button("Add", () => _words.Add(string.Empty)));
+            return ui.Column(rows.ToArray());
+        }
+
+        private VisualElement WordChoice(ISettingsUi ui, string label, PrefsInt index)
         {
             var options = _wordsSnapshot.Count == 0 ? new[] { "(no words)" } : _wordsSnapshot.ToArray();
-            return UI.Dropdown(label, () => Math.Clamp(index.Get(), 0, options.Length - 1),
-                value => index.Set(value), options);
+            return ui.Choice(label, options, () => Math.Clamp(index.Get(), 0, options.Length - 1),
+                value => index.Set(value));
         }
 
         private string ResolveToken(string name)

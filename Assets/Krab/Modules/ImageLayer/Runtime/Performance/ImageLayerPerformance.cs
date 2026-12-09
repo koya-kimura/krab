@@ -22,8 +22,8 @@ namespace Krab.ImageLayer.Performance
     /// image entry (which images), both picked on radio groups that MIDI pads can switch live. Loads one library
     /// from StreamingAssets; presets live in JSON beside it.
     /// </summary>
-    [UiTarget("ImageLayer/Performance", "Image Layer", 0)]
-    public sealed partial class ImageLayerPerformance : MonoBehaviour, IUiTarget, ISettingsTarget
+    [SettingsCategory("ImageLayer/Performance", 0)]
+    public sealed partial class ImageLayerPerformance : MonoBehaviour, ISettingsTarget
     {
         // Used only when no tempo clock is injected, so patterns still move in a bare Scene.
         private const float FallbackBpm = 120;

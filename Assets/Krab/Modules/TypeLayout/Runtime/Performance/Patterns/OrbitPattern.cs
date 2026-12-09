@@ -1,10 +1,10 @@
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Motion;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -26,14 +26,14 @@ namespace Krab.TypeLayout.Performance.Patterns
             _speed = new PrefsFloat(Key("Speed"), 30);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _outerText.CreateElement("Outer Text"),
-                _innerText.CreateElement("Inner Text"),
-                _size.CreateSlider("Size", 8f, 200f),
-                _radius.CreateSlider("Radius", 50f, 1000f),
-                _speed.CreateSlider("Speed (px/beat)", -400f, 400f));
+            return ui.Column(
+                ui.Text(_outerText, "Outer Text"),
+                ui.Text(_innerText, "Inner Text"),
+                ui.Slider(_size, "Size", 8f, 200f),
+                ui.Slider(_radius, "Radius", 50f, 1000f),
+                ui.Slider(_speed, "Speed (px/beat)", -400f, 400f));
         }
 
         protected override void DrawPattern(in PatternContext context)

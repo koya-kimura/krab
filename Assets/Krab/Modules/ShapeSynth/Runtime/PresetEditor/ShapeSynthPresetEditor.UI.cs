@@ -22,7 +22,7 @@ namespace Krab.ShapeSynth.PresetEditor
         private double _nextPresetCheck;
 
         /// <summary>
-        /// Authoring and gallery windows opened from the shared Settings window. Visual owns the document and
+        /// Authoring and gallery windows, shown by <see cref="PresetEditorWindows"/>. Visual owns the document and
         /// playback, Values edits its signals, Gallery compares saved presets without replacing the draft,
         /// and Value Gallery lists every Value as a graph. The Bind picker opens from the Bind buttons instead.
         /// The edited preset stays in the background output. Each window can scroll in both directions.
@@ -37,13 +37,6 @@ namespace Krab.ShapeSynth.PresetEditor
                 ("Gallery", BuildGalleryWindow()),
                 ("Value Gallery", BuildValueGalleryWindow())
             };
-        }
-
-        /// <summary>Single-window form for hosts that do not use CreateWindows: the Visual window.</summary>
-        public Element CreateElement()
-        {
-            EnsureDocument();
-            return BuildVisualWindow();
         }
 
         private Element BuildVisualWindow()

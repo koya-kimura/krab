@@ -5,6 +5,7 @@ using Krab.Common.Output;
 using Krab.ShapeSynth.PresetEditor;
 using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
+using RosettaUI.UIToolkit;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,27 +18,64 @@ namespace Krab.ShapeSynth.Editor.Scenes
     {
         public const string ScenePath = "Assets/Krab/Modules/ShapeSynth/Samples/ShapeSynthPresetEditor.unity";
 
+        private const string WorkspaceSettingsPath =
+            "Assets/Krab/Modules/ShapeSynth/Samples/Settings/WorkspacePanelSettings.asset";
+
+        private const string WindowsName = "Preset Editor Windows";
+
+        /// <summary>
+        /// Hides the diagnostics overlay and adds the RosettaUI host of the editor's windows (<see
+        /// cref="PresetEditorWindows"/>), at constant pixel size; the settings window keeps the prefab's look.
+        /// </summary>
         public static void ConfigureWorkspace(Scene scene)
         {
             var common = scene.GetRootGameObjects().Single(root => root.name == "Common");
             var diagnostics = common.transform.Find("[Graphy]");
-            if (diagnostics) diagnostics.gameObject.SetActive(false);
-
-            var document = common.GetComponentInChildren<UIDocument>(true);
-            const string settingsPath = "Assets/Krab/Modules/ShapeSynth/Samples/Settings/WorkspacePanelSettings.asset";
-            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(settingsPath);
-            if (!settings)
+            if (diagnostics)
             {
-                settings = UnityEngine.Object.Instantiate(document.panelSettings);
-                settings.name = "ShapeSynth Preset Workspace";
-                settings.scaleMode = PanelScaleMode.ConstantPixelSize;
-                settings.scale = 1;
-                AssetDatabase.CreateAsset(settings, settingsPath);
+                diagnostics.gameObject.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(diagnostics.gameObject);
             }
 
-            document.panelSettings = settings;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(document);
-            if (diagnostics) PrefabUtility.RecordPrefabInstancePropertyModifications(diagnostics.gameObject);
+            // The settings window used to carry the workspace panel settings; it now draws with its own.
+            var document = common.GetComponentsInChildren<UIDocument>(true)
+                .FirstOrDefault(candidate => candidate.GetComponent<Krab.Common.Views.UiBuilder>());
+            if (document && PrefabUtility.IsPartOfPrefabInstance(document))
+            {
+                var panel = new SerializedObject(document).FindProperty("m_PanelSettings");
+                PrefabUtility.RevertPropertyOverride(panel, InteractionMode.AutomatedAction);
+            }
+
+            var windows = scene.GetRootGameObjects().FirstOrDefault(root => root.name == WindowsName);
+            if (windows) UnityEngine.Object.DestroyImmediate(windows);
+            windows = new GameObject(WindowsName);
+            SceneManager.MoveGameObjectToScene(windows, scene);
+            windows.AddComponent<UIDocument>().panelSettings =
+                AssetDatabase.LoadAssetAtPath<PanelSettings>(WorkspaceSettingsPath);
+            windows.AddComponent<RosettaUIRootUIToolkit>();
+            var host = new SerializedObject(windows.AddComponent<PresetEditorWindows>());
+            host.FindProperty("_editor").objectReferenceValue = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<ShapeSynthPresetEditor>(true)).FirstOrDefault();
+            host.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>The Preset Editor Scene brought to the current setup (opened if the active Scene is saved).</summary>
+        [MenuItem("Krab/Shape Synth/Update Preset Editor Workspace")]
+        public static void UpdateWorkspace()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Edit Mode only.");
+
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != ScenePath)
+            {
+                if (scene.isDirty) throw new InvalidOperationException($"Save {scene.path} or open {ScenePath} first.");
+
+                scene = EditorSceneManager.OpenScene(ScenePath);
+            }
+
+            ConfigureWorkspace(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Preset Editor Scene.");
         }
 
         [MenuItem("Krab/Shape Synth/Create Preset Editor Scene")]

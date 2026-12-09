@@ -10,8 +10,7 @@ using UnityEngine;
 namespace Krab.ShapeSynth.PresetEditor
 {
     [RequireComponent(typeof(ShapeSynthController))]
-    [UiTarget("ShapeSynth/Authoring", "Preset Editor", 100)]
-    public sealed partial class ShapeSynthPresetEditor : MonoBehaviour, IUiTarget, IUiWindowsTarget, IUiSaveTarget
+    public sealed partial class ShapeSynthPresetEditor : MonoBehaviour, IUiSaveTarget
     {
         private readonly Dictionary<string, int> _childrenRevisions = new();
         private readonly HashSet<string> _expandedGroups = new();

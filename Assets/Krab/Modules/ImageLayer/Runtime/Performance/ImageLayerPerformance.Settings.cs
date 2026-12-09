@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Krab.Common.Midi.Views;
 using Krab.Common.Views;
-using Krab.Console.Prefs;
 using Krab.ImageLayer.Core.Presets;
 using Krab.ImageLayer.Unity.Loading;
 using Krab.TypeLayout.Performance;
@@ -10,9 +10,21 @@ using UnityEngine.UIElements;
 
 namespace Krab.ImageLayer.Performance
 {
-    /// <summary>Console settings: the same tabs as the RosettaUI version, built with ConsoleSettingsUi.</summary>
+    /// <summary>
+    /// Settings: deck radios, layout preset and image entry editors, library and display. Deck radios carry their MIDI
+    /// action ids, so the console can learn them onto pads; a <see cref="IMidiBindingUi"/> in the scene adds a MIDI
+    /// settings button to each.
+    /// </summary>
     public sealed partial class ImageLayerPerformance : ISettingsTarget
     {
+        private const int DescriptionLineLength = 56;
+        private const int MaxClipSlider = 40;
+        private const float MaxFramesPerBeatSlider = 30f;
+
+        private static readonly string[] LookNames = Enum.GetNames(typeof(ImageLook));
+
+        private int _newLayoutPattern;
+
         public string SettingsTitle => "Image Layer";
 
         public VisualElement CreateSettings(ISettingsUi ui)
@@ -75,11 +87,19 @@ namespace Krab.ImageLayer.Performance
         }
 
         // The mark shows the selection, so the button is rebuilt when it changes; the MIDI id rides on the button.
-        private static VisualElement RadioButton(ISettingsUi ui, Func<bool> isSelected, string name,
+        private VisualElement RadioButton(ISettingsUi ui, Func<bool> isSelected, string name,
             Action select, string bindingId, string midiName)
         {
-            return ui.Dynamic(() => isSelected(),
+            var button = ui.Dynamic(() => isSelected(),
                 () => ui.Button((isSelected() ? "● " : "○ ") + name, select, bindingId, midiName));
+            return _midiUi == null ? button : ui.Row(button, _midiUi.CreateButton(ui, bindingId, midiName));
+        }
+
+        private string DeckStatus(ImageDeck deck)
+        {
+            var layout = deck.LayoutKey == ImageDeck.OffKey ? "Off" : FindLayout(deck.LayoutKey)?.Name ?? "-";
+            var image = FindImage(deck.ImageKey)?.Name ?? "-";
+            return deck.Error == null ? $"{layout} × {image}" : $"{layout} × {image}  — Skipped: {deck.Error}";
         }
 
         private VisualElement CreateLayoutsTab(ISettingsUi ui)
@@ -238,6 +258,33 @@ namespace Krab.ImageLayer.Performance
                 ui.Color(_light, "Light"),
                 ui.Slider(_thresholdLevel, "Threshold", 0f, 1f),
                 ui.Label("Dark / Light / Threshold color the Duotone and Threshold looks of every image."));
+        }
+
+        private static string ImageSummary(ImageEntry entry)
+        {
+            var clip = entry.Clip == ImageEntry.AllClips ? "all" : $"clip {entry.Clip}";
+            return $"{entry.SetName}, {clip}, {ParseLook(entry.Look)}, {entry.FramesPerBeat:0.##} fpb";
+        }
+
+        private string StatusText()
+        {
+            if (_loadError != null) return $"Load failed: {_loadError}";
+            if (_loading != null) return $"Loading {_libraryName.Get()}… {_progress:P0}";
+            if (_library == null) return "No library loaded.";
+
+            var frames = 0;
+            foreach (var set in _library.Sets)
+            foreach (var clip in set.Clips)
+                frames += clip.FrameCount;
+
+            return $"{_library.Name}: {_library.Sets.Count} sets, {frames} frames, " +
+                   $"{_library.TextureBytes / 1048576.0:F0} MB, loaded in {_library.LoadSeconds:F1} s";
+        }
+
+        private void SetAllDecksOff()
+        {
+            foreach (var deck in _decks)
+                deck.SelectLayout(ImageDeck.OffKey);
         }
     }
 }

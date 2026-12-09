@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using Krab.Common.Looping.Core;
 using Krab.Common.Looping.Midi;
-using Krab.Common.Looping.Views;
 using Krab.ShapeSynth.Core.Voices;
 using PrefsGUI;
-using RosettaUI;
 using UnityEngine;
 
 namespace Krab.ShapeSynth.Performance
@@ -158,31 +156,6 @@ namespace Krab.ShapeSynth.Performance
         {
             _looperMidi?.Dispose();
             _looperMidi = null;
-        }
-
-        private Element BuildLoopers()
-        {
-            Func<int, Element> cycleMidi = null;
-            Func<int, Element> clearMidi = null;
-            if (_midiUi != null)
-            {
-                cycleMidi = slot => _midiUi.CreateButton(
-                    LooperBankMidi.CycleActionId(LooperActionPrefix, slot), $"Loop {slot + 1}");
-                clearMidi = slot => _midiUi.CreateButton(
-                    LooperBankMidi.ClearActionId(LooperActionPrefix, slot), $"Clear Loop {slot + 1}");
-            }
-
-            return UI.Column(
-                LooperBankUi.Create(Loopers, slot => IsLoopBpmSynced(slot) ? "beats" : "s", cycleMidi, clearMidi,
-                    LoopSyncButton),
-                UI.DynamicElementIf(() => _looperError != null,
-                    () => UI.Label(() => _looperError).SetColor(ErrorColor)));
-        }
-
-        private Element LoopSyncButton(int slot)
-        {
-            return UI.Button(UI.Label(() => IsLoopBpmSynced(slot) ? "Sync: BPM" : "Sync: Free"),
-                () => SetLoopBpmSync(slot, !IsLoopBpmSynced(slot))).SetWidth(100);
         }
 
         private static PrefsBool[] CreateLoopBpmSyncPrefs()

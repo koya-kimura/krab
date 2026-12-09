@@ -1,10 +1,10 @@
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -26,14 +26,14 @@ namespace Krab.TypeLayout.Performance.Patterns
             _size = new PrefsFloat(Key("Size"), 36);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _topLeft.CreateElement("Top Left"),
-                _topRight.CreateElement("Top Right"),
-                _bottomLeft.CreateElement("Bottom Left"),
-                _bottomRight.CreateElement("Bottom Right"),
-                _size.CreateSlider("Size", 8f, 200f));
+            return ui.Column(
+                ui.Text(_topLeft, "Top Left"),
+                ui.Text(_topRight, "Top Right"),
+                ui.Text(_bottomLeft, "Bottom Left"),
+                ui.Text(_bottomRight, "Bottom Right"),
+                ui.Slider(_size, "Size", 8f, 200f));
         }
 
         protected override void DrawPattern(in PatternContext context)

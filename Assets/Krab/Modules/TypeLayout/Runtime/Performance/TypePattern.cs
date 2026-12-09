@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance
 {
@@ -15,10 +16,7 @@ namespace Krab.TypeLayout.Performance
     /// </summary>
     public abstract class TypePattern
     {
-        private const float WindowWidth = 320f;
-        private const float LauncherWidth = 64f;
-
-        // Characters per description line that fit the fixed window width.
+        // Characters per description line that fit the settings window.
         private const int DescriptionLineLength = 52;
 
         private readonly PrefsBool _enabled;
@@ -46,19 +44,14 @@ namespace Krab.TypeLayout.Performance
         /// <summary>Why the last draw was skipped (an out-of-range parameter), or null.</summary>
         public string Error { get; private set; }
 
-        /// <summary>One row: the on/off toggle and a button opening this pattern's parameter window.</summary>
-        public Element CreateElement()
+        /// <summary>The on/off toggle and a fold with the description, the parameters and why it was skipped.</summary>
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            var window = UI.Window(Name, UI.Page(
-                    UI.Label(UiText.Wrap(Description, DescriptionLineLength)),
-                    _enabled.CreateElement("Enabled"),
-                    CreateParameters(),
-                    UI.DynamicElementIf(() => Error != null,
-                        () => UI.HelpBox(UI.Label(() => $"Skipped: {Error}"), HelpBoxType.Warning))))
-                .SetWidth(WindowWidth);
-            return UI.Row(
-                _enabled.CreateElement(Name),
-                UI.WindowLauncher(UI.Label(() => Error == null ? "Edit" : "Edit !"), window).SetWidth(LauncherWidth));
+            var skipped = ui.Label(() => Error == null ? string.Empty : $"Skipped: {Error}");
+            skipped.style.color = new Color(1f, 0.75f, 0.3f);
+            return ui.Column(ui.Toggle(_enabled, Name),
+                ui.Fold($"Edit {Name}", ui.Label(UiText.Wrap(Description, DescriptionLineLength)),
+                    CreateParameters(ui), skipped));
         }
 
         public void Draw(in PatternContext context)
@@ -117,7 +110,7 @@ namespace Krab.TypeLayout.Performance
             return _letters;
         }
 
-        protected abstract Element CreateParameters();
+        protected abstract VisualElement CreateParameters(ISettingsUi ui);
 
         protected abstract void DrawPattern(in PatternContext context);
     }

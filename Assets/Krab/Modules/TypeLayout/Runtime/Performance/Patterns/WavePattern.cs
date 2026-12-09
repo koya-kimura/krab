@@ -1,11 +1,11 @@
 using System;
+using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance.Patterns
 {
@@ -29,14 +29,14 @@ namespace Krab.TypeLayout.Performance.Patterns
             _cyclesPerBeat = new PrefsFloat(Key("Cycles Per Beat"), 0.25f);
         }
 
-        protected override Element CreateParameters()
+        protected override VisualElement CreateParameters(ISettingsUi ui)
         {
-            return UI.Column(
-                _text.CreateElement("Text"),
-                _size.CreateSlider("Size", 8f, 200f),
-                _amplitude.CreateSlider("Amplitude", 0f, 400f),
-                _wavelength.CreateSlider("Wavelength", 100f, 2000f),
-                _cyclesPerBeat.CreateSlider("Cycles Per Beat", -2f, 2f));
+            return ui.Column(
+                ui.Text(_text, "Text"),
+                ui.Slider(_size, "Size", 8f, 200f),
+                ui.Slider(_amplitude, "Amplitude", 0f, 400f),
+                ui.Slider(_wavelength, "Wavelength", 100f, 2000f),
+                ui.Slider(_cyclesPerBeat, "Cycles Per Beat", -2f, 2f));
         }
 
         protected override void DrawPattern(in PatternContext context)

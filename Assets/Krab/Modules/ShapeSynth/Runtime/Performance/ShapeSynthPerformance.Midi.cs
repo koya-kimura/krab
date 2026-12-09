@@ -4,7 +4,8 @@ using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Midi.Views;
-using RosettaUI;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.ShapeSynth.Performance
 {
@@ -94,18 +95,8 @@ namespace Krab.ShapeSynth.Performance
             }
         }
 
-        private Element MidiTriggerButton(string presetId, string presetName)
-        {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiActionId(presetId), presetName);
-        }
-
-        private Element MidiHoldButton(string presetId, string presetName)
-        {
-            if (_midiUi == null) return UI.Space();
-
-            // Both launchers read "MIDI", so the Hold one gets its own label.
-            return UI.Row(UI.Label("Hold").SetWidth(40),
-                _midiUi.CreateButton(MidiHoldActionId(presetId), presetName + " (Hold)"));
-        }
+        /// <summary>The MIDI settings button of an action, when the scene has a <see cref="IMidiBindingUi"/>.</summary>
+        private VisualElement MidiButton(ISettingsUi ui, string actionId, string name) =>
+            _midiUi == null ? ui.Space() : _midiUi.CreateButton(ui, actionId, name);
     }
 }

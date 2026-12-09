@@ -7,8 +7,6 @@ using Krab.TypeLayout.Performance.Patterns;
 using Krab.TypeLayout.Unity.Fonts;
 using Krab.TypeLayout.Unity.Rendering;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnitySimpleContainer;
 
@@ -19,8 +17,8 @@ namespace Krab.TypeLayout.Performance
     /// the settings UI and moving with the BPM clock.
     /// </summary>
     [RequireComponent(typeof(TypeLayoutCanvas), typeof(TypeLayoutFont))]
-    [UiTarget("TypeLayout/Performance", "Type Layout", 0)]
-    public sealed partial class TypeLayoutPerformance : MonoBehaviour, IUiTarget, ISettingsTarget
+    [SettingsCategory("TypeLayout/Performance", 0)]
+    public sealed partial class TypeLayoutPerformance : MonoBehaviour, ISettingsTarget
     {
         // Used only when no tempo clock is injected, so patterns still move in a bare Scene.
         private const float FallbackBpm = 120;
@@ -92,14 +90,6 @@ namespace Krab.TypeLayout.Performance
 
         public IReadOnlyList<TypePattern> Patterns => _patterns;
 
-        public Element CreateElement()
-        {
-            return UI.Tabs(
-                ("Patterns", CreatePatternsTab),
-                ("Words", _words.CreateElement),
-                ("Display", CreateDisplayTab));
-        }
-
         [Inject]
         public void Construct(IBPMManager bpmManager)
         {
@@ -141,35 +131,6 @@ namespace Krab.TypeLayout.Performance
             if (!string.IsNullOrEmpty(fontName)) return fontName;
 
             return _font ? _font.LoadedFileName ?? string.Empty : string.Empty;
-        }
-
-        private Element CreatePatternsTab()
-        {
-            var elements = new List<Element>
-            {
-                UI.Row(
-                    UI.Button("All Off", SetAllPatternsOff),
-                    UI.Label(() => $"{CountEnabled()} / {_patterns.Length} on")),
-                UI.Space()
-            };
-            foreach (var pattern in _patterns)
-                elements.Add(pattern.CreateElement());
-
-            return UI.Column(elements);
-        }
-
-        private Element CreateDisplayTab()
-        {
-            var fonts = new List<string>(TypeLayoutFont.ListFonts());
-            var current = CurrentFontName();
-            if (current.Length > 0 && !fonts.Contains(current)) fonts.Insert(0, current);
-
-            return UI.Column(
-                UI.Dropdown("Font", CurrentFontName, value => _fontName.Set(value), fonts),
-                _color.CreateElement("Color"),
-                _margin.CreateSlider("Safe Area Margin", 0f, 300f),
-                _showGuides.CreateElement("Guides"),
-                UI.Label("Guides: cyan = safe area, yellow = paths, magenta = glyph anchors."));
         }
 
         private void SetAllPatternsOff()

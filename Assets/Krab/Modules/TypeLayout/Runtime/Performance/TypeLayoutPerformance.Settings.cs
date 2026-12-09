@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Krab.TypeLayout.Performance
 {
+    /// <summary>Settings: the patterns with their parameters, the words they show, and the display.</summary>
     public sealed partial class TypeLayoutPerformance
     {
         public string SettingsTitle => "Type Layout";
@@ -13,11 +14,11 @@ namespace Krab.TypeLayout.Performance
         {
             return ui.Tabs(
                 ("Patterns", () => CreatePatternsPage(ui)),
+                ("Words", () => _words.CreateSettings(ui)),
                 ("Display", () => CreateDisplayPage(ui)));
         }
 
-        // Each pattern's parameters and the Words tab are built by RosettaUI-only code in other files, so only the
-        // on/off toggles and the skip reason are offered here.
+        // Each pattern: its on/off toggle and a fold with its parameters.
         private VisualElement CreatePatternsPage(ISettingsUi ui)
         {
             var elements = new List<VisualElement>
@@ -27,13 +28,7 @@ namespace Krab.TypeLayout.Performance
                     ui.Label(() => $"{CountEnabled()} / {_patterns.Length} on")),
                 ui.Space()
             };
-            foreach (var pattern in _patterns)
-            {
-                var target = pattern;
-                elements.Add(ui.Toggle(target.Name, () => target.Enabled, value => target.Enabled = value));
-                elements.Add(ui.Dynamic(() => target.Error,
-                    () => target.Error == null ? null : ui.Label($"{target.Name} skipped: {target.Error}")));
-            }
+            foreach (var pattern in _patterns) elements.Add(pattern.CreateSettings(ui));
 
             return ui.Column(elements.ToArray());
         }
