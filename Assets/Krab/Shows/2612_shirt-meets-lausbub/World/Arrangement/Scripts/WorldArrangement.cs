@@ -72,6 +72,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private float _extent;
         private float _spacing;
         private bool _drawn;
+        private double _flowDone;
+        private double _flowBeat = double.NaN;
 
         private void Awake()
         {
@@ -118,7 +120,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void Update()
         {
-            UpdateAuto(CurrentBeat());
+            var beat = CurrentBeat();
+            UpdateAuto(beat);
+            UpdateFlow(beat);
             if (!IsOn) _hasFrame = false;
         }
 
@@ -244,12 +248,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             _poses.Clear();
             ArrangementSamplers.All[Layout - 1]
-                .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed), _poses);
+                .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone),
+                    _poses);
 
             var beats = (float)beat;
             var spin = Quaternion.Euler(0f, beats * _spin.Get(), 0f);
             var tumble = _tumble.Get();
             var bob = _float.Get();
+            // Standing facing the camera turns the layout's level up into the frame, and the turning with it.
+            var facing = _facing.Get() == 1 ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
             ClearCopies();
             _positions.Clear();
             _extent = 1f;
@@ -260,9 +267,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 var thing = _things[i];
                 var pose = _poses[i];
                 var offset = spin * pose.position;
-                var local = offset + Vector3.up * (Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob);
+                var local = facing * offset +
+                            Vector3.up * (Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob);
                 var position = _frame.position + _frame.rotation * local;
-                var turn = _frame.rotation * spin * pose.rotation *
+                var turn = _frame.rotation * facing * spin * pose.rotation *
                            Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
@@ -271,6 +279,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 _farthest = Mathf.Max(_farthest, ahead + thing.Length);
                 thing.AddTo(this, position, turn);
             }
+        }
+
+        // The flow goes on by the beats since the last frame, so changing its speed never jumps the objects; a jump
+        // of the clock (a new BPM base, a long freeze) is not counted. Not wrapped: the ball and the drift move on
+        // at speeds of their own.
+        private void UpdateFlow(double beat)
+        {
+            var delta = double.IsNaN(_flowBeat) ? 0.0 : beat - _flowBeat;
+            _flowBeat = beat;
+            if (delta <= 0.0 || delta > 4.0) return;
+
+            _flowDone += delta * _flow.Get() / FlowBeats;
         }
 
         private void ClearCopies()
