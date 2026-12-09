@@ -126,4 +126,6 @@ float3 ArborGrade(float3 color)
     return g * g;
 }
 
+#include "Assets/Krab/Shows/2612_shirt-meets-lausbub/World/Shaders/WorldSpot.hlsl"
+
 #endif

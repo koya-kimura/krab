@@ -806,7 +806,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCameraRig
   _subject: {fileID: 1027563208}
-  _brain: {fileID: 1027563187}
   _stage: {fileID: 1252544690}
   _shots:
   - {fileID: 269503015}
@@ -1475,6 +1474,7 @@ GameObject:
   - component: {fileID: 1027563188}
   - component: {fileID: 1027563207}
   - component: {fileID: 1027563208}
+  - component: {fileID: 1027563209}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -1558,8 +1558,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91cb8517be9ca48c5bd5cbc30d601d23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborCutoutFill
-  _fauna: {fileID: 1027563197}
-  _effects: {fileID: 1027563207}
 --- !u!114 &1027563191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1650,7 +1648,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborFauna
   _shader: {fileID: 4800000, guid: 443d38c5912af4ba4ba6576470af3fbc, type: 3}
   _compute: {fileID: 7200000, guid: 28b7f5408ec714e82b29ce063dd2cc3e, type: 3}
-  _forest: {fileID: 1027563184}
 --- !u!114 &1027563198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1664,7 +1661,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborPathway
   _compute: {fileID: 7200000, guid: faab8e00956a24796a1b271f64c49436, type: 3}
-  _forest: {fileID: 1027563184}
 --- !u!114 &1027563199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1842,7 +1838,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83fc5d614a1c44e81aa6d0543a58049b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Arbor.ArborLayerEffects
-  _fill: {fileID: 1027563188}
   _shader: {fileID: 4800000, guid: b5540ca59bfe04c1c9f4b73edcf1ccb5, type: 3}
 --- !u!114 &1027563208
 MonoBehaviour:
@@ -1859,7 +1854,19 @@ MonoBehaviour:
   _pieceShader: {fileID: 4800000, guid: 768b7ef261c81450f98a9c30c7bc8e86, type: 3}
   _lifeShader: {fileID: 4800000, guid: 1f62c2d2d8dfc410a81fe6a7c5c19682, type: 3}
   _buildingShader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
-  _zones: {fileID: 2037525684}
+--- !u!114 &1027563209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027563183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34ceb432557f8428f8b0fed981faff64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Atmosphere.WorldSpotlights
+  _shader: {fileID: 4800000, guid: 3b41eccd555214e38aae81764331441d, type: 3}
 --- !u!1 &1187872861
 GameObject:
   m_ObjectHideFlags: 0
@@ -2639,9 +2646,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3178fe50cef9a46109a7a23d070c2d4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.Performance.ShowConsole
-  _console: {fileID: 1772031065}
-  _midi: {fileID: 1772031064}
-  _zones: {fileID: 2037525684}
 --- !u!114 &1772031064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2654,7 +2658,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38f1c6bb52d9444f3aa0719ba648ab63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Console.Midi.ConsoleMidi
-  _console: {fileID: 1772031065}
   _idPrefix: 2612.Console.
   _registerPanels: 1
 --- !u!114 &1772031065
@@ -2680,7 +2683,6 @@ MonoBehaviour:
     _layout: 1;worlds,camera|1.2;live|1.4;mpd:2,log
   - _name: Tune
     _layout: 1;program,stats,live:1.5|2.2;settings
-  _findPanelsInScene: 1
   _logPanel: 1
   _mirrorUnityLog: 1
 --- !u!114 &1772031066
@@ -2865,10 +2867,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 980885f506d2c4532af9b0f8a7ac828d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.WorldZones
-  _rig: {fileID: 422599390}
   _focus: {fileID: 1797335270}
   _light: {fileID: 935630403}
-  _scope: {fileID: 89113426}
   _zones:
   - {fileID: 1252544690}
   - {fileID: 960634606}

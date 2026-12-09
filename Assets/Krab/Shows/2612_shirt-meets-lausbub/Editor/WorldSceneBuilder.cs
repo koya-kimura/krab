@@ -282,6 +282,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             arrangement.LifeShader = Load<Shader>("Lake/Shaders/LakeLife.shader");
             arrangement.BuildingShader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
             EditorUtility.SetDirty(arrangement);
+
+            // The stage lights hang over the arrangement.
+            var spotlights = layerObject.GetComponent<WorldSpotlights>();
+            if (!spotlights) spotlights = layerObject.AddComponent<WorldSpotlights>();
+            spotlights.Shader = Load<Shader>("Shaders/WorldSpotBeams.shader");
+            EditorUtility.SetDirty(spotlights);
             if (!rig) return;
 
             // The rig's subject shots film the arrangement.

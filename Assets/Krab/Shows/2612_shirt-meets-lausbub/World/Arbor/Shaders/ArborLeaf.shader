@@ -130,6 +130,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.6 + 0.4);
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
+                light += WorldSpotLight(input.positionWS, normal, 0.4);
 
                 // Looking toward the light, thin outer leaves glow with light passing through them.
                 float3 view = normalize(input.positionWS - _WorldSpaceCameraPos);

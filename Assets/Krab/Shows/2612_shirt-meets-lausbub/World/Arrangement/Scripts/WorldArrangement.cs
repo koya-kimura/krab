@@ -169,6 +169,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         /// <summary>Its camera rig, whose subject shots leave the arrangement in the world.</summary>
         public WorldZones Zones => _zones;
 
+        /// <summary>
+        /// Where the arrangement's middle is this frame and how it is turned, for the stage lights: held in front of
+        /// the given camera, or where it was left during a subject shot. False while it is off.
+        /// </summary>
+        public bool TryGetStage(Transform view, out Pose stage)
+        {
+            stage = default;
+            if (!IsOn || !enabled) return false;
+
+            var held = !_rig || !_rig.FilmsSubject;
+            stage = held || !_hasFrame
+                ? new Pose(view.position + view.forward * Mathf.Max(1f, _distance.Get()), view.rotation)
+                : _frame;
+            return true;
+        }
+
         public bool HasSubject => _drawn && _positions.Count > 0;
         public Vector3 SubjectCenter => _frame.position;
         public float SubjectExtent => _extent;

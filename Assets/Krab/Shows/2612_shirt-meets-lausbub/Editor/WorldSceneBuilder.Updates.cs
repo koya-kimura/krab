@@ -120,7 +120,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         /// <summary>
-        /// The active Scene's world (the World sample or the show) with <see cref="WorldArrangement"/> on its layer,
+        /// The active Scene's world (the World sample or the show) with <see cref="WorldArrangement"/> and
+        /// <see cref="WorldSpotlights"/> on its layer,
         /// and the show's console with its panel. Open it first, in Edit Mode.
         /// </summary>
         [MenuItem("Krab/Shows/2612/Update World Arrangement")]

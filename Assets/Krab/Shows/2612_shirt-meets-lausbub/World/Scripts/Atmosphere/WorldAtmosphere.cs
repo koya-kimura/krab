@@ -59,6 +59,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
+        private WorldSpotlights _spotlights;
         private Material _skyMaterial;
         private IBPMManager _bpmManager;
         private double _lastBeat;
@@ -68,6 +69,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private void Awake()
         {
             _camera = GetComponent<Camera>();
+            _spotlights = GetComponent<WorldSpotlights>();
         }
 
         private void Start()
@@ -97,15 +99,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _fogAmount = fadeBeats <= 0f ? target : Mathf.MoveTowards(_fogAmount, target, beatDelta / fadeBeats);
             _drift += beatDelta * _driftPerBeat.Get();
 
-            Shader.SetGlobalColor(SkyZenithId, _zenith.Get());
-            Shader.SetGlobalColor(SkyHorizonId, _horizon.Get());
-            Shader.SetGlobalColor(SkyGroundId, _ground.Get());
+            // The stage lights' dimming takes the sky (and so the fog and the ambient) and the sun down with it.
+            var lit = 1f - (_spotlights ? _spotlights.Dim : 0f);
+            Shader.SetGlobalColor(SkyZenithId, _zenith.Get() * lit);
+            Shader.SetGlobalColor(SkyHorizonId, _horizon.Get() * lit);
+            Shader.SetGlobalColor(SkyGroundId, _ground.Get() * lit);
             Shader.SetGlobalVector(SkyParamsId,
                 new Vector4(_horizonSpread.Get(), _mottling.Get(), _mottlingScale.Get(), _drift));
             Shader.SetGlobalVector(FogParamsId,
                 new Vector4(_fogDensity.Get(), _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
             WorldCulling.FogCulling = _fogCull.Get() && _sky.Get();
-            Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get(), 0f, 0f));
+            Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get() * lit, 0f, 0f));
             Shader.SetGlobalColor(AmbientColorId, _ambientColor.Get());
             Shader.SetGlobalVector(GroundParamsId,
                 new Vector4(_groundPlane.Get() ? 1f : 0f, _groundMottlingScale.Get(), 0f, 0f));

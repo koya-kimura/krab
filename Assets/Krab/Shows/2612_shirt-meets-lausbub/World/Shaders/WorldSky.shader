@@ -66,6 +66,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSky"
                         groundColor = lerp(groundColor, ArborStoneColor(ground.xz) * light, path);
                     }
 
+                    // The stage lights' pools on the ground (a pale floor of about half albedo).
+                    groundColor += 0.5 * WorldSpotLight(ground, float3(0, 1, 0), 0);
                     color = ArborApplyFog(groundColor, ground);
 
                     float4 groundCS = TransformWorldToHClip(ground);

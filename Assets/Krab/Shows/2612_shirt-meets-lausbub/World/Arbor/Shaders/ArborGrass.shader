@@ -123,6 +123,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborGrass"
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.5 + 0.5);
                 float3 light = ArborAmbient(0.5) + mainLight.color * wrapped * _ArborLightParams.y;
+                light += WorldSpotLight(input.positionWS, normal, 0.5);
                 float3 albedo = lerp(_Color.rgb, _TipColor.rgb, input.blade.x) * input.blade.y;
                 return half4(ArborGrade(ArborApplyFog(albedo * light, input.positionWS)), 1);
             }
