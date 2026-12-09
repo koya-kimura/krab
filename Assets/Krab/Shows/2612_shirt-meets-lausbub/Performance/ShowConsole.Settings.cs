@@ -70,6 +70,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             var tabs = new ConsoleTabs(PaintTabKey);
             foreach (var (tab, groups) in WorldLayerEffects.LiveTabs)
                 tabs.Page(tab, () => _settings.CreateLive(groups));
+            tabs.Page("パレット", CreatePalette);
 
             return ConsoleUi.Stack(summary, tabs.Build());
         }

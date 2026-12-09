@@ -35,6 +35,9 @@ namespace Krab.Console.Unity.Controls
         public int SelectedIndex { get; private set; } = -1;
         public Color SelectedColor => SelectedIndex >= 0 ? Colors[SelectedIndex] : Color.clear;
 
+        /// <summary>The swatch at an index, e.g. to recolor it while its color is edited.</summary>
+        public VisualElement Swatch(int index) => _swatches[index];
+
         public void SetSelectedWithoutNotify(int index)
         {
             SelectedIndex = index >= 0 && index < _swatches.Count ? index : -1;

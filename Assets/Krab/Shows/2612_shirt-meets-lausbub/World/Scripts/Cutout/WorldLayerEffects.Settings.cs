@@ -54,15 +54,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             ("背景", LayerLive("Background")),
             ("被写体", LayerLive("Subjects")),
-            ("パレット", new[]
-            {
-                ("パレット", new[] { Key + "Palette|パレット", Key + "Line Color|輪郭の色" }),
-                ("パッド（押すたびに）", new[]
-                {
-                    MidiPrefix + "Look Colors|色 seed",
-                    MidiPrefix + "Look Off|全部オフ"
-                })
-            })
+        };
+
+        /// <summary>The palette tab's pads, under the console's own palette editor.</summary>
+        public static (string Group, string[] Keys)[] PaletteLive => new[]
+        {
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Look Colors|色 seed", MidiPrefix + "Look Off|全部オフ" })
         };
 
         /// <summary>The held frames' keys for the show console, as <see cref="LiveTabs"/>.</summary>

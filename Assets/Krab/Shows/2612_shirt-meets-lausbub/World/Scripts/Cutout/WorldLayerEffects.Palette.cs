@@ -31,7 +31,45 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         // The plain background's color, as an index into the palette in use.
         private void NextPalette() => _palette.Set((Mathf.Abs(_palette.Get()) + 1) % _palettes.Length);
 
-        private void ShuffleColors() => _colorSeed = (_colorSeed + 1) % 4096;
+        /// <summary>Gives each object another of the palette's colors.</summary>
+        public void ShuffleColors() => _colorSeed = (_colorSeed + 1) % 4096;
+
+        /// <summary>How many palettes there are.</summary>
+        public int PaletteCount => _palettes.Length;
+
+        /// <summary>The palette in use.</summary>
+        public int SelectedPalette
+        {
+            get => Mathf.Abs(_palette.Get()) % _palettes.Length;
+            set => _palette.Set(Mathf.Clamp(value, 0, _palettes.Length - 1));
+        }
+
+        public string PaletteName(int palette) => _palettes[palette].Name;
+
+        /// <summary>The colors a palette uses (its count of them).</summary>
+        public Color[] PaletteColors(int palette)
+        {
+            var source = _palettes[palette];
+            var colors = new Color[source.Count];
+            for (var i = 0; i < colors.Length; i++) colors[i] = source.Colors[i].Get();
+            return colors;
+        }
+
+        public void SetPaletteColor(int palette, int index, Color color) =>
+            _palettes[palette].Colors[Mathf.Clamp(index, 0, PaletteSize - 1)].Set(color);
+
+        /// <summary>How many colors a palette uses, 1 to 5.</summary>
+        public int PaletteColorCount(int palette) => _palettes[palette].Count;
+
+        public void SetPaletteColorCount(int palette, int count) =>
+            _palettes[palette].CountPrefs.Set(Mathf.Clamp(count, 1, PaletteSize));
+
+        /// <summary>The outlines' color.</summary>
+        public Color LineColor
+        {
+            get => _lineColor.Get();
+            set => _lineColor.Set(value);
+        }
 
         private VisualElement CreatePaletteSettings(ISettingsUi ui)
         {
