@@ -7,6 +7,7 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using PrefsGUI;
@@ -49,6 +50,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private WorldPrefsScope _scope;
         private ArborForest _forest;
         private ArborGrass _grass;
+        private ArborFauna _fauna;
         [SerializeField] private WorldZone[] _zones = Array.Empty<WorldZone>();
 
         private readonly PrefsInt _zone = new("World Zone", 0);
@@ -234,11 +236,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private void ApplyCamera(int index)
         {
             var zone = _zones[index];
-            // A bare world: the forest without its trees and grass.
+            // A bare world: the forest without its trees, grass and animals.
             _forest ??= FindFirstObjectByType<ArborForest>();
             _grass ??= FindFirstObjectByType<ArborGrass>();
             if (_forest) _forest.Hidden = !zone.Vegetation;
             if (_grass) _grass.Hidden = !zone.Vegetation;
+            _fauna ??= FindFirstObjectByType<ArborFauna>();
+            if (_fauna) _fauna.Hidden = !zone.Vegetation;
             _rig.Stage = zone;
             _rig.HeightScale = zone.HeightScale;
             if (_focus) _focus.position = zone.Focus;

@@ -32,7 +32,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 - 切り替えると、`Fade Beats` 拍かけて空・霧・光が移る。真ん中で霧が濃くなり（`Whiteout` 倍）、その瞬間にカメラのループを次の世界へ切り替える。
 - 世界ごとに見た目（空の3色、霧、環境光、光の向き、Grade・Dust・Focus・光の筋のオンオフ、カメラのループの拍数と周回）を持つ。その世界にいる間に変えた値は、離れるときと1秒ごとに保存される（`World Zone N Look`）。`Reset This World's Look` で初期値に戻す。
-- `Bare Land`：森から木と草を除いた無機質な世界（地面・石の道・動物・空は森のまま）。`WorldZone` の `Vegetation` をオフにした世界に入ると、`ArborForest` と `ArborGrass` を `Hidden` にする。
+- `Bare Land`：森から木・草・動物を除いた無機質な世界（地面・石の道・空は森のまま。配置で出す動物は出る）。`WorldZone` の `Vegetation` をオフにした世界に入ると、`ArborForest`・`ArborGrass`・`ArborFauna` を `Hidden` にする。
 - MIDI：`World.Zones.Zone.0`〜`3`（City・Under the Lake・Forest・Bare Land）、`World.Zones.Next`、`World.Zones.Cut Next`（`Fade Beats` にかかわらず1フレームで次の世界へ。カメラは新しい世界のループの同じ位置へ飛ぶので、カメラに固定した配置は残り、背景の世界だけが変わる。Consoleの Worlds パネルの `カットで次の世界へ`）。
 - カメラ（`WorldCameraRig`）：ショットは `切り替え` が `カット` ならCinemachineのブレンドを使わずに一度に変わる（`なめらか` で秒数のブレンド）。`時間を飛ばす` は同じショットのまま、動きの1/4〜3/4先へ一度に飛ぶ（ダンピングで滑らないよう、その場で置き直す）。`拍ごとに` の間隔（1・2・4・8・16・32拍、拍0から数えた拍の頭）で、`ショット`（ランダムな別のショット）・`時間`・`両方`（どちらかをランダム）を変える。`ロール`（度／拍）で画面が回り続け、その角度は全ショット共通なのでカットや世界の切り替えをまたいで続く（`Dutch` に足す。カメラに固定した配置は画面と一緒に回るので、背景の世界だけが回って見える）。`ロールを戻す` で角度を0に戻す（速さはそのまま）。パッドは `World.Arbor.Camera.Next` / `Shuffle` / `Jump` / `Roll Reset`。
 
