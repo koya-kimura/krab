@@ -113,7 +113,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
             var settings = CurrentSettings();
             if (!_hasBuilt || !settings.Equals(_built)) Build(settings);
 
-            if (_boxBuffer == null || _boxCount == 0) return;
+            if (_boxBuffer == null || _boxCount == 0 || Hidden) return;
 
             _material.SetBuffer(BoxesId, _boxBuffer);
             _material.SetBuffer(VisibleId, _visibleBuffer);
@@ -181,9 +181,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         }
 
         /// <summary>The buildings in view (WorldCutoutIds.Buildings + building), sidewalks left out.</summary>
+        /// <summary>Not drawn (a bare world), whatever the settings say; it keeps running unseen.</summary>
+        public bool Hidden { get; set; }
+
         public void DrawIds(RasterCommandBuffer commands)
         {
-            if (!_material || _boxBuffer == null || _argsBuffer == null || _visibleCount == 0) return;
+            if (Hidden || !_material || _boxBuffer == null || _argsBuffer == null || _visibleCount == 0) return;
 
             commands.DrawProceduralIndirect(Matrix4x4.identity, _material, _material.FindPass(IdPassName),
                 MeshTopology.Triangles, _argsBuffer);

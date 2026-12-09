@@ -123,7 +123,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
         {
             var count = Mathf.Min(_vehicles.Count,
                 WorldCutoutIds.Capacity(WorldCutoutIds.Vehicles, WorldCutoutIds.Bath));
-            if (!_material || _movingBuffer == null || count == 0) return;
+            if (_city.Hidden || !_material || _movingBuffer == null || count == 0) return;
 
             _idProperties ??= new MaterialPropertyBlock();
             _idProperties.SetBuffer(PiecesId, _movingBuffer);
@@ -180,6 +180,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Skyline
 
         private void Draw()
         {
+            if (_city.Hidden) return;
+
             _city.ApplyLook(_material);
             var bounds = new Bounds(Vector3.up * BoundsHeight * 0.5f,
                 new Vector3(_city.AreaRadius * 2f + 100f, BoundsHeight, _city.AreaRadius * 2f + 100f));

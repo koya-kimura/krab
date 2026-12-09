@@ -10,6 +10,8 @@ using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
+using Krab.Shows.ShirtMeetsLausbub.World.Lake;
+using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
 using PrefsGUI;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -51,6 +53,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private ArborForest _forest;
         private ArborGrass _grass;
         private ArborFauna _fauna;
+        private SkylineCity _city;
+        private LakeWater _lake;
         [SerializeField] private WorldZone[] _zones = Array.Empty<WorldZone>();
 
         private readonly PrefsInt _zone = new("World Zone", 0);
@@ -236,13 +240,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         private void ApplyCamera(int index)
         {
             var zone = _zones[index];
-            // A bare world: the forest without its trees, grass and animals.
+            // A bare world: only the ground and the path, nothing standing on it, far or near.
             _forest ??= FindFirstObjectByType<ArborForest>();
             _grass ??= FindFirstObjectByType<ArborGrass>();
-            if (_forest) _forest.Hidden = !zone.Vegetation;
-            if (_grass) _grass.Hidden = !zone.Vegetation;
             _fauna ??= FindFirstObjectByType<ArborFauna>();
-            if (_fauna) _fauna.Hidden = !zone.Vegetation;
+            _city ??= FindFirstObjectByType<SkylineCity>();
+            _lake ??= FindFirstObjectByType<LakeWater>();
+            if (_forest) _forest.Hidden = zone.Bare;
+            if (_grass) _grass.Hidden = zone.Bare;
+            if (_fauna) _fauna.Hidden = zone.Bare;
+            if (_city) _city.Hidden = zone.Bare;
+            if (_lake) _lake.Hidden = zone.Bare;
             _rig.Stage = zone;
             _rig.HeightScale = zone.HeightScale;
             if (_focus) _focus.position = zone.Focus;

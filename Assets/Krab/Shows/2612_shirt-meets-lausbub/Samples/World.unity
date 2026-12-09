@@ -1032,7 +1032,7 @@ MonoBehaviour:
   _focus: {x: 0, y: 30, z: 0}
   _heightScale: 1
   _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
-  _vegetation: 0
+  _bare: 1
   _loopHalf: 0
   _loopHeight: 0
   _look:
@@ -1497,7 +1497,7 @@ MonoBehaviour:
   _focus: {x: 0, y: -2.5, z: 0}
   _heightScale: 0
   _lightColor: {r: 0.7, g: 0.95, b: 0.75, a: 1}
-  _vegetation: 1
+  _bare: 0
   _loopHalf: 18
   _loopHeight: -2.2
   _look:
@@ -2133,7 +2133,7 @@ MonoBehaviour:
   _focus: {x: 0, y: 40, z: 0}
   _heightScale: 1
   _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
-  _vegetation: 1
+  _bare: 0
   _loopHalf: 0
   _loopHeight: 0
   _look:
@@ -2452,7 +2452,7 @@ MonoBehaviour:
   _focus: {x: 0, y: 30, z: 0}
   _heightScale: 1
   _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
-  _vegetation: 1
+  _bare: 0
   _loopHalf: 0
   _loopHeight: 0
   _look:

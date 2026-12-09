@@ -74,6 +74,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
             if (_lifeBuffer == null) return;
 
             _time += WorldClock.DeltaTime * _timeScale.Get();
+            if (Hidden) return;
+
             var seaParams = SeaParams;
             var bounds = new Bounds(Vector3.zero, Vector3.one * BoundsSize);
 
@@ -117,10 +119,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
         }
 
         /// <summary>The fish, stones, rocks and weed (WorldCutoutIds.Sea + index); not the bed or bubbles.</summary>
+        /// <summary>Not drawn (a bare world), whatever the settings say; it keeps running unseen.</summary>
+        public bool Hidden { get; set; }
+
         public void DrawIds(RasterCommandBuffer commands)
         {
             var count = Mathf.Min(_lifeCount, WorldCutoutIds.Capacity(WorldCutoutIds.Sea, WorldCutoutIds.Vehicles));
-            if (!_lifeMaterial || _lifeBuffer == null || count == 0) return;
+            if (Hidden || !_lifeMaterial || _lifeBuffer == null || count == 0) return;
 
             _idProperties ??= new MaterialPropertyBlock();
             _idProperties.SetFloat(CutoutIdBaseId, WorldCutoutIds.Sea);
