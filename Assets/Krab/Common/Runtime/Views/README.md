@@ -31,7 +31,7 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 
 - Sceneには `Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab` を置く。`UiBuilder` と、Consoleの部品で描く `ConsoleSettingsWindow`、PrefsGUIの保存先（`PrefsKvsPathCustom`）が入っている。
 - 表示切り替えキー（D）は、入力欄に文字を入力している間は効かない。窓はタイトルバーでドラッグできる。
-- 公演のConsoleでは、同じ `ISettingsTarget` が「保管庫」にも並ぶ（`Modules/Console/Runtime/Prefs/ConsoleSettingsPanels.cs`）。
+- 公演のConsoleでは、同じ `ISettingsTarget` が「保管庫」にも並ぶ（`Modules/Console/Runtime/Settings/ConsoleSettingsPanels.cs`）。
 - MIDIの割り当て（APC mini mk2・MPD218のLearn）は、`IMidiBindingUi`（`Midi/Views/MidiBindingUi.cs`）の `CreateButton(ui, id, name)` で、パラメーターの横にボタンを出す。
 - 設定の項から別の窓を開くときは `ISettingsUi.Window(title, content)` を使う（例：ShapeSynthのPreset Editor）。窓は設定ウインドウと同じ文書に浮かび、Dで一緒に隠れる。
 

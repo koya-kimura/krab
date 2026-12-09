@@ -7,7 +7,7 @@ using Krab.Console.Unity.Controls;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.Console.Prefs
+namespace Krab.Console.Settings
 {
     // Controls for editors (number fields, drop-downs, scrolling, tabs that remember their page, floating windows):
     // what a tool such as the ShapeSynth Preset Editor needs beyond settings.

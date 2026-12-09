@@ -146,7 +146,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 889fe80683974d5e8ad7f94a2223c717, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Krab.Console.Prefs.ConsoleSettingsWindow
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Console.Settings.ConsoleSettingsWindow
   _midi: {fileID: 0}
   _width: 380
   _position: {x: 12, y: 12}

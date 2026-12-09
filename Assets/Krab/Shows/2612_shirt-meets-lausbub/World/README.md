@@ -106,7 +106,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## Labsからの変更
 
-- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIは `Krab.Common.Views.ISettingsTarget`（Consoleでは `Modules/Console/Runtime/Prefs/` の `ConsoleSettingsUi` が描く）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
+- namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIは `Krab.Common.Views.ISettingsTarget`（Consoleでは `Modules/Console/Runtime/Settings/` の `ConsoleSettingsUi` が描く）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の丸い空き地（`ClearRadius`、湖の分）。湖を渡る道の車を走らせない（`SkylineStreets` の穴）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoSea` → `LakeWater`・`SentoSeaLife` → `LakeLife`：四角い海を丸い湖に（すり鉢の湖底・岸の石・水草・緑の水、珊瑚なし）。水面は湖の円の外を描かない。銭湯（`SentoBath`・`SentoLayout`）は外した。
 - `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。

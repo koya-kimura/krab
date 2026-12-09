@@ -1,5 +1,5 @@
 using System;
-using Krab.Console.Prefs;
+using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor;

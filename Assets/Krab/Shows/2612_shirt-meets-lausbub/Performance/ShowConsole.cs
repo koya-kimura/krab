@@ -4,7 +4,7 @@ using Krab.Common.Output;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.Console.Midi;
-using Krab.Console.Prefs;
+using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World;

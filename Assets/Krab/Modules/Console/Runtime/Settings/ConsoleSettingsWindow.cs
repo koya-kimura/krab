@@ -4,7 +4,7 @@ using Krab.Console.Unity.Controls;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.Console.Prefs
+namespace Krab.Console.Settings
 {
     /// <summary>
     /// Draws Common's <see cref="UiBuilder"/> with console controls in a <see cref="FloatingWindow"/>. Used by the

@@ -6,7 +6,7 @@ using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.Console.Prefs
+namespace Krab.Console.Settings
 {
     // Controls for values that are not a PrefsGUI setting (given as get / set), choices, text, tabs and parts that
     // rebuild when their state changes; and a plain editor for any PrefsGUI setting without a range.

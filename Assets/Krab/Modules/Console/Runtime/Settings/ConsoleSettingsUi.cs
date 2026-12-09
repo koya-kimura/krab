@@ -10,7 +10,7 @@ using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Krab.Console.Prefs
+namespace Krab.Console.Settings
 {
     /// <summary>
     /// Builds console controls for PrefsGUI settings, through Common's ISettingsUi (Column, Row, Fold,

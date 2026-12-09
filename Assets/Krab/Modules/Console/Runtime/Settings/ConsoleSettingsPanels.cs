@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
-namespace Krab.Console.Prefs
+namespace Krab.Console.Settings
 {
     /// <summary>
     /// The settings of a scene on the console: "settings" (保管庫) lists every <see cref="ISettingsTarget"/> in the
