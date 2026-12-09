@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using Krab.Common.Views;
-using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;

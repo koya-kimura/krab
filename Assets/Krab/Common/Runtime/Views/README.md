@@ -12,10 +12,18 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 }
 ```
 
+## APIの約束
+
+- モジュール・公演・試作は `ISettingsTarget` / `ISettingsUi` / `ISettingsWindow` だけを使う。Consoleの具象型（`ConsoleSettingsUi`・`ConsoleUi`・`FloatingWindow`）や `kc-*` クラスに触らない。Consoleの見た目や中身が変わっても、設定画面のコードは変えずに済む。
+- 部品が返す `VisualElement` には、表の列幅・並び・色のような配置だけをUI Toolkitで足してよい（例：`Modules/ShapeSynth/Runtime/PresetEditor/ShapeSynthPresetEditor.Layout.cs`）。部品の中身（子要素の構造）を前提にしない。
+- 足りない部品は、使う側で作り込まず `ISettingsUi` に汎用の形で足し、Consoleが実装する。既存のメソッドの意味は変えず、変えるときは新しいメソッドを足す。
+- 公演の大きな演奏画面（`Shows/.../ShowConsole`）だけは、Consoleの部品を直接組み立ててよい。
+
 | 型 | 役割 |
 | --- | --- |
 | `ISettingsTarget` | 設定画面を持つコンポーネント。`SettingsTitle` と `CreateSettings(ISettingsUi)` |
-| `ISettingsUi` | 部品を作る（Column・Row・Fold・Slider・Toggle・Choice・Text・Tabs・Dynamic・Every…）。PrefsGUIの設定や get / set に追従する |
+| `ISettingsUi` | 部品を作る（Column・Row・Fold・Scroll・Slider・Toggle・Choice・Dropdown・Number・Text・Color・Tabs・Dynamic・Every…）。PrefsGUIの設定や get / set に追従する |
+| `ISettingsWindow` | `ISettingsUi.Window` で作る浮かぶ窓。`Open(anchor)` で押したボタンの横に開き、`Close()` で閉じる |
 | `SettingsCategoryAttribute` | `UiBuilder` での置き場所。`/` 区切りで、最初が見出し、それ以降は折りたたみ。`Order` の小さい順、同じならタイトル順 |
 | `UiBuilder` | 設定ウインドウ。Scene内のすべての `ISettingsTarget` を、見出しと折りたたみで縦に並べる |
 | `ISettingsUiProvider` | `UiBuilder` が描くときに使う部品と窓。同じGameObjectに置く |

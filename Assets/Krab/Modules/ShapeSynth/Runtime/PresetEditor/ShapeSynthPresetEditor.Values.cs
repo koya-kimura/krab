@@ -77,10 +77,12 @@ namespace Krab.ShapeSynth.PresetEditor
 
         private VisualElement ComponentFold(PresetValue value, PresetComponent component)
         {
-            // The header's text follows the Weight; the Modulator color marks ADSR or LFO.
+            // The header's text follows the Weight; a bar in the Modulator color marks ADSR or LFO.
             var fold = _ui.Fold(() => $"{ComponentTitle(component.Kind)}  × {component.Weight:0.##}", true,
                 ComponentFields(value, component).ToArray());
-            if (fold.Q<Button>() is { } header) header.Tint(PresetEditorPalette.Modulator(component.Kind));
+            fold.style.borderLeftWidth = 3;
+            fold.style.borderLeftColor = PresetEditorPalette.Modulator(component.Kind);
+            fold.style.paddingLeft = 4;
             return fold;
         }
 

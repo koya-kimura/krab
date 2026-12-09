@@ -3,7 +3,6 @@ using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Common.Views;
-using Krab.Console.Prefs;
 using PrefsGUI;
 using Unity.Cinemachine;
 using UnityEngine;

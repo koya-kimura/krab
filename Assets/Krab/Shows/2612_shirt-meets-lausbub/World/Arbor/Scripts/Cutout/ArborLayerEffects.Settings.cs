@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Views;
-using Krab.Console.Prefs;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -49,7 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
 
         /// <summary>
         /// The keys to show in the show console's look panel, by tab and group, as
-        /// <see cref="Krab.Console.Prefs.ConsoleSettingsPanels"/> takes them.
+        /// the show console's ConsoleSettingsPanels takes them.
         /// </summary>
         public static (string Tab, (string Group, string[] Keys)[] Groups)[] LiveTabs => new[]
         {
