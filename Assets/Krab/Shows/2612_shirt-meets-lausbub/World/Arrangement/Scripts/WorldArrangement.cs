@@ -266,8 +266,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             _poses.Clear();
             ArrangementSamplers.All[Layout - 1]
-                .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone),
-                    _poses);
+                .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
+                    Mathf.Max(1f, _distance.Get())), _poses);
 
             var beats = (float)beat;
             var spin = Quaternion.Euler(0f, beats * _spin.Get(), 0f);
@@ -275,20 +275,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var bob = _float.Get();
             // Standing facing the camera turns the layout's level up into the frame, and the turning with it.
             var facing = _facing.Get() == 1 ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+            var flip = FlipTurn();
+            var shown = Mathf.Min(_things.Count, _poses.Count);
             ClearCopies();
             _positions.Clear();
             _extent = 1f;
             _nearest = float.MaxValue;
             _farthest = 0f;
-            for (var i = 0; i < _things.Count && i < _poses.Count; i++)
+            for (var i = 0; i < shown; i++)
             {
                 var thing = _things[i];
                 var pose = _poses[i];
                 var offset = spin * pose.position;
-                var local = facing * offset +
-                            Vector3.up * (Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob);
+                var lift = Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob -
+                           Sink(i, shown, beats, Mathf.Max(thing.Length * 2f, _spacing * 1.5f));
+                var local = flip * (facing * offset + Vector3.up * lift);
                 var position = _frame.position + _frame.rotation * local;
-                var turn = _frame.rotation * facing * spin * pose.rotation *
+                var turn = _frame.rotation * flip * facing * spin * pose.rotation * Flap(i, shown, beats) *
                            Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
@@ -307,6 +310,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var delta = double.IsNaN(_flowBeat) ? 0.0 : beat - _flowBeat;
             _flowBeat = beat;
             if (delta <= 0.0 || delta > 4.0) return;
+
+            UpdateFlip(delta);
 
             _flowDone += delta * _flow.Get() / FlowBeats;
         }

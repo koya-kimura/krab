@@ -16,18 +16,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     }
 
     /// <summary>
-    /// How many, how far out, how far apart neighbors stand (about one object's length), the seed, and how far the
-    /// flow has gone (in times through the layout; any value, it wraps).
+    /// How many, how far out, how far apart neighbors stand (about one object's length), the seed, how far the
+    /// flow has gone (in times through the layout; any value, it wraps) and how far the camera is behind the middle
+    /// (along -Z, when held in front of it).
     /// </summary>
     public readonly struct ArrangementShape
     {
-        public ArrangementShape(int count, float radius, float spacing, int seed, float flow)
+        public ArrangementShape(int count, float radius, float spacing, int seed, float flow, float toward)
         {
             Count = count;
             Radius = radius;
             Spacing = spacing;
             Seed = seed;
             Flow = flow;
+            Toward = toward;
         }
 
         public int Count { get; }
@@ -35,13 +37,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         public float Spacing { get; }
         public int Seed { get; }
         public float Flow { get; }
+        public float Toward { get; }
     }
 
     public static class ArrangementSamplers
     {
         public static readonly IArrangementSampler[] All =
         {
-            new Ring(), new Wave(), new Spiral(), new Line(), new Grid(), new Sphere(), new Tower(), new Scatter()
+            new Ring(), new Wave(), new Spiral(), new Line(), new Grid(), new Sphere(), new Tower(), new Scatter(),
+            new Tunnel(), new Single()
         };
 
         // Facing along a curve, upright; straight up or down keeps the last sideways look.
@@ -257,6 +261,44 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             // Smooth, -1 to 1, its own for each object and axis.
             private static float Noise(int seed, int i, int axis, float time) =>
                 Mathf.PerlinNoise(Hash(seed, i, axis + 10) * 100f + time, Hash(seed, i, axis + 20) * 100f) * 2f - 1f;
+        }
+
+        /// <summary>
+        /// A tunnel along the depth (+Z, away from the camera): rings of four round it, from behind the camera to as far
+        /// ahead again; the flow brings the rings toward the camera and past it, as if flying through, the passed ones
+        /// coming in again at the far end.
+        /// </summary>
+        private sealed class Tunnel : IArrangementSampler
+        {
+            private const int PerRing = 4;
+
+            public string Name => "トンネル";
+
+            public void Sample(in ArrangementShape shape, List<Pose> poses)
+            {
+                var rings = Mathf.Max(1, Mathf.CeilToInt(shape.Count / (float)PerRing));
+                var behind = shape.Toward + shape.Spacing * 2f;
+                var length = Mathf.Max(behind * 2f, rings * shape.Spacing * 1.2f);
+                for (var i = 0; i < shape.Count; i++)
+                {
+                    var ring = i / PerRing;
+                    var z = Slot(ring, rings, -shape.Flow) * length - behind;
+                    var angle = (i % PerRing + 0.5f) * Mathf.PI * 2f / PerRing;
+                    var position = new Vector3(Mathf.Cos(angle) * shape.Radius, Mathf.Sin(angle) * shape.Radius, z);
+                    poses.Add(new Pose(position, Quaternion.identity));
+                }
+            }
+        }
+
+        /// <summary>Only one, in the middle, turning slowly with the flow.</summary>
+        private sealed class Single : IArrangementSampler
+        {
+            public string Name => "一点";
+
+            public void Sample(in ArrangementShape shape, List<Pose> poses)
+            {
+                poses.Add(new Pose(Vector3.zero, Quaternion.Euler(0f, shape.Flow * 360f, 0f)));
+            }
         }
     }
 }

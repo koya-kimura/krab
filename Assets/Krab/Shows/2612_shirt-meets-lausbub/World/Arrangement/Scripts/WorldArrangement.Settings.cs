@@ -54,9 +54,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }),
             ("動き", new[]
             {
-                Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
+                Key + "Motion|動き方", Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
             }),
-            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed" })
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Flip|ひっくり返す" })
         };
 
         public string SettingsTitle => "World Arrangement";
@@ -82,13 +82,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Slider(_size, "大きさ（倍）", 0.2f, 10f),
                 ui.Slider(_distance, "カメラからの距離（m）", 5f, 150f),
                 ui.Choice(_facing, "向き", FacingNames),
+                ui.Choice(_motion, "動き方", MotionNames),
                 ui.Slider(_flow, "流れ（周／16拍）", -8f, 8f),
                 ui.Slider(_spin, "全体の回転（度／拍）", -20f, 20f),
                 ui.Slider(_tumble, "ころがり（度／拍）", 0f, 90f),
                 ui.Slider(_float, "ゆれ（m）", 0f, 3f),
                 ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
                 ui.Section("パッド（押すたびに）"),
-                ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"));
+                ui.Row(
+                    ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
+                    ui.Button("ひっくり返す", Flip, MidiPrefix + "Flip", "Arrangement Flip")));
         }
 
         private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);
@@ -140,6 +143,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _midi.Add(MidiPrefix + "On", Toggle);
             _midi.Add(MidiPrefix + "Next", NextLayout);
             _midi.Add(MidiPrefix + "Shuffle", Shuffle);
+            _midi.Add(MidiPrefix + "Flip", Flip);
         }
 
         private void UnregisterMidi() => _midi.Clear();
