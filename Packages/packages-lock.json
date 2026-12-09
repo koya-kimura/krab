@@ -212,6 +212,23 @@
     },
     "ga.fuquna.prefsgui": {
       "version": "3.6.1",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://registry.npmjs.com"
+    },
+    "ga.fuquna.prefsgui.rosettaui": {
+      "version": "1.4.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "ga.fuquna.prefsgui": "3.6.1",
+        "ga.fuquna.rosettaui": "2.0.0"
+      },
+      "url": "https://registry.npmjs.com"
+    },
+    "ga.fuquna.rosettaui": {
+      "version": "2.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
