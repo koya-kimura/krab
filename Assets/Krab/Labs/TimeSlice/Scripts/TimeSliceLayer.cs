@@ -17,8 +17,8 @@ namespace Krab.Labs.TimeSlice
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Time Slice")]
-    public sealed partial class TimeSliceLayer : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed partial class TimeSliceLayer : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/TimeSlice";
         private const string MidiPrefix = "Labs.TimeSlice.";

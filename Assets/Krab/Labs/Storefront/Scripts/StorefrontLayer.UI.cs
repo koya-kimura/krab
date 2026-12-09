@@ -5,8 +5,8 @@ using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Views;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.Labs.Storefront
 {
@@ -47,27 +47,31 @@ namespace Krab.Labs.Storefront
             }
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Storefront";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
             var pads = PadActions().ToList();
-            return UI.Column(
-                UI.Label(() => $"{_status} · {_products.Count} products · {CategoryLabel()} · " +
+            return ui.Column(
+                ui.Label(() => $"{_status} · {_products.Count} products · {CategoryLabel()} · " +
                                $"{StorefrontTheme.Get(_theme.Get()).Name}"),
-                _libraryName.CreateElement("Library (restart)"),
-                _beatsPerRow.CreateSlider("Beats Per Row", 0.25f, 16f),
-                _clipFramesPerBeat.CreateSlider("Clip Frames Per Beat", 0f, 16f),
-                _motionEvery.CreateSlider("Motion Card Every", 2, 20),
-                UI.Button("Rebuild Products", Rebuild),
-                UI.Label("MPD218 bank A: 1 is bottom-left, 16 is top-right"),
-                UI.Column(Enumerable.Range(0, 4).Reverse().Select(row => UI.Row(
-                    pads.Skip(row * 4).Take(4).Select(pad => PadElement(pad.Pad, pad.Name, pad.Label)).ToArray()))
+                ui.Text(_libraryName, "Library (restart)"),
+                ui.Slider(_beatsPerRow, "Beats Per Row", 0.25f, 16f),
+                ui.Slider(_clipFramesPerBeat, "Clip Frames Per Beat", 0f, 16f),
+                ui.Slider(_motionEvery, "Motion Card Every", 2, 20),
+                ui.Button("Rebuild Products", Rebuild),
+                ui.Label("MPD218 bank A: 1 is bottom-left, 16 is top-right"),
+                ui.Column(Enumerable.Range(0, 4).Reverse().Select(row => ui.Row(
+                    pads.Skip(row * 4).Take(4).Select(pad => PadElement(ui, pad.Pad, pad.Name, pad.Label)).ToArray()))
                     .ToArray()));
         }
 
-        private Element PadElement(int pad, string name, string label)
+        private VisualElement PadElement(ISettingsUi ui, int pad, string name, string label)
         {
-            var midi = _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, $"{pad} {label}");
-            return UI.Column(UI.Label($"{pad}. {label}"), midi).SetWidth(220f);
+            var midi = _midiUi == null ? ui.Space() : _midiUi.CreateButton(ui, MidiPrefix + name, $"{pad} {label}");
+            var column = ui.Column(ui.Label($"{pad}. {label}"), midi);
+            column.style.width = 220f;
+            return column;
         }
 
         private void RegisterMidi()

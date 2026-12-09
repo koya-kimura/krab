@@ -22,8 +22,8 @@ namespace Krab.Labs.Storefront
     /// </summary>
     [RequireComponent(typeof(Camera), typeof(TypeLayoutCanvas), typeof(TypeLayoutFont))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Storefront")]
-    public sealed partial class StorefrontLayer : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed partial class StorefrontLayer : MonoBehaviour, ISettingsTarget
     {
         private static readonly int[] ColumnOptions = { 2, 3, 4, 6 };
 

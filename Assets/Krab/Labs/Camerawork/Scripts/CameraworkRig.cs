@@ -13,8 +13,8 @@ namespace Krab.Labs.Camerawork
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Camerawork")]
-    public sealed partial class CameraworkRig : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed partial class CameraworkRig : MonoBehaviour, ISettingsTarget
     {
         private const float HighElevation = 50f;
         private const float LowElevation = -25f;

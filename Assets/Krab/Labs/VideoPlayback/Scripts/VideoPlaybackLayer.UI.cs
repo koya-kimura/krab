@@ -1,7 +1,7 @@
 using System.Linq;
 using Krab.Common.Midi.Core;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
+using Krab.Common.Views;
+using UnityEngine.UIElements;
 
 namespace Krab.Labs.VideoPlayback
 {
@@ -10,40 +10,42 @@ namespace Krab.Labs.VideoPlayback
     {
         private const float CueButtonWidth = 40f;
 
-        public Element CreateElement()
+        public string SettingsTitle => "Video Playback";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => _error ?? $"Clip: {(_openedPath == null ? "(none)" : ClipName(_openedPath))}"),
-                UI.Label(() => _player && _player.isValid
+            return ui.Column(
+                ui.Label(() => _error ?? $"Clip: {(_openedPath == null ? "(none)" : ClipName(_openedPath))}"),
+                ui.Label(() => _player && _player.isValid
                     ? $"{_player.frameWidth}x{_player.frameHeight} {_player.codecType} " +
                       $"{_position:0.00} / {_player.streamDuration:0.00} s"
                     : "Folders: StreamingAssets/Private/Labs/VideoPlayback, StreamingAssets/Krab/Labs/VideoPlayback"),
-                UI.Row(
-                    UI.Button("◀ Prev", () => Step(-1)),
-                    UI.Button("Next ▶", () => Step(1)),
-                    UI.Button("Rescan", Rescan),
-                    MidiButton("Prev", "Prev Clip"),
-                    MidiButton("Next", "Next Clip")),
-                _externalFolder.CreateElement("External Folder"),
-                _syncToBeat.CreateElement("Sync To Beat"),
-                _loopBeats.CreateSlider("Loop Beats (sync)", 1f, 64f),
-                _speed.CreateSlider("Speed (free)", 0f, 4f),
-                UI.Row(_reverse.CreateElement("Reverse"), MidiButton("Reverse", "Reverse")),
-                UI.Row(Enumerable.Range(0, CueCount).Select(CueButton).ToArray()),
-                _cover.CreateElement("Cover (off = fit inside)"),
-                _opacity.CreateSlider("Opacity", 0f, 1f));
+                ui.Row(
+                    ui.Button("◀ Prev", () => Step(-1)),
+                    ui.Button("Next ▶", () => Step(1)),
+                    ui.Button("Rescan", Rescan),
+                    MidiButton(ui, "Prev", "Prev Clip"),
+                    MidiButton(ui, "Next", "Next Clip")),
+                ui.Text(_externalFolder, "External Folder"),
+                ui.Toggle(_syncToBeat, "Sync To Beat"),
+                ui.Slider(_loopBeats, "Loop Beats (sync)", 1f, 64f),
+                ui.Slider(_speed, "Speed (free)", 0f, 4f),
+                ui.Row(ui.Toggle(_reverse, "Reverse"), MidiButton(ui, "Reverse", "Reverse")),
+                ui.Row(Enumerable.Range(0, CueCount).Select(index => CueButton(ui, index)).ToArray()),
+                ui.Toggle(_cover, "Cover (off = fit inside)"),
+                ui.Slider(_opacity, "Opacity", 0f, 1f));
         }
 
-        private Element CueButton(int index)
+        private VisualElement CueButton(ISettingsUi ui, int index)
         {
-            return UI.Column(
-                UI.Button($"{index + 1}", () => Cue(index)).SetWidth(CueButtonWidth),
-                MidiButton($"Cue.{index + 1}", $"Cue {index + 1}"));
+            var button = ui.Button($"{index + 1}", () => Cue(index));
+            button.style.width = CueButtonWidth;
+            return ui.Column(button, MidiButton(ui, $"Cue.{index + 1}", $"Cue {index + 1}"));
         }
 
-        private Element MidiButton(string name, string displayName)
+        private VisualElement MidiButton(ISettingsUi ui, string name, string displayName)
         {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
+            return _midiUi == null ? ui.Space() : _midiUi.CreateButton(ui, MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()

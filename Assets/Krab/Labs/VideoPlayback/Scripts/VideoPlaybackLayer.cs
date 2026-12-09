@@ -19,8 +19,8 @@ namespace Krab.Labs.VideoPlayback
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Video Playback")]
-    public sealed partial class VideoPlaybackLayer : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed partial class VideoPlaybackLayer : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/VideoPlayback";
         private const string FolderName = "Labs/VideoPlayback";

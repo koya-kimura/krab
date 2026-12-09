@@ -2,9 +2,8 @@ using System.IO;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Labs.SplitMatte
@@ -15,8 +14,8 @@ namespace Krab.Labs.SplitMatte
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Split Matte")]
-    public sealed class SplitMatteLayer : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed class SplitMatteLayer : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/SplitMatte";
         private const string FolderName = "Labs/SplitMatte";
@@ -130,23 +129,25 @@ namespace Krab.Labs.SplitMatte
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Split Matte";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label($"Images: StreamingAssets/Private/{FolderName}/ ({_photoFile}, {_maskFile})"),
-                _solidColor.CreateElement("Solid Color"),
-                _splitPosition.CreateSlider("Split Position", 0f, 1f),
-                _splitAngle.CreateSlider("Split Angle", -90f, 90f),
-                _feather.CreateSlider("Feather (px)", 0f, 200f),
-                _swapSides.CreateElement("Swap Sides"),
-                _sweepAmount.CreateSlider("Sweep Amount", 0f, 0.5f),
-                _sweepBeats.CreateSlider("Sweep Beats", 1f, 32f),
-                _zoom.CreateSlider("Photo Zoom", 1f, 4f),
-                _panX.CreateSlider("Photo Pan X", -0.5f, 0.5f),
-                _panY.CreateSlider("Photo Pan Y", -0.5f, 0.5f),
-                _subjectOnSolid.CreateElement("Subject On Solid Side"),
-                _silhouetteOnPhoto.CreateElement("Silhouette On Photo Side"),
-                _windows.CreateElement());
+            return ui.Column(
+                ui.Label($"Images: StreamingAssets/Private/{FolderName}/ ({_photoFile}, {_maskFile})"),
+                ui.Color(_solidColor, "Solid Color"),
+                ui.Slider(_splitPosition, "Split Position", 0f, 1f),
+                ui.Slider(_splitAngle, "Split Angle", -90f, 90f),
+                ui.Slider(_feather, "Feather (px)", 0f, 200f),
+                ui.Toggle(_swapSides, "Swap Sides"),
+                ui.Slider(_sweepAmount, "Sweep Amount", 0f, 0.5f),
+                ui.Slider(_sweepBeats, "Sweep Beats", 1f, 32f),
+                ui.Slider(_zoom, "Photo Zoom", 1f, 4f),
+                ui.Slider(_panX, "Photo Pan X", -0.5f, 0.5f),
+                ui.Slider(_panY, "Photo Pan Y", -0.5f, 0.5f),
+                ui.Toggle(_subjectOnSolid, "Subject On Solid Side"),
+                ui.Toggle(_silhouetteOnPhoto, "Silhouette On Photo Side"),
+                _windows.CreateSettings(ui));
         }
 
         [Inject]

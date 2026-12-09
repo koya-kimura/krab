@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Labs.Cutout
@@ -18,8 +17,8 @@ namespace Krab.Labs.Cutout
     /// turn with the beat, so the cut-outs are made live. <see cref="Textures"/> follows the subjects' order.
     /// </summary>
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Cutout Studio")]
-    public sealed class CutoutStudio : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed class CutoutStudio : MonoBehaviour, ISettingsTarget
     {
         private const float FieldOfView = 25f;
         private const float FramePadding = 1.04f;
@@ -104,26 +103,28 @@ namespace Krab.Labs.Cutout
             set => _keyLight = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Cutout Studio";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(() => $"{_captures.Count} subjects · {_builtResolution}px"),
-                _resolution.CreateSlider("Resolution (px)", 128, 1024),
-                _spinPerBeat.CreateSlider("Spin (deg / beat)", -45f, 45f),
-                _cameraPitch.CreateSlider("Camera Pitch", -60f, 80f),
-                UI.Fold("Light",
-                    _lightYaw.CreateSlider("Yaw", -180f, 180f),
-                    _lightPitch.CreateSlider("Pitch", -10f, 90f),
-                    _lightIntensity.CreateSlider("Intensity", 0f, 4f),
-                    _lightColor.CreateElement("Color"),
-                    _shadowStrength.CreateSlider("Shadow Strength", 0f, 1f),
-                    _ambientColor.CreateElement("Ambient Color")),
-                UI.Fold("Fog",
-                    UI.Label("Near / Far: radii from the subject's front. 2 is its back."),
-                    _fog.CreateElement("Fog"),
-                    _fogColor.CreateElement("Color"),
-                    _fogNear.CreateSlider("Near", -2f, 4f),
-                    _fogFar.CreateSlider("Far", 0f, 12f)));
+            return ui.Column(
+                ui.Label(() => $"{_captures.Count} subjects · {_builtResolution}px"),
+                ui.Slider(_resolution, "Resolution (px)", 128, 1024),
+                ui.Slider(_spinPerBeat, "Spin (deg / beat)", -45f, 45f),
+                ui.Slider(_cameraPitch, "Camera Pitch", -60f, 80f),
+                ui.Fold("Light",
+                    ui.Slider(_lightYaw, "Yaw", -180f, 180f),
+                    ui.Slider(_lightPitch, "Pitch", -10f, 90f),
+                    ui.Slider(_lightIntensity, "Intensity", 0f, 4f),
+                    ui.Color(_lightColor, "Color"),
+                    ui.Slider(_shadowStrength, "Shadow Strength", 0f, 1f),
+                    ui.Color(_ambientColor, "Ambient Color")),
+                ui.Fold("Fog",
+                    ui.Label("Near / Far: radii from the subject's front. 2 is its back."),
+                    ui.Toggle(_fog, "Fog"),
+                    ui.Color(_fogColor, "Color"),
+                    ui.Slider(_fogNear, "Near", -2f, 4f),
+                    ui.Slider(_fogFar, "Far", 0f, 12f)));
         }
 
         [Inject]

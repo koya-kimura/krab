@@ -1,11 +1,8 @@
-using System;
 using System.Collections.Generic;
-using System.Reflection;
+using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
-using RosettaUI.UIToolkit.Builder;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Labs.SplitMatte
 {
@@ -67,22 +64,22 @@ namespace Krab.Labs.SplitMatte
             return count;
         }
 
-        public Element CreateElement()
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Fold("Windows",
-                UI.Label("Inside a window, solid and photo swap."),
-                _count.CreateSlider("Count", 0, MaxCount),
-                Choice("Shape", () => Shape, value => _shape.Set(value), Shapes),
-                Choice("Layout", () => Mathf.Clamp(_layout.Get(), 0, Layouts.Count - 1), value => _layout.Set(value),
-                    Layouts),
-                _size.CreateSlider("Size (px)", 4f, 300f),
-                _sizeJitter.CreateSlider("Size Jitter", 0f, 1f),
-                _rotationJitter.CreateSlider("Rotation Jitter", 0f, 1f),
-                _spread.CreateSlider("Spread", 0.05f, 1f),
-                _seed.CreateSlider("Seed", 0, 999),
-                _reseedBeats.CreateSlider("Reseed Beats (0 = off)", 0f, 16f),
-                _drift.CreateSlider("Drift (px)", 0f, 200f),
-                _driftBeats.CreateSlider("Drift Beats", 1f, 32f));
+            return ui.Fold("Windows",
+                ui.Label("Inside a window, solid and photo swap."),
+                ui.Slider(_count, "Count", 0, MaxCount),
+                ui.Choice("Shape", Shapes, () => Shape, value => _shape.Set(value)),
+                ui.Choice("Layout", Layouts, () => Mathf.Clamp(_layout.Get(), 0, Layouts.Count - 1),
+                    value => _layout.Set(value)),
+                ui.Slider(_size, "Size (px)", 4f, 300f),
+                ui.Slider(_sizeJitter, "Size Jitter", 0f, 1f),
+                ui.Slider(_rotationJitter, "Rotation Jitter", 0f, 1f),
+                ui.Slider(_spread, "Spread", 0.05f, 1f),
+                ui.Slider(_seed, "Seed", 0, 999),
+                ui.Slider(_reseedBeats, "Reseed Beats (0 = off)", 0f, 16f),
+                ui.Slider(_drift, "Drift (px)", 0f, 200f),
+                ui.Slider(_driftBeats, "Drift Beats", 1f, 32f));
         }
 
         private int CurrentSeed(double beat)
@@ -91,35 +88,6 @@ namespace Krab.Labs.SplitMatte
             if (reseedBeats <= 0f) return _seed.Get();
 
             return _seed.Get() + (int)(beat / reseedBeats);
-        }
-
-        // RosettaUI's custom dropdown menu uses a Unity internal interface removed in this Unity version, so opening
-        // it throws. Keep Rosetta's value binding and fall back to Unity's default runtime menu (same workaround as
-        // ShapeSynthPresetEditor).
-        private static DropdownElement Choice(string label, Func<int> read, Action<int> write, List<string> options)
-        {
-            var element = UI.Dropdown(label, read, write, options);
-            element.RegisterUpdateCallback(_ => DisableCustomMenu(element));
-            return element;
-        }
-
-        private static void DisableCustomMenu(Element element)
-        {
-            var view = UIToolkitBuilder.Instance.GetUIObj(element);
-            if (view == null || view.userData is DropdownElement) return;
-
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            for (var type = view.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField("createMenuCallback", flags);
-                if (field == null) continue;
-
-                field.SetValue(view, null);
-                break;
-            }
-
-            // Marks the view as patched; RosettaUI does not use userData on dropdown views.
-            view.userData = element;
         }
 
         // Deterministic 0..1 value for one window and one property.

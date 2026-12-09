@@ -1,7 +1,7 @@
+using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Labs.Cutout
 {
@@ -79,22 +79,21 @@ namespace Krab.Labs.Cutout
 
         public void Shuffle() => _seed.Set(_seed.Get() + 1);
 
-        public Element CreateElement()
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Fold("Layout",
-                _count.CreateSlider("Count", 0, MaxCount),
-                _size.CreateSlider("Size (screen height)", 0.05f, 1.2f),
-                _sizeJitter.CreateSlider("Size Jitter", 0f, 0.9f),
-                UI.Label(() => $"Turn Mode: {TurnNames[TurnMode]}"),
-                _turnMode.CreateSlider("Turn Mode (0 Upright, 1 Quarter, 2 Free)", 0, TurnNames.Length - 1),
-                _turnChance.CreateSlider("Turn Chance", 0f, 1f),
-                _wobble.CreateSlider("Wobble (deg)", 0f, 30f),
-                _flipChance.CreateSlider("Flip Chance", 0f, 1f),
-                _seed.CreateSlider("Seed", 0, 999),
-                UI.Button("Shuffle", Shuffle),
-                _reseedBeats.CreateSlider("Reseed Beats (0 = off)", 0f, 16f),
-                _drift.CreateSlider("Drift (px)", 0f, 100f),
-                _driftBeats.CreateSlider("Drift Beats", 1f, 32f));
+            return ui.Fold("Layout",
+                ui.Slider(_count, "Count", 0, MaxCount),
+                ui.Slider(_size, "Size (screen height)", 0.05f, 1.2f),
+                ui.Slider(_sizeJitter, "Size Jitter", 0f, 0.9f),
+                ui.Choice(_turnMode, "Turn Mode", TurnNames),
+                ui.Slider(_turnChance, "Turn Chance", 0f, 1f),
+                ui.Slider(_wobble, "Wobble (deg)", 0f, 30f),
+                ui.Slider(_flipChance, "Flip Chance", 0f, 1f),
+                ui.Slider(_seed, "Seed", 0, 999),
+                ui.Button("Shuffle", Shuffle),
+                ui.Slider(_reseedBeats, "Reseed Beats (0 = off)", 0f, 16f),
+                ui.Slider(_drift, "Drift (px)", 0f, 100f),
+                ui.Slider(_driftBeats, "Drift Beats", 1f, 32f));
         }
 
         private int TurnMode => Mathf.Clamp(_turnMode.Get(), 0, TurnNames.Length - 1);

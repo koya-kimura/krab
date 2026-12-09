@@ -1,9 +1,8 @@
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using PrefsGUI;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
 using UnityEngine;
+using UnityEngine.UIElements;
 using UnitySimpleContainer;
 
 namespace Krab.Labs.Cutout
@@ -14,8 +13,8 @@ namespace Krab.Labs.Cutout
     /// </summary>
     [RequireComponent(typeof(Camera))]
     [DisallowMultipleComponent]
-    [UiTarget("Labs", "Cutout Collage")]
-    public sealed class CutoutCollage : MonoBehaviour, IUiTarget
+    [SettingsCategory("Labs")]
+    public sealed class CutoutCollage : MonoBehaviour, ISettingsTarget
     {
         private const string ShaderName = "Hidden/Krab/Labs/CutoutCollage";
 
@@ -129,19 +128,21 @@ namespace Krab.Labs.Cutout
             set => _shader = value;
         }
 
-        public Element CreateElement()
+        public string SettingsTitle => "Cutout Collage";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                _background.CreateElement("Background"),
-                _backgroundColor.CreateElement("Background Color"),
-                _layout.CreateElement(),
-                UI.Fold("Edge",
-                    _outline.CreateSlider("Outline (px)", 0f, 24f),
-                    _outlineColor.CreateElement("Outline Color"),
-                    _shadowOffset.CreateSlider("Shadow Offset (px)", 0f, 60f),
-                    _shadowAngle.CreateSlider("Shadow Angle", -180f, 180f),
-                    _shadowSoftness.CreateSlider("Shadow Softness (px)", 0f, 40f),
-                    _shadowOpacity.CreateSlider("Shadow Opacity", 0f, 1f)));
+            return ui.Column(
+                ui.Toggle(_background, "Background"),
+                ui.Color(_backgroundColor, "Background Color"),
+                _layout.CreateSettings(ui),
+                ui.Fold("Edge",
+                    ui.Slider(_outline, "Outline (px)", 0f, 24f),
+                    ui.Color(_outlineColor, "Outline Color"),
+                    ui.Slider(_shadowOffset, "Shadow Offset (px)", 0f, 60f),
+                    ui.Slider(_shadowAngle, "Shadow Angle", -180f, 180f),
+                    ui.Slider(_shadowSoftness, "Shadow Softness (px)", 0f, 40f),
+                    ui.Slider(_shadowOpacity, "Shadow Opacity", 0f, 1f)));
         }
 
         [Inject]

@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using Krab.Common.Midi.Core;
-using PrefsGUI.RosettaUI;
-using RosettaUI;
-using RosettaUI.UIToolkit.Builder;
+using Krab.Common.Views;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Labs.TimeSlice
 {
@@ -17,38 +15,41 @@ namespace Krab.Labs.TimeSlice
 
         private static readonly List<string> Patterns = new() { "Gradient", "Odd / Even", "Mirror", "Random" };
 
-        public Element CreateElement()
+        public string SettingsTitle => "Time Slice";
+
+        public VisualElement CreateSettings(ISettingsUi ui)
         {
-            return UI.Column(
-                UI.Label(StatusText),
-                UI.Row(
-                    Choice("Set", () => Math.Max(0, CurrentSets().IndexOf(_requestedSet)),
-                        index => SelectSet(index), CurrentSets()),
-                    UI.Button("Restart", Restart),
-                    MidiButton("Restart", "Restart")),
-                UI.Fold("Slices",
-                    _slices.CreateSlider("Slices", 1, MaxSlices),
-                    UI.Row(
-                        UI.Button("Fewer", () => StepSlices(-1)),
-                        UI.Button("More", () => StepSlices(1)),
-                        MidiButton("Fewer", "Fewer Slices"),
-                        MidiButton("More", "More Slices")),
-                    _angle.CreateSlider("Angle", -90f, 90f),
-                    _feather.CreateSlider("Feather", 0f, 1f),
-                    _sliceStep.CreateElement("Slice Step (double every bar)"),
-                    _sliceStepMax.CreateSlider("Slice Step Max", 2, MaxSlices)),
-                UI.Fold("Offsets",
-                    UI.Row(Enumerable.Range(0, Patterns.Count).Select(PatternButton).ToArray()),
-                    _spread.CreateSlider("Spread", 0f, 1f),
-                    UI.Row(_reverseOffsets.CreateElement("Reverse"), MidiButton("Reverse", "Reverse Offsets")),
-                    UI.Row(_seed.CreateSlider("Seed", 0, 999), UI.Button("Reseed", Reseed),
-                        MidiButton("Reseed", "Reseed"))),
-                UI.Fold("Playback",
-                    _playBeats.CreateSlider("Play Beats (0 = stop)", 0f, 64f),
-                    _rangeStart.CreateSlider("Range Start", 0f, 1f),
-                    _rangeEnd.CreateSlider("Range End", 0f, 1f),
-                    _blendFrames.CreateElement("Blend Frames"),
-                    _cover.CreateElement("Cover (off = fit inside)")));
+            // The sets on disk are listed once, when the page is built.
+            var sets = CurrentSets();
+            return ui.Column(
+                ui.Label(StatusText),
+                ui.Row(
+                    ui.Choice("Set", sets, () => Math.Max(0, sets.IndexOf(_requestedSet)), SelectSet),
+                    ui.Button("Restart", Restart),
+                    MidiButton(ui, "Restart", "Restart")),
+                ui.Fold("Slices",
+                    ui.Slider(_slices, "Slices", 1, MaxSlices),
+                    ui.Row(
+                        ui.Button("Fewer", () => StepSlices(-1)),
+                        ui.Button("More", () => StepSlices(1)),
+                        MidiButton(ui, "Fewer", "Fewer Slices"),
+                        MidiButton(ui, "More", "More Slices")),
+                    ui.Slider(_angle, "Angle", -90f, 90f),
+                    ui.Slider(_feather, "Feather", 0f, 1f),
+                    ui.Toggle(_sliceStep, "Slice Step (double every bar)"),
+                    ui.Slider(_sliceStepMax, "Slice Step Max", 2, MaxSlices)),
+                ui.Fold("Offsets",
+                    ui.Row(Enumerable.Range(0, Patterns.Count).Select(index => PatternButton(ui, index)).ToArray()),
+                    ui.Slider(_spread, "Spread", 0f, 1f),
+                    ui.Row(ui.Toggle(_reverseOffsets, "Reverse"), MidiButton(ui, "Reverse", "Reverse Offsets")),
+                    ui.Row(ui.Slider(_seed, "Seed", 0, 999), ui.Button("Reseed", Reseed),
+                        MidiButton(ui, "Reseed", "Reseed"))),
+                ui.Fold("Playback",
+                    ui.Slider(_playBeats, "Play Beats (0 = stop)", 0f, 64f),
+                    ui.Slider(_rangeStart, "Range Start", 0f, 1f),
+                    ui.Slider(_rangeEnd, "Range End", 0f, 1f),
+                    ui.Toggle(_blendFrames, "Blend Frames"),
+                    ui.Toggle(_cover, "Cover (off = fit inside)")));
         }
 
         private string StatusText()
@@ -73,11 +74,11 @@ namespace Krab.Labs.TimeSlice
             if (index >= 0 && index < sets.Count) _setName.Set(sets[index]);
         }
 
-        private Element PatternButton(int index)
+        private VisualElement PatternButton(ISettingsUi ui, int index)
         {
-            return UI.Column(
-                UI.Button(Patterns[index], () => _pattern.Set(index)).SetWidth(PatternButtonWidth),
-                MidiButton($"Pattern.{index}", $"Pattern {Patterns[index]}"));
+            var button = ui.Button(Patterns[index], () => _pattern.Set(index));
+            button.style.width = PatternButtonWidth;
+            return ui.Column(button, MidiButton(ui, $"Pattern.{index}", $"Pattern {Patterns[index]}"));
         }
 
         private void Restart() => _playhead = 0.0;
@@ -90,9 +91,9 @@ namespace Krab.Labs.TimeSlice
 
         private void Reseed() => _seed.Set(_seed.Get() + 1);
 
-        private Element MidiButton(string name, string displayName)
+        private VisualElement MidiButton(ISettingsUi ui, string name, string displayName)
         {
-            return _midiUi == null ? UI.Space() : _midiUi.CreateButton(MidiPrefix + name, displayName);
+            return _midiUi == null ? ui.Space() : _midiUi.CreateButton(ui, MidiPrefix + name, displayName);
         }
 
         private void RegisterMidi()
@@ -133,35 +134,6 @@ namespace Krab.Labs.TimeSlice
                 _midiBindings.UnregisterAction(id);
 
             _midiActionIds.Clear();
-        }
-
-        // RosettaUI's custom dropdown menu uses a Unity internal interface removed in this Unity version, so opening
-        // it throws. Keep Rosetta's value binding and fall back to Unity's default runtime menu (same workaround as
-        // ShapeSynthPresetEditor).
-        private static DropdownElement Choice(string label, Func<int> read, Action<int> write, List<string> options)
-        {
-            var element = UI.Dropdown(label, read, write, options);
-            element.RegisterUpdateCallback(_ => DisableCustomMenu(element));
-            return element;
-        }
-
-        private static void DisableCustomMenu(Element element)
-        {
-            var view = UIToolkitBuilder.Instance.GetUIObj(element);
-            if (view == null || view.userData is DropdownElement) return;
-
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            for (var type = view.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField("createMenuCallback", flags);
-                if (field == null) continue;
-
-                field.SetValue(view, null);
-                break;
-            }
-
-            // Marks the view as patched; RosettaUI does not use userData on dropdown views.
-            view.userData = element;
         }
     }
 }
