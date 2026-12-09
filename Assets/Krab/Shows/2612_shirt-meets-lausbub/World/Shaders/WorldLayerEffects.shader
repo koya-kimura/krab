@@ -440,5 +440,35 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
             ENDHLSL
         }
+
+        // ShapeSynth's shapes (WorldShapes' texture, drawn on clear black, so its colors are already weighted by
+        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 and up): the
+        // shapes sit between the arrangement and the world.
+        Pass
+        {
+            Name "WorldShapes"
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            Blend One OneMinusSrcAlpha
+
+            HLSLPROGRAM
+
+            #pragma vertex Vert
+            #pragma fragment frag
+            #pragma target 4.5
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                int2 pixel = int2(input.texcoord * _ArborFillIdsSize.xy);
+                if (LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0 >= 59999.5) return 0;
+
+                float4 shapes = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
+                float cover = saturate(max(shapes.a, max(shapes.r, max(shapes.g, shapes.b))));
+                return half4(Encode(shapes.rgb), cover);
+            }
+
+            ENDHLSL
+        }
     }
 }

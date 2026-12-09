@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Bindings;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
+using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -20,6 +21,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     {
         private ArborFauna _fauna;
         private WorldLayerEffects _effects;
+        private WorldShapes _shapes;
+        private bool _shapesFound;
 
         private Camera _camera;
         private WorldCutoutFillPass _pass;
@@ -87,7 +90,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 return;
 
             _subjects ??= WorldCutoutSubjects.Find(gameObject, _fauna, _fauna ? _fauna.Forest : null);
-            _pass.Setup(_subjects, _effects.Material, _effects.Hold);
+            if (!_shapesFound)
+            {
+                _shapes = FindFirstObjectByType<WorldShapes>();
+                _shapesFound = true;
+            }
+
+            _pass.Setup(_subjects, _effects.Material, _effects.Hold, _shapes ? _shapes.Texture : null);
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(_pass);
         }
     }

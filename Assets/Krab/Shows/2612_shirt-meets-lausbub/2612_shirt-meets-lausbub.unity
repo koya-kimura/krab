@@ -2489,13 +2489,13 @@ MonoBehaviour:
   _defaultScale: 1
   _title: krab
   _subtitle: in the blue shirt
-  _layoutKey: 2612.9
+  _layoutKey: 2612.10
   _styleSheet: {fileID: 0}
   _presets:
   - _name: Perform
-    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;mpd:1.1,text:1,lights:0.9
+    _layout: 1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;mpd:1.1,text:0.9,shapes:0.8,lights:0.8
   - _name: Bind
-    _layout: 1;worlds,camera,paint:2|1;text,arrangement,lights|1.3;mpd:2,log
+    _layout: 1;worlds,camera,paint:2|1;text,arrangement,shapes,lights|1.3;mpd:2,log
   - _name: Tune
     _layout: 1;program,stats,paint:1.5|2.2;settings
   - _name: Preview
@@ -2860,6 +2860,159 @@ Transform:
   - {fileID: 437999809}
   - {fileID: 474405891}
   m_Father: {fileID: 231220721}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1982616797
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1982616803}
+  - component: {fileID: 1982616802}
+  - component: {fileID: 1982616801}
+  - component: {fileID: 1982616800}
+  - component: {fileID: 1982616799}
+  - component: {fileID: 1982616798}
+  m_Layer: 30
+  m_Name: World Shapes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1982616798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f4c838beb77542988ed8c0b37e63ad1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Shapes.WorldShapes
+  _camera: {fileID: 1982616802}
+  _output: {fileID: 330585545}
+  _performance: {fileID: 1982616799}
+  _presetIds:
+  - 4ecbbb5476db417ea46f3124f073c210
+  - 5b60ada0489c4716b82b495e765c1e83
+  - 8204f387c77e49bfa4fd58534bf9a623
+  - 179973c7bbd34c46aca8b9eee5c195b7
+  _names:
+  - Column Rise
+  - Band Wipe
+  - Anticipate
+  - Pose
+--- !u!114 &1982616799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c6033d6d5824498e85c681e8c703b58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Krab.ShapeSynth.Performance::Krab.ShapeSynth.Performance.ShapeSynthPerformance
+--- !u!114 &1982616800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c4ac3c267d304c25ad282c81a0ab72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Krab.ShapeSynth.Unity::Krab.ShapeSynth.Unity.ShapeSynthController
+  _outputCamera: {fileID: 1982616802}
+  _invertTargetY: 1
+--- !u!114 &1982616801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bccddeebb2a464d35bec7539968b310b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Krab.ShapeSynth.Unity::Krab.ShapeSynth.Unity.Rendering.TargetCameraCanvas
+  _drawInSceneView: 1
+  _shaderLibrary: {fileID: 11400000, guid: 620af193329c432da3205918ea693f73, type: 2}
+  _pinnedCamera: {fileID: 1982616802}
+--- !u!20 &1982616802
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -2
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 1073741824
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1982616803
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982616797}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1998414004
 GameObject:
@@ -3500,3 +3653,4 @@ SceneRoots:
   - {fileID: 231220721}
   - {fileID: 1297498696}
   - {fileID: 1746263962}
+  - {fileID: 1982616803}

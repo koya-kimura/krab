@@ -64,11 +64,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // MPD218 beside what can be learned, Tune opens every setting (保管庫),
         // Preview is the program alone (D on and back). The layout key changes with the panels,
         // so a layout saved before does not hide new ones.
-        private const string ConsoleLayoutKey = "2612.9";
+        private const string ConsoleLayoutKey = "2612.10";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;mpd:1.1,text:1,lights:0.9"),
-            ("Bind", "1;worlds,camera,paint:2|1;text,arrangement,lights|1.3;mpd:2,log"),
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;mpd:1.1,text:0.9,shapes:0.8,lights:0.8"),
+            ("Bind", "1;worlds,camera,paint:2|1;text,arrangement,shapes,lights|1.3;mpd:2,log"),
             ("Tune", "1;program,stats,paint:1.5|2.2;settings"),
             ("Preview", "1;program")
         };

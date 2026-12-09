@@ -66,6 +66,15 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（2〜32拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
 - コンソールは `照明` パネル（スポットライトと時刻。Perform・Bindのレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Next Move`・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
 
+## 図形（World Shapes）
+
+`World Shapes`（公演Sceneのルート）：ShapeSynthの図形を、配置と世界のあいだに重ねる。重なりは上から 文字 > 配置 > 図形 > 世界。
+
+- **描き方**：専用のカメラ（レイヤー30だけを見る。p5.Uniteはキャンバスの物体のレイヤーで描くため）に `ShapeSynthController`・`TargetCameraCanvas`・`ShapeSynthPerformance` を載せ、出力と同じ大きさのテクスチャに透明の背景で描く。Worldカメラより先に描き（depthが1小さい）、URPが要る深度つきのテクスチャから色だけのテクスチャへ写す。`WorldCutoutFillPass` が塗り・コマ落としのあとに、そのテクスチャを世界に重ねる（シェーダーの `WorldShapes` パス）。配置した物（id 60000〜）の画素には重ねないので、配置は図形より前に見える。世界の塗りエフェクトは図形にはかからない。
+- **図形**：保存済みのShapeSynthプリセットから4つ（`Column Rise`・`Band Wipe`・`Anticipate`・`Pose`、ids は `WorldSceneBuilder.Shapes.cs`）。押すたびに1回出る。MIDIは `World.Shapes.1`〜`4`。
+- **ルーパー**：ShapeSynthのルーパーの1〜4（BPMに合わせる）。押すと録音、もう一度で再生、もう一度で止めて消す。`×` で消す。MIDIは `ShapeSynth.Looper.<n>.Cycle` / `Clear`。
+- コンソールは `図形` パネル（`図形を出す`、4つの図形、4つのルーパー。Perform・Bindのレイアウトに入れた）。プリセットとルーパーの細かい設定は保管庫の「図形」。Sceneには `Krab/Shows/2612/Add World Shapes` で加える（作り直す）。
+
 ## カリング
 
 `WorldCulling`：カメラが描く直前（`beginCameraRendering`）に、視錐台と距離で判定する。カット直後の1フレームが、前のショットで判定されることはない。
@@ -104,7 +113,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 15 / 12 / 10 / 7.5（フレーム数から。12は3・2フレームの交互）か、1/4拍・1/2拍・1拍ごとに減らす。塗りのエフェクトの1つで、背景と被写体の層それぞれの `コマ落とし` でオンにする（両方なら全体。前面は被写体と一緒に止まるので、前面のタブにはない）。`更新` は両方で共通（キーは `Arbor Look Frames Speed`、MIDIは `World.Arbor.Look Background Frames` などのオンオフ、`World.Arbor.Frames Next` で次の更新、`Frames Off` で両方オフ）。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
 - パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
-- コンソールのPerformは「塗り」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.9`。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
+- コンソールのPerformは「塗り」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.10`。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
