@@ -2,6 +2,7 @@ using System.Linq;
 using Krab.Console.Core.Layout;
 using Krab.Console.Unity.Dock;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Krab.Console.Unity
 {
@@ -14,20 +15,23 @@ namespace Krab.Console.Unity
         private string _basePreset;
         private string _beforeToggle;
         private string _beforeTogglePreset;
+        // The preset shown without the title and status bars (a full-screen preview), while it is on.
+        private string _barless;
 
         /// <summary>The preset the layout is now, else null (edited since, or none).</summary>
         public string ActivePreset => _activePreset;
 
         /// <summary>
         /// A preset, or, when it is the one on the screen, the layout from before it (e.g. a full-screen preview on
-        /// one key and back).
+        /// one key and back). Without bars, the title and status bars are hidden while it is on.
         /// </summary>
-        public void TogglePreset(string presetName)
+        public void TogglePreset(string presetName, bool withoutBars = false)
         {
             if (_dock == null) return;
 
             if (_activePreset == presetName && DockLayoutText.TryParse(_beforeToggle, out var before))
             {
+                _barless = null;
                 SetLayout(before, _beforeTogglePreset);
                 _beforeToggle = null;
                 return;
@@ -35,7 +39,18 @@ namespace Krab.Console.Unity
 
             _beforeToggle = DockLayoutText.Format(_dock.Layout);
             _beforeTogglePreset = _activePreset;
+            _barless = withoutBars ? presetName : null;
             ApplyPreset(presetName);
+        }
+
+        // The bars are hidden only while the barless preset is on; any other layout brings them back.
+        private void UpdateBars()
+        {
+            var shown = _barless == null || _activePreset != _barless;
+            if (shown) _barless = null;
+            var display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_titleBar != null) _titleBar.style.display = display;
+            if (_statusBar != null) _statusBar.style.display = display;
         }
 
         /// <summary>A preset's layout: as saved from the title bar, else as set in the Inspector.</summary>
@@ -150,6 +165,7 @@ namespace Krab.Console.Unity
             _activePreset = preset;
             if (preset != null) _basePreset = preset;
             _presetControl?.SetValueWithoutNotify(preset);
+            UpdateBars();
             if (notify) OnLayoutEdited(preset);
         }
 
@@ -158,6 +174,7 @@ namespace Krab.Console.Unity
             _activePreset = preset;
             if (preset != null) _basePreset = preset;
             _presetControl?.SetValueWithoutNotify(preset);
+            UpdateBars();
             SaveLayout();
             CloseViewMenu();
             LayoutChanged?.Invoke();

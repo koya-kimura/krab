@@ -68,8 +68,12 @@ namespace Krab.Console.Unity
             smaller.tooltip = "部品を小さく";
             var larger = ConsoleUi.Button("+", ZoomIn, "kc-button--small");
             larger.tooltip = "部品を大きく";
+            smaller.style.marginRight = 0f;
+            larger.style.marginRight = 0f;
+            _scaleLabel.style.marginRight = 0f;
             var control = ConsoleUi.Row(smaller, _scaleLabel, larger);
             control.style.alignItems = Align.Center;
+            control.style.marginLeft = 12f;
             ApplyScale();
             return control;
         }

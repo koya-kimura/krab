@@ -40,6 +40,8 @@ namespace Krab.Console.Unity
         private DockView _dock;
         private SegmentedControl _presetControl;
         private Button _viewButton;
+        private VisualElement _titleBar;
+        private VisualElement _statusBar;
         private string _activePreset;
         private bool _started;
 
@@ -126,11 +128,13 @@ namespace Krab.Console.Unity
             _slots.Clear();
             _views.Clear();
 
-            shell.Add(CreateTitleBar());
+            _titleBar = CreateTitleBar();
+            shell.Add(_titleBar);
             _dock = new DockView(ResolveView);
             _dock.LayoutChanged += () => OnLayoutEdited(null);
             shell.Add(_dock);
-            shell.Add(CreateStatusBar());
+            _statusBar = CreateStatusBar();
+            shell.Add(_statusBar);
 
             _overlay = new VisualElement { pickingMode = PickingMode.Ignore };
             _overlay.style.position = Position.Absolute;

@@ -61,14 +61,20 @@
 }
 
 .kc-bar-slot { flex-direction: row; align-items: center; }
+/* When the bar is narrow the brand gives way (cut with an ellipsis); the controls keep their size. */
+.kc-titlebar .kc-bar-slot--left { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.kc-titlebar .kc-bar-slot--right > *, .kc-titlebar .kc-bar-slot--center > * { flex-shrink: 0; }
 .kc-bar-slot > * { margin-right: 10px; }
 .kc-bar-slot--center { flex-grow: 1; justify-content: center; }
 .kc-bar-slot--right > * { margin-right: 0; margin-left: 8px; }
+/* A button's own margin: 0 would win over the slots' gaps; these outrank it. */
+.kc-root .kc-bar-slot > Button.kc-button { margin-right: 10px; }
+.kc-root .kc-bar-slot--right > Button.kc-button { margin-right: 0; margin-left: 8px; }
 
-.kc-brand { flex-direction: row; align-items: center; }
+.kc-brand { flex-direction: row; align-items: center; flex-shrink: 1; min-width: 0; overflow: hidden; }
 .kc-root .kc-brand__mark { color: var(--kc-accent); margin-right: 6px; }
 .kc-root .kc-brand__name { -unity-font-style: bold; margin-right: 6px; }
-.kc-root .kc-brand__sub { color: var(--kc-blue); }
+.kc-root .kc-brand__sub { color: var(--kc-blue); flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .kc-statusbar {
     height: 24px;
@@ -295,7 +301,8 @@
 .kc-row { flex-direction: row; align-items: center; }
 .kc-group { flex-direction: row; align-items: center; }
 .kc-group > * { margin-right: 6px; }
-.kc-group > .kc-group__last { margin-right: 0; }
+.kc-root .kc-group > Button.kc-button { margin-right: 6px; }
+.kc-group > .kc-group__last, .kc-root .kc-group > Button.kc-group__last { margin-right: 0; }
 .kc-wrap { flex-direction: row; flex-wrap: wrap; }
 .kc-root .kc-wrap > Button.kc-button { margin: 0 4px 4px 0; }
 .kc-stack > * { margin-bottom: 4px; }
@@ -306,6 +313,8 @@
 .kc-root .kc-field__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-right: 6px; }
 /* Long setting names (a settings list) get a wider label column. */
 .kc-root .kc-field--wide .kc-field__label { width: 150px; }
+.kc-root .kc-field--live .kc-field__label { width: 84px; }
+.kc-root .kc-field--live .kc-value { min-width: 36px; margin-left: 6px; }
 .kc-field__content > .kc-fader { flex-grow: 1; }
 
 /* ===== Section heading and search ===== */
@@ -321,7 +330,9 @@
 }
 .kc-root TextField.kc-search { flex-grow: 0; margin-bottom: 4px; }
 /* A heading that folds what is under it. */
-.kc-root .kc-fold__head { margin-top: 2px; }
+.kc-fold { margin-bottom: 6px; }
+.kc-root .kc-fold__head { margin: 0 0 4px 0; padding: 2px 0 2px 0; }
+.kc-fold > .kc-stack { padding-left: 2px; }
 .kc-fold__head:hover { color: var(--kc-fg); }
 .kc-field__content { flex-grow: 1; flex-direction: row; align-items: center; }
 
@@ -427,7 +438,7 @@
 .kc-swatch {
     width: 22px;
     height: 22px;
-    margin: 0 6px 4px 0;
+    margin: 0 4px 0 0;
     border-width: 2px;
     border-color: rgba(0, 0, 0, 0);
     border-radius: 0;
@@ -535,5 +546,5 @@
 
 /* Tabs inside a panel */
 .kc-tabs { flex-shrink: 0; }
-.kc-tabs__bar { margin-bottom: 6px; }
+.kc-tabs__bar { margin-bottom: 8px; }
 .kc-tabs__body { flex-shrink: 0; }

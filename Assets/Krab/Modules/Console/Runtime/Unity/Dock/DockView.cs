@@ -54,11 +54,15 @@ namespace Krab.Console.Unity.Dock
 
         public bool IsNarrow { get; private set; }
 
+        private bool ShouldBeNarrow(float width) => width < NarrowWidth && _layout != null && _layout.Columns.Count > 1;
+
         /// <summary>Where the drag ghost and drop indicator are drawn; defaults to the panel's root.</summary>
         public VisualElement Overlay { get; set; }
 
         public void Rebuild()
         {
+            // A layout of one column has nothing to stack (e.g. a full-screen preview).
+            if (layout.width > 0) IsNarrow = ShouldBeNarrow(layout.width);
             Clear();
             _narrowScroll.Clear();
             EnableInClassList("kc-dock--narrow", IsNarrow);
@@ -144,7 +148,7 @@ namespace Krab.Console.Unity.Dock
 
         private void OnGeometryChanged(GeometryChangedEvent evt)
         {
-            var narrow = evt.newRect.width > 0 && evt.newRect.width < NarrowWidth;
+            var narrow = evt.newRect.width > 0 && ShouldBeNarrow(evt.newRect.width);
             if (narrow == IsNarrow) return;
 
             IsNarrow = narrow;

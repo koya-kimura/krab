@@ -150,6 +150,8 @@ namespace Krab.Console.Settings
                     if (!_ui.TryCreateLive(key, out var element)) continue;
 
                     if (bar >= 0) Rename(element, entry[(bar + 1)..]);
+                    // Live names are short: the narrow label column leaves the fader room.
+                    element.AddToClassList("kc-field--live");
                     (element is ToggleChip or Button ? switches : faders).Add(element);
                 }
 

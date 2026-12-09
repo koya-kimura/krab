@@ -48,8 +48,17 @@ namespace Krab.Console.Midi
             _knobBanks.ValueChanged += value => SetKnobBank(int.Parse(value));
             _knobs = ConsoleUi.KnobRow();
 
-            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), ConsoleUi.Label("右クリックで名前・Learn", "kc-dim", "kc-small"));
-            padHeader.style.marginBottom = 6;
+            // The hint gives way (cut) when the panel is narrow; its full text is the tooltip.
+            var hint = ConsoleUi.Label("右クリックで名前・Learn", "kc-dim", "kc-small");
+            hint.tooltip = hint.text;
+            hint.style.flexShrink = 1f;
+            hint.style.minWidth = 0f;
+            hint.style.overflow = Overflow.Hidden;
+            hint.style.textOverflow = TextOverflow.Ellipsis;
+            hint.style.whiteSpace = WhiteSpace.NoWrap;
+            hint.style.marginLeft = 8f;
+            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), hint);
+            padHeader.style.marginBottom = 4;
             var knobHeader = ConsoleUi.Row(_knobBanks);
             knobHeader.style.marginTop = 8;
             knobHeader.style.marginBottom = 4;

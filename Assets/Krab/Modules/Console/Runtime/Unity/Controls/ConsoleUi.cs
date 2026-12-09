@@ -61,12 +61,12 @@ namespace Krab.Console.Unity.Controls
         public static Label Section(string text) => Label(text, "kc-section");
 
         /// <summary>
-        /// A heading that folds what is under it (▾ open, ▸ closed). With a key, whether it is open is remembered
-        /// (PlayerPrefs), so a panel built again keeps it.
+        /// A heading that folds what is under it (▾ open, ▸ closed). With a key it starts closed and whether it is
+        /// open is remembered (PlayerPrefs), so a panel built again keeps it; without one it is open.
         /// </summary>
         public static VisualElement Fold(string title, string key, params VisualElement[] children)
         {
-            var prefsKey = string.IsNullOrEmpty(key) ? null : "Krab.Console.Fold." + key;
+            var prefsKey = string.IsNullOrEmpty(key) ? null : "Krab.Console.Fold2." + key;
             var body = Stack(children);
             var header = Label(string.Empty, "kc-section", "kc-fold__head");
 
@@ -82,7 +82,8 @@ namespace Krab.Console.Unity.Controls
                 Set(open);
                 if (prefsKey != null) UnityEngine.PlayerPrefs.SetInt(prefsKey, open ? 1 : 0);
             });
-            Set(prefsKey == null || UnityEngine.PlayerPrefs.GetInt(prefsKey, 1) == 1);
+            // Closed until opened (and remembered open).
+            Set(prefsKey == null || UnityEngine.PlayerPrefs.GetInt(prefsKey, 0) == 1);
             var fold = new VisualElement();
             fold.AddToClassList("kc-fold");
             fold.Add(header);

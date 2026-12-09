@@ -66,6 +66,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 changed();
             }, "kc-button--small");
             use.style.width = 96f;
+            use.style.height = PaletteSwatchSize;
             use.style.unityTextAlign = TextAnchor.MiddleLeft;
             ConsoleUi.SetOn(use, selected);
 
@@ -73,6 +74,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             var swatches = new SwatchRow(colors, -1);
             Size(swatches);
             swatches.style.flexWrap = Wrap.NoWrap;
+            swatches.style.marginLeft = 10f;
             swatches.Pressed += index => ColorPopup.Show(swatches.Swatch(index),
                 $"{_effects.PaletteName(palette)} の {index + 1} 色目", "Show Palette", colors[index], color =>
                 {
@@ -99,10 +101,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1f;
+            fewer.style.marginRight = 4f;
             var line = ConsoleUi.Row(use, swatches, spacer, fewer, more);
             line.style.alignItems = Align.Center;
-            line.style.paddingLeft = line.style.paddingRight = 2f;
-            line.style.paddingTop = line.style.paddingBottom = 2f;
+            line.style.paddingLeft = 4f;
+            line.style.paddingRight = 2f;
+            line.style.paddingTop = line.style.paddingBottom = 3f;
             line.style.borderLeftWidth = 2f;
             line.style.borderLeftColor = selected ? ConsolePalette.Accent : Color.clear;
             return line;
@@ -114,6 +118,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             {
                 swatch.style.width = PaletteSwatchSize;
                 swatch.style.height = PaletteSwatchSize;
+                swatch.style.flexShrink = 0f;
             }
         }
 
