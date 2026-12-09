@@ -57,6 +57,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // Where the i-th of count is along a loop, moved on by the flow: 0 to 1.
         private static float Slot(int i, int count, float flow) => Mathf.Repeat(i / (float)count + flow, 1f);
 
+        // The count whose layouts set the speed of the flow; others move their objects as fast, not the layout.
+        private const int ReferenceCount = 24;
+
         // A hash of the seed and an index, 0 to 1.
         private static float Hash(int seed, int i, int salt)
         {
@@ -144,9 +147,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             public void Sample(in ArrangementShape shape, List<Pose> poses)
             {
                 var length = shape.Spacing * 0.8f * shape.Count;
+                // The belt goes as fast however many are on it.
+                var flow = shape.Flow * ReferenceCount / Mathf.Max(1, shape.Count);
                 for (var i = 0; i < shape.Count; i++)
                 {
-                    var x = (Slot(i, shape.Count, shape.Flow) - 0.5f) * length;
+                    var x = (Slot(i, shape.Count, flow) - 0.5f) * length;
                     poses.Add(new Pose(new Vector3(x, 0f, 0f), Quaternion.identity));
                 }
             }
@@ -165,7 +170,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 for (var i = 0; i < shape.Count; i++)
                 {
                     var row = i / side;
-                    var flow = row % 2 == 0 ? shape.Flow : -shape.Flow;
+                    // The rows slide as fast however long they are.
+                    var speed = shape.Flow * Mathf.Sqrt(ReferenceCount) / side;
+                    var flow = row % 2 == 0 ? speed : -speed;
                     var x = (Slot(i % side, side, flow) - 0.5f) * side * step;
                     poses.Add(new Pose(new Vector3(x, 0f, (row - half) * step), Quaternion.identity));
                 }
@@ -282,7 +289,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 for (var i = 0; i < shape.Count; i++)
                 {
                     var ring = i / PerRing;
-                    var z = Slot(ring, rings, -shape.Flow) * length - behind;
+                    // The rings come on as fast however long the tunnel is.
+                    var flow = shape.Flow * ReferenceCount / PerRing * shape.Spacing * 1.2f / length;
+                    var z = Slot(ring, rings, -flow) * length - behind;
                     var angle = (i % PerRing + 0.5f) * Mathf.PI * 2f / PerRing;
                     var position = new Vector3(Mathf.Cos(angle) * shape.Radius, Mathf.Sin(angle) * shape.Radius, z);
                     poses.Add(new Pose(position, Quaternion.identity));

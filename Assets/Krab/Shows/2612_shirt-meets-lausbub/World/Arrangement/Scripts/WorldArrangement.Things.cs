@@ -23,6 +23,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private const float FishLength = 2.5f;
         private const float BuildingSize = 14f;
+        // Every thing, whatever it is, is this long (its longest side, m) at size 1: a fish as big as a building.
+        private const float BaseSize = 4f;
 
         private enum Kind
         {
@@ -58,6 +60,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 Axis = axis.sqrMagnitude < 1e-4f ? Vector3.up : axis.normalized;
             }
 
+            // The same thing scaled by a factor.
+            private Thing(Thing other, float factor)
+            {
+                this = other;
+                Size = other.Size * factor;
+                Scale = other.Scale * factor;
+            }
+
             private Kind Kind { get; }
 
             // Which tree, animal or building.
@@ -77,8 +87,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             public float Length => Mathf.Max(Size.x, Mathf.Max(Size.y, Size.z));
 
-            /// <summary>One thing of the chosen 「もの」 (any of them when mixed), sized by the scale.</summary>
+            /// <summary>
+            /// One thing of the chosen 「もの」 (any of them when mixed), its longest side the base size times the scale.
+            /// </summary>
             public static Thing Pick(int objects, System.Random random, float scale, WorldArrangement owner)
+            {
+                var thing = PickNatural(objects, random, scale, owner);
+                return new Thing(thing, BaseSize * scale / Mathf.Max(0.01f, thing.Length));
+            }
+
+            private static Thing PickNatural(int objects, System.Random random, float scale, WorldArrangement owner)
             {
                 var group = objects == Mixed ? random.Next(Mixed) : objects;
                 switch (group)
