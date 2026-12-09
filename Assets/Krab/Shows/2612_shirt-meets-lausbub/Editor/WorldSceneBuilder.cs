@@ -148,7 +148,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var zones = zonesObject.AddComponent<WorldZones>();
             zones.Focus = focus;
             zones.Light = light;
-            zones.Zones = new[] { cityZone, under, forest };
+            // The forest without its trees and grass: bare ground, the path and the animals.
+            var bare = CreateZone(zonesObject.transform, "Bare Land", forestPath, layer.GetComponent<ArborForest>(),
+                new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
+            bare.Vegetation = false;
+            zones.Zones = new[] { cityZone, under, forest, bare };
             AddArrangement(layer.gameObject, rig);
 
             CreateCutout(layer.GetComponent<ArborFauna>());

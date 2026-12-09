@@ -42,6 +42,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             _leafArgs = leafArgs;
         }
 
+        /// <summary>No trees drawn (a world without them), whatever the settings say.</summary>
+        public bool Hidden { get; set; }
+
         // Lists, per variant, the trees in view just before this camera renders; ids stay the trees' own.
         private void OnBeginCamera(ScriptableRenderContext context, Camera camera)
         {
@@ -55,7 +58,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             {
                 var start = _instanceOffsets[variant];
                 var count = 0;
-                for (var i = start; i < start + _variantInstanceCounts[variant]; i++)
+                for (var i = start; i < start + _variantInstanceCounts[variant] && !Hidden; i++)
                 {
                     if (_culling.IsVisible(_instanceBounds[i])) _visible[start + count++] = (uint)i;
                 }

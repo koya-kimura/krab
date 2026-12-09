@@ -24,6 +24,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         [Tooltip("Scales each shot's own height above the path; 0 keeps every shot on the path (under water).")]
         [SerializeField] private float _heightScale = 1f;
         [SerializeField] private Color _lightColor = new(1f, 0.97f, 0.92f);
+        [Tooltip("Off: the forest's trees and grass are not drawn in this world (the bare ground, path and animals stay).")]
+        [SerializeField] private bool _vegetation = true;
         [Tooltip("With a half size above 0, lays a square loop of that half size at Loop Height into the path.")]
         [SerializeField] private float _loopHalf;
         [SerializeField] private float _loopHeight;
@@ -65,6 +67,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         {
             get => _heightScale;
             set => _heightScale = value;
+        }
+
+        public bool Vegetation
+        {
+            get => _vegetation;
+            set => _vegetation = value;
         }
 
         public Color LightColor

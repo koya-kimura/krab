@@ -86,11 +86,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
         }
 
+        /// <summary>Not drawn at all (a world without grass), whatever the settings say.</summary>
+        public bool Hidden { get; set; }
+
         private void Update()
         {
             _time += WorldClock.DeltaTime;
             var grid = Mathf.Clamp(_grid.Get(), 0, MaxGrid);
-            _drawnGrid = _on.Get() && _argsBuffer != null ? grid : 0;
+            _drawnGrid = _on.Get() && !Hidden && _argsBuffer != null ? grid : 0;
             if (_drawnGrid == 0) return;
 
             _material.SetVector(GrassGridId,

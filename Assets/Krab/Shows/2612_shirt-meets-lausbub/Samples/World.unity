@@ -981,6 +981,99 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
+--- !u!1 &474405890
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 474405891}
+  - component: {fileID: 474405892}
+  m_Layer: 0
+  m_Name: Bare Land
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &474405891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 474405890}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2037525685}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &474405892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 474405890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a992b58b5f0f4456aa18c3a87157be6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.WorldZone
+  _displayName: Bare Land
+  _path: {fileID: 1706742141}
+  _stage: {fileID: 1027563184}
+  _areaRadius: 10
+  _focus: {x: 0, y: 30, z: 0}
+  _heightScale: 1
+  _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
+  _vegetation: 0
+  _loopHalf: 0
+  _loopHeight: 0
+  _look:
+  - _key: Arbor Sky Zenith
+    _value: '#0D0D0E'
+  - _key: Arbor Sky Horizon
+    _value: '#C7C7C2'
+  - _key: Arbor Sky Ground
+    _value: '#333333'
+  - _key: Arbor Sky Mottling
+    _value: 0.12
+  - _key: Arbor Ground Plane
+    _value: true
+  - _key: Arbor Fog Density
+    _value: 0.015
+  - _key: Arbor Fog Height Falloff
+    _value: 0.04
+  - _key: Arbor Ambient
+    _value: 0.5
+  - _key: Arbor Ambient Color
+    _value: '#FFF2D9'
+  - _key: Arbor Key Light
+    _value: 0.8
+  - _key: Arbor Light Pitch
+    _value: 40
+  - _key: Arbor Light Yaw
+    _value: 30
+  - _key: Arbor Grade
+    _value: true
+  - _key: Arbor Dust
+    _value: true
+  - _key: Arbor Focus
+    _value: false
+  - _key: Arbor Rays
+    _value: true
+  - _key: Arbor Camera Loop Beats
+    _value: 1700
+  - _key: Arbor Camera Orbit Distance
+    _value: 1.15
+  - _key: Arbor Camera Orbit Elevation
+    _value: 12
 --- !u!1001 &480839082
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1404,6 +1497,7 @@ MonoBehaviour:
   _focus: {x: 0, y: -2.5, z: 0}
   _heightScale: 0
   _lightColor: {r: 0.7, g: 0.95, b: 0.75, a: 1}
+  _vegetation: 1
   _loopHalf: 18
   _loopHeight: -2.2
   _look:
@@ -2039,6 +2133,7 @@ MonoBehaviour:
   _focus: {x: 0, y: 40, z: 0}
   _heightScale: 1
   _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
+  _vegetation: 1
   _loopHalf: 0
   _loopHeight: 0
   _look:
@@ -2357,6 +2452,7 @@ MonoBehaviour:
   _focus: {x: 0, y: 30, z: 0}
   _heightScale: 1
   _lightColor: {r: 1, g: 0.97, b: 0.92, a: 1}
+  _vegetation: 1
   _loopHalf: 0
   _loopHeight: 0
   _look:
@@ -2873,6 +2969,7 @@ MonoBehaviour:
   - {fileID: 1252544690}
   - {fileID: 960634606}
   - {fileID: 1479025250}
+  - {fileID: 474405892}
 --- !u!4 &2037525685
 Transform:
   m_ObjectHideFlags: 0
@@ -2889,6 +2986,7 @@ Transform:
   - {fileID: 1252544689}
   - {fileID: 960634605}
   - {fileID: 1479025251}
+  - {fileID: 474405891}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2056685901
