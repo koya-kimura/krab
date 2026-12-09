@@ -16,13 +16,13 @@ namespace Krab.Console.Samples
         private const float ShowSeconds = 30f * 60f;
         private const float TapTimeoutSeconds = 2f;
 
-        [SerializeField] private ConsoleRoot _console;
-        [SerializeField] private ConsoleMidi _midi;
         [SerializeField] private Camera _programCamera;
         [SerializeField] private Transform _subject;
         [SerializeField] private Vector2Int _programResolution = new(1280, 720);
 
         private readonly List<float> _tapTimes = new();
+        private ConsoleRoot _console;
+        private ConsoleMidi _midi;
         private RenderTexture _programTexture;
         private float _bpm = 128f;
         private double _beatOrigin;
@@ -40,6 +40,8 @@ namespace Krab.Console.Samples
 
         private void Awake()
         {
+            _console = GetComponent<ConsoleRoot>();
+            _midi = GetComponent<ConsoleMidi>();
             CreateParameters();
             _programTexture = new RenderTexture(_programResolution.x, _programResolution.y, 24) { name = "Console Sample Program" };
             if (_programCamera) _programCamera.targetTexture = _programTexture;

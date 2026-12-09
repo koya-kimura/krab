@@ -95,7 +95,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
                 if (cutout)
                     CreateCutout(brain.GetComponent<ArborFauna>());
                 else
-                    CreateHud(outputCamera, rig, forest, brain.GetComponent<ArborFauna>(), brain.GetComponent<ArborFocus>());
+                    CreateHud(outputCamera);
                 extend?.Invoke(rig);
 
                 Directory.CreateDirectory(Path.GetDirectoryName(scenePath)!);
@@ -154,12 +154,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
 
             var pathway = layerObject.AddComponent<ArborPathway>();
             pathway.Compute = Load<ComputeShader>(PathComputePath);
-            pathway.Forest = forest;
 
             var fauna = layerObject.AddComponent<ArborFauna>();
             fauna.Shader = Load<Shader>(FaunaShaderPath);
             fauna.Compute = Load<ComputeShader>(FaunaComputePath);
-            fauna.Forest = forest;
 
             layerObject.AddComponent<ArborWind>();
             layerObject.AddComponent<ArborGrade>();
@@ -214,8 +212,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
                 perlin.NoiseProfile = noise;
                 shots[i] = shot;
             }
-
-            rig.Brain = brain;
             rig.Stage = stage;
             rig.Shots = shots;
             return rig;
@@ -224,17 +220,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
         // The subject layer and the look (paint, lines, mosaic, stretch, held frames) ride the Arbor camera.
         private static void CreateCutout(ArborFauna fauna)
         {
-            var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
-            fill.Fauna = fauna;
-            var look = fauna.gameObject.AddComponent<ArborLayerEffects>();
-            look.Fill = fill;
-            look.Shader = Load<Shader>(LookShaderPath);
-            fill.Effects = look;
+            fauna.gameObject.AddComponent<ArborCutoutFill>();
+            fauna.gameObject.AddComponent<ArborLayerEffects>().Shader = Load<Shader>(LookShaderPath);
         }
 
         // The camera handle and minimap: UI only, stacked above Arbor so its screen effects leave the HUD sharp.
-        private static void CreateHud(Camera outputCamera, ArborCameraRig rig, ArborForest forest, ArborFauna fauna,
-            ArborFocus focus)
+        private static void CreateHud(Camera outputCamera)
         {
             var hudObject = new GameObject("Arbor HUD", typeof(Camera));
             var camera = hudObject.GetComponent<Camera>();
@@ -249,11 +240,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Editor
             layer.Order = HudOrder;
             outputCamera.GetUniversalAdditionalCameraData().cameraStack.Add(camera);
 
-            var hud = hudObject.AddComponent<ArborHud>();
-            hud.Rig = rig;
-            hud.Forest = forest;
-            hud.Fauna = fauna;
-            hud.Focus = focus;
+            hudObject.AddComponent<ArborHud>();
         }
 
         // Shared services, MIDI with on-screen pads, and an EventSystem for the settings UI.

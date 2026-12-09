@@ -18,8 +18,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
     [DisallowMultipleComponent]
     public sealed partial class ArborCutoutFill : MonoBehaviour
     {
-        [SerializeField] private ArborFauna _fauna;
-        [SerializeField] private ArborLayerEffects _effects;
+        private ArborFauna _fauna;
+        private ArborLayerEffects _effects;
 
         private Camera _camera;
         private ArborCutoutFillPass _pass;
@@ -29,7 +29,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
         private void Awake()
         {
             _camera = GetComponent<Camera>();
-            if (!_effects) _effects = GetComponent<ArborLayerEffects>();
+            _effects = GetComponent<ArborLayerEffects>();
+            _fauna = GetComponent<ArborFauna>();
         }
 
         private void Start()
@@ -73,17 +74,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
         /// <summary>Which subjects the share picks; changed by the pad.</summary>
         public int Pick => _pick;
 
-        public ArborFauna Fauna
-        {
-            get => _fauna;
-            set => _fauna = value;
-        }
+        public ArborFauna Fauna => _fauna;
 
-        public ArborLayerEffects Effects
-        {
-            get => _effects;
-            set => _effects = value;
-        }
+        public ArborLayerEffects Effects => _effects;
 
         private float On(WorldCutoutKind kind) => _kinds[(int)kind - 1].On.Get() ? 1f : 0f;
 

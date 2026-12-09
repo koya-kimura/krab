@@ -41,7 +41,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
             new("Orbit", 0f, 0f, 0f, 45f, 1f)
         };
 
-        [SerializeField] private CinemachineBrain _brain;
+        private CinemachineBrain _brain;
         [Tooltip("The world being filmed: a component that is an IArborStage (the forest, the city).")]
         [FormerlySerializedAs("_forest")]
         [SerializeField] private MonoBehaviour _stage;
@@ -144,11 +144,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
             StopSubjectShot();
         }
 
-        public CinemachineBrain Brain
-        {
-            get => _brain;
-            set => _brain = value;
-        }
+        public CinemachineBrain Brain => _brain;
 
         /// <summary>The world being filmed; must be an <see cref="IArborStage"/>.</summary>
         public MonoBehaviour Stage
@@ -267,8 +263,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cameras
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] CinemachineBrain brain)
         {
+            _brain = brain;
             _bpmManager = bpmManager;
             _midi.Bind(midi);
         }

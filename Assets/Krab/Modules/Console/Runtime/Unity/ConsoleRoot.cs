@@ -11,7 +11,7 @@ namespace Krab.Console.Unity
 {
     /// <summary>
     /// Builds the console screen (title bar, dock, status bar) on a UIDocument and gathers panels and bar items.
-    /// Panels come from MonoBehaviours in the scene that implement IConsolePanel / IConsoleBarItem, and from Register.
+    /// Panels and bar items come from Register; the console does not search the scene.
     /// The layout is restored from PlayerPrefs, else the first preset, else an automatic arrangement.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -26,7 +26,6 @@ namespace Krab.Console.Unity
         [SerializeField, Tooltip("Optional. Loaded from Resources when empty.")]
         private StyleSheet _styleSheet;
         [SerializeField] private List<ConsoleLayoutPreset> _presets = new();
-        [SerializeField] private bool _findPanelsInScene = true;
         [SerializeField, Tooltip("Adds a 'log' panel showing Log.")]
         private bool _logPanel = true;
         [SerializeField, Tooltip("Also writes Unity's Debug.Log messages to Log.")]
@@ -52,7 +51,6 @@ namespace Krab.Console.Unity
 
         private void Start()
         {
-            if (_findPanelsInScene) FindInScene();
             _started = true;
             Build();
         }
@@ -108,19 +106,6 @@ namespace Krab.Console.Unity
             if (_dock != null) AddBarItem(item);
         }
 
-        private void FindInScene()
-        {
-            var behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
-            foreach (var panel in behaviours.OfType<IConsolePanel>())
-            {
-                if (_panels.All(existing => existing.Id != panel.Id)) _panels.Add(panel);
-            }
-
-            foreach (var item in behaviours.OfType<IConsoleBarItem>())
-            {
-                if (!_barItems.Contains(item)) _barItems.Add(item);
-            }
-        }
 
         private void Build()
         {

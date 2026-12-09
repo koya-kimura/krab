@@ -8,6 +8,9 @@ using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World;
+using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout;
+using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
+using Krab.TypeLayout.Performance;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,10 +37,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             ConsolePalette.Foreground, ConsolePalette.Orange, ConsolePalette.Cyan, ConsolePalette.Green
         };
 
-        [SerializeField] private ConsoleRoot _console;
-        [SerializeField] private ConsoleMidi _midi;
-        [SerializeField] private WorldZones _zones;
-
+        private ConsoleRoot _console;
+        private ConsoleMidi _midi;
+        private WorldZones _zones;
         private IBPMManager _bpmManager;
         private IOutputTextureContainer _output;
         private ConsoleSettingsUi _ui;
@@ -46,8 +48,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private void Awake()
         {
-            if (!_console) _console = GetComponent<ConsoleRoot>();
-            if (!_midi) _midi = GetComponent<ConsoleMidi>();
+            _console = GetComponent<ConsoleRoot>();
+            _midi = GetComponent<ConsoleMidi>();
             _frameRate = GetComponent<ShowFrameRate>();
             _ui = new ConsoleSettingsUi(_midi);
             RegisterPanels();
@@ -75,10 +77,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, IEnumerable<IOutputTextureContainer> outputs)
+        public void Construct([Nullable] IBPMManager bpmManager, IEnumerable<IOutputTextureContainer> outputs,
+            IEnumerable<ISettingsTarget> settingsTargets, [Nullable] WorldZones zones,
+            [Nullable] ArborLayerEffects effects, [Nullable] ArborCutoutFill fill,
+            [Nullable] WorldArrangement arrangement, [Nullable] TypeLayoutPerformance type)
         {
             _bpmManager = bpmManager;
             _output = outputs?.FirstOrDefault();
+            _settingsTargets = settingsTargets;
+            _zones = zones;
+            _effects = effects;
+            _fill = fill;
+            _arrangement = arrangement;
+            _type = type;
         }
 
         private void UpdateKeyboard()

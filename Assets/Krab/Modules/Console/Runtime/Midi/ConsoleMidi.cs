@@ -26,19 +26,19 @@ namespace Krab.Console.Midi
         private const string LabelPrefsPrefix = "Krab.Console.Midi.Label.";
         private const MidiDeviceKind Device = MidiDeviceKind.Mpd218;
 
-        [SerializeField] private ConsoleRoot _console;
         [SerializeField, Tooltip("Prefix of binding ids; keep it unique per scene so saved bindings do not collide.")]
         private string _idPrefix = "Console.";
         [SerializeField] private bool _registerPanels = true;
 
         private readonly List<ConsoleMidiAction> _actions = new();
+        private ConsoleRoot _console;
         private MidiBindingManager _bindings;
         private Mpd218InputAdapter _mpd218;
         private bool _attached;
 
         private void Awake()
         {
-            if (!_console) _console = GetComponent<ConsoleRoot>();
+            _console = GetComponent<ConsoleRoot>();
             if (!_registerPanels || !_console) return;
 
             _console.Register(new Mpd218Panel(this));

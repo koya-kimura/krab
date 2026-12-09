@@ -31,7 +31,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
         private static readonly int GrassMarginId = Shader.PropertyToID("_ArborPathGrassMargin");
 
         [SerializeField] private ComputeShader _compute;
-        [SerializeField] private ArborForest _forest;
+        private ArborForest _forest;
 
         private readonly PrefsBool _on = new("Arbor Path", true);
         private readonly PrefsFloat _width = new("Arbor Path Width", 3.6f);
@@ -48,7 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
         private void Awake()
         {
-            if (!_forest) _forest = GetComponent<ArborForest>();
+            _forest = GetComponent<ArborForest>();
         }
 
         private void Update()
@@ -80,11 +80,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             set => _compute = value;
         }
 
-        public ArborForest Forest
-        {
-            get => _forest;
-            set => _forest = value;
-        }
+        public ArborForest Forest => _forest;
 
         public string SettingsTitle => "Arbor Path";
 

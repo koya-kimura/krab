@@ -180,13 +180,10 @@ namespace Krab.Console.Editor
             rootObject.ApplyModifiedPropertiesWithoutUndo();
 
             var midiObject = new SerializedObject(midi);
-            midiObject.FindProperty("_console").objectReferenceValue = root;
             midiObject.FindProperty("_idPrefix").stringValue = "ConsoleSample.";
             midiObject.ApplyModifiedPropertiesWithoutUndo();
 
             var sampleObject = new SerializedObject(sample);
-            sampleObject.FindProperty("_console").objectReferenceValue = root;
-            sampleObject.FindProperty("_midi").objectReferenceValue = midi;
             sampleObject.FindProperty("_programCamera").objectReferenceValue = programCamera;
             sampleObject.FindProperty("_subject").objectReferenceValue = subject;
             sampleObject.ApplyModifiedPropertiesWithoutUndo();

@@ -53,7 +53,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         // Referenced so player builds include them.
         [SerializeField] private Shader _shader;
         [SerializeField] private ComputeShader _compute;
-        [SerializeField] private ArborForest _forest;
+        private ArborForest _forest;
 
         private readonly PrefsBool _on = new("Arbor Fauna", true);
         private readonly PrefsFloat _countScale = new("Arbor Fauna Count Scale", 1f);
@@ -85,7 +85,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         private void Awake()
         {
             _camera = GetComponent<Camera>();
-            if (!_forest) _forest = GetComponent<ArborForest>();
+            _forest = GetComponent<ArborForest>();
         }
 
         private void Start()
@@ -143,11 +143,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
             set => _compute = value;
         }
 
-        public ArborForest Forest
-        {
-            get => _forest;
-            set => _forest = value;
-        }
+        public ArborForest Forest => _forest;
 
         /// <summary>The animals on the GPU (16 floats each: position at 0-2, size at 12, species at 13); null before
         /// they are placed.</summary>

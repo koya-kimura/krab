@@ -70,9 +70,14 @@
 - イベント購読は `OnEnable` / `OnDisable` で対にし、`_subscribed` フラグで二重購読・二重解除を防ぐ（`OutputPreviewDisplay`）。
 - `InputAction` は `OnEnable` で `Enable()`、`OnDisable` で `Disable()` する。
 - `RenderTexture` など生成したリソースは `OnDestroy` で `Release()` と `Destroy()` をする。
-- 設定UIは `IUiTarget.CreateElement()` を実装し、`[UiTarget("Tab/Category", "Title", order)]` を付ける。`CreateElement()` は `UI.Column(...)` などを返すだけにし、状態変更はボタンのコールバックへ分ける。
+- 設定UIは `ISettingsTarget.CreateSettings(ISettingsUi ui)` を実装し、`[SettingsCategory("Category/Sub", order)]` を付ける。`CreateSettings()` は `ui.Column(...)` などを返すだけにし、状態変更はボタンのコールバックへ分ける（`Common/Runtime/Views/README.md`）。
 - 設定保存は `PrefsXxx` を `private readonly` フィールドで持つ。
-- DIは `[Inject] public void Construct(...)`。複数登録があり得るものは `IEnumerable<T>` で受け、選択ロジックは共通のResolverに置く。
+- 他のComponentの参照の取り方は3つに分ける。
+  - 同じGameObjectのもの：`Awake` で `GetComponent`。
+  - 別のGameObjectのもの（Sceneに1つのもの）：DI。`[Inject] public void Construct(...)` で受ける。なくても動くものは `[Nullable]` を付ける。SceneContainerは型そのものとinterfaceの両方で登録する（`Common/Prefabs/SceneContainer.prefab` の Bind Type が Interfaces・Self）。
+  - 複数の中から特定のものを選ぶとき（順番のある配列、特定のTransformやカメラ）と、アセット：`[SerializeField]` でInspectorから渡す。
+- `FindObjectsByType` などでSceneを探さない。複数登録があり得るものは `IEnumerable<T>` で受け、非アクティブなものを除くときは `SceneTargets.Active(...)` を通す。選択ロジックは共通のResolverに置く。
+- DIはSceneContainerの `Awake`（実行順 -9999）で全Componentへ一度に入るので、`Awake` から使える。実行時に `AddComponent` したものには入らない。
 
 ## コメント
 

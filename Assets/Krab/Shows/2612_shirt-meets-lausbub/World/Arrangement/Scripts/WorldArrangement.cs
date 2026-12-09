@@ -39,7 +39,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         [SerializeField] private Shader _pieceShader;
         [SerializeField] private Shader _lifeShader;
         [SerializeField] private Shader _buildingShader;
-        [SerializeField] private WorldZones _zones;
+        private WorldZones _zones;
 
         private readonly List<Pose> _poses = new();
         private readonly List<Thing> _things = new();
@@ -141,8 +141,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] WorldZones zones)
         {
+            _zones = zones;
             _bpmManager = bpmManager;
             _midi.Bind(midi);
         }
@@ -166,11 +167,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         /// <summary>Its camera rig, whose cuts place the arrangement again.</summary>
-        public WorldZones Zones
-        {
-            get => _zones;
-            set => _zones = value;
-        }
+        public WorldZones Zones => _zones;
 
         public bool HasSubject => _drawn && _positions.Count > 0;
         public Vector3 SubjectCenter => _center;

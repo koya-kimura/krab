@@ -108,10 +108,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 UnityEngine.Object.DestroyImmediate(instance);
 
             var worldRoot = new GameObject("World").transform;
-            var (zones, world) = BuildWorld(output, light, worldRoot);
+            var world = BuildWorld(output, light, worldRoot);
             RemoveLayers(mixer, UnusedLayers);
             AddLayers(mixer, ("World", world));
-            CreateConsole(zones);
+            CreateConsole();
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
@@ -148,7 +148,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         // The console replaces the settings window: performing panels and every ISettingsTarget.
-        private static void CreateConsole(WorldZones zones)
+        private static void CreateConsole()
         {
             // The output camera draws into a texture; this one gives the Game view a camera so the console sits on black.
             var screen = new GameObject("Screen Camera").AddComponent<Camera>();
@@ -164,7 +164,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             host.AddComponent<UIDocument>().panelSettings = LoadOrCreatePanelSettings();
             var root = host.AddComponent<ConsoleRoot>();
             var midi = host.AddComponent<ConsoleMidi>();
-            var show = host.AddComponent<ShowConsole>();
+            host.AddComponent<ShowConsole>();
             host.AddComponent<ShowFrameRate>();
 
             // The show fixes its own frame rate; Common's would set its saved (shared) value over it.
@@ -182,15 +182,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             SetLayouts(root);
 
             var midiObject = new SerializedObject(midi);
-            midiObject.FindProperty("_console").objectReferenceValue = root;
             midiObject.FindProperty("_idPrefix").stringValue = "2612.Console.";
             midiObject.ApplyModifiedPropertiesWithoutUndo();
 
-            var showObject = new SerializedObject(show);
-            showObject.FindProperty("_console").objectReferenceValue = root;
-            showObject.FindProperty("_midi").objectReferenceValue = midi;
-            showObject.FindProperty("_zones").objectReferenceValue = zones;
-            showObject.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>

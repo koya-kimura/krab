@@ -57,7 +57,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             foreach (var fill in roots.SelectMany(root => root.GetComponentsInChildren<ArborCutoutFill>(true)))
             {
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(fill.gameObject);
-                fill.Effects = AddEffects(fill);
+                AddEffects(fill);
                 EditorUtility.SetDirty(fill);
             }
         }
@@ -133,10 +133,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             var roots = scene.GetRootGameObjects();
             var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
-            var zones = roots.SelectMany(root => root.GetComponentsInChildren<WorldZones>(true)).FirstOrDefault();
-            if (!city || !zones) throw new InvalidOperationException($"{scene.path} has no world.");
+            var rig = roots.SelectMany(root => root.GetComponentsInChildren<ArborCameraRig>(true)).FirstOrDefault();
+            if (!city) throw new InvalidOperationException($"{scene.path} has no world.");
 
-            AddArrangement(city.gameObject, zones);
+            AddArrangement(city.gameObject, rig);
             // The show's console gets the arrangement panel in its layouts.
             var console = roots.SelectMany(root => root.GetComponentsInChildren<Krab.Console.Unity.ConsoleRoot>(true))
                 .FirstOrDefault();

@@ -6,15 +6,15 @@ using PrefsGUI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Object = UnityEngine.Object;
+using UnitySimpleContainer;
 
 namespace Krab.Common.Views
 {
     /// <summary>
-    /// The settings window: every <see cref="ISettingsTarget"/> in the loaded scenes, one fold each, under headings from
+    /// The settings window: every <see cref="ISettingsTarget"/> injected by the scene container (active ones), one fold each, under headings from
     /// <see cref="SettingsCategoryAttribute"/>. The controls come from an <see cref="ISettingsUiProvider"/> on the same
     /// GameObject. The toggle key hides it (not while typing); Save (and the save key) saves Prefs and every
-    /// <see cref="IUiSaveTarget"/> in the scene.
+    /// <see cref="IUiSaveTarget"/> injected.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class UiBuilder : MonoBehaviour
@@ -28,6 +28,8 @@ namespace Krab.Common.Views
 
         private UIDocument _document;
         private ISettingsUiProvider _provider;
+        private IEnumerable<ISettingsTarget> _injectedTargets;
+        private IEnumerable<IUiSaveTarget> _saveTargets;
         private List<ISettingsTarget> _targets;
         private VisualElement _window;
         private bool _started;
@@ -41,8 +43,10 @@ namespace Krab.Common.Views
 
         private void Start()
         {
-            _targets = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISettingsTarget>()
-                .ToList();
+            if (_injectedTargets == null)
+                Debug.LogError($"{nameof(UiBuilder)}: nothing injected; put a SceneContainer in the scene.", this);
+
+            _targets = SceneTargets.Active(_injectedTargets).ToList();
             _started = true;
             Build();
         }
@@ -68,6 +72,13 @@ namespace Krab.Common.Views
             _prefsSaveAction.Disable();
         }
 
+        [Inject]
+        public void Construct(IEnumerable<ISettingsTarget> targets, IEnumerable<IUiSaveTarget> saveTargets)
+        {
+            _injectedTargets = targets;
+            _saveTargets = saveTargets;
+        }
+
         private bool IsTyping =>
             _document && _document.rootVisualElement?.focusController?.focusedElement is VisualElement focused &&
             (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null || IsNumberField(focused));
@@ -88,7 +99,7 @@ namespace Krab.Common.Views
         private void SaveAll()
         {
             Prefs.Save();
-            foreach (var target in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IUiSaveTarget>())
+            foreach (var target in SceneTargets.Active(_saveTargets))
                 target.Save();
         }
 

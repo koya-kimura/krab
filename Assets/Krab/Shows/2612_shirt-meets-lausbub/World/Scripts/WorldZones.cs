@@ -41,11 +41,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             "Arbor Camera Loop Beats", "Arbor Camera Orbit Distance", "Arbor Camera Orbit Elevation"
         };
 
-        [SerializeField] private ArborCameraRig _rig;
+        private ArborCameraRig _rig;
         [Tooltip("The point the orbit shot circles; moved to each world's focus.")]
         [SerializeField] private Transform _focus;
         [SerializeField] private Light _light;
-        [SerializeField] private ArborPrefsScope _scope;
+        private ArborPrefsScope _scope;
         [SerializeField] private WorldZone[] _zones = Array.Empty<WorldZone>();
 
         private readonly PrefsInt _zone = new("World Zone", 0);
@@ -106,11 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             UnregisterMidi();
         }
 
-        public ArborCameraRig Rig
-        {
-            get => _rig;
-            set => _rig = value;
-        }
+        public ArborCameraRig Rig => _rig;
 
         public Transform Focus
         {
@@ -124,11 +120,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
             set => _light = value;
         }
 
-        public ArborPrefsScope Scope
-        {
-            get => _scope;
-            set => _scope = value;
-        }
+        public ArborPrefsScope Scope => _scope;
 
         public WorldZone[] Zones
         {
@@ -174,8 +166,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi, [Nullable] ArborCameraRig rig, [Nullable] ArborPrefsScope scope)
         {
+            _rig = rig;
+            _scope = scope;
             _bpmManager = bpmManager;
             _midi.Bind(midi);
         }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Krab.Common.Views;
 using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
@@ -42,10 +44,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private ArborCutoutFill _fill;
         private ArborLayerEffects _effects;
         private WorldArrangement _arrangement;
+        private IEnumerable<ISettingsTarget> _settingsTargets;
 
         private void RegisterSettings()
         {
-            _settings = new ConsoleSettingsPanels(_ui, Array.Empty<(string, string[])>(), SelectedSettingsKey);
+            _settings = new ConsoleSettingsPanels(_ui, _settingsTargets, Array.Empty<(string, string[])>(),
+                SelectedSettingsKey);
             _console.Register(new ConsolePanel(PaintPanelId, "塗り", CreatePaint, "◐"));
             _console.Register(new ConsolePanel(FramesPanelId, "コマ", CreateFrames, "▦"));
             _console.Register(new ConsolePanel(LookPanelId, "文字・演出", CreateLook, "◇"));
@@ -62,7 +66,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         // What is on the screen now, over the tabs.
         private VisualElement CreatePaint()
         {
-            if (!_effects) _effects = FindFirstObjectByType<ArborLayerEffects>();
             var summary = Summary(() => _effects ? _effects.Summary : "塗りがありません");
             var tabs = new ConsoleTabs(PaintTabKey);
             foreach (var (tab, groups) in ArborLayerEffects.LiveTabs)
@@ -73,7 +76,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private VisualElement CreateFrames()
         {
-            if (!_fill) _fill = FindFirstObjectByType<ArborCutoutFill>();
             var summary = Summary(() => _fill ? _fill.Summary : "被写体の層がありません");
             return ConsoleUi.Stack(_settings.CreateLive(ArborLayerEffects.FramesLive), summary,
                 _settings.CreateLive(SubjectSettings));
@@ -89,7 +91,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private VisualElement CreateArrangement()
         {
-            if (!_arrangement) _arrangement = FindFirstObjectByType<WorldArrangement>();
             var summary = Summary(() => _arrangement ? _arrangement.Summary : "配置がありません");
             return ConsoleUi.Stack(summary, _settings.CreateLive(WorldArrangement.Live));
         }

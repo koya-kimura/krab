@@ -35,10 +35,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Hud
         private const int FramesPerSecond = 30;
         private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
 
-        [SerializeField] private ArborCameraRig _rig;
-        [SerializeField] private ArborForest _forest;
-        [SerializeField] private ArborFauna _fauna;
-        [SerializeField] private ArborFocus _focus;
+        private ArborCameraRig _rig;
+        private ArborForest _forest;
+        private ArborFauna _fauna;
+        private ArborFocus _focus;
 
         private readonly PrefsBool _on = new("Arbor HUD", true);
         private readonly PrefsFloat _opacity = new("Arbor HUD Opacity", 0.85f);
@@ -96,29 +96,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Hud
             UnregisterMidi();
         }
 
-        public ArborCameraRig Rig
-        {
-            get => _rig;
-            set => _rig = value;
-        }
+        public ArborCameraRig Rig => _rig;
 
-        public ArborForest Forest
-        {
-            get => _forest;
-            set => _forest = value;
-        }
+        public ArborForest Forest => _forest;
 
-        public ArborFauna Fauna
-        {
-            get => _fauna;
-            set => _fauna = value;
-        }
+        public ArborFauna Fauna => _fauna;
 
-        public ArborFocus Focus
-        {
-            get => _focus;
-            set => _focus = value;
-        }
+        public ArborFocus Focus => _focus;
 
         public string SettingsTitle => "Arbor HUD";
 
@@ -134,8 +118,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Hud
         }
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi)
+        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] ArborCameraRig rig, [Nullable] ArborForest forest, [Nullable] ArborFauna fauna, [Nullable] ArborFocus focus)
         {
+            _rig = rig;
+            _forest = forest;
+            _fauna = fauna;
+            _focus = focus;
             _midi.Bind(midi);
         }
 

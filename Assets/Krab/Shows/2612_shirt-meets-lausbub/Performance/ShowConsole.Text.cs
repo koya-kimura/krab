@@ -23,7 +23,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private void RegisterTextMidi()
         {
-            _type = FindFirstObjectByType<TypeLayoutPerformance>();
             if (!_type || !_midi) return;
 
             foreach (var pattern in Patterns)
@@ -39,7 +38,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private VisualElement CreateText()
         {
-            if (!_type) _type = FindFirstObjectByType<TypeLayoutPerformance>();
             if (!_type) return ConsoleUi.Label("Type Layoutが見つかりません。", "kc-dim");
 
             var solo = new ToggleChip("ソロ", ConsolePalette.Accent, value: _textSolo.Get());

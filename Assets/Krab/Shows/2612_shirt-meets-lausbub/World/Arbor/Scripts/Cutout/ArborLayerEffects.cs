@@ -34,7 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
         private static readonly int InverseProjectionId = Shader.PropertyToID("_InverseProjection");
         private static readonly int HoldId = Shader.PropertyToID("_Hold");
 
-        [SerializeField] private ArborCutoutFill _fill;
+        private ArborCutoutFill _fill;
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
@@ -48,7 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
         private void Awake()
         {
             _camera = GetComponent<Camera>();
-            if (!_fill) _fill = GetComponent<ArborCutoutFill>();
+            _fill = GetComponent<ArborCutoutFill>();
         }
 
         private void Start()
@@ -88,11 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Cutout
         /// <summary>The material the pass draws with, once started.</summary>
         public Material Material => _material;
 
-        public ArborCutoutFill Fill
-        {
-            get => _fill;
-            set => _fill = value;
-        }
+        public ArborCutoutFill Fill => _fill;
 
         public Shader Shader
         {

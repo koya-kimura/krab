@@ -103,8 +103,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 var outputCamera = ArborSceneSetup.CreateOutputCamera();
                 ArborSceneSetup.CreateCommon();
                 var light = ArborSceneSetup.CreateLight();
-                var (zones, _) = BuildWorld(outputCamera, light, null);
-                CreateConsole(zones);
+                BuildWorld(outputCamera, light, null);
+                CreateConsole();
 
                 Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save Scene.");
@@ -118,7 +118,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         // Everything of the world but the output camera, Common and light. With a parent, it all goes under it.
-        private static (WorldZones Zones, OverlayLayerCamera World) BuildWorld(
+        private static OverlayLayerCamera BuildWorld(
             Camera outputCamera, Light light, Transform parent)
         {
             var scope = new GameObject("World Prefs").AddComponent<ArborPrefsScope>();
@@ -148,12 +148,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 new Vector3(0f, 30f, 0f), 1f, new Color(1f, 0.97f, 0.92f), ForestLook);
 
             var zones = zonesObject.AddComponent<WorldZones>();
-            zones.Rig = rig;
             zones.Focus = focus;
             zones.Light = light;
-            zones.Scope = scope;
             zones.Zones = new[] { cityZone, under, forest };
-            AddArrangement(layer.gameObject, zones);
+            AddArrangement(layer.gameObject, rig);
 
             CreateCutout(layer.GetComponent<ArborFauna>());
             if (parent)
@@ -163,7 +161,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                     root.SetParent(parent, true);
             }
 
-            return (zones, layer.GetComponent<OverlayLayerCamera>());
+            return layer.GetComponent<OverlayLayerCamera>();
         }
 
         private static readonly Vector3 UnderLakeFocus = new(0f, -2.5f, 0f);
@@ -233,11 +231,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             forest.Path = forestPath;
             var pathway = layerObject.AddComponent<ArborPathway>();
             pathway.Compute = Load<ComputeShader>("Arbor/Shaders/ArborPath.compute");
-            pathway.Forest = forest;
             var fauna = layerObject.AddComponent<ArborFauna>();
             fauna.Shader = Load<Shader>("Arbor/Shaders/ArborFauna.shader");
             fauna.Compute = Load<ComputeShader>("Arbor/Shaders/ArborFauna.compute");
-            fauna.Forest = forest;
 
             layerObject.AddComponent<ArborWind>();
             layerObject.AddComponent<ArborGrade>();
@@ -259,18 +255,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private static void CreateCutout(ArborFauna fauna)
         {
             var fill = fauna.gameObject.AddComponent<ArborCutoutFill>();
-            fill.Fauna = fauna;
-            fill.Effects = AddEffects(fill);
+            AddEffects(fill);
         }
 
-        private static ArborLayerEffects AddEffects(ArborCutoutFill fill)
+        private static void AddEffects(ArborCutoutFill fill)
         {
             var effects = fill.GetComponent<ArborLayerEffects>();
             if (!effects) effects = fill.gameObject.AddComponent<ArborLayerEffects>();
-            effects.Fill = fill;
             effects.Shader = Load<Shader>("Arbor/Shaders/ArborLayerEffects.shader");
             EditorUtility.SetDirty(effects);
-            return effects;
         }
 
         private static LakeWater AddLake(GameObject layerObject)
@@ -283,20 +276,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return lake;
         }
 
-        private static void AddArrangement(GameObject layerObject, WorldZones zones)
+        private static void AddArrangement(GameObject layerObject, ArborCameraRig rig)
         {
             var arrangement = layerObject.GetComponent<WorldArrangement>();
             if (!arrangement) arrangement = layerObject.AddComponent<WorldArrangement>();
             arrangement.PieceShader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
             arrangement.LifeShader = Load<Shader>("Lake/Shaders/LakeLife.shader");
             arrangement.BuildingShader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
-            arrangement.Zones = zones;
             EditorUtility.SetDirty(arrangement);
-            if (!zones.Rig) return;
+            if (!rig) return;
 
             // The rig's subject shots film the arrangement.
-            zones.Rig.Subject = arrangement;
-            EditorUtility.SetDirty(zones.Rig);
+            rig.Subject = arrangement;
+            EditorUtility.SetDirty(rig);
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object => ArborSceneSetup.Load<T>(Root + path);

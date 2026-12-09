@@ -7,13 +7,12 @@ using Krab.Console.Unity.Controls;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Object = UnityEngine.Object;
 
 namespace Krab.Console.Settings
 {
     /// <summary>
-    /// The settings of a scene on the console: "settings" (保管庫) lists every <see cref="ISettingsTarget"/> in the
-    /// scene with a search field, plus "その他" for PrefsGUI settings no component shows; "live" shows a chosen few
+    /// The settings of a scene on the console: "settings" (保管庫) lists the <see cref="ISettingsTarget"/>s it is given
+    /// (active ones) with a search field, plus "その他" for PrefsGUI settings no component shows; "live" shows a chosen few
     /// again (by PrefsGUI key or MIDI id), sharing values with the 保管庫. Build runs once, so MIDI pads and learned
     /// knobs of every setting work before a panel is opened.
     /// </summary>
@@ -25,6 +24,7 @@ namespace Krab.Console.Settings
         private const string OtherTitle = "その他";
 
         private readonly ConsoleSettingsUi _ui;
+        private readonly IEnumerable<ISettingsTarget> _targets;
         private readonly IReadOnlyList<(string Group, string[] Keys)> _live;
         private readonly string _selectionKey;
         private readonly List<Entry> _entries = new();
@@ -36,11 +36,14 @@ namespace Krab.Console.Settings
         /// Groups of PrefsGUI keys (with or without the scene prefix) or button MIDI ids, each optionally followed by
         /// "|" and the name to show ("Layers Type Layout Visible|文字"). Empty: no Live panel (see <see cref="CreateLive"/>).
         /// </param>
+        /// <param name="targets">The components to show, e.g. the <c>IEnumerable&lt;ISettingsTarget&gt;</c> the scene
+        /// container injects.</param>
         /// <param name="selectionKey">PlayerPrefs key remembering the chosen component.</param>
-        public ConsoleSettingsPanels(ConsoleSettingsUi ui, IReadOnlyList<(string Group, string[] Keys)> live,
-            string selectionKey)
+        public ConsoleSettingsPanels(ConsoleSettingsUi ui, IEnumerable<ISettingsTarget> targets,
+            IReadOnlyList<(string Group, string[] Keys)> live, string selectionKey)
         {
             _ui = ui ?? throw new ArgumentNullException(nameof(ui));
+            _targets = targets ?? Array.Empty<ISettingsTarget>();
             _live = live ?? Array.Empty<(string, string[])>();
             _selectionKey = selectionKey;
         }
@@ -56,9 +59,8 @@ namespace Krab.Console.Settings
         {
             if (_entries.Count > 0) return;
 
-            var targets = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISettingsTarget>()
-                .OrderBy(target => target.SettingsTitle, StringComparer.Ordinal);
-            foreach (var target in targets)
+            foreach (var target in SceneTargets.Active(_targets)
+                         .OrderBy(target => target.SettingsTitle, StringComparer.Ordinal))
             {
                 _ui.BeginOwner(target.SettingsTitle);
                 AddEntry(target.SettingsTitle, target.CreateSettings(_ui));

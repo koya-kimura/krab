@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e704bf85434b45ff8f66c9dcc7172b44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bindType: 1
+  _bindType: 5
   _manualBinders: []
   _projectContainerPrefabName: ProjectContainer
   _isIncludeInactive: 1

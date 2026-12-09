@@ -11,9 +11,7 @@
 ```
 
 - パネルは `IConsolePanel`、バーの部品は `IConsoleBarItem`。
-- 集め方は2つ。
-  - Scene内のMonoBehaviourがこれらのinterfaceを実装していれば、`ConsoleRoot` が自動で見つける（`Find Panels In Scene`）。
-  - コードから `ConsoleRoot.Register(...)` を呼ぶ。Awakeで呼べば最初の画面に入る。画面ができた後に呼ぶと、その場で追加して表示する。
+- コードから `ConsoleRoot.Register(...)` で登録する。Awakeで呼べば最初の画面に入る。画面ができた後に呼ぶと、その場で追加して表示する。Sceneを探して集めることはしない（公演側はDIで受け取った部品から登録する）。
 - 1つのコンポーネントで複数のパネルを出すときは、`ConsolePanel` / `ConsoleBarItem` に生成関数を渡す（`Samples/Scripts/ConsoleSample.Panels.cs`）。
 
 ```csharp
