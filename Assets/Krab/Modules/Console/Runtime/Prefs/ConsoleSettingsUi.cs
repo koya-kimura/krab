@@ -76,15 +76,25 @@ namespace Krab.Console.Prefs
         public VisualElement Space() => new();
 
         /// <summary>A closed section that opens from its header.</summary>
-        public VisualElement Fold(string title, params VisualElement[] children)
+        public VisualElement Fold(string title, params VisualElement[] children) => Fold(() => title, false, children);
+
+        public VisualElement Fold(Func<string> title, bool open, params VisualElement[] children)
         {
             var body = ConsoleUi.Stack(children);
             body.AddToClassList(FoldBodyClass);
             var header = ConsoleUi.Button(string.Empty, null, "kc-button--small");
-            header.name = title;
+            header.name = title();
             body.userData = header;
             header.clicked += () => SetFoldOpen(body, body.style.display == DisplayStyle.None);
-            SetFoldOpen(body, false);
+            SetFoldOpen(body, open);
+            Every(header, () =>
+            {
+                var current = title();
+                if (header.name == current) return;
+
+                header.name = current;
+                SetFoldOpen(body, body.style.display != DisplayStyle.None);
+            });
             return ConsoleUi.Stack(header, body);
         }
 
@@ -153,17 +163,25 @@ namespace Krab.Console.Prefs
         public VisualElement Color(PrefsColor prefs, string label)
         {
             _claimed.Add(prefs.key);
+            return Color(label, () => prefs.Get(), prefs.key, value => prefs.Set(value));
+        }
 
+        public VisualElement Color(string label, Func<UnityEngine.Color> get, Action<UnityEngine.Color> set) =>
+            Color(label, get, $"{_owner}.{label}", set);
+
+        private VisualElement Color(string label, Func<UnityEngine.Color> get, string key,
+            Action<UnityEngine.Color> set)
+        {
             // Each view has its own H / S / V faders, all following the setting.
             VisualElement Create()
             {
                 var swatch = new VisualElement();
                 swatch.style.width = SwatchSize;
                 swatch.style.height = SwatchSize;
-                UnityEngine.Color.RGBToHSV(prefs.Get(), out var h, out var s, out var v);
-                var hue = new ConsoleParameter(prefs.key + " Hue", "H", 0, 1, h);
-                var saturation = new ConsoleParameter(prefs.key + " Saturation", "S", 0, 1, s);
-                var value = new ConsoleParameter(prefs.key + " Value", "V", 0, 1, v);
+                UnityEngine.Color.RGBToHSV(get(), out var h, out var s, out var v);
+                var hue = new ConsoleParameter(key + " Hue", "H", 0, 1, h);
+                var saturation = new ConsoleParameter(key + " Saturation", "S", 0, 1, s);
+                var value = new ConsoleParameter(key + " Value", "V", 0, 1, v);
 
                 UnityEngine.Color Current() =>
                     UnityEngine.Color.HSVToRGB((float)hue.Value, (float)saturation.Value, (float)value.Value);
@@ -173,8 +191,8 @@ namespace Krab.Console.Prefs
                     if (source == ParameterSource.Code) return;
 
                     var color = Current();
-                    color.a = prefs.Get().a;
-                    prefs.Set(color);
+                    color.a = get().a;
+                    set(color);
                 }
 
                 hue.Changed += OnChanged;
@@ -182,7 +200,7 @@ namespace Krab.Console.Prefs
                 value.Changed += OnChanged;
                 Every(swatch, () =>
                 {
-                    var color = prefs.Get();
+                    var color = get();
                     swatch.style.backgroundColor = color;
                     var shown = Current();
                     if (Mathf.Abs(color.r - shown.r) + Mathf.Abs(color.g - shown.g) + Mathf.Abs(color.b - shown.b) < 0.01f)
@@ -193,13 +211,13 @@ namespace Krab.Console.Prefs
                     if (nextV > 0f) saturation.SetValue(nextS, ParameterSource.Code);
                     value.SetValue(nextV, ParameterSource.Code);
                 });
-                swatch.style.backgroundColor = prefs.Get();
+                swatch.style.backgroundColor = get();
                 var (name, _) = Split(label);
                 return ConsoleUi.Stack(Wide(ConsoleUi.Field(name, swatch)), Wide(ConsoleUi.Field("    H", new Fader(hue))),
                     Wide(ConsoleUi.Field("    S", new Fader(saturation))), Wide(ConsoleUi.Field("    V", new Fader(value))));
             }
 
-            _views[prefs.key] = Create;
+            _views[key] = Create;
             return Mark(Create(), label);
         }
 

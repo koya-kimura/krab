@@ -196,14 +196,7 @@ namespace Krab.Console.Prefs
         private VisualElement Number(string label, Func<float> get, Action<float> set, string key)
         {
             _claimed.Add(key);
-            var field = new FloatField { value = get(), isDelayed = true };
-            field.RegisterValueChangedCallback(evt => set(evt.newValue));
-            Every(field, () =>
-            {
-                if (field.focusController?.focusedElement != field && !Mathf.Approximately(field.value, get()))
-                    field.SetValueWithoutNotify(get());
-            });
-            return Mark(Wide(ConsoleUi.Field(label, field)), label);
+            return Number(label, get, set);
         }
 
         private static string Describe(PrefsParam prefs) =>

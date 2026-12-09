@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using PrefsGUI;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Krab.Common.Views
@@ -18,8 +19,14 @@ namespace Krab.Common.Views
 
         public VisualElement Space();
 
+        /// <summary>Scrolls content vertically (and horizontally when wide); height 0 grows with the parent.</summary>
+        public VisualElement Scroll(VisualElement content, float height = 0f, bool horizontal = false);
+
         /// <summary>A closed section that opens from its header.</summary>
         public VisualElement Fold(string title, params VisualElement[] children);
+
+        /// <summary>A section whose header follows title; open says how it starts.</summary>
+        public VisualElement Fold(Func<string> title, bool open, params VisualElement[] children);
 
         public Label Section(string text);
 
@@ -56,6 +63,16 @@ namespace Krab.Common.Views
         /// <summary>One of several values of a PrefsGUI setting (not indices), as a row of buttons.</summary>
         public VisualElement Choice(PrefsInt prefs, string label, IReadOnlyList<int> values);
 
+        /// <summary>A number field; set is called when the field loses focus or Enter is pressed. label may be null.</summary>
+        public VisualElement Number(string label, Func<float> get, Action<float> set);
+
+        public VisualElement Number(string label, Func<int> get, Action<int> set);
+
+        /// <summary>One of many options, as a drop-down menu (Choice is a row of buttons). label may be null.</summary>
+        public VisualElement Dropdown(string label, IReadOnlyList<string> options, Func<int> get, Action<int> set);
+
+        public VisualElement Color(string label, Func<Color> get, Action<Color> set);
+
         /// <summary>A text field; set is called when the field loses focus or Enter is pressed.</summary>
         public VisualElement Text(string label, Func<string> get, Action<string> set);
 
@@ -64,11 +81,21 @@ namespace Krab.Common.Views
         /// <summary>Pages switched by a row of buttons; each page is built the first time it is shown.</summary>
         public VisualElement Tabs(params (string Name, Func<VisualElement> Create)[] pages);
 
+        /// <summary>Tabs that start on the page named selected (if any) and report the page the user picks.</summary>
+        public VisualElement Tabs(string selected, Action<string> select,
+            params (string Name, Func<VisualElement> Create)[] pages);
+
         /// <summary>Rebuilt whenever state() changes (compared with Equals), e.g. a list that grows.</summary>
         public VisualElement Dynamic(Func<object> state, Func<VisualElement> build);
 
         /// <summary>A plain editor for any PrefsGUI setting: a number field, toggle, text or color (others read-only).</summary>
         public VisualElement Plain(PrefsParam prefs, string label);
+
+        /// <summary>
+        /// A floating window over the view, built when first opened and rebuilt after it is closed. Opened beside an
+        /// anchor (any element already shown), it moves by its title bar and closes from its close button.
+        /// </summary>
+        public ISettingsWindow Window(string title, Func<VisualElement> content);
 
         /// <summary>Calls update regularly while element is shown, e.g. to color a pad; returns element.</summary>
         public T Every<T>(T element, Action update) where T : VisualElement;
