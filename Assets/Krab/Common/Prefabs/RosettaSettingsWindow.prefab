@@ -1,0 +1,277 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &88490007510232223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2565558099650713739}
+  - component: {fileID: 9128611566016575940}
+  - component: {fileID: 7068385788488430949}
+  - component: {fileID: 8529108389809975842}
+  - component: {fileID: 5732683917391924260}
+  m_Layer: 0
+  m_Name: RosettaSettingsWindow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2565558099650713739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9128611566016575940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 90ba62be0d3544e649f36549d80d2113, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!114 &7068385788488430949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4b323ec9e4d646ec92b2071df6ff6cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Common.Views.UiBuilder
+  _title: Settings
+  _prefsSaveAction:
+    m_Name: Prefs Save
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: f63b4c58-ff64-4a58-a9e2-b48ea2d7108d
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: One Modifier
+      m_Id: b308a07d-af65-432b-aee2-2e702969c25a
+      m_Path: OneModifier
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Prefs Save
+      m_Flags: 4
+    - m_Name: modifier
+      m_Id: 45978cc4-9f30-47d1-bb3f-b3f22c56490e
+      m_Path: <Keyboard>/leftMeta
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Prefs Save
+      m_Flags: 8
+    - m_Name: binding
+      m_Id: e7dccd32-6ba2-4a5d-a817-9f3ec5c8e6f2
+      m_Path: <Keyboard>/s
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Prefs Save
+      m_Flags: 8
+    m_Flags: 0
+  _toggleUIAction:
+    m_Name: Toggle UI
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: e6cd0c87-aa78-4538-bcab-7e19e52df1d5
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: de71023a-eafc-4fb2-8767-7a0f233e443b
+      m_Path: <Keyboard>/d
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Toggle UI
+      m_Flags: 0
+    m_Flags: 0
+  _visible: 1
+--- !u!114 &8529108389809975842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45fdd78baa00824fa0bd95ff0bf37bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PrefsGUI::PrefsGUI.Kvs.PrefsKvsPathCustom
+  platform: 12
+  _path: '%dataPath%/../../%productName%Prefs'
+--- !u!114 &5732683917391924260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88490007510232223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4111b7e8b5113400b9c4c2e4a0f8ce14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Krab.Common.Views.Rosetta::Krab.Common.Views.Rosetta.RosettaSettingsWindow
+  disableKeyboardInputWhileUIFocused: 1
+  disablePointerInputOverUI: 1
+  disableMouseInputOverUI: 1
+  undoAction:
+    m_Name: Undo
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 8f8a8281-89fb-491b-98f9-a6ea5c9f02eb
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: OneModifier
+      m_Id: 8b1597ca-6f94-4793-82d5-eb590ade7b3c
+      m_Path: OneModifier
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 4
+    - m_Name: Modifier
+      m_Id: 070da825-54f1-4ab1-9e1a-cdaa3b2c6b0f
+      m_Path: <Keyboard>/ctrl
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 8
+    - m_Name: Binding
+      m_Id: 4ebfa86b-500b-4b72-acbe-af07e6009fd5
+      m_Path: <Keyboard>/z
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 8
+    - m_Name: OneModifier
+      m_Id: a4102c7c-8d84-4aca-bafe-e84369cc8102
+      m_Path: OneModifier
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 4
+    - m_Name: Modifier
+      m_Id: a83823aa-c6d5-4888-a104-34ba66c8be0b
+      m_Path: <Keyboard>/command
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 8
+    - m_Name: Binding
+      m_Id: dc6f8543-1fcf-4e99-b83a-01ada0e46b7f
+      m_Path: <Keyboard>/z
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Undo
+      m_Flags: 8
+    m_Flags: 0
+  redoAction:
+    m_Name: Redo
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 7d79008c-73a2-43ef-81bd-701179e65be9
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: OneModifier
+      m_Id: 3b0ebaaa-3082-4e40-bc56-5926e18eac88
+      m_Path: OneModifier
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 4
+    - m_Name: Modifier
+      m_Id: 077396e0-5168-46a7-a474-a0c040ae4c63
+      m_Path: <Keyboard>/ctrl
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 8
+    - m_Name: Binding
+      m_Id: d5d84de8-4423-4ed0-8de5-a5a561660997
+      m_Path: <Keyboard>/y
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 8
+    - m_Name: TwoModifiers
+      m_Id: b80b3ca9-80b8-42c3-b344-edfff6f646e0
+      m_Path: TwoModifiers
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 4
+    - m_Name: Modifier1
+      m_Id: 8a7c24d6-5f1e-43d6-85f5-4a078bd19041
+      m_Path: <Keyboard>/command
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 8
+    - m_Name: Modifier2
+      m_Id: ed1a50d7-f264-4c22-9b5d-e833a3d1277c
+      m_Path: <Keyboard>/shift
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 8
+    - m_Name: Binding
+      m_Id: fd2d5602-53a5-4661-ae1d-c71ff479ee2f
+      m_Path: <Keyboard>/z
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Redo
+      m_Flags: 8
+    m_Flags: 0
+  _position: {x: 12, y: 12}
+  _maxHeight: 0.95

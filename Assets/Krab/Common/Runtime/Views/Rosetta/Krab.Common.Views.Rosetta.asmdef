@@ -1,0 +1,22 @@
+{
+  "name": "Krab.Common.Views.Rosetta",
+  "rootNamespace": "Krab.Common.Views.Rosetta",
+  "references": [
+    "Krab.Common",
+    "RosettaUI",
+    "RosettaUI.UIToolkit",
+    "PrefsGUI",
+    "PrefsGUI.RosettaUI",
+    "UnitySimpleContainer",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
