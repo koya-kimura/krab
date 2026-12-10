@@ -57,7 +57,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 Key + "Motion|動き方", Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
             }),
             ("残像", new[] { Key + "Trail|残像", Key + "Trail Step|間隔" }),
-            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Flip|ひっくり返す" })
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Flip|ひっくり返す" }),
+            ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" })
         };
 
         public string SettingsTitle => "World Arrangement";
@@ -94,7 +95,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
                     ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
-                    ui.Button("ひっくり返す", Flip, MidiPrefix + "Flip", "Arrangement Flip")));
+                    ui.Button("ひっくり返す", Flip, MidiPrefix + "Flip", "Arrangement Flip")),
+                ui.Section("落とす（世界の物になって落ち、見えなくなると消える）"),
+                ui.Row(
+                    ui.Button("落とす", Drop, MidiPrefix + "Drop", "Arrangement Drop"),
+                    ui.Button("片付ける", ClearDropped, MidiPrefix + "Clear Dropped", "Arrangement Clear Dropped")),
+                ui.Slider(_gravity, "重力（m/s²）", 1f, 40f));
         }
 
         private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);
@@ -147,6 +153,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _midi.Add(MidiPrefix + "Next", NextLayout);
             _midi.Add(MidiPrefix + "Shuffle", Shuffle);
             _midi.Add(MidiPrefix + "Flip", Flip);
+            _midi.Add(MidiPrefix + "Drop", Drop);
+            _midi.Add(MidiPrefix + "Clear Dropped", ClearDropped);
         }
 
         private void UnregisterMidi() => _midi.Clear();

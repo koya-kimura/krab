@@ -74,7 +74,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             private int Variant { get; }
 
             // Width, height, length, as drawn.
-            private Vector3 Size { get; }
+            public Vector3 Size { get; }
 
             // The tree's, animal's or building's scale.
             private float Scale { get; }
@@ -106,23 +106,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                             new Vector3(0.25f, 0.45f, 1f) * (FishLength * scale), 1f, random);
                     case 2:
                         return Small(random, scale);
-                    case 3 when owner._forest && owner._forest.VariantCount > 0 && owner._trees != null:
+                    case 3 when owner._forest && owner._forest.VariantCount > 0 && owner._held.Trees != null:
                     {
                         var treeScale = (0.5f + (float)random.NextDouble() * 0.4f) * scale;
                         var height = owner._forest.TreeExtent * treeScale;
                         return new Thing(Kind.Tree, random.Next(owner._forest.VariantCount),
                             new Vector3(height * 0.6f, height, height * 0.6f), treeScale, random);
                     }
-                    case 4 when owner._animals != null:
+                    case 4 when owner._held.Animals != null:
                     {
                         var size = (1.6f + (float)random.NextDouble() * 0.8f) * scale;
                         return new Thing(Kind.Animal, random.Next(ArborFauna.SpeciesCount),
                             new Vector3(0.6f, 0.8f, 1.2f) * size, size, random);
                     }
-                    case 5 when owner._buildings.Count > 0:
+                    case 5 when owner._held.Buildings.Count > 0:
                     {
-                        var building = random.Next(owner._buildings.Count);
-                        var size = owner._buildings.Size(building);
+                        var building = random.Next(owner._held.Buildings.Count);
+                        var size = owner._held.Buildings.Size(building);
                         var fit = BuildingSize * scale / Mathf.Max(1f, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
                         return new Thing(Kind.Building, building, size * fit, fit, random);
                     }
@@ -148,8 +148,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 };
             }
 
-            /// <summary>Into the owner's copies, with its middle at the position.</summary>
-            public void AddTo(WorldArrangement owner, Vector3 position, Quaternion turn)
+            /// <summary>Into a set of copies, with its middle at the position.</summary>
+            public void AddTo(ArrangementCopySet set, Vector3 position, Quaternion turn)
             {
                 // Shapes standing on their own origin go down by half their height, along their own up.
                 var foot = position - turn * new Vector3(0f, Size.y * 0.5f, 0f);
@@ -157,37 +157,37 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 {
                     case Kind.Car:
                     case Kind.Bus:
-                        owner._vehicles.Add(position, turn, Size, Kind == Kind.Bus ? PieceShape.Bus : PieceShape.Car,
+                        set.Vehicles.Add(position, turn, Size, Kind == Kind.Bus ? PieceShape.Bus : PieceShape.Car,
                             Kind == Kind.Bus ? 1f : Tint);
                         break;
                     case Kind.Tub:
-                        owner._pieces.Add(position, turn, Size, PieceShape.Tub, Tint);
+                        set.Pieces.Add(position, turn, Size, PieceShape.Tub, Tint);
                         break;
                     case Kind.Box:
-                        owner._pieces.Add(position, turn, Size, PieceShape.Box, Tint);
+                        set.Pieces.Add(position, turn, Size, PieceShape.Box, Tint);
                         break;
                     case Kind.Fish:
-                        owner._life.Add(position, turn,
+                        set.Life.Add(position, turn,
                             new LakeLife.Life(Vector3.zero, 0f, Size, LakeLife.LifeShape.Fish, Color, FishStill));
                         break;
                     case Kind.Rock:
-                        owner._life.Add(foot, turn,
+                        set.Life.Add(foot, turn,
                             new LakeLife.Life(Vector3.zero, 0f, Size, LakeLife.LifeShape.Rock, StoneColor * Tint,
                                 Vector4.zero));
                         break;
                     case Kind.Weed:
-                        owner._life.Add(foot, turn,
+                        set.Life.Add(foot, turn,
                             new LakeLife.Life(Vector3.zero, 0f, new Vector3(Size.x * 0.5f, Size.y, 0f),
                                 LakeLife.LifeShape.Seaweed, WeedColor * Tint, new Vector4(0.35f, 0f, Phase, 0f)));
                         break;
                     case Kind.Tree:
-                        owner._trees?.Add(Variant, Matrix4x4.TRS(foot, turn, Vector3.one * Scale), Tint);
+                        set.Trees?.Add(Variant, Matrix4x4.TRS(foot, turn, Vector3.one * Scale), Tint);
                         break;
                     case Kind.Animal:
-                        owner._animals?.Add(Variant, foot, turn, Scale, Phase, Tint);
+                        set.Animals?.Add(Variant, foot, turn, Scale, Phase, Tint);
                         break;
                     case Kind.Building:
-                        owner._buildings.Add(Variant, position, turn, Scale);
+                        set.Buildings.Add(Variant, position, turn, Scale);
                         break;
                 }
             }

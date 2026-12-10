@@ -147,7 +147,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
             }
 
             // As ArborCutoutFill says: the kinds on, and a share of their subjects. WorldArrangement's copies
-            // (WorldCutoutIds.Arranged on) always.
+            // (WorldCutoutIds.Arranged on, held, falling or landed) always.
             bool IsSubject(float id)
             {
                 if (id < 0.5) return false;
@@ -158,11 +158,11 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 return on > 0.5 && Hash(Bits(id), Bits(_SubjectPick.x) + 7u) < _SubjectPick.y;
             }
 
-            // 0 the background, 1 the subjects, 2 what is held in front (WorldArrangement's copies), with a look of
-            // its own; held frames treat it as a subject.
+            // 0 the background, 1 the subjects, 2 what is held in front (WorldArrangement's copies, also dropped and
+            // still falling), with a look of its own; held frames treat it as a subject. Landed, they are subjects.
             int LayerOf(float id)
             {
-                if (id >= 60000.0) return 2;
+                if (id >= 60000.0 && id < 64000.0) return 2;
                 return IsSubject(id) ? 1 : 0;
             }
 
@@ -442,7 +442,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
         }
 
         // ShapeSynth's shapes (WorldShapes' texture, drawn on clear black, so its colors are already weighted by
-        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 and up): the
+        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 to 63999): the
         // shapes sit between the arrangement and the world.
         Pass
         {
@@ -461,7 +461,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
             half4 frag(Varyings input) : SV_Target
             {
                 int2 pixel = int2(input.texcoord * _ArborFillIdsSize.xy);
-                if (LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0 >= 59999.5) return 0;
+                float id = LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0;
+                if (id >= 59999.5 && id < 63999.5) return 0;
 
                 float4 shapes = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
                 float cover = saturate(max(shapes.a, max(shapes.r, max(shapes.g, shapes.b))));

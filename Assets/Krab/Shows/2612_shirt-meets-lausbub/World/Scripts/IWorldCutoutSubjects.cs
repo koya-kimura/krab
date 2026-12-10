@@ -43,9 +43,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         /// <summary>
         /// WorldArrangement's copies, whatever they are: Arranged + a range of each kind's (cars, small things, sea
-        /// life, buildings, trees, animals) + index + 1. Always in the subject layer.
+        /// life, buildings, trees, animals) + index + 1. Held in front of the camera, they make the front layer.
         /// </summary>
         public const int Arranged = 60000;
+
+        /// <summary>WorldArrangement's copies dropped and still falling: the front layer too, until they land.</summary>
+        public const int Falling = 62400;
+
+        /// <summary>
+        /// WorldArrangement's copies dropped and landed, things of the world now: always in the subject layer (up to
+        /// 65535, the largest id the 16-bit ids hold).
+        /// </summary>
+        public const int Dropped = 64000;
 
         public static bool IsScenery(int id) => id >= Scenery;
 

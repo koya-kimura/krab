@@ -70,7 +70,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                     var length = _things[i].Length;
                     _nearest = Mathf.Min(_nearest, ahead - length);
                     _farthest = Mathf.Max(_farthest, ahead + length);
-                    _things[i].AddTo(this, position, _frame.rotation * pose.rotation);
+                    _things[i].AddTo(_held, position, _frame.rotation * pose.rotation);
                 }
             }
         }

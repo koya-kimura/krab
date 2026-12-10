@@ -55,17 +55,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private ArborForest _forest;
         private ArborFauna _fauna;
         private WorldCameraRig _rig;
-        private Material _pieceMaterial;
-        private Material _lifeMaterial;
-        private Material _buildingMaterial;
-        private PieceCopies _vehicles;
-        private PieceCopies _pieces;
-        private LifeCopies _life;
-        private BuildingCopies _buildings;
-        private ArborForest.Copies _trees;
-        private ArborFauna.Copies _animals;
+        // Held in front of the camera; dropped and still falling; dropped and landed (see WorldArrangement.Drop.cs).
+        private ArrangementCopySet _held;
+        private ArrangementCopySet _falling;
+        private ArrangementCopySet _landed;
         private IBPMManager _bpmManager;
-        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
 
         private Pose _frame;
         private bool _hasFrame;
@@ -88,22 +82,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void Start()
         {
-            _pieceMaterial = CreateMaterial(_pieceShader, PieceShaderName);
-            _lifeMaterial = CreateMaterial(_lifeShader, LifeShaderName);
-            _buildingMaterial = CreateMaterial(_buildingShader, BuildingShaderName);
-            if (!_pieceMaterial || !_lifeMaterial || !_buildingMaterial)
+            var piece = FindShader(_pieceShader, PieceShaderName);
+            var life = FindShader(_lifeShader, LifeShaderName);
+            var building = FindShader(_buildingShader, BuildingShaderName);
+            if (!piece || !life || !building)
             {
                 enabled = false;
                 return;
             }
 
-            const int ids = WorldCutoutIds.Arranged;
-            _vehicles = new PieceCopies(_pieceMaterial, ids);
-            _pieces = new PieceCopies(_pieceMaterial, ids + IdRange);
-            _life = new LifeCopies(_lifeMaterial, ids + IdRange * 2);
-            _buildings = new BuildingCopies(_buildingMaterial, ids + IdRange * 3);
-            if (_forest) _trees = new ArborForest.Copies(_forest, ids + IdRange * 4);
-            if (_fauna) _animals = new ArborFauna.Copies(_fauna, ids + IdRange * 5);
+            _held = new ArrangementCopySet(piece, life, building, _forest, _fauna, WorldCutoutIds.Arranged, IdRange);
+            _falling = new ArrangementCopySet(piece, life, building, _forest, _fauna, WorldCutoutIds.Falling,
+                FallingIdRange);
+            _landed = new ArrangementCopySet(piece, life, building, _forest, _fauna, WorldCutoutIds.Dropped,
+                DroppedIdRange);
+            CreateGround();
 
             _rig = _zones ? _zones.Rig : null;
             RegisterMidi();
@@ -131,15 +124,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private void OnDestroy()
         {
             UnregisterMidi();
-            _vehicles?.Dispose();
-            _pieces?.Dispose();
-            _life?.Dispose();
-            _buildings?.Dispose();
-            _trees?.Dispose();
-            _animals?.Dispose();
-            Destroy(_pieceMaterial);
-            Destroy(_lifeMaterial);
-            Destroy(_buildingMaterial);
+            DestroyDropped();
+            _held?.Dispose();
+            _falling?.Dispose();
+            _landed?.Dispose();
         }
 
         [Inject]
@@ -193,21 +181,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         public void DrawIds(RasterCommandBuffer commands)
         {
-            if (!_drawn) return;
+            if (_droppedDrawn)
+            {
+                _falling.DrawIds(commands);
+                _landed.DrawIds(commands);
+            }
 
-            _vehicles.DrawIds(commands);
-            _pieces.DrawIds(commands);
-            _life.DrawIds(commands);
-            _buildings.DrawIds(commands);
-            _trees?.DrawIds(commands);
-            _animals?.DrawIds(commands);
+            if (_drawn) _held.DrawIds(commands);
         }
 
         // After the brain has moved the camera this frame, so the arrangement keeps to where it looks now.
         private void OnCameraUpdated(CinemachineBrain brain)
         {
-            if (!brain || brain.gameObject != gameObject || !_pieceMaterial) return;
+            if (!brain || brain.gameObject != gameObject || _held == null) return;
 
+            DrawDropped();
             _drawn = IsOn;
             if (!_drawn) return;
 
@@ -255,7 +243,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // The things and their poses, all again each frame (a few hundred at most), so every setting shows at once.
         private void Arrange(double beat, Transform view)
         {
-            if (_city) _buildings.Use(_city.Boxes);
+            if (_city)
+            {
+                _held.Buildings.Use(_city.Boxes);
+                _falling.Buildings.Use(_city.Boxes);
+                _landed.Buildings.Use(_city.Boxes);
+            }
+
             var count = Mathf.Clamp(_count.Get(), 1, MaxCount);
             var random = new System.Random(_seed);
             var objects = Objects;
@@ -288,6 +282,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _nearest = float.MaxValue;
             _farthest = 0f;
             _now.Clear();
+            _placed.Clear();
             for (var i = 0; i < shown; i++)
             {
                 var thing = _things[i];
@@ -306,7 +301,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 var ahead = Vector3.Dot(position - view.position, view.forward);
                 _nearest = Mathf.Min(_nearest, ahead - thing.Length);
                 _farthest = Mathf.Max(_farthest, ahead + thing.Length);
-                thing.AddTo(this, position, turn);
+                thing.AddTo(_held, position, turn);
+                _placed.Add((thing, position, turn));
             }
 
             AddTrail(beat, view);
@@ -326,44 +322,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _flowDone += delta * _flow.Get() / FlowBeats;
         }
 
-        private void ClearCopies()
-        {
-            _vehicles.Clear();
-            _pieces.Clear();
-            _life.Clear();
-            _buildings.Clear();
-            _trees?.Clear();
-            _animals?.Clear();
-        }
+        private void ClearCopies() => _held.Clear();
 
         private void Draw(Vector4 overlayDepth)
         {
             var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
-            var layer = gameObject.layer;
-            if (_city)
-            {
-                _city.ApplyLook(_pieceMaterial);
-                _city.ApplyLook(_buildingMaterial);
-            }
-
-            if (_lake) _lake.ApplyLook(_lifeMaterial);
-            _pieceMaterial.SetVector(OverlayDepthId, overlayDepth);
-            _lifeMaterial.SetVector(OverlayDepthId, overlayDepth);
-            _buildingMaterial.SetVector(OverlayDepthId, overlayDepth);
-            if (_trees != null) _trees.OverlayDepth = overlayDepth;
-            if (_animals != null) _animals.OverlayDepth = overlayDepth;
-            _vehicles.Draw(_camera, layer, bounds);
-            _pieces.Draw(_camera, layer, bounds);
-            _life.Draw(_camera, layer, bounds);
-            _buildings.Draw(_camera, layer, bounds);
-            _trees?.Draw(_camera, layer, bounds);
-            _animals?.Draw(_camera, layer, bounds);
+            _held.Draw(_camera, gameObject.layer, bounds, overlayDepth, _city, _lake);
         }
 
-        private Material CreateMaterial(Shader assigned, string shaderName)
+        private Shader FindShader(Shader assigned, string shaderName)
         {
             var shader = assigned ? assigned : Shader.Find(shaderName);
-            if (shader) return new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+            if (shader) return shader;
 
             Debug.LogError($"{nameof(WorldArrangement)} could not find the shader {shaderName}.", this);
             return null;
