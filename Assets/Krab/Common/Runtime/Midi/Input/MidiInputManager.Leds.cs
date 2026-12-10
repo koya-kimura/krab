@@ -73,20 +73,20 @@ namespace Krab.Common.Midi.Input
                 // The MPD218 LEDs are not driven; these colors only reach its simulator.
                 if (binding.GetControl(MidiDeviceKind.Mpd218) is { Type: MidiMessageType.Note } mpd218 &&
                     mpd218.Number >= 0 && mpd218.Number < _desiredMpd218Colors.Length)
-                    _desiredMpd218Colors[mpd218.Number] = binding.ResolveLedColor();
+                    _desiredMpd218Colors[mpd218.Number] = Bindings.ResolveLedColor(binding);
 
                 if (binding.GetControl(MidiDeviceKind.ApcMiniMk2) is not { Type: MidiMessageType.Note } control)
                     continue;
 
                 if (control.Number == ApcMiniMk2.ShiftButton && control.Page == ApcMiniMk2.GlobalPage)
                 {
-                    _desiredShiftColor = binding.ResolveLedColor();
+                    _desiredShiftColor = Bindings.ResolveLedColor(binding);
                     continue;
                 }
 
                 if (control.Page != Adapter.CurrentPage) continue;
                 if (control.Number >= ApcMiniMk2.PadFirst && control.Number <= ApcMiniMk2.PadLast)
-                    _desiredPadColors[control.Number - ApcMiniMk2.PadFirst] = binding.ResolveLedColor();
+                    _desiredPadColors[control.Number - ApcMiniMk2.PadFirst] = Bindings.ResolveLedColor(binding);
             }
         }
 

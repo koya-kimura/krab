@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -58,7 +59,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 var zone = index;
                 var card = new SelectCard($"{zone + 1} {ZoneName(zone)}", ZoneColor(zone), compact: true);
                 card.Clicked += _ => _zones.Select(zone);
-                MarkTrigger(card, ZoneMidiPrefix + zone, $"World {ZoneName(zone)}");
+                MarkTrigger(card, ZoneMidiPrefix + zone, $"World {ZoneName(zone)}", () => _zones.Current == zone,
+                    ZoneColor(zone));
                 _worldCards.Add(card);
             }
 
@@ -82,7 +84,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 var shot = index;
                 var card = new SelectCard(rig.ShotName(shot), ConsolePalette.Accent, compact: true);
                 card.Clicked += _ => rig.Select(shot);
-                MarkTrigger(card, ShotMidiPrefix + shot, $"Camera Shot {rig.ShotName(shot)}");
+                MarkTrigger(card, ShotMidiPrefix + shot, $"Camera Shot {rig.ShotName(shot)}", () => rig.CurrentShot == shot,
+                    ConsolePalette.Accent);
                 _shotCards.Add(card);
             }
 
@@ -95,7 +98,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             var freeze = new ToggleChip("静止", ConsolePalette.Accent, value: rig.Frozen);
             freeze.ValueChanged += (_, value) => rig.Frozen = value;
             freeze.schedule.Execute(() => freeze.SetValueWithoutNotify(rig.Frozen)).Every(200);
-            MarkTrigger(freeze, FreezeMidiId, "Camera Freeze");
+            MarkTrigger(freeze, FreezeMidiId, "Camera Freeze", () => rig.Frozen, ConsolePalette.Accent);
             var unroll = ConsoleUi.Button("ロールを戻す", rig.ResetRoll, "kc-button--small");
             MarkTrigger(unroll, RollResetMidiId, "Camera Roll Reset");
             return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, next, shuffle, jump, unroll),
@@ -128,10 +131,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (_midi) _midi.RegisterTrigger(TapTempoMidiId, "Tap Tempo", ConsolePalette.Accent, TapTempo);
         }
 
-        private void MarkTrigger(VisualElement element, string midiId, string label)
+        // isOn lights the pad while what it plays is on (the world, the shot); without it only while held.
+        private void MarkTrigger(VisualElement element, string midiId, string label, Func<bool> isOn = null,
+            Color? color = null)
         {
             ConsoleBind.Trigger(element, midiId);
-            if (_midi) _midi.RegisterExternalTrigger(midiId, label);
+            if (_midi) _midi.RegisterExternalTrigger(midiId, label, color, isOn);
         }
 
         private void NudgeBpm(float delta)

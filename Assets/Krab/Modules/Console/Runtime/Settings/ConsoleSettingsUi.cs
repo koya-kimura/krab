@@ -134,7 +134,7 @@ namespace Krab.Console.Settings
                 {
                     if (chip.Value != prefs.Get()) chip.SetValueWithoutNotify(prefs.Get());
                 });
-                MarkTrigger(chip, midiId, midiLabel ?? name);
+                MarkTrigger(chip, midiId, midiLabel ?? name, prefs.Get, ConsolePalette.Accent);
                 return chip;
             }
 
@@ -279,12 +279,14 @@ namespace Krab.Console.Settings
             return element;
         }
 
-        private void MarkTrigger(VisualElement element, string midiId, string label)
+        // isOn lights the pad while the setting is on (a toggle); without it the pad lights only while held.
+        private void MarkTrigger(VisualElement element, string midiId, string label, Func<bool> isOn = null,
+            Color? color = null)
         {
             if (string.IsNullOrEmpty(midiId)) return;
 
             ConsoleBind.Trigger(element, midiId);
-            if (_midi) _midi.RegisterExternalTrigger(midiId, label);
+            if (_midi) _midi.RegisterExternalTrigger(midiId, label, color, isOn);
         }
 
         private static VisualElement Wide(VisualElement field)

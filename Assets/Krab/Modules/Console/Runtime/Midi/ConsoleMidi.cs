@@ -108,22 +108,50 @@ namespace Krab.Console.Midi
             _connections = connections;
         }
 
-        /// <summary>A pad action. defaultNote is bound when nothing was learned yet (see Mpd218.GetPadNote).</summary>
-        public ConsoleMidiAction RegisterTrigger(string id, string label, Color color, Action press, int? defaultNote = null)
+        /// <summary>
+        /// A pad action. defaultNote is bound when nothing was learned yet (see Mpd218.GetPadNote). Its pads light in
+        /// its color, bright while isOn says so (see <see cref="SetLight"/>).
+        /// </summary>
+        public ConsoleMidiAction RegisterTrigger(string id, string label, Color color, Action press, int? defaultNote = null,
+            Func<bool> isOn = null)
         {
             var control = defaultNote.HasValue ? Mpd218.CreateNoteControl(defaultNote.Value) : (MidiControl?)null;
-            return Add(new ConsoleMidiAction(_idPrefix + id, label, color, press, null, control));
+            var action = Add(new ConsoleMidiAction(_idPrefix + id, label, color, press, null, control));
+            SetLight(action.Id, isOn);
+            return action;
         }
 
         /// <summary>
         /// A pad action its owner already registered on Common's MIDI (a OneShot under bindingId, without prefix).
         /// The console shows its label on the pads and lets Learn bind it; mark the UI with ConsoleBind.Trigger(element, bindingId).
         /// </summary>
-        public ConsoleMidiAction RegisterExternalTrigger(string bindingId, string label, Color? color = null)
+        public ConsoleMidiAction RegisterExternalTrigger(string bindingId, string label, Color? color = null,
+            Func<bool> isOn = null)
         {
             var existing = _actions.FirstOrDefault(action => action.IsExternal && action.Id == bindingId);
-            return existing ?? Add(new ConsoleMidiAction(bindingId, label, color ?? ConsolePalette.Foreground, null, null,
-                null, true));
+            // The same id may be marked twice (a panel and the vault): the one that knows the state lights it.
+            if (existing != null)
+            {
+                if (isOn != null) SetLight(bindingId, isOn, color);
+                return existing;
+            }
+
+            var action = Add(new ConsoleMidiAction(bindingId, label, color ?? ConsolePalette.Foreground, null, null, null,
+                true));
+            SetLight(bindingId, isOn, color);
+            return action;
+        }
+
+        /// <summary>
+        /// Lights the action's pads (APC mini mk2 LEDs, the MPD218 simulator) in its color (or the one given): bright
+        /// while isOn says so or the pad is held, dim otherwise.
+        /// </summary>
+        public void SetLight(string bindingId, Func<bool> isOn = null, Color? color = null)
+        {
+            if (_bindings == null) return;
+
+            var action = _actions.FirstOrDefault(candidate => candidate.Id == bindingId);
+            _bindings.SetLedSource(bindingId, color ?? action?.Color ?? ConsolePalette.Foreground, isOn);
         }
 
         /// <summary>A knob action. defaultCc is bound when nothing was learned yet (see Mpd218.GetKnobCc).</summary>

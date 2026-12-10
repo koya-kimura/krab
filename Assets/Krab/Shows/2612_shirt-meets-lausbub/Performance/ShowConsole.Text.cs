@@ -48,7 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             foreach (var pattern in Patterns)
             {
                 var action = _midi.RegisterTrigger(TextMidiPrefix + pattern.Name, pattern.Name, ConsolePalette.Accent,
-                    () => Press(pattern));
+                    () => Press(pattern), isOn: () => pattern.Enabled);
                 _textMidiIds[pattern] = action.Id;
             }
 
