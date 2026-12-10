@@ -25,7 +25,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 | Lake（湖） | 原点。半径40m（`LakeLife.Radius`）の丸い湖で、水面は地面の高さ、底は中心で深さ6mのすり鉢。岸に石が並ぶ。街は半径44m（`LakeClearRadius`）を空け、ビル・歩道・湖を渡る道を置かない。湖の上の世界はなく、街の中から見える |
 | Under the Lake（湖の中） | 水面の下。緑の水で、岩・水草・魚の群れ・大きな魚・泡がある。カメラは高さ -2.2m、半辺18mの四角いループを回る |
 | Skyline（街） | 半径300m。中心から60m（`LowRadius`）までは家の大きさの区画に低い家（6〜12m）が並ぶ下町で、180mあたりから高層になる |
-| Arbor（森） | 半径330〜480mの輪。森の道は輪の真ん中を一周し、木は道から60m以内に3000本 |
+| Arbor（森） | 半径480mの円盤（世界ごとに独立させたので、街を囲む輪はやめた）。森の道は半径の0.55倍あたりを一周し、木は道から60m以内に3000本 |
 
 - 草はカメラのまわりに生える作りなので、森の輪の内側（街）には生やさない（`_ArborForestRing`）。カメラのまわりの草の範囲がまるごと輪の内側にあるとき（街・湖の中）は、草を描かない。
 - 1つのレイヤー（`World`）が、空と全部の世界を描く。
@@ -143,7 +143,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - namespaceは `Krab.Shows.ShirtMeetsLausbub.World.*`、シェーダーは `Hidden/Krab/Shows/ShirtMeetsLausbub/*`、設定UIは `Krab.Common.Views.ISettingsTarget`（Consoleでは `Modules/Console/Runtime/Settings/` の `ConsoleSettingsUi` が描く）、MIDIは `World.Arbor.*`、設定のキーは `World.` 付き。
 - `SkylineLayout`：区画(0,0)を原点に置く。中央の丸い空き地（`ClearRadius`、湖の分）。湖を渡る道の車を走らせない（`SkylineStreets` の穴）。区画ごとの範囲（カリング用）。中心の下町（`LowRadius`）。
 - `SentoSea` → `LakeWater`・`SentoSeaLife` → `LakeLife`：四角い海を丸い湖に（すり鉢の湖底・岸の石・水草・緑の水、珊瑚なし）。水面は湖の円の外を描かない。銭湯（`SentoBath`・`SentoLayout`）は外した。
-- `ArborLayout` / `ArborForest`：輪の森（`Inner Radius`）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。
+- `ArborLayout` / `ArborForest`：円盤の森（輪にする `Inner Radius` は公演ではなくした）。道からの帯（`Path Band`）。長い道のための節の数とサンプル数。格子による近さの判定（木が数千本でも配置が速い）。
 - `WorldCameraRig`：世界ごとのショットの高さの倍率（`HeightScale`）。
 - `ArborPathway`：道の地図を2048pxにした（森が広くなったため）。
 
