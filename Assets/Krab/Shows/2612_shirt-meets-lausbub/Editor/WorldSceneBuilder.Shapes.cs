@@ -5,6 +5,7 @@ using Krab.Common.Output;
 using Krab.ShapeSynth.Performance;
 using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
+using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
 using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -72,8 +73,34 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             }
 
             shapesObject.ApplyModifiedPropertiesWithoutUndo();
+            AddLightDots(roots, shapes);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        /// <summary>Adds (or rewires) the circles where the spotlights hang to the show Scene's shapes, in Edit Mode.</summary>
+        [MenuItem("Krab/Shows/2612/Add World Light Dots")]
+        public static void AddShowLightDots()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != ShowScenePath)
+                throw new InvalidOperationException($"Open {ShowScenePath} as the active Scene in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            AddLightDots(roots, roots.Single(root => root.name == ShapesObjectName));
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        private static void AddLightDots(GameObject[] roots, GameObject shapes)
+        {
+            var lights = roots.SelectMany(root => root.GetComponentsInChildren<WorldSpotlights>(true)).Single();
+            var dots = shapes.GetComponent<WorldLightDots>();
+            if (!dots) dots = shapes.AddComponent<WorldLightDots>();
+            var dotsObject = new SerializedObject(dots);
+            dotsObject.FindProperty("_lights").objectReferenceValue = lights;
+            dotsObject.FindProperty("_camera").objectReferenceValue = shapes.GetComponent<Camera>();
+            dotsObject.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

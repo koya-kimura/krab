@@ -9,8 +9,11 @@ namespace Krab.ShapeSynth.Unity.Rendering
     /// <summary>
     /// UCanvas pinned to one camera. Keeps drawing to that camera even while the Scene View is focused,
     /// so the output texture does not change with Editor window focus.
+    /// Captures the frame's drawing after the Cinemachine brain (execution order 100) has moved the cameras, so what is
+    /// drawn where a camera sees something lands this frame.
     /// </summary>
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(200)]
     public sealed class TargetCameraCanvas : UCanvas
     {
         // Serialized-only option of UCanvas; JsonUtility reaches it without reflection.

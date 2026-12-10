@@ -8,6 +8,7 @@ using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
+using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
 using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
@@ -61,6 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             ("Arbor Wind", "世界", "風"),
             ("Arbor Atmosphere", "空気と光", "空・霧・光・時刻"),
             ("World Spotlights", "空気と光", "スポットライト"),
+            ("World Light Dots", "空気と光", "照明の丸"),
             ("Arbor God Rays", "空気と光", "光芒"),
             ("Arbor Dust", "空気と光", "塵"),
             ("Arbor Grade", "空気と光", "色調"),
@@ -121,6 +123,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateArrangement() => _settings.CreateLive(WorldArrangement.Live);
 
         private VisualElement CreateLights() => ConsoleUi.Stack(_settings.CreateLive(WorldSpotlights.Live),
-            _settings.CreateLive(WorldAtmosphere.TimeLive));
+            _settings.CreateLive(WorldLightDots.Live), _settings.CreateLive(WorldAtmosphere.TimeLive));
     }
 }

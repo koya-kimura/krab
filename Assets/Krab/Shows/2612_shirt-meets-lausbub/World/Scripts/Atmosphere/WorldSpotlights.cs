@@ -36,6 +36,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly Vector4[] _positions = new Vector4[MaxLights];
         private readonly Vector4[] _directions = new Vector4[MaxLights];
         private readonly Vector4[] _colors = new Vector4[MaxLights];
+        private readonly Color[] _hues = new Color[MaxLights];
+        private readonly float[] _levels = new float[MaxLights];
         private readonly Vector3[] _aims = new Vector3[MaxLights];
         private readonly Vector3[] _randomAims = new Vector3[MaxLights];
         private readonly bool[] _randomOn = new bool[MaxLights];
@@ -98,6 +100,26 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>How much of the other light (sky, fog, ambient, sun) is taken away while the spots are on.</summary>
         public float Dim => IsOn ? Mathf.Clamp01(_dim.Get()) : 0f;
 
+        /// <summary>
+        /// Raised each frame the lights are on, once they hang where they are this frame (after the camera moved):
+        /// read <see cref="LightCount"/> and the lights then.
+        /// </summary>
+        public event System.Action Aimed;
+
+        /// <summary>The camera the lights are seen from.</summary>
+        public Camera ViewCamera => _camera;
+
+        /// <summary>How many lights hang this frame; 0 while they are off.</summary>
+        public int LightCount { get; private set; }
+
+        public Vector3 LightPosition(int index) => _positions[index];
+
+        /// <summary>The light's color before its strength and flash.</summary>
+        public Color LightColor(int index) => _hues[index];
+
+        /// <summary>How lit the light is now by its flash, 0 (out) to 1.</summary>
+        public float LightLevel(int index) => _levels[index];
+
         // After the brain has moved the camera, so the lights hang where the held arrangement is this frame.
         private void OnCameraUpdated(CinemachineBrain brain)
         {
@@ -105,6 +127,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
             var count = IsOn ? Mathf.Clamp(_count.Get(), 1, MaxLights) : 0;
             Shader.SetGlobalFloat(CountId, count);
+            LightCount = count;
             if (count == 0)
             {
                 _aimed = false;
@@ -121,6 +144,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Shader.SetGlobalVectorArray(DirectionsId, _directions);
             Shader.SetGlobalVectorArray(ColorsId, _colors);
             DrawBeams(count, stage);
+            Aimed?.Invoke();
         }
 
         // Hangs the lights on a bar above the stage, aims them by the move and lights them by the flash.
@@ -156,7 +180,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 var reach = (aimAt - position).magnitude * 2f + 20f;
                 _positions[i] = new Vector4(position.x, position.y, position.z, reach);
                 _directions[i] = new Vector4(direction.x, direction.y, direction.z, cosOuter);
-                var color = ColorOf(i, count) * (strength * Flash(i, count, beat));
+                _hues[i] = ColorOf(i, count);
+                _levels[i] = Mathf.Clamp01(Flash(i, count, beat));
+                var color = _hues[i] * (strength * _levels[i]);
                 _colors[i] = new Vector4(color.r, color.g, color.b, cosInner);
             }
 
