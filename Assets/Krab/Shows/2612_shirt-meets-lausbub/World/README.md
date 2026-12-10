@@ -4,6 +4,8 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 状態：**統合の第1段階**。3つの世界の配置、世界の切り替え（霧のホワイトアウトで移る）、森と街のカリングまで。カメラはArborのリグのままで、Cameraworkの結果は後で取り込む。層ごとの塗りパターン・コマ落としはすべての世界で効く（下の「Look」）。
 
+操作する人向けの仕様書（何を押すと何が起きるか、設定の場所と初期値、MIDI一覧）は `Docs/Spec/ShowSpec.html`。仕様を変えたら同じ作業の中で更新する。
+
 ## 試す
 
 1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynth・ImageLayerのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。

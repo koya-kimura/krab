@@ -87,3 +87,4 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 - `Tests/` のテストコード・asmdef・meta、および `Samples/` の検証Scene・デモは、再現可能な検証に必要なソースとしてGit管理する。
 - このリポジトリは公開される。画像・フォント・映像などの素材を `Private/` 以外へ追加・コミットするときは、公開・再配布してよい素材かをユーザーに確かめる。非公開の素材やそれが写った画像を、資料・コミット・Issue・Pull Requestに含めない（`Assets/Krab/Docs/PrivateAssets.md`）。
 - 実行ごとのレポート・ログ・JSON/XML・画像はプロジェクト直下の `Reports/` に出力し、gitignore対象とする。長期参照する仕様や手順はDocsまたはSamplesのREADMEへ残す。
+- 12/12公演（in the blue shirt）の操作仕様書は `Assets/Krab/Shows/2612_shirt-meets-lausbub/Docs/Spec/ShowSpec.html`。この公演の操作・設定項目・初期値・MIDI id・パネル構成・キーを変えたときは、同じ作業の中で仕様書の該当節・版・基準コミット・改訂履歴を更新する。
