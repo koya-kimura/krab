@@ -45,7 +45,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             ("Skyline Radius", "300"),
             ("Skyline Cull Distance", "1500"),
             ("Arbor Area Radius", "480"),
-            ("Arbor Inner Radius", "330"),
             ("Arbor Path Band", "60"),
             ("Arbor Tree Count", "3000"),
             ("Arbor Cull Distance", "600"),
@@ -223,7 +222,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var city = layerObject.AddComponent<SkylineCity>();
             city.Shader = Load<Shader>("Skyline/Shaders/SkylineBuilding.shader");
             city.Path = cityPath;
-            city.ClearRadius = LakeClearRadius;
+            // Each world stands alone: no clearing in the city for the lake.
+            city.ClearRadius = 0f;
             city.LowRadius = LowRadius;
             layerObject.AddComponent<SkylineTraffic>().Shader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
 

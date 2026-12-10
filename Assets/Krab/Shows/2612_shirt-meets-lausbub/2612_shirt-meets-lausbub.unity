@@ -837,7 +837,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Skyline.SkylineCity
   _shader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
   _path: {fileID: 1409215616}
-  _clearRadius: 44
+  _clearRadius: 0
   _lowRadius: 60
 --- !u!114 &362332729
 MonoBehaviour:

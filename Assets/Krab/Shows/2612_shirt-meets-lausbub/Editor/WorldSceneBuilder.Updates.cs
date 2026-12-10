@@ -103,6 +103,27 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
+        /// <summary>
+        /// The active Scene's worlds apart: the city has no clearing for the lake (the forest is a whole disc in code).
+        /// Open it first, in Edit Mode.
+        /// </summary>
+        [MenuItem("Krab/Shows/2612/Separate Worlds")]
+        public static void SeparateWorlds()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Separate the worlds in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            var city = roots.SelectMany(root => root.GetComponentsInChildren<SkylineCity>(true)).FirstOrDefault();
+            if (!city) throw new InvalidOperationException($"{scene.path} has no city.");
+
+            city.ClearRadius = 0f;
+            EditorUtility.SetDirty(city);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
         private static void UpdateZone(WorldZone zone, string name, Vector3 focus, float heightScale, Color lightColor,
             (string key, string value)[] look)
         {

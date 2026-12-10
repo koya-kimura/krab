@@ -1610,7 +1610,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Skyline.SkylineCity
   _shader: {fileID: 4800000, guid: d061c9aa193204f7aa0d5cdc59ddda8c, type: 3}
   _path: {fileID: 1797926731}
-  _clearRadius: 44
+  _clearRadius: 0
   _lowRadius: 60
 --- !u!114 &1027563187
 MonoBehaviour:
@@ -2776,6 +2776,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e718507396945484ca18d3552ab5fbf6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Krab.Console.Unity::Krab.Console.Unity.ConsoleRoot
+  _defaultScale: 1
   _title: krab
   _subtitle: in the blue shirt
   _layoutKey: 2612

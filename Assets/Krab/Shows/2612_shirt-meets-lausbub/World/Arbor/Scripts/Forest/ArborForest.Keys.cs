@@ -22,7 +22,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
             var minScale = Mathf.Max(0.05f, _minScale.Get());
             return new LayoutKey(new ArborLayout.Settings(Mathf.Clamp(_treeCount.Get(), 0, MaxTrees), 0, AreaRadius,
                     Mathf.Max(0.1f, _spacing.Get()), Mathf.Max(0f, _clearance.Get()), minScale,
-                    Mathf.Max(minScale, _maxScale.Get()), Mathf.Max(0f, _innerRadius.Get()),
+                    Mathf.Max(minScale, _maxScale.Get()), InnerRadius,
                     Mathf.Max(0f, _pathBand.Get())),
                 Mathf.Max(0.05f, _heightScale.Get()), _layoutSeed.Get());
         }

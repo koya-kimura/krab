@@ -78,7 +78,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
         private readonly PrefsInt _variants = new("Arbor Variants", 6);
         private readonly PrefsInt _treeCount = new("Arbor Tree Count", 160);
         private readonly PrefsFloat _areaRadius = new("Arbor Area Radius", 110f);
-        private readonly PrefsFloat _innerRadius = new("Arbor Inner Radius", 0f);
         private readonly PrefsFloat _pathBand = new("Arbor Path Band", 0f);
         private readonly PrefsFloat _cullDistance = new("Arbor Cull Distance", 0f);
         private readonly PrefsFloat _spacing = new("Arbor Spacing", 12f);
@@ -256,8 +255,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
         public float AreaRadius => Mathf.Max(1f, _areaRadius.Get());
 
-        /// <summary>The city's edge: no trees, grass or path inside it. 0 for a full disc of forest.</summary>
-        public float InnerRadius => Mathf.Clamp(_innerRadius.Get(), 0f, AreaRadius);
+        /// <summary>
+        /// No trees, grass or path inside it. Always 0: each world of the show stands alone, so the forest is a whole
+        /// disc with no clearing left for a city.
+        /// </summary>
+        public float InnerRadius => 0f;
 
         /// <summary>Trees drawn last frame after culling, of <see cref="TreeCount"/>.</summary>
         public int VisibleTreeCount => _visibleCount;

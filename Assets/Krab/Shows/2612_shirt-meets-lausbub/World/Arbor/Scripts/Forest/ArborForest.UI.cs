@@ -39,7 +39,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                 ui.Fold("Forest",
                     ui.Slider(_treeCount, "Tree Count", 0, MaxTrees),
                     ui.Slider(_areaRadius, "Area Radius", 10f, 1200f),
-                    ui.Slider(_innerRadius, "Inner Radius (city inside; 0: full disc)", 0f, 1000f),
                     ui.Slider(_pathBand, "Path Band (trees near the path; 0: anywhere)", 0f, 200f),
                     ui.Slider(_cullDistance, "Cull Distance (0: frustum only)", 0f, 3000f),
                     ui.Slider(_spacing, "Spacing", 1f, 60f),
