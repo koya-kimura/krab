@@ -104,7 +104,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             return ui.Column(
                 ui.Section("コマ落とし（fpsは固定のまま、絵の更新だけ減らす。オンオフは層ごと）"),
-                ui.Choice(_rate, "更新", RateNames));
+                ui.Choice(_rate, "更新", RateNames),
+                ui.Row(
+                    ui.Button("次の更新", NextRate, MidiPrefix + "Frames Next", "Frames Next Rate"),
+                    ui.Button("コマ落としオフ", FramesOff, MidiPrefix + "Frames Off", "Frames Off")));
         }
     }
 }

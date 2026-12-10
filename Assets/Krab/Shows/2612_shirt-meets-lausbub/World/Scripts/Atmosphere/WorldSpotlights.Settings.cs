@@ -44,7 +44,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             {
                 Key + "Count|数", Key + "Strength|強さ", Key + "Angle|広がり", Key + "Beam|光の筋", Key + "Dim|暗転"
             }),
-            ("動き", new[] { Key + "Speed|速さ", Key + "Sweep|振れ幅", Key + "Width|並びの幅", Key + "Height|高さ" })
+            ("動き", new[] { Key + "Speed|速さ", Key + "Sweep|振れ幅", Key + "Width|並びの幅", Key + "Height|高さ" }),
+            ("パッド（押すたびに）", new[] { MidiPrefix + "Next Move|次の動き", MidiPrefix + "Next Flash|次の点き方" })
         };
 
         public string SettingsTitle => "World Spotlights";
@@ -63,6 +64,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Toggle(_on, "スポットライト", MidiPrefix + "On", "Spotlights On / Off"),
                 ui.Choice(_move, "動き", MoveNames),
                 ui.Choice(_flash, "点き方", FlashNames),
+                ui.Row(
+                    ui.Button("次の動き", NextMove, MidiPrefix + "Next Move", "Spotlights Next Move"),
+                    ui.Button("次の点き方", NextFlash, MidiPrefix + "Next Flash", "Spotlights Next Flash")),
                 ui.Choice(_palette, "色", PaletteNames),
                 ui.Color(_colorA, "色A"),
                 ui.Color(_colorB, "色B"),
@@ -77,6 +81,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_height, "高さ（m）", 2f, 80f),
                 ui.Slider(_distance, "配置がないときの距離（m）", 5f, 150f));
         }
+
+        private void NextMove() => _move.Set((_move.Get() + 1) % MoveNames.Length);
+
+        private void NextFlash() => _flash.Set((_flash.Get() + 1) % FlashNames.Length);
 
         private static string Name(string[] names, PrefsInt value) => names[Mathf.Clamp(value.Get(), 0, names.Length - 1)];
 
@@ -137,8 +145,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private void RegisterMidi()
         {
             _midi.AddToggle(MidiPrefix + "On", () => _on.Get(), value => _on.Set(value));
-            _midi.Add(MidiPrefix + "Next Move", () => _move.Set((_move.Get() + 1) % MoveNames.Length));
-            _midi.Add(MidiPrefix + "Next Flash", () => _flash.Set((_flash.Get() + 1) % FlashNames.Length));
+            _midi.Add(MidiPrefix + "Next Move", NextMove);
+            _midi.Add(MidiPrefix + "Next Flash", NextFlash);
         }
 
         private void UnregisterMidi() => _midi.Clear();

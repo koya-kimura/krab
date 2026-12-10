@@ -31,6 +31,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         // The program alone on the whole screen; D puts it on and back.
         private const string PreviewPreset = "Preview";
         private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
+        private const string NextShotMidiId = "World.Arbor.Camera.Next";
+        private const string ShotMidiPrefix = "World.Arbor.Camera.Shot.";
         private const string JumpMidiId = "World.Arbor.Camera.Jump";
         private const string FreezeMidiId = "World.Arbor.Camera.Freeze";
         private const string TapTempoMidiId = "Tempo.Tap";

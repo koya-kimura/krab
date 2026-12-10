@@ -57,7 +57,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 Key + "Motion|動き方", Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
             }),
             ("残像", new[] { Key + "Trail|残像", Key + "Trail Step|間隔" }),
-            ("パッド（押すたびに）", new[] { MidiPrefix + "Shuffle|seed", MidiPrefix + "Flip|ひっくり返す" }),
+            ("パッド（押すたびに）", new[]
+            {
+                MidiPrefix + "On|オン・オフ", MidiPrefix + "Next|次の並べ方", MidiPrefix + "Shuffle|seed",
+                MidiPrefix + "Flip|ひっくり返す"
+            }),
             ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" })
         };
 
@@ -94,6 +98,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
+                    ui.Button("オン・オフ", Toggle, MidiPrefix + "On", "Arrangement On / Off"),
+                    ui.Button("次の並べ方", NextLayout, MidiPrefix + "Next", "Arrangement Next Layout"),
                     ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
                     ui.Button("ひっくり返す", Flip, MidiPrefix + "Flip", "Arrangement Flip")),
                 ui.Section("落とす（世界の物になって落ち、見えなくなると消える）"),

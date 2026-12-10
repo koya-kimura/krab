@@ -270,6 +270,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                 ui.Choice(_autoMode, "拍ごとに：変えるもの（時間は同じショットのまま動きの別の時点へ）", AutoModeNames),
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
+                    ui.Button("次のショット", NextShot, MidiPrefix + "Next", "Camera Next Shot"),
                     ui.Button("静止", ToggleFreeze, MidiPrefix + "Freeze", "Camera Freeze"),
                     ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
                     ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time"),

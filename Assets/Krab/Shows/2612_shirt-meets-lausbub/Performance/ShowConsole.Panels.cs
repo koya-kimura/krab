@@ -82,9 +82,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 var shot = index;
                 var card = new SelectCard(rig.ShotName(shot), ConsolePalette.Accent, compact: true);
                 card.Clicked += _ => rig.Select(shot);
+                MarkTrigger(card, ShotMidiPrefix + shot, $"Camera Shot {rig.ShotName(shot)}");
                 _shotCards.Add(card);
             }
 
+            var next = ConsoleUi.Button("次のショット", rig.Next, "kc-button--small");
+            MarkTrigger(next, NextShotMidiId, "Camera Next Shot");
             var shuffle = ConsoleUi.Button("別のショットへ", rig.Shuffle, "kc-button--small");
             MarkTrigger(shuffle, ShuffleShotMidiId, "Camera Random Shot");
             var jump = ConsoleUi.Button("時間を飛ばす", rig.Jump, "kc-button--small");
@@ -95,7 +98,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             MarkTrigger(freeze, FreezeMidiId, "Camera Freeze");
             var unroll = ConsoleUi.Button("ロールを戻す", rig.ResetRoll, "kc-button--small");
             MarkTrigger(unroll, RollResetMidiId, "Camera Roll Reset");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, shuffle, jump, unroll),
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, next, shuffle, jump, unroll),
                 _settings.CreateLive(CameraSettings), _settings.CreateLive(WorldCameraRig.CutLive));
         }
 

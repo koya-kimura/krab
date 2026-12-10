@@ -82,7 +82,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 ("輪郭", new[] { prefix + "Outline Width|太さ" })
             };
             // The rate is one for the layers that hold.
-            if (holds) groups.Add(("コマ落とし", new[] { Key + "Frames Speed|更新" }));
+            if (holds)
+                groups.Add(("コマ落とし", new[]
+                {
+                    Key + "Frames Speed|更新", MidiPrefix + "Frames Next|次の更新", MidiPrefix + "Frames Off|オフ"
+                }));
+            groups.Add(("パッド（押すたびに）", new[] { MidiPrefix + "Look " + name + " Ground|次の地の色" }));
             return groups.ToArray();
         }
 
@@ -214,7 +219,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     ui.Toggle(Quadtree, "パターン：四分木（変化の大きいところを細かく）", _midi + "Quadtree",
                         $"Look {_label} Quadtree"),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
-                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f));
+                    ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f),
+                    ui.Button("次の地の色", NextGround, _midi + "Ground", $"Look {_label} Ground"));
             }
         }
     }

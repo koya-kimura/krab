@@ -52,7 +52,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         /// <summary>The palette tab's pads, under the console's own palette editor.</summary>
         public static (string Group, string[] Keys)[] PaletteLive => new[]
         {
-            ("パッド（押すたびに）", new[] { MidiPrefix + "Look Colors|色 seed", MidiPrefix + "Look Off|全部オフ" })
+            ("パッド（押すたびに）", new[]
+            {
+                MidiPrefix + "Look Palette|次のパレット", MidiPrefix + "Look Colors|色 seed", MidiPrefix + "Look Off|全部オフ"
+            })
         };
 
         public VisualElement CreateSettings(ISettingsUi ui)
@@ -63,7 +66,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 ui.Button("全部オフ", AllOff, MidiPrefix + "Look Off", "Look All Off"),
                 ui.Section("パレット（塗りは物体ごとにパレットの色、idのないところは地の色）"),
                 ui.Choice(_palette, "パレット", PaletteNames),
-                ui.Button("色 seed", ShuffleColors, MidiPrefix + "Look Colors", "Look Color Seed"),
+                ui.Row(
+                    ui.Button("次のパレット", NextPalette, MidiPrefix + "Look Palette", "Look Next Palette"),
+                    ui.Button("色 seed", ShuffleColors, MidiPrefix + "Look Colors", "Look Color Seed")),
                 ui.Color(_lineColor, "輪郭の色"),
                 _background.CreateSettings(ui),
                 _subjects.CreateSettings(ui),
