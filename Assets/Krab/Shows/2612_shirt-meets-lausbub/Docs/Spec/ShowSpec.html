@@ -66,11 +66,13 @@
     font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; padding: 1px 6px;
     border: 1px solid #bdbdbd; border-bottom-width: 2px; border-radius: 4px; background: #fff; white-space: nowrap;
   }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 10px 0 16px; font-size: 13px; }
+  td, th { overflow-wrap: anywhere; }
+  td code, th code { white-space: normal; }
   th, td { border: 1px solid var(--rule); padding: 6px 9px; vertical-align: top; text-align: left; }
   thead th { background: var(--ink); color: #fff; font-weight: 600; font-size: 12px; letter-spacing: .03em; border-color: var(--ink); }
-  tbody th { background: var(--tint); font-weight: 600; white-space: nowrap; }
-  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tbody th { background: var(--tint); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.nw { white-space: nowrap; }
   td > a:only-child { white-space: nowrap; }
   .note {
@@ -186,7 +188,7 @@
 </div>
 <h4>表記</h4>
 <table>
-  <thead><tr><th>表記</th><th>意味</th></tr></thead>
+  <thead><tr><th style="width:24%">表記</th><th>意味</th></tr></thead>
   <tbody>
     <tr><th><code>World Zone Fade Beats</code></th><td>PrefsGUI の設定キー。保管庫（Tune）の検索欄にこの名前で入れると見つかる。世界のコンポーネントのキーは、保存時に <code>World.</code> が前に付く</td></tr>
     <tr><th><code>World.Zones.Next</code></th><td>MIDI の action id。MPD218 のパッドに Learn で割り当てる対象</td></tr>
@@ -226,7 +228,7 @@
 
 <h3 id="presets">3.1 レイアウト（プリセット）</h3>
 <table>
-  <thead><tr><th>名前</th><th>キー</th><th>用途</th><th>並び（左の列から）</th></tr></thead>
+  <thead><tr><th style="width:12%">名前</th><th style="width:26%">キー</th><th>用途</th><th>並び（左の列から）</th></tr></thead>
   <tbody>
     <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②塗り・配置 ／ ③MPD218・文字・図形・照明</td></tr>
     <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・塗り ／ ②文字・配置・図形・照明 ／ ③MPD218・Log</td></tr>
@@ -257,7 +259,7 @@
 
 <h3 id="panels">3.2 パネル一覧</h3>
 <table>
-  <thead><tr><th>パネル</th><th>中身</th><th>詳細</th></tr></thead>
+  <thead><tr><th style="width:13%">パネル</th><th>中身</th><th>詳細</th></tr></thead>
   <tbody>
     <tr><th>Program</th><td>出力（PGM）のプレビュー</td><td>—</td></tr>
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">6章</a></td></tr>
@@ -276,7 +278,7 @@
 
 <h3 id="bars">3.3 タイトルバー・ステータスバー</h3>
 <table>
-  <thead><tr><th>場所</th><th>部品</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:12%">場所</th><th style="width:18%">部品</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th rowspan="3">中央</th><td>− / BPM / +</td><td>BPM を 1 ずつ上げ下げする。数字は今有効な BPM</td></tr>
     <tr><td>TAP</td><td>タップテンポ（<kbd>Enter</kbd> も同じ。MIDI <code>Tempo.Tap</code>）</td></tr>
@@ -294,7 +296,7 @@
 <h2 id="keys"><span class="no">04</span>キーボード操作</h2>
 <p>文字入力欄にフォーカスがあるあいだは、下のキーは効きません。</p>
 <table>
-  <thead><tr><th style="width:200px">キー</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:200px" style="width:15%">キー</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th><kbd>⌘</kbd> <kbd>S</kbd></th><td>設定を保存</td></tr>
     <tr><th><kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd></th><td>Perform / Bind / Tune</td></tr>
@@ -344,7 +346,7 @@
 <h2 id="worlds"><span class="no">06</span>世界（Worlds）</h2>
 <p>4つの世界は、どれも原点を中心に同じ場所に重なっています。世界ごとに、自分の物だけを描きます。描かない物は見えないまま動き続けます。配置・落とした物は、どの世界でも出ます。</p>
 <table>
-  <thead><tr><th>#</th><th>名前</th><th>描く物</th><th>カメラのループ</th><th>MIDI</th></tr></thead>
+  <thead><tr><th style="width:5%">#</th><th style="width:15%">名前</th><th>描く物</th><th style="width:22%">カメラのループ</th><th style="width:30%">MIDI</th></tr></thead>
   <tbody>
     <tr><td class="num">1</td><th>City</th><td>街（ビル・車）。半径 300 m、中心の下町から外側の高層へ</td><td>320 拍で1周</td><td><code>World.Zones.Zone.0</code></td></tr>
     <tr><td class="num">2</td><th>Under the Lake</th><td>湖の中（緑の水・岩・水草・魚・泡）。湖は原点の半径 40 m、深さ 6 m</td><td>160 拍で1周（高さ −2.2 m の四角いループ）</td><td><code>World.Zones.Zone.1</code></td></tr>
@@ -354,7 +356,7 @@
 </table>
 <h3>世界ごとの初期の見た目</h3>
 <table>
-  <thead><tr><th>キー</th><th>City</th><th>Under the Lake</th><th>Forest ／ Bare Land</th></tr></thead>
+  <thead><tr><th style="width:26%">キー</th><th>City</th><th>Under the Lake</th><th>Forest ／ Bare Land</th></tr></thead>
   <tbody>
     <tr><th>空（天頂・地平・地面）</th><td><span class="swatches"><i class="sw" style="background:#D6D3CD"></i><i class="sw" style="background:#EAE7E2"></i><i class="sw" style="background:#A8A49E"></i></span></td><td><span class="swatches"><i class="sw" style="background:#4E7A52"></i><i class="sw" style="background:#24442E"></i><i class="sw" style="background:#0A1A10"></i></span></td><td><span class="swatches"><i class="sw" style="background:#0D0D0E"></i><i class="sw" style="background:#C7C7C2"></i><i class="sw" style="background:#333333"></i></span></td></tr>
     <tr><th><code>Arbor Fog Density</code>（霧）</th><td class="num">0.0012</td><td class="num">0.045</td><td class="num">0.015</td></tr>
@@ -367,7 +369,7 @@
 <p>世界ごとに記録される見た目は次の19項目です：空の3色と斑、地面、霧の濃さと高さの減衰、環境光とその色、太陽の強さと向き（2）、色調・塵・ピント・光芒のオンオフ、カメラのループの拍数、周回の距離と高さ。<b>時刻</b>は世界ごとには記録されません。</p>
 <h3>設定（Worlds パネル ／ 保管庫「世界の切り替え」）</h3>
 <table>
-  <thead><tr><th>表示名</th><th>キー</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>フェード（拍、0でカット）</th><td><code>World Zone Fade Beats</code></td><td class="num">0–32</td><td class="num">8</td><td>切り替えの長さ</td></tr>
     <tr><th>白飛び</th><td><code>World Zone Whiteout</code></td><td class="num">1–100</td><td class="num">30</td><td>切り替えの真ん中で霧を何倍にするか</td></tr>
@@ -378,7 +380,7 @@
 
 <h2 id="camera"><span class="no">07</span>カメラ（Camera）</h2>
 <table>
-  <thead><tr><th>#</th><th>ショット</th><th>撮り方</th><th class="num">高さ</th><th class="num">画角</th><th class="num">速さ</th></tr></thead>
+  <thead><tr><th style="width:5%">#</th><th style="width:13%">ショット</th><th>撮り方</th><th class="num" style="width:9%">高さ</th><th class="num" style="width:9%">画角</th><th class="num" style="width:9%">速さ</th></tr></thead>
   <tbody>
     <tr><td class="num">1</td><th>Walk</th><td>世界の道を歩く目線</td><td class="num">2.5 m</td><td class="num">55°</td><td class="num">1</td></tr>
     <tr><td class="num">2</td><th>Low</th><td>低い位置から見上げる</td><td class="num">0.6 m</td><td class="num">75°</td><td class="num">0.7</td></tr>
@@ -391,7 +393,7 @@
 <p>速さは「ループの拍数で道を何周するか」です。高さは世界ごとの倍率（湖の中は 0：道の高さのまま）と <code>Arbor Camera Height Offset</code> で変わります。</p>
 <h3>Camera パネルの操作</h3>
 <table>
-  <thead><tr><th>ボタン</th><th>動作</th><th>MIDI</th></tr></thead>
+  <thead><tr><th style="width:18%">ボタン</th><th>動作</th><th style="width:30%">MIDI</th></tr></thead>
   <tbody>
     <tr><th>ショットのカード</th><td>そのショットへ</td><td><code>World.Arbor.Camera.Shot.0</code>〜<code>.5</code>（画面には割り当て用の部品がない）</td></tr>
     <tr><th>静止</th><td>カメラを止める／動かす（押すたびに）</td><td><code>World.Arbor.Camera.Freeze</code></td></tr>
@@ -403,7 +405,7 @@
 </table>
 <h3>設定</h3>
 <table>
-  <thead><tr><th>表示名</th><th>キー</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>ズーム</th><td><code>Arbor Camera Zoom</code></td><td class="num">0.3–2.5</td><td class="num">1</td><td>1 未満で寄る、1 より大きいと引く</td></tr>
     <tr><th>揺れ</th><td><code>Arbor Camera Noise</code></td><td class="num">0–3</td><td class="num">0.4</td><td>手ぶれ。静止中は 0</td></tr>
@@ -425,7 +427,7 @@
 
 <h3 id="paint-layers">8.1 層の決まり方</h3>
 <table>
-  <thead><tr><th>層</th><th>入る物</th><th>キーの接頭辞</th></tr></thead>
+  <thead><tr><th style="width:12%">層</th><th>入る物</th><th style="width:30%">キーの接頭辞</th></tr></thead>
   <tbody>
     <tr><th>背景</th><td>IDのない物（空・地面・草・道・塵・光芒・湖底・水面）と、被写体に選ばれていない種類の物</td><td><code>Arbor Look Background …</code></td></tr>
     <tr><th>被写体</th><td>「被写体の種類」（<a href="#paint-subjects">8.5</a>）でオンの種類の物すべて、落として着地した物</td><td><code>Arbor Look Subjects …</code></td></tr>
@@ -436,7 +438,7 @@
 <h3 id="paint-effects">8.2 エフェクトと設定（各層のタブ）</h3>
 <p>タブの一番上に「エフェクト」のボタンが並び、その下に各エフェクトの設定が続きます。表の初期値は3つの層で共通です（地の色を除く）。</p>
 <table>
-  <thead><tr><th>グループ</th><th>表示名</th><th>キー（<code>Arbor Look &lt;層&gt; </code>の後）</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>Arbor Look &lt;層&gt; </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th rowspan="7">エフェクト</th><td>パターン</td><td><code>Pattern On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>格子のマスで描き直す</td></tr>
     <tr><td>塗り</td><td><code>Paint</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>物体ごとにパレットの1色（地の色は除く）。IDのないところは地の色</td></tr>
@@ -462,13 +464,13 @@
 <h3 id="paint-frames">8.3 コマ落とし</h3>
 <p>fps は固定（初期 30）のまま、絵の更新だけを間引きます。背景・被写体の各タブの <b>コマ落とし</b> でオンにし、更新の速さは両方の層で共通です。前面は被写体と一緒に止まるため、前面のタブにはスイッチがありません。</p>
 <table>
-  <thead><tr><th>表示名</th><th>キー</th><th>選択肢</th><th class="num">初期値</th></tr></thead>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th style="width:20%">選択肢</th><th class="num" style="width:10%">初期値</th></tr></thead>
   <tbody>
     <tr><th>更新</th><td><code>Arbor Look Frames Speed</code></td><td>15・12・10・7.5（コマ／秒。12 は 3・2 フレームの交互）、1/4拍・1/2拍・1拍ごと</td><td class="num">12</td></tr>
   </tbody>
 </table>
 <table>
-  <thead><tr><th>オンの層</th><th>見え方</th></tr></thead>
+  <thead><tr><th style="width:16%">オンの層</th><th>見え方</th></tr></thead>
   <tbody>
     <tr><th>背景だけ</th><td>止めた背景の上に、今の被写体が動いて乗る。止めた絵の中の前の被写体はそのまま残る</td></tr>
     <tr><th>被写体だけ</th><td>止めた被写体（と前面）が、今の背景の上に乗る。今の被写体の場所は、背景に塗りがあれば背景の地の色、なければ今の絵のまま</td></tr>
@@ -479,7 +481,7 @@
 <h3 id="paint-palette">8.4 パレット（パレットタブ）</h3>
 <p>5つのパレットがあり、それぞれ最大5色です。行の名前を押すとそのパレットを使い（左に線）、色を押すとカラーホイールの小窓（<kbd>Esc</kbd> で閉じる）でその色を編集します。<b>−</b>・<b>+</b> で色の数（1〜5）を変えます。</p>
 <table>
-  <thead><tr><th>#</th><th>名前</th><th>初期の色</th><th>色数</th></tr></thead>
+  <thead><tr><th style="width:5%">#</th><th style="width:15%">名前</th><th>初期の色</th><th style="width:8%">色数</th></tr></thead>
   <tbody>
     <tr><td class="num">1</td><th>accent5</th><td><span class="swatches"><i class="sw" style="background:#F6AA00"></i><i class="sw" style="background:#FFF100"></i><i class="sw" style="background:#03AF7A"></i><i class="sw" style="background:#005AFF"></i><i class="sw" style="background:#4DC4FF"></i></span> <code>#F6AA00 #FFF100 #03AF7A #005AFF #4DC4FF</code></td><td class="num">5</td></tr>
     <tr><td class="num">2</td><th>vivid5</th><td><span class="swatches"><i class="sw" style="background:#FF4B00"></i><i class="sw" style="background:#FFF100"></i><i class="sw" style="background:#03AF7A"></i><i class="sw" style="background:#005AFF"></i><i class="sw" style="background:#990099"></i></span> <code>#FF4B00 #FFF100 #03AF7A #005AFF #990099</code></td><td class="num">5</td></tr>
@@ -489,7 +491,7 @@
   </tbody>
 </table>
 <table>
-  <thead><tr><th>項目</th><th>キー・MIDI</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:16%">項目</th><th style="width:30%">キー・MIDI</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>使うパレット</th><td><code>Arbor Look Palette</code>（0 始まり、初期 0 = accent5）</td><td>パッド <code>World.Arbor.Look Palette</code> で次のパレット</td></tr>
     <tr><th>色・色数</th><td><code>Arbor Look Palette &lt;n&gt; Color &lt;1-5&gt;</code> ／ <code>Arbor Look Palette &lt;n&gt; Count</code></td><td>n は 1〜5</td></tr>
@@ -502,7 +504,7 @@
 <h3 id="paint-subjects">8.5 被写体の種類（保管庫「被写体の種類」）</h3>
 <p>オンにした種類の物は、すべて被写体の層に入ります。コマ落としで背景と分けるときに使います。</p>
 <table>
-  <thead><tr><th>種類</th><th>キー</th><th class="num">初期値</th></tr></thead>
+  <thead><tr><th style="width:20%">種類</th><th style="width:26%">キー</th><th class="num" style="width:10%">初期値</th></tr></thead>
   <tbody>
     <tr><th>動物</th><td><code>Arbor Cutout Animals</code></td><td class="num">オン</td></tr>
     <tr><th>海（湖の魚・岩・水草）</th><td><code>Arbor Cutout Sea Life</code></td><td class="num">オン</td></tr>
@@ -517,7 +519,7 @@
 
 <h3>9.1 並べ方（<code>World Arrangement Layout</code>、初期 オフ）</h3>
 <table>
-  <thead><tr><th>#</th><th>名前</th><th>並び</th><th>流れ（<code>流れ</code> が 0 以外のとき）</th></tr></thead>
+  <thead><tr><th style="width:5%">#</th><th style="width:15%">名前</th><th>並び</th><th>流れ（<code>流れ</code> が 0 以外のとき）</th></tr></thead>
   <tbody>
     <tr><td class="num">0</td><th>オフ</th><td>配置を出さない</td><td>—</td></tr>
     <tr><td class="num">1</td><th>円</th><td>水平の円</td><td>円に沿って周回</td></tr>
@@ -538,7 +540,7 @@
 
 <h3>9.3 設定（配置パネル）</h3>
 <table>
-  <thead><tr><th>グループ</th><th>表示名</th><th>キー（<code>World Arrangement </code>の後）</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>World Arrangement </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th rowspan="2">配置</th><td>並べ方</td><td><code>Layout</code></td><td class="num">9.1</td><td class="num">オフ</td><td></td></tr>
     <tr><td>もの</td><td><code>Objects</code></td><td class="num">9.2</td><td class="num">車</td><td></td></tr>
@@ -561,7 +563,7 @@
 
 <h3>9.4 パッド</h3>
 <table>
-  <thead><tr><th>ボタン</th><th>MIDI</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:18%">ボタン</th><th style="width:30%">MIDI</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th>seed</th><td><code>World.Arrangement.Shuffle</code></td><td>物の混ざり方・種類・色・ころがりの軸・散らばりを選び直す</td></tr>
     <tr><th>ひっくり返す</th><td><code>World.Arrangement.Flip</code></td><td>全体が画面の横の軸で4拍かけて上下逆さになる。もう一度で戻る</td></tr>
@@ -597,7 +599,7 @@
 <h2 id="shapes"><span class="no">10</span>図形</h2>
 <p>ShapeSynth の図形を、世界の上・配置の下に重ねます。塗りのエフェクトは図形にはかかりません。</p>
 <table>
-  <thead><tr><th>部品</th><th>キー・MIDI</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:18%">部品</th><th style="width:30%">キー・MIDI</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th>図形を出す</th><td><code>World Shapes Visible</code>（初期 オン）／ <code>World.Shapes.Visible</code></td><td>図形の層を出す・消す</td></tr>
     <tr><th>1 Column Rise</th><td><code>World.Shapes.1</code></td><td rowspan="4">押すたびに、その図形が1回出る。録音中のルーパーがあれば記録される。図形は保存済みの ShapeSynth プリセット（Mono/457・Mono/451・Motion/493・Motion/496）</td></tr>
@@ -613,7 +615,7 @@
 <h2 id="text"><span class="no">11</span>文字</h2>
 <p>Type Layout のパターンを画面の一番上に重ねます。</p>
 <table>
-  <thead><tr><th>部品</th><th>キー・MIDI</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:18%">部品</th><th style="width:30%">キー・MIDI</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th>文字を出す</th><td><code>Layers Type Layout Visible</code></td><td>文字のレイヤーを出す・消す</td></tr>
     <tr><th>ソロ</th><td><code>Show Text Solo</code>（初期 オフ）</td><td>オンのとき、パターンを押すとそれだけがオンになる</td></tr>
@@ -623,7 +625,7 @@
   </tbody>
 </table>
 <table>
-  <thead><tr><th>パターン</th><th>見え方</th></tr></thead>
+  <thead><tr><th style="width:16%">パターン</th><th>見え方</th></tr></thead>
   <tbody>
     <tr><th>Ticker</th><td>横の帯の繰り返しの文字が、帯ごとに逆向きに流れる</td></tr>
     <tr><th>Columns</th><td>縦の列の文字が、列ごとに違う速さで落ちる</td></tr>
@@ -637,7 +639,7 @@
 </table>
 <h3>文言（文字パネルの「文言」）</h3>
 <table>
-  <thead><tr><th>表示名</th><th>キー</th><th>選択肢</th><th class="num">初期値</th></tr></thead>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th style="width:20%">選択肢</th><th class="num" style="width:10%">初期値</th></tr></thead>
   <tbody>
     <tr><th>リスト</th><td><code>TypeLayout Words</code></td><td>追加・削除できる</td><td class="num">KIMURA ／ Middle Model ／ KRAB</td></tr>
     <tr><th>表示</th><td><code>TypeLayout Words Mode</code></td><td>メインだけ（選んだメインとサブ）・順番に・ランダム</td><td class="num">メインだけ</td></tr>
@@ -649,7 +651,7 @@
 <h2 id="lights"><span class="no">12</span>照明と時刻</h2>
 <p>舞台の上のバーに最大8灯のスポットライトを吊り、舞台の真ん中のまわりを照らします。舞台は配置の真ん中です。配置がオフのときは、カメラの前方 <code>配置がないときの距離</code> になります。光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません。</p>
 <table>
-  <thead><tr><th>グループ</th><th>表示名</th><th>キー（<code>World Spotlights </code>の後）</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>World Spotlights </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th rowspan="4">照明</th><td>スポットライト</td><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>MIDI <code>World.Spotlights.On</code></td></tr>
     <tr><td>動き</td><td><code>Move</code></td><td class="num">下表</td><td class="num">首振り</td><td>パッド <code>World.Spotlights.Next Move</code> で次へ</td></tr>
@@ -670,7 +672,7 @@
 </table>
 <div class="grid2">
 <table>
-  <thead><tr><th>動き</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:16%">動き</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>止める</th><td>向きを固定</td></tr>
     <tr><th>首振り</th><td>順に少しずつ遅れて左右に振る</td></tr>
@@ -680,7 +682,7 @@
   </tbody>
 </table>
 <table>
-  <thead><tr><th>点き方 ／ 色</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:34%">点き方 ／ 色</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>常時</th><td>点きっぱなし</td></tr>
     <tr><th>拍</th><td>拍の頭で光って減衰</td></tr>
@@ -694,7 +696,7 @@
 </div>
 <h3>時刻</h3>
 <table>
-  <thead><tr><th>表示名</th><th>キー</th><th class="num">範囲</th><th class="num">初期値</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>時刻</th><td><code>Arbor Time Of Day</code></td><td class="num">0–1</td><td class="num">0</td><td>0 昼（世界の見た目そのまま）・0.25 夕方・0.5 夜・0.75 霧。間はなめらかにつながり、太陽は1日で1周する</td></tr>
     <tr><th>周回</th><td><code>Arbor Time Cycle</code></td><td class="num">オフ・2・4・8・16・32拍</td><td class="num">オフ</td><td>その拍数で1日が回る。物やカメラの速さは変わらない</td></tr>
@@ -705,7 +707,7 @@
 <h2 id="air"><span class="no">13</span>空気と光（保管庫）</h2>
 <p>本番中はあまり触らない設定です。保管庫の「空気と光」にあります。オンオフは MIDI のパッドにも割り当てられます。</p>
 <table>
-  <thead><tr><th>保管庫の名前</th><th>主な設定（キー）</th><th>オンオフの MIDI</th></tr></thead>
+  <thead><tr><th style="width:18%">保管庫の名前</th><th>主な設定（キー）</th><th style="width:28%">オンオフの MIDI</th></tr></thead>
   <tbody>
     <tr><th>空・霧・光・時刻</th><td>霧 <code>Arbor Fog</code>・空 <code>Arbor Sky</code>（オフで後ろのレイヤーが見える）・霧の濃さ・高さの減衰・霧の切り替え拍 <code>Arbor Fog Fade Beats</code>（4）・霧のカリング <code>Arbor Fog Cull</code>・空の3色と斑・地面 <code>Arbor Ground Plane</code>・環境光・太陽の強さと向き</td><td><code>World.Arbor.Fog</code> ／ <code>World.Arbor.Sky</code></td></tr>
     <tr><th>スポットライト</th><td><a href="#lights">12章</a></td><td><code>World.Spotlights.On</code></td></tr>
@@ -719,7 +721,7 @@
 
 <h2 id="tempo"><span class="no">14</span>テンポ・フレームレート・出力</h2>
 <table>
-  <thead><tr><th>項目</th><th>キー</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:16%">項目</th><th style="width:26%">キー</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>BPM</th><td>タイトルバー</td><td>− / + で 1 ずつ。<b>TAP</b>・<kbd>Enter</kbd>・<code>Tempo.Tap</code> でタップテンポ（数回の平均）。世界の拍・配置・照明・ルーパー・カメラのループはすべてこの拍で進む</td></tr>
     <tr><th>フレームレート固定</th><td><code>Show Frame Rate Fixed</code>（初期 オン）</td><td>固定中は VSync オフ</td></tr>
@@ -730,7 +732,7 @@
 <h2 id="midi"><span class="no">15</span>MIDI 割り当て一覧</h2>
 <p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。MPD218 パネルのパッドまたはつまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。画面のボタンにない操作も、下の id で割り当てられます。</p>
 <table>
-  <thead><tr><th>分類</th><th>MIDI id</th><th>動作</th></tr></thead>
+  <thead><tr><th style="width:11%">分類</th><th style="width:38%">MIDI id</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th rowspan="3">世界</th><td><code>World.Zones.Zone.0</code>〜<code>.3</code></td><td>City・Under the Lake・Forest・Bare Land へフェード</td></tr>
     <tr><td><code>World.Zones.Next</code></td><td>次の世界へフェード（パッドのみ）</td></tr>
@@ -777,7 +779,7 @@
 <h2 id="vault"><span class="no">16</span>保管庫の分類</h2>
 <p>保管庫（<span class="tag line">Tune</span> の右）には、Scene の全コンポーネントの設定が、次のグループと日本語名で並びます。検索欄（<kbd>⌘</kbd> <kbd>F</kbd>）では、日本語名・コンポーネント名・設定名で絞り込めます。</p>
 <table>
-  <thead><tr><th>グループ</th><th>並ぶもの（日本語名 ← コンポーネント名）</th></tr></thead>
+  <thead><tr><th style="width:11%">グループ</th><th>並ぶもの（日本語名 ← コンポーネント名）</th></tr></thead>
   <tbody>
     <tr><th>世界</th><td>世界の切り替え ← World Zones ／ 配置 ← World Arrangement ／ 街 ← Skyline City ／ 街の車 ← Skyline Traffic ／ 湖 ← Lake ／ 森の木 ← Arbor Forest ／ 森の草 ← Arbor Grass ／ 森の動物 ← Arbor Fauna ／ 森の道 ← Arbor Path ／ 風 ← Arbor Wind</td></tr>
     <tr><th>図形</th><td>図形 ← World Shapes ／ ShapeSynthのプリセットとルーパー ← Performance</td></tr>
@@ -794,7 +796,7 @@
 <h3>17.1 物体の ID と層</h3>
 <p>塗りの層は、画素に描かれた物体の ID で決まります。</p>
 <table>
-  <thead><tr><th class="num">ID</th><th>物体</th><th>層</th></tr></thead>
+  <thead><tr><th class="num" style="width:15%">ID</th><th>物体</th><th style="width:12%">層</th></tr></thead>
   <tbody>
     <tr><td class="num">0</td><td>なし（空・地面・草・道・湖底・水面など）</td><td>背景</td></tr>
     <tr><td class="num">1–9999</td><td>動物</td><td rowspan="5">被写体の種類でオンなら被写体、オフなら背景</td></tr>
@@ -815,7 +817,7 @@
 </ul>
 <h3>17.3 Scene の作り直し（開発者向け）</h3>
 <table>
-  <thead><tr><th>メニュー</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:44%">メニュー</th><th>内容</th></tr></thead>
   <tbody>
     <tr><td><code>Krab/Shows/2612/Update Show Console And Layers</code></td><td>公演 Scene の Console とレイヤーを今の形にする（レイアウトのプリセットもここで入る）</td></tr>
     <tr><td><code>Krab/Shows/2612/Add World Shapes</code></td><td>図形の層を加える（作り直す）</td></tr>
