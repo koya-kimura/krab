@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.4（2026-12-10）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>1f9e9ee</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.5（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>5e3e977</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -715,7 +715,19 @@
     <tr><th>舞台</th><td>配置が出ていれば配置の真ん中（Around のあいだは世界に置いた位置）。配置がオフなら、カメラの前方「配置がないときの距離」。向きはカメラ（または置いた配置）に合わせる</td></tr>
   </tbody>
 </table>
-<h3>11.6 時刻</h3>
+<h3>11.6 照明の丸</h3>
+<p>スポットライトの吊ってある位置に、2D の丸を図形の層（文字 &gt; 配置 &gt; 図形 &gt; 世界）に描きます。スポットライトがオンのときだけ出ます。丸の色相は灯の色、大きさは距離に反比例し（<code>基準の距離</code> で <code>大きさ</code>）、遠いほど暗くなります（<code>遠く</code> で <code>遠くの暗さ</code> の分だけ）。点き方の明滅に合わせて透け、消えている灯の丸は出ません。遠い丸から順に描き、近い丸が手前に重なります。カメラの後ろや画面の外の灯は描きません。</p>
+<table>
+  <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー（<code>World Light Dots </code>の後）</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><th>丸</th><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>MIDI <code>World.LightDots.On</code></td></tr>
+    <tr><th>大きさ</th><td><code>Size</code></td><td class="num">4–600 px</td><td class="num">120</td><td>基準の距離にある灯の丸の直径</td></tr>
+    <tr><th>基準の距離</th><td><code>Reference</code></td><td class="num">1–150 m</td><td class="num">30</td><td>この距離より遠い灯は暗くなり始める</td></tr>
+    <tr><th>遠くの暗さ</th><td><code>Depth</code></td><td class="num">0–1</td><td class="num">0.7</td><td>遠くの距離で明度をこの割合だけ下げる</td></tr>
+    <tr><th>遠く</th><td><code>Far</code></td><td class="num">10–500 m</td><td class="num">150</td><td></td></tr>
+  </tbody>
+</table>
+<h3>11.7 時刻</h3>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -904,9 +916,10 @@
     <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code></td><td>パターンを押す</td></tr>
     <tr><td><code>Text.Next</code></td><td>次だけ</td></tr>
     <tr><td><code>Text.Off</code></td><td>全部オフ</td></tr>
-    <tr><th rowspan="3">照明</th><td><code>World.Spotlights.On</code></td><td>スポットライトのオンオフ</td></tr>
+    <tr><th rowspan="4">照明</th><td><code>World.Spotlights.On</code></td><td>スポットライトのオンオフ</td></tr>
     <tr><td><code>World.Spotlights.Next Move</code></td><td>次の動き</td></tr>
     <tr><td><code>World.Spotlights.Next Flash</code></td><td>次の点き方</td></tr>
+    <tr><td><code>World.LightDots.On</code></td><td>照明の丸のオンオフ</td></tr>
     <tr><th>空気と光</th><td><code>World.Arbor.Fog</code> ／ <code>Sky</code> ／ <code>Focus</code> ／ <code>Rack</code> ／ <code>Dust</code> ／ <code>Rays</code> ／ <code>Grade</code></td><td>各オンオフ</td></tr>
     <tr><th>テンポ</th><td><code>Tempo.Tap</code></td><td>タップテンポ</td></tr>
   </tbody>
@@ -920,7 +933,7 @@
   <tbody>
     <tr><th>世界</th><td>世界の切り替え ← World Zones ／ 配置 ← World Arrangement ／ 街 ← Skyline City ／ 街の車 ← Skyline Traffic ／ 湖 ← Lake ／ 森の木 ← Arbor Forest ／ 森の草 ← Arbor Grass ／ 森の動物 ← Arbor Fauna ／ 森の道 ← Arbor Path ／ 風 ← Arbor Wind</td></tr>
     <tr><th>図形</th><td>図形 ← World Shapes ／ ShapeSynthのプリセットとルーパー ← Performance</td></tr>
-    <tr><th>空気と光</th><td>空・霧・光・時刻 ← Arbor Atmosphere ／ スポットライト ← World Spotlights ／ 光芒 ← Arbor God Rays ／ 塵 ← Arbor Dust ／ 色調 ← Arbor Grade ／ ピント ← Arbor Focus</td></tr>
+    <tr><th>空気と光</th><td>空・霧・光・時刻 ← Arbor Atmosphere ／ スポットライト ← World Spotlights ／ 照明の丸 ← World Light Dots ／ 光芒 ← Arbor God Rays ／ 塵 ← Arbor Dust ／ 色調 ← Arbor Grade ／ ピント ← Arbor Focus</td></tr>
     <tr><th>塗り</th><td>塗り・パレット・コマ ← Arbor Look ／ 被写体の種類 ← Arbor Subjects</td></tr>
     <tr><th>カメラ</th><td>カメラ ← Arbor Camera</td></tr>
     <tr><th>文字</th><td>文字 ← Type Layout</td></tr>
