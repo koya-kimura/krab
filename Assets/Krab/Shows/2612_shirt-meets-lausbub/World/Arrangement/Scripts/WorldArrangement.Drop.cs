@@ -7,7 +7,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 {
     // Dropping: the things held in front become things of the world where they are, fall straight down by physics
     // (a box each, bouncing a little, knocking into each other) onto the ground (the lake's bed where the lake is
-    // shown), and stay until the camera no longer sees them. Falling they keep the front layer's look; landed they
+    // shown), and stay until, landed, the camera no longer sees them. Falling they keep the front layer's look; landed they
     // are subjects (WorldCutoutIds.Falling / Dropped). The arrangement goes off, and comes back with new things.
     public sealed partial class WorldArrangement
     {
@@ -82,7 +82,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 RemoveDropped(i);
         }
 
-        // Where they are now; those the camera no longer sees are gone.
+        // Where they are now; those landed that the camera no longer sees are gone (falling, they stay out of view).
         private void DrawDropped()
         {
             _droppedDrawn = false;
@@ -94,7 +94,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             {
                 var dropped = _dropped[i];
                 if (!dropped.Body || dropped.Body.position.y < LostBelow ||
-                    !GeometryUtility.TestPlanesAABB(_frustum, BoundsOf(dropped)))
+                    dropped.Contact.Landed && !GeometryUtility.TestPlanesAABB(_frustum, BoundsOf(dropped)))
                     RemoveDropped(i);
             }
 
