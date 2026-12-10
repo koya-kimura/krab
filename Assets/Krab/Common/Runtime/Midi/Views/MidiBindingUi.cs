@@ -96,25 +96,7 @@ namespace Krab.Common.Midi.Views
             var value = control.Value;
             if (value.Device == MidiDeviceKind.Mpd218) return Mpd218.Describe(value);
 
-            if (value.Type == MidiMessageType.Note)
-            {
-                if (ApcMiniMk2.TryGetPadPosition(value.Number, out var x, out var y))
-                    return $"Pad ({value.Page}, {x}, {y})";
-                if (value.Number >= ApcMiniMk2.TrackButtonFirst && value.Number <= ApcMiniMk2.TrackButtonLast)
-                    return $"Track {value.Number - ApcMiniMk2.TrackButtonFirst} / page {value.Page}";
-                if (value.Number == ApcMiniMk2.ShiftButton)
-                    return value.Page == ApcMiniMk2.GlobalPage ? "Shift (global)" : $"Shift / page {value.Page}";
-            }
-            else if (value.Type == MidiMessageType.ControlChange &&
-                     value.Number >= ApcMiniMk2.FaderCcFirst && value.Number <= ApcMiniMk2.FaderCcLast)
-            {
-                var index = value.Number - ApcMiniMk2.FaderCcFirst;
-                return index == ApcMiniMk2.GridSize
-                    ? $"Master fader / page {value.Page}"
-                    : $"Fader {index} / page {value.Page}";
-            }
-
-            return $"{value.Type} / page {value.Page} / number {value.Number}";
+            return ApcMiniMk2.Describe(value);
         }
     }
 }

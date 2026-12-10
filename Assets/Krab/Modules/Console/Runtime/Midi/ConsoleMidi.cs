@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Midi.Core;
+using Krab.Common.Midi.Devices.ApcMiniMk2;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Console.Core.Parameters;
 using Krab.Console.Unity;
@@ -13,18 +14,19 @@ namespace Krab.Console.Midi
 {
     /// <summary>
     /// Puts console actions on Common's MIDI bindings: triggers become OneShot actions and parameters Float actions,
-    /// so bindings are saved by MidiBindingManager like any other. Adds an MPD218 panel (pad banks A–C and knob banks
-    /// 1–3 apart, as the hardware switches them separately). Right-click a pad or knob there to rename it or to learn:
-    /// the next UI element clicked (marked with ConsoleBind) is bound to it.
-    /// Without MIDI in the scene the on-screen pads call the trigger registered with that default note.
+    /// so bindings are saved by MidiBindingManager like any other, apart for each controller. Adds an APC mini mk2
+    /// panel (8 pages from the side buttons, 8×8 pads, 9 faders) and an MPD218 panel (pad banks A–C and knob banks
+    /// 1–3 apart, as the hardware switches them separately), each showing whether its controller is plugged in.
+    /// Right-click a pad, knob or fader there to rename it or to learn: the next UI element clicked (marked with
+    /// ConsoleBind) is bound to it. Without MIDI in the scene the on-screen pads call the trigger bound to them.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed partial class ConsoleMidi : MonoBehaviour
     {
         public const string PadsPanelId = "mpd";
+        public const string ApcPanelId = "apc";
 
         private const string LabelPrefsPrefix = "Krab.Console.Midi.Label.";
-        private const MidiDeviceKind Device = MidiDeviceKind.Mpd218;
 
         [SerializeField, Tooltip("Prefix of binding ids; keep it unique per scene so saved bindings do not collide.")]
         private string _idPrefix = "Console.";
@@ -34,6 +36,10 @@ namespace Krab.Console.Midi
         private ConsoleRoot _console;
         private MidiBindingManager _bindings;
         private Mpd218InputAdapter _mpd218;
+        private IApcMiniMk2Surface _apc;
+        private IMidiConnections _connections;
+        private bool _apcConnected;
+        private bool _mpd218Connected;
         private bool _attached;
 
         private void Awake()
@@ -41,6 +47,7 @@ namespace Krab.Console.Midi
             _console = GetComponent<ConsoleRoot>();
             if (!_registerPanels || !_console) return;
 
+            _console.Register(new ApcMiniMk2Panel(this));
             _console.Register(new Mpd218Panel(this));
         }
 
@@ -49,6 +56,13 @@ namespace Krab.Console.Midi
         {
             _attached = true;
             ListenForLearn();
+            if (_connections != null)
+            {
+                _apcConnected = _connections.IsInputConnected(MidiDeviceKind.ApcMiniMk2);
+                _mpd218Connected = _connections.IsInputConnected(MidiDeviceKind.Mpd218);
+                _connections.Changed += OnConnectionsChanged;
+            }
+
             if (_bindings == null) return;
 
             _bindings.BindingChanged += OnBindingChanged;
@@ -59,6 +73,7 @@ namespace Krab.Console.Midi
         private void OnDestroy()
         {
             StopListeningForLearn();
+            if (_connections != null) _connections.Changed -= OnConnectionsChanged;
             if (_bindings == null || !_attached) return;
 
             _bindings.BindingChanged -= OnBindingChanged;
@@ -72,13 +87,25 @@ namespace Krab.Console.Midi
         public event Action<ConsoleMidiAction> Received;
 
         public bool HasMidi => _bindings != null;
+
+        /// <summary>The APC mini mk2's input, pages and faders; null without MIDI in the scene.</summary>
+        public IApcMiniMk2Surface Apc => _apc;
+
+        /// <summary>The controller's input is plugged in now.</summary>
+        public bool IsConnected(MidiDeviceKind device) => _connections != null && _connections.IsInputConnected(device);
+
+        /// <summary>The APC mini mk2's LEDs can be sent (its output port is open).</summary>
+        public bool IsApcLedConnected => _connections is { IsOutputConnected: true };
         public IReadOnlyList<ConsoleMidiAction> Actions => _actions;
 
         [Inject]
-        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMpd218Surface mpd218)
+        public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] IMpd218Surface mpd218,
+            [Nullable] IApcMiniMk2Surface apc, [Nullable] IMidiConnections connections)
         {
             _bindings = midi?.Bindings;
             _mpd218 = mpd218?.Adapter;
+            _apc = apc;
+            _connections = connections;
         }
 
         /// <summary>A pad action. defaultNote is bound when nothing was learned yet (see Mpd218.GetPadNote).</summary>
@@ -110,18 +137,30 @@ namespace Krab.Console.Midi
                 color ?? ConsolePalette.Accent, null, parameter, control));
         }
 
-        public MidiControl? GetControl(ConsoleMidiAction action) =>
-            _bindings != null ? _bindings.GetControl(action.Id, Device) : action.DefaultControl;
+        /// <summary>Where the action is on the controller; the default (MPD218) control without MIDI in the scene.</summary>
+        public MidiControl? GetControl(ConsoleMidiAction action, MidiDeviceKind device)
+        {
+            if (_bindings != null) return _bindings.GetControl(action.Id, device);
 
-        /// <summary>The action now on the control, if any.</summary>
+            return action.DefaultControl is { } control && control.Device == device ? control : null;
+        }
+
+        /// <summary>The action now on the control (of the control's device), if any.</summary>
         public ConsoleMidiAction Find(MidiControl control) =>
-            _actions.FirstOrDefault(action => GetControl(action) == control);
+            _actions.FirstOrDefault(action => GetControl(action, control.Device) == control);
 
         public ConsoleMidiAction FindByNote(int note) => Find(Mpd218.CreateNoteControl(note));
 
         public ConsoleMidiAction FindByCc(int cc) => Find(Mpd218.CreateCcControl(cc));
 
-        public static string Describe(MidiControl? control) => control.HasValue ? Mpd218.Describe(control.Value) : "—";
+        public static string Describe(MidiControl? control)
+        {
+            if (!control.HasValue) return "—";
+
+            return control.Value.Device == MidiDeviceKind.Mpd218
+                ? Mpd218.Describe(control.Value)
+                : ApcMiniMk2.Describe(control.Value);
+        }
 
         /// <summary>Plays the note as if the MPD218 sent it, so Learn and bindings behave as with the hardware.</summary>
         public void PressNote(int note)
@@ -136,6 +175,28 @@ namespace Krab.Console.Midi
             var action = FindByNote(note);
             if (action is { IsTrigger: true }) Fire(action);
         }
+
+        /// <summary>Plays a pad of the APC mini mk2's current page as if the hardware sent it.</summary>
+        public void PressApcPad(int x, int y)
+        {
+            var note = ApcMiniMk2.GetPadNote(x, y);
+            if (_apc != null)
+            {
+                _apc.Adapter.OnNoteOn(note, 1f);
+                _apc.Adapter.OnNoteOff(note);
+                return;
+            }
+
+            var action = Find(ApcMiniMk2.CreatePadControl(0, x, y));
+            if (action is { IsTrigger: true }) Fire(action);
+        }
+
+        /// <summary>Turns to a page of the APC mini mk2 as its side button does.</summary>
+        public void SelectApcPage(int page) => _apc?.Adapter.OnNoteOn(ApcMiniMk2.PageButtonFirst + page, 1f);
+
+        /// <summary>Moves an APC mini mk2 fader as the hardware does (0–1).</summary>
+        public void MoveApcFader(int index, float value) =>
+            _apc?.Adapter.OnControlChange(ApcMiniMk2.FaderCcFirst + index, value);
 
         /// <summary>Empty text or the default label clears the override.</summary>
         public void SetLabel(ConsoleMidiAction action, string label)
@@ -155,7 +216,7 @@ namespace Krab.Console.Midi
             Changed?.Invoke();
         }
 
-        public void Unbind(ConsoleMidiAction action) => _bindings?.Unbind(action.Id, Device);
+        public void Unbind(ConsoleMidiAction action, MidiDeviceKind device) => _bindings?.Unbind(action.Id, device);
 
         private ConsoleMidiAction Add(ConsoleMidiAction action)
         {
@@ -198,7 +259,7 @@ namespace Krab.Console.Midi
             }
 
             // A cleared binding comes back on the next run: the repository does not tell "cleared" from "never set".
-            if (action.DefaultControl is { } control && _bindings.GetControl(action.Id, Device) == null)
+            if (action.DefaultControl is { } control && _bindings.GetControl(action.Id, control.Device) == null)
             {
                 _bindings.Bind(action.Id, control);
             }
@@ -206,9 +267,26 @@ namespace Krab.Console.Midi
 
         private void Fire(ConsoleMidiAction action)
         {
-            if (_console) _console.Log.Add("midi", $"{Describe(GetControl(action))} → {action.Label}");
+            if (_console) _console.Log.Add("midi", $"→ {action.Label}");
             action.Press?.Invoke();
             Received?.Invoke(action);
+        }
+
+        // Plugging a controller in or out is logged and redraws the panels' connection marks.
+        private void OnConnectionsChanged()
+        {
+            LogConnection(MidiDeviceKind.ApcMiniMk2, ApcMiniMk2.ProductName, ref _apcConnected);
+            LogConnection(MidiDeviceKind.Mpd218, Mpd218.ProductName, ref _mpd218Connected);
+            Changed?.Invoke();
+        }
+
+        private void LogConnection(MidiDeviceKind device, string name, ref bool was)
+        {
+            var now = _connections.IsInputConnected(device);
+            if (now == was) return;
+
+            was = now;
+            if (_console) _console.Log.Add("midi", now ? $"{name} をつないだ" : $"{name} が外れた");
         }
 
         private void OnBindingChanged(string id)

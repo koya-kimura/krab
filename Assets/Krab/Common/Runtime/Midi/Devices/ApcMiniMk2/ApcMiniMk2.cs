@@ -47,6 +47,38 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             return new MidiControl(MidiMessageType.Note, page, GetPadNote(x, y));
         }
 
+        /// <summary>The logical key of a fader on a page (faders are bound per page, like the pads).</summary>
+        public static MidiControl CreateFaderControl(int page, int index)
+        {
+            if (page < 0 || page >= PageCount) throw new ArgumentOutOfRangeException(nameof(page));
+            ValidateFaderIndex(index);
+
+            return new MidiControl(MidiMessageType.ControlChange, page, FaderCcFirst + index);
+        }
+
+        /// <summary>A control's place on the device, for people: pads are counted from 1, from the top left.</summary>
+        public static string Describe(MidiControl control)
+        {
+            var page = control.Page + 1;
+            if (control.Type == MidiMessageType.Note)
+            {
+                if (TryGetPadPosition(control.Number, out var x, out var y))
+                    return $"P{page} Pad {(GridSize - 1 - y) * GridSize + x + 1}";
+                if (control.Number >= TrackButtonFirst && control.Number <= TrackButtonLast)
+                    return $"P{page} Track {control.Number - TrackButtonFirst + 1}";
+                if (control.Number == ShiftButton)
+                    return control.Page == GlobalPage ? "Shift" : $"P{page} Shift";
+            }
+            else if (control.Type == MidiMessageType.ControlChange &&
+                     control.Number >= FaderCcFirst && control.Number <= FaderCcLast)
+            {
+                var index = control.Number - FaderCcFirst;
+                return index == MasterFaderIndex ? $"P{page} Master" : $"P{page} Fader {index + 1}";
+            }
+
+            return $"P{page} {control.Type} {control.Number}";
+        }
+
         public static bool TryGetPadPosition(int note, out int x, out int y)
         {
             if (note < PadFirst || note > PadLast)

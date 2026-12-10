@@ -21,6 +21,7 @@ namespace Krab.Console.Midi
         private VisualElement _knobs;
         private SegmentedControl _padBanks;
         private SegmentedControl _knobBanks;
+        private StatusItem _input;
         private int _padBank;
         private int _knobBank;
 
@@ -57,12 +58,15 @@ namespace Krab.Console.Midi
             hint.style.textOverflow = TextOverflow.Ellipsis;
             hint.style.whiteSpace = WhiteSpace.NoWrap;
             hint.style.marginLeft = 8f;
+            _input = new StatusItem("入力");
+            var status = ConsoleUi.Row(_input);
+            status.style.marginBottom = 4;
             var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), hint);
             padHeader.style.marginBottom = 4;
             var knobHeader = ConsoleUi.Row(_knobBanks);
             knobHeader.style.marginTop = 8;
             knobHeader.style.marginBottom = 4;
-            var root = ConsoleUi.Stack(padHeader, _pads, knobHeader, _knobs);
+            var root = ConsoleUi.Stack(status, padHeader, _pads, knobHeader, _knobs);
             root.RegisterCallback<AttachToPanelEvent>(_ => Follow(true));
             root.RegisterCallback<DetachFromPanelEvent>(_ => Follow(false));
             Refresh();
@@ -83,6 +87,10 @@ namespace Krab.Console.Midi
         private void Refresh()
         {
             if (_pads == null) return;
+
+            var connected = _midi.IsConnected(MidiDeviceKind.Mpd218);
+            _input.Text = connected ? "入力 接続中" : "入力 未接続";
+            _input.SetState(connected ? StatusState.Ok : StatusState.Off);
 
             for (var index = 0; index < _pads.Count; index++)
             {
@@ -169,7 +177,7 @@ namespace Krab.Console.Midi
         // The hardware switches banks without telling; show the bank that just sent.
         private void OnReceived(ConsoleMidiAction action)
         {
-            if (_midi.GetControl(action) is not { } control) return;
+            if (_midi.GetControl(action, MidiDeviceKind.Mpd218) is not { } control) return;
 
             if (action.IsTrigger && Mpd218.TryGetPad(control.Number, out var padBank, out var padIndex))
             {

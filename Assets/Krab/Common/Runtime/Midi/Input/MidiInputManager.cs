@@ -15,7 +15,7 @@ namespace Krab.Common.Midi.Input
 {
     [RequireComponent(typeof(MidiOutput))]
     public sealed partial class MidiInputManager : MonoBehaviour, IMidiBindingProvider, IApcMiniMk2Surface,
-        IMpd218Surface
+        IMpd218Surface, IMidiConnections
     {
         private readonly Dictionary<MidiDevice, MidiDeviceKind> _subscribedDevices = new();
         private MidiBindingManager _bindings;
@@ -79,6 +79,13 @@ namespace Krab.Common.Midi.Input
         public Mpd218InputAdapter Mpd218Adapter => _mpd218Adapter ??= new Mpd218InputAdapter(Bindings);
         Mpd218InputAdapter IMpd218Surface.Adapter => Mpd218Adapter;
 
+        public bool IsOutputConnected => _output && _output.IsConnected;
+        public string OutputPortName => IsOutputConnected ? _output.PortName : null;
+
+        public event Action Changed;
+
+        public bool IsInputConnected(MidiDeviceKind device) => _subscribedDevices.ContainsValue(device);
+
         [Inject]
         public void Construct(IBPMManager bpm)
         {
@@ -103,6 +110,7 @@ namespace Krab.Common.Midi.Input
             midi.onWillNoteOn += OnNoteOn;
             midi.onWillNoteOff += OnNoteOff;
             midi.onWillControlChange += OnControlChange;
+            Changed?.Invoke();
         }
 
         private void Unsubscribe(MidiDevice midi)
@@ -112,6 +120,7 @@ namespace Krab.Common.Midi.Input
             UnsubscribeCallbacks(midi);
             if (kind == MidiDeviceKind.Mpd218) Mpd218Adapter.ReleaseAllNotes();
             Bindings.ReleaseTransientActions();
+            Changed?.Invoke();
         }
 
         private void UnsubscribeCallbacks(MidiDevice midi)

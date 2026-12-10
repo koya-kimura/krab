@@ -54,7 +54,7 @@ namespace Krab.Console.Midi
         public void Unbind(MidiControl control)
         {
             var action = Find(control);
-            if (action != null) Unbind(action);
+            if (action != null) Unbind(action, control.Device);
         }
 
         private void ListenForLearn()

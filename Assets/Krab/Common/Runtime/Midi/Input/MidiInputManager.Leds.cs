@@ -46,6 +46,7 @@ namespace Krab.Common.Midi.Input
         private void OnConnectionChanged(bool connected)
         {
             if (connected) _refreshAllLeds = true;
+            Changed?.Invoke();
         }
 
         private void OnPageChanged(int page)
