@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.2（2026-12-10）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>0ef580e</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.3（2026-12-10）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>487cc40</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -189,7 +189,7 @@
   <thead><tr><th style="width:24%">表記</th><th>意味</th></tr></thead>
   <tbody>
     <tr><th><code>World Zone Fade Beats</code></th><td>PrefsGUI の設定キー。保管庫（Tune）の検索欄にこの名前で入れると見つかる。世界のコンポーネントのキーは、保存時に <code>World.</code> が前に付く</td></tr>
-    <tr><th><code>World.Zones.Next</code></th><td>MIDI の action id。MPD218 のパッドに Learn で割り当てる対象</td></tr>
+    <tr><th><code>World.Zones.Next</code></th><td>MIDI の action id。APC mini mk2（本番）や MPD218 のパッドに Learn で割り当てる対象</td></tr>
     <tr><th><kbd>⌘</kbd> <kbd>S</kbd></th><td>キーボード。<kbd>⌘</kbd> は Windows では <kbd>Ctrl</kbd></td></tr>
     <tr><th><span class="tag blue">Perform</span> など</th><td>Console のレイアウト（パネルの並び）</td></tr>
   </tbody>
@@ -229,8 +229,8 @@
 <table>
   <thead><tr><th style="width:12%">名前</th><th style="width:26%">キー</th><th>用途</th><th>並び（左の列から）</th></tr></thead>
   <tbody>
-    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②塗り・配置 ／ ③MPD218・文字・図形・照明</td></tr>
-    <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・塗り ／ ②文字・配置・図形・照明 ／ ③MPD218・Log</td></tr>
+    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②塗り・配置 ／ ③APC mini mk2・文字・図形・照明</td></tr>
+    <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・塗り ／ ②文字・配置・図形・照明 ／ ③APC mini mk2・Log（MPD218 は View ▾ から出す）</td></tr>
     <tr><th>Tune</th><td class="nw"><kbd>F3</kbd></td><td>全設定の調整（保管庫）</td><td>①Program・Stats・塗り ／ ②保管庫</td></tr>
     <tr><th>Preview</th><td class="nw"><kbd>D</kbd></td><td>出力の確認</td><td>Program だけを全面に表示。タイトルバーとステータスバーも隠れる。<kbd>D</kbd> をもう一度押すと直前のレイアウトに戻る</td></tr>
   </tbody>
@@ -245,14 +245,14 @@
       <div class="panelmap"><div class="cell" style="height:180px"><b>塗り</b><span>背景・被写体・前面・パレット</span></div><div class="cell" style="height:70px"><b>配置</b></div></div>
     </div>
     <div class="col" style="flex:1">
-      <div class="panelmap"><div class="cell" style="height:72px"><b>MPD218</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>図形</b></div><div class="cell" style="height:52px"><b>照明</b></div></div>
+      <div class="panelmap"><div class="cell" style="height:72px"><b>APC mini mk2</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>図形</b></div><div class="cell" style="height:52px"><b>照明</b></div></div>
     </div>
   </div>
 </div>
 <ul>
   <li>タイトルバーの <b>配置を保存</b> を押すと、今のパネルの配置と大きさを、今のプリセットとして保存します。以後そのプリセットを押すと、保存した配置に戻ります。</li>
   <li><b>View ▾</b> の「保存した配置を消す（今のプリセット）」で元の配置に戻ります。「Reset layout」でも初期の並びに戻ります。View ▾ では各パネルの表示・非表示も切り替えられます。</li>
-  <li>レイアウトの保存キーは <code>2612.10</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
+  <li>レイアウトの保存キーは <code>2612.11</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
   <li>畳める見出し（▸）は、最初は閉じています。開閉の状態は覚えます。</li>
 </ul>
 
@@ -268,7 +268,8 @@
     <tr><th>図形</th><td>図形を出す、4つの図形、4つのルーパー</td><td><a href="#shapes">9章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">10章</a></td></tr>
     <tr><th>照明</th><td>スポットライト（照明・光・動き・パッド：次の動き・次の点き方）、時刻</td><td><a href="#lights">11章</a></td></tr>
-    <tr><th>MPD218</th><td>パッド（Pad A/B/C の3バンク×16）とつまみ。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">14章</a></td></tr>
+    <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッドと 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。右クリックで「名前を変える」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">14.1</a></td></tr>
+    <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">14章</a></td></tr>
     <tr><th>保管庫</th><td>全コンポーネントの全設定。グループごとに日本語名で並ぶ。検索欄あり</td><td><a href="#vault">15章</a></td></tr>
     <tr><th>Stats</th><td>フレームレート・CPU/GPU 時間・描画数・メモリ</td><td>—</td></tr>
     <tr><th>Log</th><td>操作や MIDI のログ</td><td>—</td></tr>
@@ -855,7 +856,18 @@
   </tbody>
 </table>
 <h2 id="midi"><span class="no">14</span>MIDI 割り当て一覧</h2>
-<p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。MPD218 パネルのパッドまたはつまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。</p>
+<p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。APC mini mk2（または MPD218）パネルのパッド・フェーダーの名前・つまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。割り当ては機材ごとに別々に保存され、APC と MPD218 に同じ操作を置くこともできます。</p>
+<h3 id="midi-apc">14.1 APC mini mk2（本番の機材）</h3>
+<table>
+  <thead><tr><th style="width:20%">部分</th><th>働き</th></tr></thead>
+  <tbody>
+    <tr><th>サイドボタン（右の8個）</th><td>ページ P1〜P8 の切り替え。今のページのボタンが点く。パネルの P1〜P8 も同じ働きで、実機でページを替えるとパネルも追いかける</td></tr>
+    <tr><th>パッド（8×8）</th><td>ページごとに別々に割り当てる。割り当てたパッドは LED が点く（色は割り当てごとの LED 色、初期は水色）。パネルではパッド番号を左上から 1〜64 と数える（例：P2 Pad 1）</td></tr>
+    <tr><th>フェーダー（9本）</th><td>F1〜F8 と Master。ページごとに別々に割り当てる。Learn はパネルのフェーダーの名前を右クリック。パネルのフェーダーを動かすと実機を動かしたのと同じに働く</td></tr>
+    <tr><th>トラックボタン（下の8個）</th><td>その列のフェーダーモードのオンオフ（オンで点く）。モードは パネルの各フェーダーの下で ミュート（値を 0 に）／ランダム（拍ごとに 0 か最大のどちらか）を選ぶ。モードの選択は Save で保存される</td></tr>
+    <tr><th>接続</th><td>パネルの見出しに「入力」「LED」の 接続中／未接続。抜いて挿し直すと自動でつながり、LED も送り直す。つないだ・外れたは Log に残る</td></tr>
+  </tbody>
+</table>
 <table>
   <thead><tr><th style="width:11%">分類</th><th style="width:38%">MIDI id</th><th>動作</th></tr></thead>
   <tbody>
