@@ -29,19 +29,8 @@
     font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
     font-size: 14px; line-height: 1.75; -webkit-font-smoothing: antialiased;
   }
-  .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-  nav.toc {
-    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px 40px 24px;
-    border-right: 1px solid var(--rule); font-size: 12.5px; line-height: 1.6;
-  }
-  nav.toc .brand { font-weight: 700; letter-spacing: .04em; font-size: 13px; margin-bottom: 2px; }
-  nav.toc .brand-sub { color: var(--mute); font-size: 11px; margin-bottom: 20px; }
-  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
-  nav.toc li { margin: 0; }
-  nav.toc a { display: block; padding: 3px 0 3px 10px; color: var(--sub); text-decoration: none; border-left: 2px solid transparent; }
-  nav.toc a:hover { color: var(--ink); border-left-color: var(--blue); }
-  nav.toc li.sub a { padding-left: 22px; font-size: 12px; color: var(--mute); }
-  main { padding: 44px 56px 120px; max-width: 1080px; }
+  .layout { min-height: 100vh; }
+  main { padding: 44px 56px 120px; max-width: 1080px; margin: 0 auto; }
   header.doc { border-bottom: 3px solid var(--rule-strong); padding-bottom: 20px; margin-bottom: 28px; }
   header.doc .kicker { font-size: 11px; letter-spacing: .18em; color: var(--blue); font-weight: 700; }
   header.doc h1 { font-size: 28px; line-height: 1.35; margin: 6px 0 4px; letter-spacing: .02em; }
@@ -113,9 +102,9 @@
   .layoutbox .cap { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
   .cols { display: flex; gap: 6px; }
   .cols .col { display: flex; flex-direction: column; gap: 6px; }
-  .pagetabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-bottom: 2px solid var(--ink); margin: -44px -56px 32px; padding: 0 56px; }
+  .pagetabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr) minmax(200px, 1.5fr); align-items: stretch; background: #fff; border-bottom: 2px solid var(--ink); margin: -44px -56px 32px; padding: 0 56px; }
   .pagetabs a { padding: 12px 12px 10px; color: var(--sub); text-decoration: none; font-size: 13px; font-weight: 600; border-bottom: 4px solid transparent; margin-bottom: -2px; }
-  .pagetabs a span, nav.toc li.pg a span { display: block; font-size: 10px; letter-spacing: .14em; color: var(--mute); font-weight: 700; }
+  .pagetabs a span { display: block; font-size: 10px; letter-spacing: .14em; color: var(--mute); font-weight: 700; }
   .pagetabs a:hover { color: var(--ink); }
   .pagetabs a.on { color: var(--ink); border-bottom-color: var(--blue); }
   .pagetabs a.on span { color: var(--blue); }
@@ -126,11 +115,6 @@
   .pagefoot { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; font-weight: 600; }
   .pagefoot a { color: var(--ink); text-decoration: none; border: 1px solid var(--ink); padding: 8px 14px; }
   .pagefoot a:hover { background: var(--ink); color: #fff; }
-  nav.toc li.pg { margin-top: 16px; }
-  nav.toc li.pg:first-child { margin-top: 0; }
-  nav.toc li.pg a { color: var(--ink); font-weight: 700; font-size: 13px; padding-bottom: 4px; }
-  nav.toc li.pg.on a { border-left-color: var(--blue); }
-  nav.toc li.pg.on a span { color: var(--blue); }
   figure.fig { margin: 18px 0 22px; border: 1px solid var(--rule); padding: 16px 16px 10px; }
   figure.fig svg { display: block; width: 100%; height: auto; }
   figure.fig figcaption { margin-top: 10px; font-size: 12.5px; color: var(--sub); }
@@ -138,56 +122,38 @@
   figure.fig .fignote { font-size: 12px; color: var(--mute); margin-top: 2px; }
   .page[hidden] { display: none; }
   h2, h3, figure.fig { scroll-margin-top: 72px; }
+  .search { position: relative; display: flex; align-items: center; padding: 8px 0 8px 16px; }
+  .search input { width: 100%; font: inherit; font-size: 13px; padding: 7px 34px 7px 10px; border: 1px solid var(--ink); border-radius: 0; outline: none; background: #fff; }
+  .search input:focus { box-shadow: 0 0 0 2px var(--blue); }
+  .search > kbd { position: absolute; right: 8px; pointer-events: none; color: var(--mute); }
+  .search input:focus + kbd, .search input:not(:placeholder-shown) + kbd { display: none; }
+  #results { position: absolute; top: 100%; right: 0; width: min(640px, 90vw); max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid var(--ink); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  #results .count { padding: 6px 12px; font-size: 11px; color: var(--mute); border-bottom: 1px solid var(--rule); letter-spacing: .04em; }
+  #results a { display: block; padding: 8px 12px; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; cursor: pointer; }
+  #results a.sel, #results a:hover { background: #f2f6ff; }
+  #results .where { font-size: 11px; color: var(--mute); }
+  #results .where b { color: var(--blue); font-weight: 700; margin-right: 6px; letter-spacing: .06em; }
+  #results .snip { font-size: 12.5px; line-height: 1.55; }
+  #results .none { padding: 12px; color: var(--mute); font-size: 12.5px; }
+  mark { background: var(--yellow); color: inherit; padding: 0 1px; }
+  .hit { animation: hit 2.4s ease-out; }
+  @keyframes hit { 0%, 40% { background: #fff6a8; box-shadow: 0 0 0 3px var(--yellow); } 100% { background: transparent; box-shadow: none; } }
   footer { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--mute); font-size: 12px; }
   @media print {
     .page[hidden] { display: block !important; } .pagetabs, .pagefoot { display: none; } .page { page-break-before: always; } .page:first-of-type { page-break-before: auto; } figure.fig { page-break-inside: avoid; }
-    .layout { display: block; } nav.toc { display: none; } main { padding: 0; max-width: none; }
+    main { padding: 0; max-width: none; }
     h2 { page-break-after: avoid; } table, .note { page-break-inside: avoid; }
   }
-  @media (max-width: 900px) { .layout { display: block; } nav.toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } main { padding: 28px 20px; } .pagetabs { margin: -28px -20px 24px; padding: 0 8px; } .pagetabs a { padding: 10px 6px 8px; font-size: 12px; } .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { main { padding: 28px 20px; } .pagetabs { margin: -28px -20px 24px; padding: 0 8px; grid-template-columns: repeat(4, 1fr); } .search { grid-column: 1 / -1; padding: 0 0 8px; } .pagetabs a { padding: 10px 6px 8px; font-size: 12px; } .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="layout">
-<nav class="toc">
-  <div class="brand">in the blue shirt</div>
-  <div class="brand-sub">公演仕様書 ／ 2612 shirt meets lausbub</div>
-  <ol>
-    <li class="pg" data-page="p1"><a href="#p1"><span>PAGE 1</span>概要と画面</a></li>
-    <li><a href="#info">0. 文書情報と更新ルール</a></li>
-    <li><a href="#overview">1. 概要とレイヤー構成</a></li>
-    <li><a href="#start">2. 起動と基本操作</a></li>
-    <li><a href="#console">3. Console の画面</a></li>
-    <li class="sub"><a href="#presets">3.1 レイアウト</a></li>
-    <li class="sub"><a href="#panels">3.2 パネル一覧</a></li>
-    <li class="sub"><a href="#bars">3.3 タイトルバー・ステータスバー</a></li>
-    <li><a href="#keys">4. キーボード操作</a></li>
-    <li class="pg" data-page="p2"><a href="#p2"><span>PAGE 2</span>本番の挙動</a></li>
-    <li><a href="#cases">5. 状況別の挙動</a></li>
-    <li><a href="#worlds">6. 世界（Worlds）</a></li>
-    <li><a href="#camera">7. カメラ（Camera）</a></li>
-    <li class="pg" data-page="p3"><a href="#p3"><span>PAGE 3</span>描くもの</a></li>
-    <li><a href="#paint">8. 塗り（層ごとの見た目）</a></li>
-    <li class="sub"><a href="#paint-layers">8.1 層の決まり方</a></li>
-    <li class="sub"><a href="#paint-effects">8.2 エフェクトと設定</a></li>
-    <li class="sub"><a href="#paint-frames">8.3 コマ落とし</a></li>
-    <li class="sub"><a href="#paint-palette">8.4 パレット</a></li>
-    <li class="sub"><a href="#paint-subjects">8.5 被写体の種類</a></li>
-    <li><a href="#arrangement">9. 配置</a></li>
-    <li class="sub"><a href="#drop">9.6 落とす</a></li>
-    <li><a href="#shapes">10. 図形</a></li>
-    <li><a href="#text">11. 文字</a></li>
-    <li><a href="#lights">12. 照明と時刻</a></li>
-    <li class="pg" data-page="p4"><a href="#p4"><span>PAGE 4</span>設定と割り当て</a></li>
-    <li><a href="#air">13. 空気と光（保管庫）</a></li>
-    <li><a href="#tempo">14. テンポ・フレームレート・出力</a></li>
-    <li><a href="#midi">15. MIDI 割り当て一覧</a></li>
-    <li><a href="#vault">16. 保管庫の分類</a></li>
-    <li><a href="#appendix">17. 付録</a></li>
-  </ol>
-</nav>
 <main>
-<nav class="pagetabs"><a href="#p1" data-page="p1"><span>PAGE 1</span>概要と画面</a><a href="#p2" data-page="p2"><span>PAGE 2</span>本番の挙動</a><a href="#p3" data-page="p3"><span>PAGE 3</span>描くもの</a><a href="#p4" data-page="p4"><span>PAGE 4</span>設定と割り当て</a></nav>
+<nav class="pagetabs"><a href="#p1" data-page="p1"><span>PAGE 1</span>概要と画面</a><a href="#p2" data-page="p2"><span>PAGE 2</span>本番の挙動</a><a href="#p3" data-page="p3"><span>PAGE 3</span>描くもの</a><a href="#p4" data-page="p4"><span>PAGE 4</span>設定と割り当て</a><div class="search">
+  <input id="q" type="search" placeholder="検索：キー・MIDI id・言葉" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+  <div id="results" hidden></div>
+</div></nav>
 <section class="page" id="p1">
 
 <header class="doc">
@@ -207,6 +173,7 @@
 
 <h2 id="info"><span class="no">00</span>文書情報と更新ルール</h2>
 <p>本書は、12/12 公演「in the blue shirt」の映像システムの仕様を、操作する人の目線でまとめたものです。記載の値はコード上の<strong>初期値</strong>です。PrefsGUI で保存した値がある場合は、そちらが使われます。</p>
+<p>本書は4ページに分かれています。上のタブでページを切り替え、右上の検索欄（<kbd>/</kbd> または <kbd>⌘</kbd> <kbd>K</kbd>）で、言葉・設定キー・MIDI id から該当する箇所へ飛べます（スペースで区切ると全部を含む箇所）。</p>
 <div class="note">
   <span class="label">更新ルール</span>
   この公演の仕様（操作・設定項目・初期値・MIDI の割り当て・パネル構成・キー）を変える作業をしたときは、同じ作業の中で本書も更新します。更新するときは、次の2つを行います。
@@ -889,16 +856,82 @@
 (() => {
   const pages = [...document.querySelectorAll('.page')];
   const marks = [...document.querySelectorAll('[data-page]')];
-  function show() {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const el = id && document.getElementById(id);
-    const page = (el && el.closest('.page')) || pages[0];
+  const pageName = p => (p.querySelector('.ptitle') || {}).textContent || '概要と画面';
+  function showPage(page) {
     pages.forEach(p => { p.hidden = p !== page; });
     marks.forEach(m => m.classList.toggle('on', m.dataset.page === page.id));
-    if (el && el !== page) el.scrollIntoView({ behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });
   }
-  addEventListener('hashchange', show);
-  show();
+  function go(el) {
+    const page = el.closest('.page') || pages[0];
+    showPage(page);
+    if (el === page) { window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    el.scrollIntoView({ behavior: 'instant', block: el.matches('h2, h3') ? 'start' : 'center' });
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  }
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    go(el || pages[0]);
+  }
+  addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // 検索：本文の見出し・段落・箇条・表の行・図の説明を対象にする
+  const items = [];
+  let h2 = '', h3 = '';
+  document.querySelectorAll('main .page :is(h2, h3, h4, p, li, tbody tr, figcaption, .fignote, .layoutbox .cap)').forEach(el => {
+    if (el.matches('h2')) { h2 = el.textContent.replace(/^\s*\d+\s*/, '').trim(); h3 = ''; }
+    else if (el.matches('h3')) h3 = el.textContent.trim();
+    if (el.closest('#results')) return;
+    const raw = el.matches('tr') ? [...el.cells].map(c => c.textContent.trim()).filter(Boolean).join(' ｜ ') : el.textContent;
+    const text = raw.replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    const page = el.closest('.page');
+    items.push({ el, text, low: text.toLowerCase(), page: page.id.slice(1), where: [h2, h3].filter(Boolean).join(' › ') || pageName(page) });
+  });
+  const q = document.getElementById('q'), box = document.getElementById('results');
+  let hits = [], sel = 0;
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function snippet(text, terms) {
+    const low = text.toLowerCase(); const i = low.indexOf(terms[0]);
+    let st = Math.max(0, i - 40), en = Math.min(text.length, st + 140);
+    let out = esc(text.slice(st, en));
+    terms.forEach(t => { out = out.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => '<mark>' + m + '</mark>'); });
+    return (st > 0 ? '…' : '') + out + (en < text.length ? '…' : '');
+  }
+  function render() {
+    const terms = q.value.toLowerCase().split(/[\s　]+/).filter(Boolean);
+    if (!terms.length) { box.hidden = true; return; }
+    hits = items.filter(it => terms.every(t => it.low.includes(t)));
+    hits.sort((a, b) => (b.el.matches('h2, h3') - a.el.matches('h2, h3')));
+    sel = 0;
+    box.innerHTML = hits.length
+      ? '<div class="count">' + hits.length + ' 件' + (hits.length > 60 ? '（先頭の 60 件）' : '') + '　↑↓ で選び Enter で開く</div>' +
+        hits.slice(0, 60).map((h, i) => '<a data-i="' + i + '"' + (i === 0 ? ' class="sel"' : '') + '><div class="where"><b>PAGE ' + h.page + '</b>' + esc(h.where) + '</div><div class="snip">' + snippet(h.text, terms) + '</div></a>').join('')
+      : '<div class="none">見つかりません</div>';
+    box.hidden = false;
+  }
+  function pick(i) { const h = hits[i]; if (!h) return; box.hidden = true; q.blur(); go(h.el); }
+  function move(d) {
+    const links = [...box.querySelectorAll('a')]; if (!links.length) return;
+    sel = (sel + d + links.length) % links.length;
+    links.forEach((a, i) => a.classList.toggle('sel', i === sel));
+    links[sel].scrollIntoView({ block: 'nearest' });
+  }
+  q.addEventListener('input', render);
+  q.addEventListener('focus', () => { if (q.value) render(); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(sel); }
+    else if (e.key === 'Escape') { box.hidden = true; q.blur(); }
+  });
+  box.addEventListener('mousedown', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); pick(+a.dataset.i); } });
+  q.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 100));
+  addEventListener('keydown', e => {
+    if (document.activeElement === q) return;
+    if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); q.focus(); q.select(); }
+  });
 })();
 </script>
 </body>
