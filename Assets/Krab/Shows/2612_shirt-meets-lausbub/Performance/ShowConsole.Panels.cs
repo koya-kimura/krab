@@ -34,6 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _console.Register(new ConsolePanel("camera", "Camera", CreateCamera, "◎"));
             _console.Register(new ConsoleStatsPanel());
             RegisterSettings();
+            RegisterMemo();
             _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleCenter, CreateTempo));
             _console.Register(new ConsoleBarItem(ConsoleBarSlot.TitleRight,
                 () => ConsoleUi.Button("Save", Save, "kc-button--small"), -1));

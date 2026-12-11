@@ -69,10 +69,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // Light lays out the lights (playing them beside the program, every setting of them below; F4),
         // Preview is the program alone (D on and back). The layout key changes with the panels,
         // so a layout saved before does not hide new ones.
-        private const string ConsoleLayoutKey = "2612.14";
+        private const string ConsoleLayoutKey = "2612.15";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;apc:1.4,text:0.9,lights:0.8,post:0.8"),
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;apc:1.4,text:0.9,lights:0.8,post:0.8,memo:0.6"),
             ("Bind", "1;worlds,camera,paint:2|1;text,arrangement,lights|1.3;apc:2.4,log"),
             ("Tune", "1;program,stats,paint:1.5|2.2;settings"),
             ("Light", "1;program:1.4,lights:1.6|1.8;lightsEdit"),
