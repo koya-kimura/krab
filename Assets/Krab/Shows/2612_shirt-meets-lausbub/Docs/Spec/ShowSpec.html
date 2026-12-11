@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.13（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>ea4d4ee</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.14（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>41eb38d</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -263,7 +263,7 @@
     <tr><th>Program</th><td>出力（PGM）のプレビュー</td><td>—</td></tr>
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">5章</a></td></tr>
     <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
-    <tr><th>塗り</th><td>タブ：背景・被写体・前面（層ごとのエフェクト・次の地の色、背景・被写体はコマ落としの次の更新・オフ）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
+    <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、次の地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
     <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす</td><td><a href="#arrangement">8章</a></td></tr>
     <tr><th>図形</th><td>図形を出す、4つの図形、4つのルーパー</td><td><a href="#shapes">9章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">10章</a></td></tr>
@@ -477,14 +477,14 @@
 <figure class="fig"><svg viewBox="0 0 900 210" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="20" y="20" width="380" height="170" fill="#e8e8e8" stroke="#d6d6d6" stroke-width="1" rx="0"/><text x="30" y="40" font-size="11" text-anchor="start" fill="#555" font-weight="400">背景（ID なし）</text><rect x="60" y="60" width="180" height="110" fill="#4DC4FF" stroke="#111111" stroke-width="4"/><text x="110" y="120" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">奥の物</text><circle cx="270" cy="120" r="60" fill="#F6AA00" stroke="#111111" stroke-width="4"/><text x="285" y="125" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">手前の物</text><text x="430" y="60" font-size="12" text-anchor="start" fill="#111111" font-weight="400">物体の画素で、上下左右に「太さ」px 離れた画素の ID が違い、</text><text x="430" y="84" font-size="12" text-anchor="start" fill="#111111" font-weight="400">その画素が背景か、より奥にあるときに線を引く。</text><text x="430" y="108" font-size="12" text-anchor="start" fill="#111111" font-weight="400">→ 線は手前の物体の側にだけ描かれ、背景には描かれない。</text><text x="430" y="132" font-size="12" text-anchor="start" fill="#111111" font-weight="400">色は全層共通の「輪郭の色」（パレットタブ）。</text><text x="430" y="156" font-size="12" text-anchor="start" fill="#111111" font-weight="400">太さは層ごと（1〜12 px、初期 2）。</text></svg><figcaption><b>図9</b>輪郭の付き方</figcaption></figure>
 
 <h3 id="paint-frames">7.3 コマ落とし</h3>
-<p>fps は固定（初期 30）のまま、絵の更新だけを間引きます。背景・被写体の各タブの <b>コマ落とし</b> でオンにし、更新の速さは両方の層で共通です。前面は被写体と一緒に止まるため、前面のタブにはスイッチがありません。</p>
+<p>fps は固定（初期 30）のまま、絵の更新だけを間引きます。エフェクトパネルの背景・被写体の各タブの <b>コマ落とし</b> でオンにし、更新の速さは両方の層で共通です。前面は被写体と一緒に止まるため、前面のタブの <b>コマ落とし（被写体と共通）</b> は被写体のスイッチと同じものです。更新の速さ（<b>更新</b>）は3つのタブのどれからでも選べます。</p>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th style="width:20%">選択肢</th><th class="num" style="width:10%">初期値</th></tr></thead>
   <tbody>
     <tr><th>更新</th><td><code>Arbor Look Frames Speed</code></td><td>2・3・4・5・6・8・12コマ（その数のフレームごとに描き直す）、1/4拍・1/2拍・1拍ごと</td><td class="num">3コマ</td></tr>
   </tbody>
 </table>
-<p>背景・被写体のタブの「コマ落とし」には、押すたびに働くボタンが2つあります。<b>次の更新</b>（<code>World.Arbor.Frames Next</code>）は更新の速さを次の選択肢へ、<b>オフ</b>（<code>World.Arbor.Frames Off</code>）は背景・被写体のコマ落としを両方オフにします。</p>
+<p>各タブの「コマ落とし」には、押すたびに働くボタンが2つあります。<b>次の更新</b>（<code>World.Arbor.Frames Next</code>）は更新の速さを次の選択肢へ、<b>オフ</b>（<code>World.Arbor.Frames Off</code>）は背景・被写体のコマ落としを両方オフにします。</p>
 <table>
   <thead><tr><th style="width:16%">オンの層</th><th>見え方</th></tr></thead>
   <tbody>
