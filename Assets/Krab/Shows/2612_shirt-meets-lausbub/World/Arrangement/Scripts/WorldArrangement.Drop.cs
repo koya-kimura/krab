@@ -20,7 +20,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const float LostBelow = -100f;
         private const float GroundSize = 20000f;
         private const int LakeRings = 24;
+        // A multiple of 8, so the square around the lake has a point at each corner.
         private const int LakeSegments = 48;
+        // Half the side of the square the lake's mesh fills; boxes are the ground beyond it.
+        private const float LakeSquare = 50f;
 
         private readonly PrefsFloat _gravity = new(Key + "Drop Gravity", 9.81f);
         private readonly List<(Thing Thing, Vector3 Position, Quaternion Turn)> _placed = new();
@@ -29,7 +32,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private GameObject _ground;
         private Collider _flatGround;
-        private Collider _lakeGround;
+        private readonly List<Collider> _lakeGround = new();
         private Mesh _lakeMesh;
         private PhysicsMaterial _bounce;
         private Transform _droppedRoot;
@@ -209,8 +212,26 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var lake = _ground.AddComponent<MeshCollider>();
             lake.sharedMesh = _lakeMesh;
             lake.sharedMaterial = _bounce;
-            _lakeGround = lake;
+            _lakeGround.Add(lake);
+
+            // Physics wants no long triangles: the flat ground around the lake's square is four boxes.
+            var beyond = GroundSize * 0.5f - LakeSquare;
+            var middle = LakeSquare + beyond * 0.5f;
+            AddLakeBox(new Vector3(middle, 0f, 0f), new Vector3(beyond, GroundSize));
+            AddLakeBox(new Vector3(-middle, 0f, 0f), new Vector3(beyond, GroundSize));
+            AddLakeBox(new Vector3(0f, 0f, middle), new Vector3(LakeSquare * 2f, beyond));
+            AddLakeBox(new Vector3(0f, 0f, -middle), new Vector3(LakeSquare * 2f, beyond));
             UpdateGround();
+
+            // size is x and z.
+            void AddLakeBox(Vector3 center, Vector2 size)
+            {
+                var box = _ground.AddComponent<BoxCollider>();
+                box.size = new Vector3(size.x, 10f, size.y);
+                box.center = center + Vector3.down * 5f;
+                box.sharedMaterial = _bounce;
+                _lakeGround.Add(box);
+            }
         }
 
         private void UpdateGround()
@@ -219,7 +240,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             var lake = _lake && !_lake.Hidden;
             _flatGround.enabled = !lake;
-            _lakeGround.enabled = lake;
+            foreach (var collider in _lakeGround) collider.enabled = lake;
         }
 
         private void DestroyDropped()
@@ -231,7 +252,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             Destroy(_bounce);
         }
 
-        // Rings about the origin down to the lake's bed (LakeLife.Bed), then flat out to the ground's edge.
+        // Rings about the origin down to the lake's bed (LakeLife.Bed), then flat out to the square about it.
         private static Mesh LakeGroundMesh()
         {
             var vertices = new List<Vector3> { Vector3.up * LakeLife.Bed(0f) };
@@ -239,7 +260,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var radii = new List<float>();
             for (var ring = 1; ring <= LakeRings; ring++)
                 radii.Add(LakeLife.Radius * ring / LakeRings);
-            radii.Add(GroundSize * 0.5f);
             foreach (var radius in radii)
             {
                 for (var segment = 0; segment < LakeSegments; segment++)
@@ -249,6 +269,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                         Mathf.Sin(angle) * radius));
                 }
             }
+
+            // The square's edge, at height 0 like the boxes beyond it.
+            for (var segment = 0; segment < LakeSegments; segment++)
+            {
+                var angle = segment * Mathf.PI * 2f / LakeSegments;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                var edge = direction * (LakeSquare / Mathf.Max(Mathf.Abs(direction.x), Mathf.Abs(direction.y)));
+                vertices.Add(new Vector3(edge.x, 0f, edge.y));
+            }
+
+            radii.Add(LakeSquare);
 
             for (var segment = 0; segment < LakeSegments; segment++)
                 AddTriangle(0, 1 + segment, 1 + (segment + 1) % LakeSegments);
