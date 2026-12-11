@@ -28,7 +28,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         // Keeps this frame's poses when a new step begins, then draws the kept ones (newest first, so a full id range
         // drops the oldest).
-        private void AddTrail(double beat, Transform view)
+        private void AddTrail(double beat)
         {
             var trail = Trail;
             if (trail == 0)
@@ -66,10 +66,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
                     var pose = echo[i];
                     var position = _frame.position + _frame.rotation * pose.position;
-                    var ahead = Vector3.Dot(position - view.position, view.forward);
-                    var length = _things[i].Length;
-                    _nearest = Mathf.Min(_nearest, ahead - length);
-                    _farthest = Mathf.Max(_farthest, ahead + length);
                     _things[i].AddTo(_held, position, _frame.rotation * pose.rotation);
                 }
             }

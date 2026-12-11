@@ -19,7 +19,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// and floats them in front of the camera, placed by one of <see cref="ArrangementSamplers"/> (a circle, a wave,
     /// a helix, a row, a grid, a ball, a tower, scattered), turning together and each tumbling on its own. They are
     /// held in front of the camera (its distance ahead, turned with it), so they stay put on the screen, and drawn
-    /// over the world like a layer on top (their depth pulled near, WorldOverlay.hlsl). On the subject shots of
+    /// as things of the world where they are (nearer trees cover them, the fog is theirs). On the subject shots of
     /// <see cref="WorldCameraRig"/> they are left in the world where they were, for the rig to film; back on another
     /// shot they follow the camera again. Drawn with the world's own shaders, so they keep their look; their ids
     /// (<see cref="WorldCutoutIds.Arranged"/> on) put them all in the subject layer.
@@ -31,11 +31,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const string PieceShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece";
         private const string LifeShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife";
         private const string BuildingShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding";
-        // Their depth, nearest to farthest, is squeezed between these many times the camera's near plane.
-        private const float OverlayNear = 1.2f;
-        private const float OverlayFar = 2.5f;
-        // Held in front, they take the fog of this share of their distance: a layer on top, clear of the world's.
-        private const float OverlayFog = 0.15f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
 
@@ -63,8 +58,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private Pose _frame;
         private bool _hasFrame;
-        private float _nearest;
-        private float _farthest;
         private float _extent;
         private float _spacing;
         private bool _drawn;
@@ -211,29 +204,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 _hasFrame = true;
             }
 
-            Arrange(CurrentBeat(), view);
-            Draw(held ? OverlayDepth() : Vector4.zero);
-        }
-
-        // The straight map of clip depth that takes the copies' depths (nearest to farthest, a whole length of room
-        // each side) into a slab just past the near plane: in front of all but the world's nearest few tens of
-        // centimetres. Worked out with the camera's own projection, so it holds whichever way the depth runs.
-        private Vector4 OverlayDepth()
-        {
-            var projection = GL.GetGPUProjectionMatrix(_camera.projectionMatrix, true);
-            var near = Mathf.Max(_camera.nearClipPlane, 0.01f);
-            var nearest = Mathf.Max(_nearest, near * 1.01f);
-            var farthest = Mathf.Max(_farthest, nearest + 0.01f);
-            var from = Depth(nearest);
-            var span = Depth(farthest) - from;
-            if (Mathf.Abs(span) < 1e-9f) return Vector4.zero;
-
-            var to = Depth(near * OverlayNear);
-            var scale = (Depth(near * OverlayFar) - to) / span;
-            return new Vector4(scale, to - scale * from, OverlayFog, 1f);
-
-            // z / w of a point this far ahead.
-            float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;
+            Arrange(CurrentBeat());
+            Draw();
         }
 
         // How wide the camera sees at the arrangement's distance.
@@ -244,7 +216,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         // The things and their poses, all again each frame (a few hundred at most), so every setting shows at once.
-        private void Arrange(double beat, Transform view)
+        private void Arrange(double beat)
         {
             if (_city)
             {
@@ -284,8 +256,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ClearCopies();
             _positions.Clear();
             _extent = 1f;
-            _nearest = float.MaxValue;
-            _farthest = 0f;
             _now.Clear();
             _placed.Clear();
             for (var i = 0; i < shown; i++)
@@ -303,14 +273,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 Remember(local, localTurn);
                 _positions.Add(position);
                 _extent = Mathf.Max(_extent, offset.magnitude + thing.Length * 0.5f);
-                var ahead = Vector3.Dot(position - view.position, view.forward);
-                _nearest = Mathf.Min(_nearest, ahead - thing.Length);
-                _farthest = Mathf.Max(_farthest, ahead + thing.Length);
                 thing.AddTo(_held, position, turn);
                 _placed.Add((thing, position, turn));
             }
 
-            AddTrail(beat, view);
+            AddTrail(beat);
         }
 
         // The flow goes on by the beats since the last frame, so changing its speed never jumps the objects; a jump
@@ -329,10 +296,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void ClearCopies() => _held.Clear();
 
-        private void Draw(Vector4 overlayDepth)
+        private void Draw()
         {
             var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
-            _held.Draw(_camera, gameObject.layer, bounds, overlayDepth, _city, _lake);
+            _held.Draw(_camera, gameObject.layer, bounds, Vector4.zero, _city, _lake);
         }
 
         private Shader FindShader(Shader assigned, string shaderName)
