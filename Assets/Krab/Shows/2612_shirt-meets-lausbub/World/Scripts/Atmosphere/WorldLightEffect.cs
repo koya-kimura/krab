@@ -13,7 +13,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
     /// </summary>
     internal sealed class WorldLightEffect
     {
-        public static readonly string[] FormNames = { "なし", "サイン", "矩形", "ノコギリ", "往復", "ランダム" };
+        // ランダム: a new height every period; 点滅: on or off (top or bottom) every period, by chance, each light its own;
+        // 順番: one light (or a mirrored pair) on at a time, moving on every period in the order set.
+        public static readonly string[] FormNames =
+            { "なし", "サイン", "矩形", "ノコギリ", "往復", "ランダム", "点滅", "順番" };
         public static readonly string[] PeriodNames = { "1/4拍", "1/2拍", "1拍", "2拍", "4拍", "8拍" };
         public static readonly string[] OrderNames = { "左→右", "右→左", "中央→外", "外→中央", "ランダム" };
         // How the lights take the paint's palette: in turn, or moved on by the beat.
@@ -98,6 +101,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             if (form == 0) return 0f;
 
             var period = Periods[Mathf.Clamp(Period.Get(), 0, Periods.Length - 1)];
+            if (form == 7) return Turn(beat / period, i, count, seed);
+
             var place = Place(i, count, seed);
             var position = beat / period - place * Phase.Get() / 360.0;
             var round = System.Math.Floor(position);
@@ -117,12 +122,47 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 case 4:
                     wave = 1f - Mathf.Abs(into * 4f - 2f);
                     break;
+                case 6:
+                    wave = Hash((long)round * 31 + i * 7 + seed) < 0.5f ? -1f : 1f;
+                    break;
                 default:
                     wave = Hash((long)round * 31 + i * 7 + seed) * 2f - 1f;
                     break;
             }
 
             return wave;
+        }
+
+        // On (1) when it is light i's turn at this many periods in, else off (-1): the lights take turns in the
+        // order's places, those in the same place (both wings, the two halves from the middle) together.
+        private float Turn(double periods, int i, int count, int seed)
+        {
+            if (count <= 1) return 1f;
+
+            var place = Place(i, count, seed);
+            var rank = 0;
+            var turns = 0;
+            System.Span<float> seen = stackalloc float[count];
+            for (var j = 0; j < count; j++)
+            {
+                var other = Place(j, count, seed);
+                var shared = false;
+                for (var k = 0; k < turns; k++)
+                {
+                    if (Mathf.Abs(seen[k] - other) >= 1e-4f) continue;
+
+                    shared = true;
+                    break;
+                }
+
+                if (shared) continue;
+
+                seen[turns++] = other;
+                if (other < place - 1e-4f) rank++;
+            }
+
+            var step = (long)System.Math.Floor(periods - Phase.Get() / 360.0);
+            return ((step % turns) + turns) % turns == rank ? 1f : -1f;
         }
 
         /// <summary>Where light i of count stands in the order, 0 (first) to 1 (last).</summary>
