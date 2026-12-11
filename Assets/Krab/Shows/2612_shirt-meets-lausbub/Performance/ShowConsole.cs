@@ -83,6 +83,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private void OnDestroy()
         {
+            Paused = false;
             if (_output != null) _output.TextureChanged -= OnTextureChanged;
         }
 
@@ -127,6 +128,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (keyboard.f3Key.wasPressedThisFrame) ApplyLayout("Tune");
             if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) TapTempo();
             if (keyboard.escapeKey.wasPressedThisFrame) ColorPopup.Close();
+            if (!modifier && keyboard.pKey.wasPressedThisFrame) Paused = !Paused;
             if (!modifier && keyboard.dKey.wasPressedThisFrame && _console) _console.TogglePreset(PreviewPreset, true);
             if (modifier && keyboard.fKey.wasPressedThisFrame) OpenVaultSearch();
         }

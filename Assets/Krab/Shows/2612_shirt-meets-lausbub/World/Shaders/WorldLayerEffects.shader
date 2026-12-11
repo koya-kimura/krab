@@ -39,7 +39,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
         // object's): the layer's pattern lays a screen grid of cells (split finer where the picture
         // changes, with the quadtree), each drawing a shape, letter or X in the color at its center (painted, inked,
         // monochrome, posterized) over the layer's ground color, sized by its brightness. Outlines on top.
-        // MRT 1 is the layer mask (1 where the subject layer is).
+        // MRT 1 is the layer mask (1 where the subject layer is, 0.5 the spotlights' rig).
         Pass
         {
             Name "WorldLook"
@@ -148,9 +148,15 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
             // As ArborCutoutFill says: the kinds on, and a share of their subjects. WorldArrangement's copies
             // (WorldCutoutIds.Arranged on, held, falling or landed) always.
+            // The spotlights' bar and heads (WorldCutoutIds.Rig): left as drawn, in front of held frames and shapes.
+            bool IsRig(float id)
+            {
+                return id > 65534.5;
+            }
+
             bool IsSubject(float id)
             {
-                if (id < 0.5) return false;
+                if (id < 0.5 || IsRig(id)) return false;
                 if (id >= 60000.0) return true;
 
                 int kind = id < 10000.0 ? 0 : id < 14000.0 ? 1 : id < 16000.0 ? 2 : id < 20000.0 ? 3 : id < 40000.0 ? 4 : 5;
@@ -363,6 +369,14 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 float2 position = pixel + 0.5;
                 int2 at = Clamp(int2(floor(position)));
                 float alpha = LOAD_TEXTURE2D(_BlitTexture, Clamp(pixel)).a;
+                if (IsRig(own))
+                {
+                    // Its own mask value, so held frames leave it live (the hold pass).
+                    Output rig;
+                    rig.color = half4(ColorAt(pixel), alpha);
+                    rig.mask = 0.5;
+                    return rig;
+                }
 
                 float3 color;
                 if ((int)_LayerPattern[layer].x == PATTERN_FLAT)
@@ -422,6 +436,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 float3 held = LOAD_TEXTURE2D(_ArborHeld, pixel).rgb;
                 float mask = LOAD_TEXTURE2D(_ArborLayerMask, pixel).r;
                 float heldMask = LOAD_TEXTURE2D(_ArborHeldMask, pixel).r;
+                // The spotlights' rig (mask 0.5) as drawn now, over whatever is held; held, it counts as nothing.
+                if (mask > 0.25 && mask < 0.75) return look;
+                mask = step(0.75, mask);
+                heldMask = step(0.75, heldMask);
 
                 int mode = (int)round(_Hold.x);
                 float3 color = held;
@@ -442,8 +460,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
         }
 
         // ShapeSynth's shapes (WorldShapes' texture, drawn on clear black, so its colors are already weighted by
-        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 to 63999): the
-        // shapes sit between the arrangement and the world.
+        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 to 63999) or the
+        // spotlights' rig (65535): the shapes sit between those and the world.
         Pass
         {
             Name "WorldShapes"
@@ -462,7 +480,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
             {
                 int2 pixel = int2(input.texcoord * _ArborFillIdsSize.xy);
                 float id = LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0;
-                if (id >= 59999.5 && id < 63999.5) return 0;
+                if (id >= 59999.5 && id < 63999.5 || id > 65534.5) return 0;
 
                 float4 shapes = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
                 float cover = saturate(max(shapes.a, max(shapes.r, max(shapes.g, shapes.b))));

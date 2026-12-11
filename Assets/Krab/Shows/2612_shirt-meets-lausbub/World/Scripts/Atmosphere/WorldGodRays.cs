@@ -48,15 +48,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly WorldMidiActions _midi = new();
 
         private Camera _camera;
+        private WorldSpotlights _spotlights;
         private Material _material;
         private IBPMManager _bpmManager;
         private double _lastBeat;
         private float _amount;
         private float _time;
 
+        // The sun's rays go down with the rest of the sun while the spotlights darken the world (their Dim), or they
+        // read as the spotlights' own beams in the dark.
+        private float Lit => 1f - (_spotlights ? _spotlights.Dim : 0f);
+
         private void Awake()
         {
             _camera = GetComponent<Camera>();
+            _spotlights = GetComponent<WorldSpotlights>();
         }
 
         private void Start()
@@ -93,7 +99,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _material.SetVector(RayParamsId,
                 new Vector4(Mathf.Max(5f, _box.Get()), _height.Get(), _width.Get(), _time));
             _material.SetVector(RayLookId,
-                new Vector4(_intensity.Get() * _amount, _forwardScatter.Get(), _cycle.Get(), _streaks.Get()));
+                new Vector4(_intensity.Get() * _amount * Lit, _forwardScatter.Get(), _cycle.Get(), _streaks.Get()));
             _material.SetColor(RayColorId, _color.Get());
             _material.SetVector(RayFadeId, new Vector4(Mathf.Clamp01(_topFade.Get()), 0f, 0f, 0f));
 

@@ -1,6 +1,6 @@
 Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
 {
-    // The stage spotlights' beams through the haze: one open cone per light (WorldSpot.hlsl's globals), added on
+    // The spotlights' beams through the haze: one open cone per light (WorldSpot.hlsl's globals), added on
     // top. Brightest where the cone's surface faces the camera (its middle), fading at its edges, along its length
     // and into the fog, so it reads as lit air rather than a solid.
     SubShader
@@ -83,7 +83,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 // Faint at the lamp's mouth, fading out toward the far end.
                 float along = saturate(input.along * 6.0) * pow(saturate(1.0 - input.along), 1.5);
                 float haze = 1.0 - ArborFogAmount(input.positionWS) * 0.8;
-                float3 color = input.color * body * along * haze * _WorldSpotBeam.x;
+                float3 color = input.color * body * along * haze * _WorldSpotBeam.x *
+                    WorldSpotBeyondScreen(input.positionWS);
                 return half4(color, 0);
             }
             ENDHLSL

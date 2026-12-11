@@ -115,8 +115,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _beats = new BeatIndicator();
             var tap = ConsoleUi.Button("TAP", TapTempo, "kc-button--small");
             ConsoleBind.Trigger(tap, TapTempoMidiId);
+            var pause = new ToggleChip("一時停止 P", ConsolePalette.Accent, value: Paused);
+            pause.ValueChanged += (_, value) => Paused = value;
+            pause.schedule.Execute(() => pause.SetValueWithoutNotify(Paused)).Every(200);
             return ConsoleUi.Group(ConsoleUi.IconButton("−", () => NudgeBpm(-BpmStep), "BPM −1"), readout,
-                ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), tap, _beats);
+                ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), tap, _beats, pause);
+        }
+
+        // Stops the whole show where it is (Unity's time: the beat, the world, the camera, the text and the shapes),
+        // for a still; the console keeps working. Played again, everything goes on from the same moment.
+        private static bool Paused
+        {
+            get => Time.timeScale == 0f;
+            set => Time.timeScale = value ? 0f : 1f;
         }
 
         // The common tap tempo (its Tap Count of taps averaged); a MIDI pad can be bound to it.

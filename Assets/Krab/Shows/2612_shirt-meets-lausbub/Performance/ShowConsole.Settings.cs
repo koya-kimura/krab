@@ -123,7 +123,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateArrangement() => _settings.CreateLive(WorldArrangement.Live);
 
         private VisualElement CreateLights() => ConsoleUi.Stack(_settings.CreateLive(WorldSpotlights.Live),
-            _settings.CreateLive(WorldLightDots.Live), _settings.CreateLive(WorldGodRays.Live),
+            _settings.CreateLive(WorldLightCircles.Live), _settings.CreateLive(WorldGodRays.Live),
             _settings.CreateLive(WorldAtmosphere.TimeLive));
     }
 }

@@ -187,6 +187,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         /// <summary>True on a shot that looks down from high above (Canopy, Orbit).</summary>
         public bool LooksDown => ActiveShot < Styles.Length && Styles[ActiveShot].FromAbove;
 
+        /// <summary>True on a shot where lights hung at the top of the picture look wrong: from above, and Around.</summary>
+        public bool HidesHungLights => LooksDown || ActiveShot >= Styles.Length;
+
         public float Zoom
         {
             get => _zoom.Get();

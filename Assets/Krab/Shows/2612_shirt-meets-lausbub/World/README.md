@@ -58,16 +58,17 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## 照明（World Spotlights）
 
-`WorldSpotlights`（Worldカメラ）：ライブのスポットライト。最大8灯を舞台の上のバー（`並びの幅`・`高さ`）に吊り、舞台の真ん中のまわりを照らす。舞台は配置の真ん中（カメラに固定した前方、配置を撮るショットのあいだは世界に置いた場所）、配置がオフならカメラの前方 `配置がないときの距離`。
+`WorldSpotlights`（Worldカメラ）：ライブのスポットライト。画面の上の端に固定したバーに最大8灯を吊り（カメラから `奥行き` の距離、画角に合わせて画面上の大きさを保つ）、各灯は画面の横軸のまわりに首を振る（`向き` 0 真下・90 カメラを真っすぐ・マイナスで奥、`横の向き`・`扇`）。下や奥を向くと世界を照らし、カメラへ向くと光はカメラの前の `スクリーン面` で切れ、光の軸がその面を横切る所に、そこでの円錐の太さの丸が文字のすぐ下の「Light Circles」レイヤーに出る（`WorldLightCircles`。画面の下から上がってくる）。丸が画面の下の端から上がってきた割合だけ（左右・上へのはみ出しは数えない）、その灯の世界への光と筋が弱まる。世界の中の照明と、演者を照らす照明を行き来させるためのもの。上から見下ろすショットと Around では消える（`WorldCameraRig.HidesHungLights`）。
 
-- **光**：世界の全シェーダー（街のビル・車・湖の生き物・木・草・動物・配置した物、地面）が `Shaders/WorldSpot.hlsl` の `WorldSpotLight` で足す（グローバルの配列 `_WorldSpotPositions` など、`WorldAtmosphere.hlsl` から読み込む）。円錐の中心ほど明るく、届く距離で弱まる。影はない。
-- **光の筋**：`Shaders/WorldSpotBeams.shader` が1灯に1つの円錐を加算で描く（面がカメラを向くところほど明るく、縁・先・霧の中で薄れる）。`光の筋` で強さ。
-- **暗転**：オンのあいだ、空・霧・環境光・太陽を `暗転` の割合だけ落とす（`WorldAtmosphere` が `Dim` を読んでグローバルに渡す。保存されている見た目の値は変えない）。
-- **動き**：`止める`・`首振り`（順に少しずつ遅れて左右に振る）・`交差`（外向きと内向きを行き来して交差する）・`円`（舞台のまわりを回る）・`ランダム`（拍ごとに新しい向きへなめらかに向く）。`速さ`（周／4拍）、`振れ幅`（m）。
-- **点き方**：`常時`・`拍`（拍の頭で光って減衰）・`順に`（拍ごとに1灯ずつ）・`ランダム`（拍ごとに半分ほど）・`ストロボ`（1/4拍ごと）。
-- **色**：`単色`（色A）・`交互`（色A・B）・`グラデーション`（AからB）・`虹`（拍ごとに少しずつ回る）。
+- **灯体**（`WorldSpotlights.Rig.cs`）：バー（数にかかわらず画面の幅いっぱい）・ヨーク・灯体・レンズ（灯の色で光る）・4枚のバーンドアを `Skyline/Shaders/SkylinePiece.shader` の粘土の部品で描く。色は世界の粘土の色をグレーに寄せる。奥行きは `WorldOverlay.hlsl` の `OverlayClip`（`_ArrangementLook` の z・w）でニアのすぐ先の薄い層（ニアの 1.02〜1.18 倍、配置の 1.2〜2.5 倍より手前）に押し込み、世界のどの物より手前に出す。カットアウトの id は全部品 `WorldCutoutIds.Rig`（65535）で、`WorldLayerEffects.shader` は塗りをかけず（層マスク 0.5）、コマ落としの被写体・図形の下にもしない。`バーと灯` で消せる。
+- **光**：世界の全シェーダー（街のビル・車・湖の生き物・木・草・動物・配置した物、地面）が `Shaders/WorldSpot.hlsl` の `WorldSpotLight` で足す（グローバルの配列 `_WorldSpotPositions` など、`WorldAtmosphere.hlsl` から読み込む）。円錐の中心ほど明るく、`届く距離` で弱まる。スクリーン面より手前は `WorldSpotBeyondScreen`（`_WorldSpotScreen`）で切る。影はない。
+- **光の筋**：`Shaders/WorldSpotBeams.shader` が1灯に1つの円錐を加算で描く（面がカメラを向くところほど明るく、縁・先・霧の中で薄れる）。`光の筋` で強さ。スクリーン面より手前は描かない。
+- **暗転**：オンのあいだ、空・霧・環境光・太陽・光芒（`WorldGodRays`）を `暗転` の割合だけ落とす（`WorldAtmosphere` と `WorldGodRays` が `Dim` を読む。保存されている見た目の値は変えない）。光芒を落とさないと、暗い中でスポットライトの筋に見える。
+- **エフェクト**（`WorldLightEffect.cs`）：照明卓のエフェクトの考え方で、縦振り（向きに足す）・横振り（横の向きに足す）・明るさ（灯の明るさを下げる）の3つ。それぞれ `波形`（なし・サイン・矩形・ノコギリ・往復・ランダム）・`1周`（1/4〜8拍）・`振れ幅`・`ずらし`（最初の灯から最後の灯までの位相差）・`順番`（左→右・右→左・中央→外・外→中央・ランダム）・`ウィング`（左右対称）。
+- **色**：塗りのパレットから左の灯へ順に。`拍で回す` で拍ごとにずれる。
+- **客席を向いた灯の丸**（`Scripts/Shapes/WorldLightCircles.cs`）：位置と大きさは `WorldSpotlights` が計算する（`CircleCenter`・`CircleSize`・`CircleShare`）。p5.Unite の `TargetCameraCanvas` で描く。`最大の濃さ`（初期値 0.6）が 1 未満なら加算、1 なら上に塗る（p5.Unite の描画マテリアルは公開されていないので、`_drawingContext._material` をリフレクションで取ってブレンドを変える）。レイヤーは「Light Circles」（Unityのレイヤー29、OverlayLayerCamera の順番 10）で、`Krab/Shows/2612/Add World Light Circles` が作る。
 - **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（2〜32拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
-- コンソールは `照明` パネル（スポットライトと時刻。Perform・Bindのレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Next Move`・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
+- コンソールは `照明` パネル（スポットライト・客席を向いた灯の丸・時刻。Perform・Bindのレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Next Move`（次の縦振り）・`Next Flash`（次の明るさ）・`World.LightCircles.On`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
 
 ## 図形（World Shapes）
 
@@ -116,7 +117,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 15 / 12 / 10 / 7.5（フレーム数から。12は3・2フレームの交互）か、1/4拍・1/2拍・1拍ごとに減らす。塗りのエフェクトの1つで、背景と被写体の層それぞれの `コマ落とし` でオンにする（両方なら全体。前面は被写体と一緒に止まるので、前面のタブにはない）。`更新` は両方で共通（キーは `Arbor Look Frames Speed`、MIDIは `World.Arbor.Look Background Frames` などのオンオフ、`World.Arbor.Frames Next` で次の更新、`Frames Off` で両方オフ）。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
 - パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
-- コンソールのPerformは「塗り」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.10`。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
+- コンソールのPerformは「塗り」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.10`。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、`P` 一時停止・再生（`Time.timeScale` を 0 にして拍・世界・カメラ・文字・図形をその瞬間で止める。タイトルバーの `一時停止 P` も同じ）、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 

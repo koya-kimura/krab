@@ -11,6 +11,9 @@ float4 _WorldSpotPositions[WORLD_SPOT_MAX];
 float4 _WorldSpotDirections[WORLD_SPOT_MAX];
 // rgb = color times strength, w = cosine of the cone's full-bright core.
 float4 _WorldSpotColors[WORLD_SPOT_MAX];
+// The screen plane in front of the camera: xyz = the camera's forward, w = minus its distance along it. Light nearer
+// the camera than the plane is cut (it shows as a circle on the layer above instead).
+float4 _WorldSpotScreen;
 // 0 round cones, 1 square ones (as wide across both of the light's sides as the round one is).
 float _WorldSpotShape;
 
@@ -41,11 +44,18 @@ float WorldSpotCone(int i, float3 fromLight)
     return along > 0 ? 1.0 - smoothstep(core, edge, slope) : 0;
 }
 
+// 1 beyond the screen plane, 0 nearer the camera than it, soft over a quarter meter.
+float WorldSpotBeyondScreen(float3 positionWS)
+{
+    return saturate((dot(_WorldSpotScreen.xyz, positionWS) + _WorldSpotScreen.w) * 4.0);
+}
+
 // The light the spots add at a point facing normal. wrap 0 is plain diffuse; more lets the light reach round (leaves).
 float3 WorldSpotLight(float3 positionWS, float3 normal, float wrap)
 {
     float3 sum = 0;
     int count = (int)_WorldSpotCount;
+    if (count == 0) return sum;
     [loop]
     for (int i = 0; i < count; i++)
     {
@@ -58,7 +68,7 @@ float3 WorldSpotLight(float3 positionWS, float3 normal, float wrap)
         sum += _WorldSpotColors[i].rgb * cone * reach * reach * facing;
     }
 
-    return sum;
+    return sum * WorldSpotBeyondScreen(positionWS);
 }
 
 #endif

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Krab.Common.Output;
+using Krab.Common.Output.Layers;
 using Krab.ShapeSynth.Performance;
 using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
@@ -10,6 +11,7 @@ using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -20,6 +22,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
     public static partial class WorldSceneBuilder
     {
         private const string ShapesObjectName = "World Shapes";
+        private const string LightCirclesName = "Light Circles";
+        // An unnamed layer for the circles' canvas, seen only by its camera (the shapes have 30).
+        private const int LightCirclesLayer = 29;
 
         // Saved ShapeSynth presets (Mono/457, Mono/451, Motion/493, Motion/496), named as they are there.
         private static readonly (string Id, string Name)[] ShowShapes =
@@ -73,34 +78,81 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             }
 
             shapesObject.ApplyModifiedPropertiesWithoutUndo();
-            AddLightDots(roots, shapes);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
-        /// <summary>Adds (or rewires) the circles where the spotlights hang to the show Scene's shapes, in Edit Mode.</summary>
-        [MenuItem("Krab/Shows/2612/Add World Light Dots")]
-        public static void AddShowLightDots()
+        /// <summary>
+        /// Adds (or rebuilds) the layer of the circles of the spotlights turned to the audience, under the text, to the
+        /// show Scene in Edit Mode; removes the old circles where the lights hung.
+        /// </summary>
+        [MenuItem("Krab/Shows/2612/Add World Light Circles")]
+        public static void AddShowLightCircles()
         {
             var scene = SceneManager.GetActiveScene();
             if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != ShowScenePath)
                 throw new InvalidOperationException($"Open {ShowScenePath} as the active Scene in Edit Mode.");
 
-            var roots = scene.GetRootGameObjects();
-            AddLightDots(roots, roots.Single(root => root.name == ShapesObjectName));
+            AddLightCircles(scene.GetRootGameObjects());
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
         }
 
-        private static void AddLightDots(GameObject[] roots, GameObject shapes)
+        // A layer of its own between the text and the world: its camera, a canvas and the circles, in the mixer.
+        private static void AddLightCircles(GameObject[] roots)
         {
+            // The old circles where the lights hung (WorldLightDots, gone).
+            foreach (var shapes in roots.Where(root => root.name == ShapesObjectName))
+                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(shapes);
+
             var lights = roots.SelectMany(root => root.GetComponentsInChildren<WorldSpotlights>(true)).Single();
-            var dots = shapes.GetComponent<WorldLightDots>();
-            if (!dots) dots = shapes.AddComponent<WorldLightDots>();
-            var dotsObject = new SerializedObject(dots);
-            dotsObject.FindProperty("_lights").objectReferenceValue = lights;
-            dotsObject.FindProperty("_camera").objectReferenceValue = shapes.GetComponent<Camera>();
-            dotsObject.ApplyModifiedPropertiesWithoutUndo();
+            var mixer = roots.SelectMany(root => root.GetComponentsInChildren<LayerMixer>(true)).Single();
+            var output = roots.SelectMany(root => root.GetComponentsInChildren<OutputTextureProvider>(true)).Single()
+                .GetComponent<Camera>();
+            foreach (var old in mixer.GetComponentsInChildren<WorldLightCircles>(true))
+                Object.DestroyImmediate(old.gameObject);
+
+            var layerObject = new GameObject(LightCirclesName) { layer = LightCirclesLayer };
+            layerObject.transform.SetParent(mixer.transform, false);
+            var camera = layerObject.AddComponent<Camera>();
+            camera.GetUniversalAdditionalCameraData().renderType = CameraRenderType.Overlay;
+            camera.cullingMask = 1 << LightCirclesLayer;
+            var overlay = layerObject.AddComponent<OverlayLayerCamera>();
+            overlay.BaseCamera = output;
+            layerObject.AddComponent<TargetCameraCanvas>().TargetCamera = camera;
+            var circles = layerObject.AddComponent<WorldLightCircles>();
+            var circlesObject = new SerializedObject(circles);
+            circlesObject.FindProperty("_lights").objectReferenceValue = lights;
+            circlesObject.FindProperty("_camera").objectReferenceValue = camera;
+            circlesObject.ApplyModifiedPropertiesWithoutUndo();
+
+            // In the mixer just behind the text (the first, frontmost layer).
+            var mixerObject = new SerializedObject(mixer);
+            var entries = mixerObject.FindProperty("_layers");
+            for (var index = entries.arraySize - 1; index >= 0; index--)
+            {
+                if (entries.GetArrayElementAtIndex(index).FindPropertyRelative("_name").stringValue == LightCirclesName)
+                    entries.DeleteArrayElementAtIndex(index);
+            }
+
+            var at = Mathf.Min(1, entries.arraySize);
+            entries.InsertArrayElementAtIndex(at);
+            var entry = entries.GetArrayElementAtIndex(at);
+            entry.FindPropertyRelative("_name").stringValue = LightCirclesName;
+            entry.FindPropertyRelative("_camera").objectReferenceValue = overlay;
+            mixerObject.ApplyModifiedPropertiesWithoutUndo();
+            for (var index = 0; index < entries.arraySize; index++)
+            {
+                var layer = (OverlayLayerCamera)entries.GetArrayElementAtIndex(index).FindPropertyRelative("_camera")
+                    .objectReferenceValue;
+                if (!layer) continue;
+
+                layer.Order = (entries.arraySize - 1 - index) * 10;
+                EditorUtility.SetDirty(layer);
+            }
+
+            var stack = output.GetUniversalAdditionalCameraData().cameraStack;
+            if (!stack.Contains(camera)) stack.Add(camera);
         }
     }
 }
