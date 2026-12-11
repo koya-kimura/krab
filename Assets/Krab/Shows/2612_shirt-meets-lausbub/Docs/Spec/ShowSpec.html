@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.10（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>4b8bea6</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.11（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>b9e84e2</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -264,7 +264,7 @@
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">5章</a></td></tr>
     <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
     <tr><th>塗り</th><td>タブ：背景・被写体・前面（層ごとのエフェクト・次の地の色、背景・被写体はコマ落としの次の更新・オフ）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
-    <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・落とす</td><td><a href="#arrangement">8章</a></td></tr>
+    <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす</td><td><a href="#arrangement">8章</a></td></tr>
     <tr><th>図形</th><td>図形を出す、4つの図形、4つのルーパー</td><td><a href="#shapes">9章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">10章</a></td></tr>
     <tr><th>照明</th><td>スポットライト（照明・光・動き・パッド：次の動き・次の点き方）、時刻</td><td><a href="#lights">11章</a></td></tr>
@@ -581,6 +581,8 @@
     <tr><td>拍ごとに並べ方</td><td><code>Auto Beats</code></td><td class="num">オフ・1・2・4・8・16・32拍</td><td class="num">オフ</td><td>N拍ごとにランダムな別の並べ方へ（オフにはしない）</td></tr>
     <tr><th rowspan="2">残像</th><td>残像</td><td><code>Trail</code></td><td class="num">0–8 個</td><td class="num">0</td><td>少し前の位置に同じ物を残す。総数は 400 − 数 まで</td></tr>
     <tr><td>間隔</td><td><code>Trail Step</code></td><td class="num">1/16・1/8・1/4・1/2・1拍</td><td class="num">1/4拍</td><td></td></tr>
+    <tr><th rowspan="2">光</th><td>持っている間の光</td><td><code>Held Light</code></td><td class="num">0–2</td><td class="num">1</td><td>持っているあいだ、カメラの左上に固定した光の強さ（太陽・空・時刻は使わない）</td></tr>
+    <tr><td>世界の光へ移る</td><td><code>Drop Light Beats</code></td><td class="num">0–8 拍</td><td class="num">1</td><td>落としてから、世界の光へ移りきるまで（0 で落とした瞬間に世界の光）</td></tr>
     <tr><th>落とす</th><td>重力</td><td><code>Drop Gravity</code></td><td class="num">1–40 m/s²</td><td class="num">9.81</td><td>落ちる速さ</td></tr>
   </tbody>
 </table>
@@ -602,6 +604,7 @@
 <ul>
   <li>毎フレーム、カメラの前方 <code>カメラからの距離</code> を中心に、カメラの向きで並べます。見えている場所に本当に置いて描くので、落とすとそのまま同じ場所から落ちます。世界より手前に出したいときは、距離を短く、大きさを小さくします（距離と大きさを同じ割合で変えても見た目は同じ）。</li>
   <li>ショット Around のあいだは、カットした瞬間の位置で世界に置かれ、重ね描きもしません。</li>
+  <li>持っているあいだは、太陽・空・時刻の光を使わず、カメラの左上に固定した光（<code>持っている間の光</code>）で塗ります。画面上の陰影の向きはいつも同じです。スポットライトは当たります。</li>
   <li>配置した物は塗りの「前面」の層です。</li>
 </ul>
 
@@ -613,6 +616,8 @@
     <tr><th style="width:180px">押したとき</th><td>今並んでいる物が、その場で世界の物になって真下へ落ちる。配置はオフになり、seed が変わる（次に配置を出すと別の物が出る）。配置が出ていないときは何もしない</td></tr>
     <tr><th>落ち方</th><td>物理シミュレーション。物ごとに大きさの箱で、少し弾み（反発 0.35）、物どうしもぶつかって積み重なる。落ち始めの速さは 0。重なって置かれていた物はゆっくり離れる</td></tr>
     <tr><th>地面</th><td>高さ 0。湖が描かれているとき（Under the Lake）は湖底</td></tr>
+    <tr><th>地面に刺さった物</th><td>押した瞬間に地面（湖底）に刺さっている物は落とさず、その場で 1 拍かけてディザで消える</td></tr>
+    <tr><th>光</th><td>落としてから <code>世界の光へ移る</code> 拍のあいだに、持っている間の光から世界の光へなめらかに移る。落とした組ごとに数えるので、移る途中で次を落とすと、前の組もいったん持っている間の光に戻る</td></tr>
     <tr><th>層</th><td>落ちているあいだは前面の層。地面か着地した物に触れた時点で被写体の層になる</td></tr>
     <tr><th>消えるとき</th><td>着地した物が、カメラの視錐台から完全に外れたとき。落ちている途中は画面の外に出ても消えない。高さ −100 m より下へ抜けた物、<b>片付ける</b>、上限（同時に 249 個、超えると古い物から）でも消える</td></tr>
   </tbody>
