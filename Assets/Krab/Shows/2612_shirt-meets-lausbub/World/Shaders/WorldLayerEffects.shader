@@ -150,7 +150,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
             // As ArborCutoutFill says: the kinds on, and a share of their subjects. WorldArrangement's copies
             // (WorldCutoutIds.Arranged on, held, falling or landed) always.
-            // The spotlights' bar and heads (WorldCutoutIds.Rig): left as drawn, in front of held frames and shapes.
+            // The spotlights' bar and heads (WorldCutoutIds.Rig): left as drawn, in front of held frames.
             bool IsRig(float id)
             {
                 return id > 65534.5;
@@ -458,37 +458,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 }
 
                 return half4(color, look.a);
-            }
-
-            ENDHLSL
-        }
-
-        // ShapeSynth's shapes (WorldShapes' texture, drawn on clear black, so its colors are already weighted by
-        // their cover) laid over the frame, except where the arrangement held in front is (ids 60000 to 63999) or the
-        // spotlights' rig (65535): the shapes sit between those and the world.
-        Pass
-        {
-            Name "WorldShapes"
-            ZWrite Off
-            ZTest Always
-            Cull Off
-            Blend One OneMinusSrcAlpha
-
-            HLSLPROGRAM
-
-            #pragma vertex Vert
-            #pragma fragment frag
-            #pragma target 4.5
-
-            half4 frag(Varyings input) : SV_Target
-            {
-                int2 pixel = int2(input.texcoord * _ArborFillIdsSize.xy);
-                float id = LOAD_TEXTURE2D(_ArborFillIds, pixel).r * 65535.0;
-                if (id >= 59999.5 && id < 63999.5 || id > 65534.5) return 0;
-
-                float4 shapes = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
-                float cover = saturate(max(shapes.a, max(shapes.r, max(shapes.g, shapes.b))));
-                return half4(Encode(shapes.rgb), cover);
             }
 
             ENDHLSL

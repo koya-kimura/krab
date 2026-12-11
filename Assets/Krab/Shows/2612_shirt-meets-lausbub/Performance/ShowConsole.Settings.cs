@@ -8,7 +8,6 @@ using Krab.Console.Unity.Controls;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
-using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
 using UnityEngine.UIElements;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Performance
@@ -52,8 +51,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             ("World Zones", "世界", "世界の切り替え"),
             ("World Arrangement", "世界", "配置"),
-            ("World Shapes", "図形", "図形"),
-            ("Performance", "図形", "ShapeSynthのプリセットとルーパー"),
             ("Skyline City", "世界", "街"),
             ("Skyline Traffic", "世界", "街の車"),
             ("Lake", "世界", "湖"),
@@ -97,7 +94,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _console.Register(new ConsolePanel(PaintPanelId, "エフェクト", CreatePaint, "◐"));
             _console.Register(new ConsolePanel(TextPanelId, "文字", CreateTextPanel, "◇"));
             _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
-            _console.Register(new ConsolePanel(ShapesPanelId, "図形", CreateShapes, "△"));
             _console.Register(new ConsolePanel(LightsPanelId, "照明", CreateLightsPlay, "✦"));
             _console.Register(new ConsolePanel(LightsEditPanelId, "照明の編集", CreateLightsEdit, "✧"));
             _console.Register(new ConsolePanel(PostPanelId, "出力補正", CreatePost, "◑"));

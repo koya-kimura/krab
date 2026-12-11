@@ -121,7 +121,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), tap, _beats, pause);
         }
 
-        // Stops the whole show where it is (Unity's time: the beat, the world, the camera, the text and the shapes),
+        // Stops the whole show where it is (Unity's time: the beat, the world, the camera and the text),
         // for a still; the console keeps working. Played again, everything goes on from the same moment.
         private static bool Paused
         {

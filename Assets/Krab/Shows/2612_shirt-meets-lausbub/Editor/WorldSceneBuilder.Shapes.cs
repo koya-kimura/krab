@@ -3,8 +3,6 @@ using System.IO;
 using System.Linq;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
-using Krab.ShapeSynth.Performance;
-using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
 using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
@@ -17,69 +15,23 @@ using Object = UnityEngine.Object;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
-    // ShapeSynth's shapes between the arrangement and the world (WorldShapes): a camera of their own, ShapeSynth's
-    // canvas and performer on it, and the four shapes played from the console.
+    // The circles of the lights turned to the audience on a layer of their own (drawn with ShapeSynth's renderer), and
+    // taking out the ShapeSynth shapes the show once had.
     public static partial class WorldSceneBuilder
     {
         private const string ShapesObjectName = "World Shapes";
         private const string LightCirclesName = "Light Circles";
-        // An unnamed layer for the circles' canvas, seen only by its camera (the shapes have 30).
+        // An unnamed layer for the circles' canvas, seen only by its camera.
         private const int LightCirclesLayer = 29;
 
-        // Saved ShapeSynth presets (Mono/457, Mono/451, Motion/493, Motion/496), named as they are there.
-        private static readonly (string Id, string Name)[] ShowShapes =
+        /// <summary>
+        /// Takes the ShapeSynth shapes (World Shapes: their camera, canvas and performer) out of the show Scene; the
+        /// show no longer uses them.
+        /// </summary>
+        private static void RemoveShapes(GameObject[] roots)
         {
-            ("4ecbbb5476db417ea46f3124f073c210", "Column Rise"),
-            ("5b60ada0489c4716b82b495e765c1e83", "Band Wipe"),
-            ("8204f387c77e49bfa4fd58534bf9a623", "Anticipate"),
-            ("179973c7bbd34c46aca8b9eee5c195b7", "Pose")
-        };
-
-        /// <summary>Adds (or rebuilds) the shapes in the show Scene, which must be open and active, in Edit Mode.</summary>
-        [MenuItem("Krab/Shows/2612/Add World Shapes")]
-        public static void AddShowShapes()
-        {
-            var scene = SceneManager.GetActiveScene();
-            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != ShowScenePath)
-                throw new InvalidOperationException($"Open {ShowScenePath} as the active Scene in Edit Mode.");
-
-            var roots = scene.GetRootGameObjects();
-            foreach (var old in roots.Where(root => root.name == ShapesObjectName)) Object.DestroyImmediate(old);
-
-            var output = roots.SelectMany(root => root.GetComponentsInChildren<OutputTextureProvider>(true)).Single()
-                .GetComponent<Camera>();
-            var shapes = new GameObject(ShapesObjectName) { layer = WorldShapes.Layer };
-            SceneManager.MoveGameObjectToScene(shapes, scene);
-            var camera = shapes.AddComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.clear;
-            camera.cullingMask = 1 << WorldShapes.Layer;
-            camera.depth = output.depth - 1f;
-            shapes.AddComponent<TargetCameraCanvas>().TargetCamera = camera;
-            var controller = shapes.AddComponent<ShapeSynthController>();
-            var controllerObject = new SerializedObject(controller);
-            controllerObject.FindProperty("_outputCamera").objectReferenceValue = camera;
-            controllerObject.FindProperty("_invertTargetY").boolValue = true;
-            controllerObject.ApplyModifiedPropertiesWithoutUndo();
-            var performance = shapes.AddComponent<ShapeSynthPerformance>();
-
-            var worldShapes = shapes.AddComponent<WorldShapes>();
-            var shapesObject = new SerializedObject(worldShapes);
-            shapesObject.FindProperty("_camera").objectReferenceValue = camera;
-            shapesObject.FindProperty("_output").objectReferenceValue = output;
-            shapesObject.FindProperty("_performance").objectReferenceValue = performance;
-            var ids = shapesObject.FindProperty("_presetIds");
-            var names = shapesObject.FindProperty("_names");
-            ids.arraySize = names.arraySize = ShowShapes.Length;
-            for (var index = 0; index < ShowShapes.Length; index++)
-            {
-                ids.GetArrayElementAtIndex(index).stringValue = ShowShapes[index].Id;
-                names.GetArrayElementAtIndex(index).stringValue = ShowShapes[index].Name;
-            }
-
-            shapesObject.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+            foreach (var shapes in roots.Where(root => root.name == ShapesObjectName).ToList())
+                Object.DestroyImmediate(shapes);
         }
 
         /// <summary>
@@ -101,10 +53,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         // A layer of its own between the text and the world: its camera, a canvas and the circles, in the mixer.
         private static void AddLightCircles(GameObject[] roots)
         {
-            // The old circles where the lights hung (WorldLightDots, gone).
-            foreach (var shapes in roots.Where(root => root.name == ShapesObjectName))
-                GameObjectUtility.RemoveMonoBehavioursWithMissingScript(shapes);
-
             var lights = roots.SelectMany(root => root.GetComponentsInChildren<WorldSpotlights>(true)).Single();
             var mixer = roots.SelectMany(root => root.GetComponentsInChildren<LayerMixer>(true)).Single();
             var output = roots.SelectMany(root => root.GetComponentsInChildren<OutputTextureProvider>(true)).Single()

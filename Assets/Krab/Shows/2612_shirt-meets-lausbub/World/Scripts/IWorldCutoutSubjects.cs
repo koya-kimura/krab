@@ -58,7 +58,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 
         /// <summary>
         /// The spotlights' bar and heads (WorldSpotlights), all one id: the effects leave them as drawn, in front of
-        /// held frames and the shapes. Drawn with this as the base, every piece's id saturates to it.
+        /// held frames. Drawn with this as the base, every piece's id saturates to it.
         /// </summary>
         public const int Rig = 65535;
 

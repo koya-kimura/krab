@@ -23,7 +23,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     {
         private const int EffectsPass = 0;
         private const int HoldPass = 1;
-        private const int ShapesPass = 2;
 
         private static readonly int IdsId = Shader.PropertyToID("_ArborFillIds");
         private static readonly int IdsSizeId = Shader.PropertyToID("_ArborFillIdsSize");
@@ -34,8 +33,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private static readonly int ColorEncodedId = Shader.PropertyToID("_ArborColorEncoded");
 
         private IReadOnlyList<IWorldCutoutSubjects> _subjects;
-        private RenderTexture _shapes;
-        private RTHandle _shapesHandle;
         private Material _material;
         private ArborFrameHold _hold;
         private RTHandle _held;
@@ -51,21 +48,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         }
 
         /// <param name="material">The look's material: pass 0 the effects, pass 1 the held frames.</param>
-        /// <param name="shapes">ShapeSynth's shapes to lay under the arrangement, or null for none.</param>
-        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, Material material, ArborFrameHold hold,
-            RenderTexture shapes)
+        public void Setup(IReadOnlyList<IWorldCutoutSubjects> subjects, Material material, ArborFrameHold hold)
         {
             _subjects = subjects;
             _material = material;
             _hold = hold;
-            _shapes = shapes;
         }
 
         public void Dispose()
         {
             ReleaseHeld();
-            _shapesHandle?.Release();
-            _shapesHandle = null;
         }
 
         private void ReleaseHeld()
@@ -78,20 +70,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
-            if (!RecordLook(renderGraph, frameData, out var source, out var ids, out var idsSize)) return;
-
-            RecordShapes(renderGraph, source, ids, idsSize);
+            RecordLook(renderGraph, frameData);
         }
 
-        // The ids, the look and the held frames, into the camera's color; false when nothing was drawn.
-        private bool RecordLook(RenderGraph renderGraph, ContextContainer frameData, out TextureHandle source,
-            out TextureHandle ids, out Vector4 idsSize)
+        // The ids, the look and the held frames, into the camera's color.
+        private void RecordLook(RenderGraph renderGraph, ContextContainer frameData)
         {
             var resourceData = frameData.Get<UniversalResourceData>();
-            source = resourceData.activeColorTexture;
-            ids = TextureHandle.nullHandle;
-            idsSize = Vector4.zero;
-            if (resourceData.isActiveTargetBackBuffer) return false;
+            var source = resourceData.activeColorTexture;
+            if (resourceData.isActiveTargetBackBuffer) return;
 
             var depth = resourceData.activeDepthTexture;
             var colorDescription = renderGraph.GetTextureDesc(source);
@@ -102,8 +89,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             var format = colorDescription.colorFormat;
             var encoded = QualitySettings.activeColorSpace == ColorSpace.Linear && !GraphicsFormatUtility.IsSRGBFormat(format) &&
                           !GraphicsFormatUtility.IsHalfFormat(format) && !GraphicsFormatUtility.IsIEEE754Format(format);
-            idsSize = new Vector4(size.x, size.y, 0f, 0f);
-            ids = renderGraph.CreateTexture(new TextureDesc(size.x, size.y)
+            var ids = renderGraph.CreateTexture(new TextureDesc(size.x, size.y)
             {
                 colorFormat = GraphicsFormat.R16_UNorm,
                 filterMode = FilterMode.Point,
@@ -161,7 +147,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 _heldValid = false;
                 renderGraph.AddBlitPass(look, source, Vector2.one, Vector2.zero, passName: "Arbor Look Copy");
-                return true;
+                return;
             }
 
             if (AllocateHeld(size, format)) _heldValid = false;
@@ -174,7 +160,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 renderGraph.AddBlitPass(mask, heldMask, Vector2.one, Vector2.zero, passName: "Arbor Hold Keep Mask");
                 renderGraph.AddBlitPass(look, source, Vector2.one, Vector2.zero, passName: "Arbor Look Copy");
                 _heldValid = true;
-                return true;
+                return;
             }
 
             using (var builder = renderGraph.AddRasterRenderPass<HoldData>("Arbor Hold", out var passData))
@@ -198,51 +184,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     Blitter.BlitTexture(context.cmd, data.Look, new Vector4(1f, 1f, 0f, 0f), data.Material, HoldPass);
                 });
             }
-
-            return true;
-        }
-
-        // ShapeSynth's shapes over the frame, under the arrangement held in front (see the shader's WorldShapes).
-        private void RecordShapes(RenderGraph renderGraph, TextureHandle source, TextureHandle ids, Vector4 idsSize)
-        {
-            if (!_shapes) return;
-
-            var shapes = renderGraph.ImportTexture(GetShapesHandle(_shapes));
-            using var builder = renderGraph.AddRasterRenderPass<ShapesData>("Arbor Shapes", out var passData);
-            passData.Material = _material;
-            passData.Shapes = shapes;
-            passData.Ids = ids;
-            passData.Size = idsSize;
-            builder.UseTexture(shapes);
-            builder.UseTexture(ids);
-            builder.SetRenderAttachment(source, 0, AccessFlags.Write);
-            builder.AllowGlobalStateModification(true);
-            builder.SetRenderFunc(static (ShapesData data, RasterGraphContext context) =>
-            {
-                context.cmd.SetGlobalTexture(IdsId, data.Ids);
-                context.cmd.SetGlobalVector(IdsSizeId, data.Size);
-                Blitter.BlitTexture(context.cmd, data.Shapes, new Vector4(1f, 1f, 0f, 0f), data.Material, ShapesPass);
-            });
-        }
-
-        // One handle for the shapes' texture, made again when the texture is another.
-        private RTHandle GetShapesHandle(RenderTexture texture)
-        {
-            if (_shapesHandle == null || _shapesHandle.rt != texture)
-            {
-                _shapesHandle?.Release();
-                _shapesHandle = RTHandles.Alloc(texture);
-            }
-
-            return _shapesHandle;
-        }
-
-        private sealed class ShapesData
-        {
-            public Material Material;
-            public TextureHandle Shapes;
-            public TextureHandle Ids;
-            public Vector4 Size;
         }
 
         // True when (re)allocated, so what they held is gone.
