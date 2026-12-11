@@ -37,8 +37,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             new("Walk", 2.5f, 0f, 0f, 55f, 1f),
             new("Low", 0.6f, -22f, 0f, 75f, 0.7f),
             new("Truck", 4f, 0f, 90f, 40f, 0.6f),
-            new("Canopy", 32f, 30f, 0f, 50f, 0.5f),
-            new("Orbit", 0f, 0f, 0f, 45f, 1f)
+            new("Canopy", 32f, 30f, 0f, 50f, 0.5f, true),
+            new("Orbit", 0f, 0f, 0f, 45f, 1f, true)
         };
 
         private CinemachineBrain _brain;
@@ -183,6 +183,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 
         public int ShotCount => Styles.Length + SubjectShotNames.Length;
         public int CurrentShot => ActiveShot;
+
+        /// <summary>True on a shot that looks down from high above (Canopy, Orbit).</summary>
+        public bool LooksDown => ActiveShot < Styles.Length && Styles[ActiveShot].FromAbove;
 
         public float Zoom
         {
@@ -380,11 +383,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             _midi.Clear();
         }
 
-        /// <summary>A shot's framing: height above the path, tilt (+ down), pan (+ right), lens and pace.</summary>
+        /// <summary>
+        /// A shot's framing: height above the path, tilt (+ down), pan (+ right), lens and pace, and whether it looks
+        /// down from high above (the canopy, the orbit high over the world).
+        /// </summary>
         private readonly struct ShotStyle
         {
-            public ShotStyle(string name, float height, float tilt, float pan, float fieldOfView, float pace)
+            public ShotStyle(string name, float height, float tilt, float pan, float fieldOfView, float pace,
+                bool fromAbove = false)
             {
+                FromAbove = fromAbove;
                 Name = name;
                 Height = height;
                 Tilt = tilt;
@@ -404,6 +412,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             public float FieldOfView { get; }
 
             public float Pace { get; }
+
+            public bool FromAbove { get; }
         }
     }
 }

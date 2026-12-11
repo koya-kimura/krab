@@ -1,6 +1,7 @@
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
+using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -55,6 +56,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private Material _material;
         private IBPMManager _bpmManager;
         private WorldLayerEffects _effects;
+        private WorldCameraRig _rig;
         private long _beatStep = long.MinValue;
         private bool _aimed;
 
@@ -94,10 +96,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         [Inject]
         public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
-            [Nullable] WorldLayerEffects effects)
+            [Nullable] WorldLayerEffects effects, [Nullable] WorldCameraRig rig)
         {
             _bpmManager = bpmManager;
             _effects = effects;
+            _rig = rig;
             _midi.Bind(midi);
         }
 
@@ -108,7 +111,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         }
 
         /// <summary>How much of the other light (sky, fog, ambient, sun) is taken away while the spots are on.</summary>
-        public float Dim => IsOn ? Mathf.Clamp01(_dim.Get()) : 0f;
+        public float Dim => Shown ? Mathf.Clamp01(_dim.Get()) : 0f;
+
+        // On, and not on a shot from above, where hanging lights look wrong: there they are gone, darkening too.
+        private bool Shown => IsOn && !(_rig && _rig.LooksDown);
 
         /// <summary>
         /// Raised each frame the lights are on, once they hang where they are this frame (after the camera moved):
@@ -141,7 +147,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         {
             if (!brain || brain.gameObject != gameObject) return;
 
-            var count = IsOn ? Mathf.Clamp(_count.Get(), 1, MaxLights) : 0;
+            var count = Shown ? Mathf.Clamp(_count.Get(), 1, MaxLights) : 0;
             Shader.SetGlobalFloat(CountId, count);
             Shader.SetGlobalFloat(ShapeId, IsSquare ? 1f : 0f);
             LightCount = count;
