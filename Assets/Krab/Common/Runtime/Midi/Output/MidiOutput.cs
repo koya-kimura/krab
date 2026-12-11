@@ -12,6 +12,9 @@ namespace Krab.Common.Midi.Output
         [SerializeField] private string _portNameFilter = "APC mini mk2";
         [SerializeField, Min(0.5f)] private float _reconnectInterval = 2f;
 
+        // How long closing waits for the last messages (LEDs off) to go out.
+        private const int SendLastTimeout = 200;
+
         private readonly ConcurrentQueue<byte[]> _queue = new();
         private Thread _worker;
         private WorkerState _workerState;
@@ -26,6 +29,12 @@ namespace Krab.Common.Midi.Output
 
         /// <summary>Raised on the Unity main thread after an output port connects or disconnects.</summary>
         public event Action<bool> ConnectionChanged;
+
+        /// <summary>
+        /// Raised on the Unity main thread as the port is about to close (disabled, Play stopped): messages sent from
+        /// it still go out.
+        /// </summary>
+        public event Action Closing;
 
         private void Update()
         {
@@ -44,6 +53,10 @@ namespace Krab.Common.Midi.Output
 
         private void OnDisable()
         {
+            // What is queued (with what Closing sends) goes out first, for a short while at most.
+            Closing?.Invoke();
+            _workerState?.StopWhenSent();
+            _worker?.Join(SendLastTimeout);
             _workerState?.Stop();
             // A native driver may block; never stall the Unity main thread indefinitely.
             _worker?.Join(100);
@@ -136,6 +149,8 @@ namespace Krab.Common.Midi.Output
                 {
                     if (port == null)
                     {
+                        if (state.StopsWhenSent) break;
+
                         try
                         {
                             port = OpenPort();
@@ -182,6 +197,8 @@ namespace Krab.Common.Midi.Output
 
                         break;
                     }
+
+                    if (state.StopsWhenSent && _queue.IsEmpty) break;
 
                     state.Wait(50);
                 }
@@ -258,9 +275,11 @@ namespace Krab.Common.Midi.Output
             private readonly AutoResetEvent _wake = new(false);
             private readonly object _sync = new();
             private volatile bool _stopped;
+            private volatile bool _stopWhenSent;
             private bool _disposed;
 
             public bool IsStopped => _stopped;
+            public bool StopsWhenSent => _stopWhenSent;
 
             public void Wake()
             {
@@ -268,6 +287,13 @@ namespace Krab.Common.Midi.Output
                 {
                     if (!_disposed) _wake.Set();
                 }
+            }
+
+            // Stops once the queue is empty (or at once without a port).
+            public void StopWhenSent()
+            {
+                _stopWhenSent = true;
+                Wake();
             }
 
             public void Stop()

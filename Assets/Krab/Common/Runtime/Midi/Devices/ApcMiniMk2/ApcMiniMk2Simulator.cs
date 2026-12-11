@@ -39,7 +39,8 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             rows[0] = ui.Label(() => $"Page {_surface.Adapter.CurrentPage} / 7");
             for (var row = 0; row < ApcMiniMk2.GridSize; row++)
             {
-                var y = ApcMiniMk2.GridSize - 1 - row;
+                // The first row of notes (0–7) at the top, as the controller is seen.
+                var y = row;
                 var buttons = new VisualElement[ApcMiniMk2.GridSize + 1];
                 for (var x = 0; x < ApcMiniMk2.GridSize; x++)
                 {

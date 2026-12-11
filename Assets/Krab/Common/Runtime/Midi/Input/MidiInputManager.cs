@@ -46,6 +46,7 @@ namespace Krab.Common.Midi.Input
         {
             _refreshAllLeds = true;
             _output.ConnectionChanged += OnConnectionChanged;
+            _output.Closing += TurnLedsOff;
             InputSystem.onDeviceChange += OnDeviceChange;
             foreach (var device in InputSystem.devices)
             {
@@ -55,6 +56,9 @@ namespace Krab.Common.Midi.Input
 
         private void OnDisable()
         {
+            // Lights left on would stay lit after Play stops or the app quits.
+            TurnLedsOff();
+            _output.Closing -= TurnLedsOff;
             _output.ConnectionChanged -= OnConnectionChanged;
             InputSystem.onDeviceChange -= OnDeviceChange;
             foreach (var midi in _subscribedDevices.Keys) UnsubscribeCallbacks(midi);

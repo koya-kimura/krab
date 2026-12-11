@@ -204,11 +204,12 @@ namespace Krab.Console.Midi
             SetStatus();
         }
 
-        // Pads count from the top left on screen; the hardware counts rows from the bottom.
+        // Pads count from the top left on screen, and the rows go down the screen as the hardware's rows go up from
+        // its first: laid out as the controller is seen by the show (the other way up was the wrong way round).
         private MidiControl PadControl(int index)
         {
             var x = index % ApcMiniMk2.GridSize;
-            var y = ApcMiniMk2.GridSize - 1 - index / ApcMiniMk2.GridSize;
+            var y = index / ApcMiniMk2.GridSize;
             return ApcMiniMk2.CreatePadControl(_page, x, y);
         }
 
@@ -268,7 +269,7 @@ namespace Krab.Console.Midi
                 control.Page != _page || !ApcMiniMk2.TryGetPadPosition(control.Number, out var x, out var y))
                 return;
 
-            _pads[(ApcMiniMk2.GridSize - 1 - y) * ApcMiniMk2.GridSize + x].Flash();
+            _pads[y * ApcMiniMk2.GridSize + x].Flash();
         }
     }
 }

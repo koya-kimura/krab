@@ -49,6 +49,15 @@ namespace Krab.Common.Midi.Input
             Changed?.Invoke();
         }
 
+        // Every LED dark; they are all sent again when the output is next enabled.
+        private void TurnLedsOff()
+        {
+            if (!_output || !_output.IsConnected) return;
+
+            _ledOutput.AllOff();
+            _refreshAllLeds = true;
+        }
+
         private void OnPageChanged(int page)
         {
             _refreshAllLeds = true;

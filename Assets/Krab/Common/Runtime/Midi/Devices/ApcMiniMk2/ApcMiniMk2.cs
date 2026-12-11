@@ -36,7 +36,7 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
 
         /// <summary>
         /// Creates the logical key used by bindings. Page, x and y are all zero based;
-        /// x grows left-to-right and y grows bottom-to-top.
+        /// x grows left-to-right and y grows row by row from the first row of notes (0–7), shown at the top.
         /// </summary>
         public static MidiControl CreatePadControl(int page, int x, int y)
         {
@@ -63,7 +63,7 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             if (control.Type == MidiMessageType.Note)
             {
                 if (TryGetPadPosition(control.Number, out var x, out var y))
-                    return $"P{page} Pad {(GridSize - 1 - y) * GridSize + x + 1}";
+                    return $"P{page} Pad {y * GridSize + x + 1}";
                 if (control.Number >= TrackButtonFirst && control.Number <= TrackButtonLast)
                     return $"P{page} Track {control.Number - TrackButtonFirst + 1}";
                 if (control.Number == ShiftButton)

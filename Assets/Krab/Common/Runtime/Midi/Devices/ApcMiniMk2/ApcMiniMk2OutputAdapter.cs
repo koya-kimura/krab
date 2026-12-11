@@ -30,6 +30,16 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             for (var note = firstNote; note <= lastNote; note++) _output.SendNoteOn(note, velocity, channel);
         }
 
+        /// <summary>Every pad and button dark: how the controller is left when Krab lets it go.</summary>
+        public void AllOff()
+        {
+            SetPadRange(ApcMiniMk2.PadFirst, ApcMiniMk2.PadLast, Color.black);
+            for (var note = ApcMiniMk2.TrackButtonFirst; note <= ApcMiniMk2.TrackButtonLast; note++)
+                _output.SendNoteOn(note, 0);
+            for (var note = ApcMiniMk2.PageButtonFirst; note <= ApcMiniMk2.PageButtonLast; note++)
+                _output.SendNoteOn(note, 0);
+        }
+
         public void SetButton(int note, bool lit)
         {
             var isTrack = note >= ApcMiniMk2.TrackButtonFirst && note <= ApcMiniMk2.TrackButtonLast;
