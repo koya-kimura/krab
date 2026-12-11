@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.17（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>601f46d</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.18（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>d66ece3</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -319,7 +319,7 @@
   <thead><tr><th class="num" style="width:5%">#</th><th style="width:15%">名前</th><th>描く物</th><th style="width:22%">カメラのループ</th><th style="width:30%">MIDI</th></tr></thead>
   <tbody>
     <tr><td class="num">1</td><th>City</th><td>街（ビル・車）。半径 300 m、中心まで街。中心の下町から外側の高層へ</td><td>320 拍で1周</td><td><code>World.Zones.Zone.0</code></td></tr>
-    <tr><td class="num">2</td><th>Under the Lake</th><td>湖の中（緑の水・岩・水草・魚・泡）。湖は原点の半径 40 m、深さ 12 m</td><td>160 拍で1周（高さ −2.2 m の四角いループ）</td><td><code>World.Zones.Zone.1</code></td></tr>
+    <tr><td class="num">2</td><th>Under the Lake</th><td>湖の中（緑の水・岩・水草・魚・泡）。湖は原点の半径 40 m、深さ 12 m</td><td>160 拍で1周（高さ −5 m の四角いループ）</td><td><code>World.Zones.Zone.1</code></td></tr>
     <tr><td class="num">3</td><th>Forest</th><td>森（木・草・動物）。半径 480 m の円盤全体。木は道から 60 m 以内</td><td>1700 拍で1周</td><td><code>World.Zones.Zone.2</code></td></tr>
     <tr><td class="num">4</td><th>Bare Land</th><td>地面と石の道だけ</td><td>1700 拍で1周</td><td><code>World.Zones.Zone.3</code></td></tr>
   </tbody>
@@ -339,7 +339,7 @@
   <thead><tr><th style="width:26%">キー</th><th>City</th><th>Under the Lake</th><th>Forest ／ Bare Land</th></tr></thead>
   <tbody>
     <tr><th>空（天頂・地平・地面）</th><td><span class="swatches"><i class="sw" style="background:#D6D3CD"></i><i class="sw" style="background:#EAE7E2"></i><i class="sw" style="background:#A8A49E"></i></span></td><td><span class="swatches"><i class="sw" style="background:#4E7A52"></i><i class="sw" style="background:#24442E"></i><i class="sw" style="background:#0A1A10"></i></span></td><td><span class="swatches"><i class="sw" style="background:#0D0D0E"></i><i class="sw" style="background:#C7C7C2"></i><i class="sw" style="background:#333333"></i></span></td></tr>
-    <tr><th><code>Arbor Fog Density</code>（霧）</th><td class="num">0.0012</td><td class="num">0.045</td><td class="num">0.015</td></tr>
+    <tr><th><code>Arbor Fog Density</code>（霧）</th><td class="num">0.0012</td><td class="num">0.012</td><td class="num">0.015</td></tr>
     <tr><th><code>Arbor Ambient</code>（環境光）</th><td class="num">0.9</td><td class="num">1.2</td><td class="num">0.5</td></tr>
     <tr><th><code>Arbor Key Light</code>（太陽）</th><td class="num">0.6</td><td class="num">0.5</td><td class="num">0.8</td></tr>
     <tr><th>地面</th><td>あり</td><td>なし</td><td>あり</td></tr>
@@ -858,7 +858,7 @@
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>Water Color</th><td><code>Lake Color</code></td><td class="num">色</td><td class="num">深い緑</td><td>水の色</td></tr>
-    <tr><th>Haze</th><td><code>Lake Haze</code></td><td class="num">0–1</td><td class="num">0.22</td><td>水中の濁り</td></tr>
+    <tr><th>Haze</th><td><code>Lake Haze</code></td><td class="num">0–1</td><td class="num">0.04</td><td>水中の濁り</td></tr>
     <tr><th>Caustics</th><td><code>Lake Caustics</code></td><td class="num">0–3</td><td class="num">1</td><td>光の網の強さ</td></tr>
     <tr><th>Waves</th><td><code>Lake Water Waves</code></td><td class="num">0–1</td><td class="num">0.25</td><td>水面の波</td></tr>
     <tr><th>Clarity</th><td><code>Lake Water Clarity</code></td><td class="num">0–1</td><td class="num">0.75</td><td>水面の透明さ（0 で映り込みだけ）</td></tr>
