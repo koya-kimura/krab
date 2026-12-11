@@ -37,7 +37,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly PrefsFloat _depth = new(Key + "Depth", 14f);
         private readonly PrefsFloat _lampSize = new(Key + "Lamp Size", 0.025f);
         private readonly PrefsFloat _reach = new(Key + "Reach", 60f);
-        private readonly PrefsBool _showFixtures = new(Key + "Show Fixtures", true);
 
         private readonly WorldLightEffect _tiltEffect = new(TiltKey, "縦振り（Tilt）", 0, 4, 30f, 90f, 0f);
         private readonly WorldLightEffect _leanEffect = new(LeanKey, "横振り（Lean）", 0, 4, 30f, 90f, 0f);
@@ -64,7 +63,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             ("ビームの明るさ", WorldLightEffect.LiveKeys(DimmerKey)),
             ("ビームの置き場所", new[]
             {
-                Key + "Show Fixtures|灯体", Key + "Width|並びの幅", Key + "Height|高さ（画面の下から）",
+                Key + "Width|並びの幅", Key + "Height|高さ（画面の上から）",
                 Key + "Depth|奥行き（m）", Key + "Lamp Size|灯の大きさ", Key + "Reach|届く距離（m）"
             }),
             ("ビームのパッド（押すたびに）", new[]
@@ -103,9 +102,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 _tiltEffect.CreateSettings(ui),
                 _leanEffect.CreateSettings(ui),
                 _dimmerEffect.CreateSettings(ui),
-                ui.Toggle(_showFixtures, "灯体を描く"),
                 ui.Slider(_width, "並びの幅（画面の幅に対して）", 0f, 1f),
-                ui.Slider(_height, "高さ（画面の下から、画面の高さに対して）", 0f, 0.5f),
+                ui.Slider(_height, "高さ（画面の上から、画面の高さに対して）", 0f, 0.5f),
                 ui.Slider(_depth, "奥行き（カメラからの距離、m）", 2f, 60f),
                 ui.Slider(_lampSize, "灯の大きさ（画面の高さに対して）", 0.005f, 0.1f),
                 ui.Slider(_reach, "届く距離（m）", 5f, 200f));

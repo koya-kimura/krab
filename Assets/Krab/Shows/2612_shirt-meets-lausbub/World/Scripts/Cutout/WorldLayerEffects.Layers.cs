@@ -71,7 +71,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             {
                 ("エフェクト", new[]
                 {
-                    prefix + "Pattern On|パターン", prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ",
+                    prefix + "Pattern On|パターン", prefix + "Paint|塗り", prefix + "Black|地の色を黒", prefix + "Ink|単色", prefix + "Mono|モノクロ",
                     prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭", frames
                 }),
                 ("パターン", new[]
@@ -116,6 +116,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 QuadLevels = new PrefsInt(key + "Quadtree Levels", 2);
                 QuadDetail = new PrefsFloat(key + "Quadtree Detail", 0.15f);
                 Ground = new PrefsInt(key + "Ground", name == "Background" ? 4 : 3);
+                Black = new PrefsBool(key + "Black", false);
                 Paint = new PrefsBool(key + "Paint", false);
                 Ink = new PrefsBool(key + "Ink", false);
                 Mono = new PrefsBool(key + "Mono", false);
@@ -138,6 +139,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             public PrefsInt QuadLevels { get; }
             public PrefsFloat QuadDetail { get; }
             public PrefsInt Ground { get; }
+            /// <summary>The ground black whatever the palette (<see cref="BlackGround"/>).</summary>
+            public PrefsBool Black { get; }
             public PrefsBool Paint { get; }
             public PrefsBool Ink { get; }
             public PrefsBool Mono { get; }
@@ -176,19 +179,24 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             public void Write(int paletteCount, out Vector4 pattern, out Vector4 cells, out Vector4 color, out Vector4 lines)
             {
                 var count = Mathf.Max(1, paletteCount);
-                var ground = Mathf.Abs(Ground.Get()) % count;
+                var paletteGround = Mathf.Abs(Ground.Get()) % count;
+                var ground = GroundIndex(count);
                 var shader = PatternOn.Get() ? PatternShader[Kind] : Vector2.zero;
                 pattern = new Vector4(shader.x, shader.y, Mathf.Max(2f, Cell.Get()),
                     Mathf.Clamp(Width.Get(), 0.02f, 1f));
                 cells = new Vector4(Halftone.Get() ? 1f : 0f, Quadtree.Get() ? Mathf.Clamp(QuadLevels.Get(), 1, 4) : 0f,
                     Mathf.Max(0.001f, QuadDetail.Get()), ground);
-                color = new Vector4(Paint.Get() ? 1f : 0f, Ink.Get() ? (ground + 1) % count : -1f, Mono.Get() ? 1f : 0f,
+                color = new Vector4(Paint.Get() ? 1f : 0f, Ink.Get() ? (paletteGround + 1) % count : -1f, Mono.Get() ? 1f : 0f,
                     Posterize.Get() ? Mathf.Clamp(Levels.Get(), 2, 16) : 0f);
                 lines = new Vector4(Outline.Get() ? Mathf.Max(1f, OutlineWidth.Get()) : 0f,
                     0f, 0f, 0f);
             }
 
             public void NextPattern() => PatternKind.Set((Kind + 1) % PatternNames.Length);
+
+            /// <summary>The ground's place in the palette, or <see cref="BlackGround"/> for black.</summary>
+            public int GroundIndex(int paletteCount) =>
+                Black.Get() ? BlackGround : Mathf.Abs(Ground.Get()) % Mathf.Max(1, paletteCount);
 
             public void NextGround() => Ground.Set((Mathf.Abs(Ground.Get()) + 1) % PaletteSize);
 
@@ -205,6 +213,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 midi.AddToggle(_midi + "Quadtree", () => Quadtree.Get(), value => Quadtree.Set(value));
                 midi.Add(_midi + "Pattern Kind", NextPattern);
                 midi.Add(_midi + "Ground", NextGround);
+                midi.AddToggle(_midi + "Black", () => Black.Get(), value => Black.Set(value));
             }
 
             public VisualElement CreateSettings(ISettingsUi ui)
@@ -220,6 +229,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                         $"Look {_label} Quadtree"),
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
                     ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f),
+                    ui.Toggle(Black, "地の色を黒に（パレットによらず）", _midi + "Black", $"Look {_label} Black"),
                     ui.Button("次の地の色", NextGround, _midi + "Ground", $"Look {_label} Ground"));
             }
         }

@@ -120,6 +120,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (keyboard.f1Key.wasPressedThisFrame) ApplyLayout("Perform");
             if (keyboard.f2Key.wasPressedThisFrame) ApplyLayout("Bind");
             if (keyboard.f3Key.wasPressedThisFrame) ApplyLayout("Tune");
+            if (keyboard.f4Key.wasPressedThisFrame) ApplyLayout("Light");
             if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) TapTempo();
             if (keyboard.escapeKey.wasPressedThisFrame) ColorPopup.Close();
             if (!modifier && keyboard.pKey.wasPressedThisFrame) Paused = !Paused;

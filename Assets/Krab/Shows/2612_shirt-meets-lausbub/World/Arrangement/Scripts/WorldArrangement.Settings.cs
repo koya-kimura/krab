@@ -21,19 +21,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // The flow's speed is in times through the layout per this many beats.
         private const float FlowBeats = 16f;
 
-        // 0 is off; then the samplers, in order.
+        // 0 is off; then the samplers, in order (a value past them, saved from a longer list, is off).
         private readonly PrefsInt _layout = new(Key + "Layout", 0);
         private readonly PrefsInt _objects = new(Key + "Objects", 0);
         private readonly PrefsInt _count = new(Key + "Count", 24);
         private readonly PrefsFloat _radius = new(Key + "Radius", 18f);
         private readonly PrefsFloat _size = new(Key + "Size", 1f);
-        private readonly PrefsFloat _distance = new(Key + "Distance", 40f);
         // 0 lies level before the camera, 1 stands facing it (the layout's level turned up into the frame).
         private readonly PrefsInt _facing = new(Key + "Facing", 0);
         private readonly PrefsFloat _flow = new(Key + "Flow", 1f);
-        private readonly PrefsFloat _spin = new(Key + "Spin", 1.5f);
         private readonly PrefsFloat _tumble = new(Key + "Tumble", 0f);
-        private readonly PrefsFloat _float = new(Key + "Float", 0.3f);
         private readonly PrefsInt _autoBeats = new(Key + "Auto Beats", 0);
 
         private readonly WorldMidiActions _midi = new();
@@ -49,12 +46,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ("配置", new[] { Key + "Layout|並べ方", Key + "Objects|もの" }),
             ("形", new[]
             {
-                Key + "Count|数", Key + "Radius|広さ", Key + "Size|大きさ", Key + "Distance|カメラからの距離",
-                Key + "Facing|向き"
+                Key + "Count|数", Key + "Radius|広さ", Key + "Size|大きさ", Key + "Facing|向き"
             }),
             ("動き", new[]
             {
-                Key + "Motion|動き方", Key + "Flow|流れ", Key + "Spin|全体の回転", Key + "Tumble|ころがり", Key + "Float|ゆれ", Key + "Auto Beats|拍ごとに並べ方"
+                Key + "Flow|流れ", Key + "Tumble|ころがり", Key + "Auto Beats|拍ごとに並べ方"
             }),
             ("残像", new[] { Key + "Trail|残像", Key + "Trail Step|間隔" }),
             ("パッド（押すたびに）", new[]
@@ -63,7 +59,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 MidiPrefix + "Flip|ひっくり返す"
             }),
             ("光", new[] { Key + "Held Light|持っている間の光", Key + "Drop Light Beats|世界の光へ移る" }),
-            ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" })
+            ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" }),
+            ("落として戻す", new[]
+            {
+                Key + "Cycle Beats|周期（拍）", Key + "Cycle Fall Beats|落ちる拍", Key + "Cycle Back Beats|戻るまで（拍）"
+            })
         };
 
         public string SettingsTitle => "World Arrangement";
@@ -73,7 +73,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ? $"{ArrangementSamplers.All[Layout - 1].Name} ・ {ObjectNames[Objects]} ・ {_things.Count}個 ・ seed {_seed}"
             : "オフ";
 
-        private int Layout => Mathf.Clamp(_layout.Get(), 0, ArrangementSamplers.All.Length);
+        private int Layout => _layout.Get() is var value && value > 0 && value <= ArrangementSamplers.All.Length ? value : 0;
 
         private bool IsOn => Layout > 0;
 
@@ -87,13 +87,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Slider(_count, "数", 1, MaxCount),
                 ui.Slider(_radius, "広さ（m）", 0.2f, 40f),
                 ui.Slider(_size, "大きさ（倍）", 0.05f, 3f),
-                ui.Slider(_distance, "カメラからの距離（m）", 1f, 50f),
                 ui.Choice(_facing, "向き", FacingNames),
-                ui.Choice(_motion, "動き方", MotionNames),
                 ui.Slider(_flow, "流れ（周／16拍）", -8f, 8f),
-                ui.Slider(_spin, "全体の回転（度／拍）", -20f, 20f),
                 ui.Slider(_tumble, "ころがり（度／拍）", 0f, 90f),
-                ui.Slider(_float, "ゆれ（m）", 0f, 3f),
                 ui.Slider(_trail, "残像（個）", 0, MaxTrail),
                 ui.Choice(_trailStep, "残像の間隔", TrailStepNames),
                 ui.Choice(_autoBeats, "拍ごとに並べ方を変える", AutoBeatNames),
@@ -110,7 +106,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 ui.Row(
                     ui.Button("落とす", Drop, MidiPrefix + "Drop", "Arrangement Drop"),
                     ui.Button("片付ける", ClearDropped, MidiPrefix + "Clear Dropped", "Arrangement Clear Dropped")),
-                ui.Slider(_gravity, "重力（m/s²）", 1f, 40f));
+                ui.Slider(_gravity, "重力（m/s²）", 1f, 40f),
+                ui.Section("落として戻す（周期ごとに、終わりの数拍で落とし、少し後に元の並べ方が小さいところから戻る。0でオフ）"),
+                ui.Slider(_cycleBeats, "周期（拍、0でオフ）", 0, MaxCycleBeats),
+                ui.Slider(_cycleFallBeats, "落ちる拍（周期の終わりの何拍）", 1, MaxCycleBeats),
+                ui.Slider(_cycleBackBeats, "戻るまで（落ち始めから何拍）", 1, MaxCycleBeats));
         }
 
         private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);

@@ -23,6 +23,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
     [DisallowMultipleComponent]
     public sealed partial class WorldSpotlights : MonoBehaviour, IWorldCutoutSubjects
     {
+        // The tempo the shapes turn at without a BPM manager.
+        private const float FallbackBpm = 120f;
         private const string ShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams";
         private const int MaxLights = 8;
         // The spots and the moving beams after them (WORLD_SPOT_MAX in WorldSpot.hlsl).
@@ -69,7 +71,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private WorldMovingBeams _beams;
         private int _spotCount;
         private float _spin;
-        private double _spinBeat = double.NaN;
         private float _screenDistance;
 
         private void Awake()
@@ -221,7 +222,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Shader.SetGlobalVectorArray(RightsId, _rights);
             DrawBeams(count);
             if (spots > 0 && _showRig.Get()) DrawRig(spots);
-            if (beams > 0) _beams.DrawFixtures(beams);
+            if (beams > 0 && _showRig.Get()) _beams.DrawFixtures(beams);
             Aimed?.Invoke();
         }
 
@@ -235,7 +236,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var beam = _beam.Get() * SpotBeamScale;
             var reach = Mathf.Max(1f, _reach.Get());
             var view = _camera.transform;
-            var spin = Spin(beat);
+            var spin = Spin();
 
             for (var i = 0; i < count; i++)
             {
@@ -263,12 +264,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             }
         }
 
-        // The shapes' turn about the beams in degrees, the same for every head: gone on by the beats since the last
-        // frame at the speed now (a bar is 4 beats), so changing the speed never jumps it.
-        private float Spin(double beat)
+        // The shapes' turn about the beams in degrees, the same for every head: gone on by the frame's time at the
+        // tempo now (a bar is 4 beats), so it turns evenly, and changing the speed never jumps it. The clock's beat
+        // is not used: it is pulled onto taps and bars, which made the turn surge and stall.
+        private float Spin()
         {
-            var beats = double.IsNaN(_spinBeat) ? 0.0 : System.Math.Clamp(beat - _spinBeat, 0.0, 4.0);
-            _spinBeat = beat;
+            var bpm = _bpmManager?.CurrentBpm ?? FallbackBpm;
+            var beats = Time.deltaTime * bpm / 60.0;
             _spin = (float)((_spin + beats / 4.0 * _goboSpin.Get() * 360.0) % 360.0);
             return _spin;
         }

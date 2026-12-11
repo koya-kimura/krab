@@ -88,7 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             ("明るさ", WorldLightEffect.LiveKeys(DimmerKey)),
             ("吊り", new[]
             {
-                Key + "Show Rig|バーと灯", Key + "Bar Width|バーの幅", Key + "Lamp Size|灯の大きさ",
+                Key + "Show Rig|灯体（スポット・ビーム）", Key + "Bar Width|バーの幅", Key + "Lamp Size|灯の大きさ",
                 Key + "Depth|奥行き（m）", Key + "Screen|スクリーン面（m）", Key + "Reach|届く距離（m）"
             }),
             ("パッド（押すたびに）", new[]
@@ -131,7 +131,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 _tiltEffect.CreateSettings(ui),
                 _panEffect.CreateSettings(ui),
                 _dimmerEffect.CreateSettings(ui),
-                ui.Toggle(_showRig, "バーと灯を描く"),
+                ui.Toggle(_showRig, "灯体（バー・灯・ビームの灯）を描く", MidiPrefix + "Fixtures", "Light Fixtures On / Off"),
                 ui.Slider(_barWidth, "バーの幅（画面の幅に対して）", 0.1f, 1f),
                 ui.Slider(_lampSize, "灯の大きさ（画面の高さに対して）", 0.03f, 0.3f),
                 ui.Slider(_depth, "奥行き（カメラからの距離、m）", 1f, 30f),
@@ -151,6 +151,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _midi.AddToggle(MidiPrefix + "On", () => _on.Get(), value => _on.Set(value));
             _midi.Add(MidiPrefix + "Next Move", NextTilt);
             _midi.Add(MidiPrefix + "Next Flash", NextDimmer);
+            _midi.AddToggle(MidiPrefix + "Fixtures", () => _showRig.Get(), value => _showRig.Set(value));
         }
 
         private void UnregisterMidi() => _midi.Clear();

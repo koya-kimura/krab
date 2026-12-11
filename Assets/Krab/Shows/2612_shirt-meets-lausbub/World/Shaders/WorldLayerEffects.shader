@@ -30,7 +30,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
 
         float3 BackgroundColor()
         {
-            return Encode(_Palette[clamp((int)_PaletteInfo.y, 0, 4)].rgb);
+            // 5 (one past the palette) is a ground set to black.
+            int index = max((int)_PaletteInfo.y, 0);
+            return index >= 5 ? Encode(float3(0.0, 0.0, 0.0)) : Encode(_Palette[index].rgb);
         }
 
         ENDHLSL
@@ -180,16 +182,18 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLayerEffects"
                 return view.xyz / view.w;
             }
 
+            // 5 (one past the palette) is black, for a ground set to black.
             float3 PaletteAt(int index)
             {
-                return Encode(_Palette[clamp(index, 0, 4)].rgb);
+                if (index >= 5) return Encode(float3(0.0, 0.0, 0.0));
+                return Encode(_Palette[max(index, 0)].rgb);
             }
 
             // Each object one of the palette's colors, never the layer's ground.
             float3 PaletteColor(float id, int ground)
             {
                 int count = max((int)_PaletteInfo.x, 1);
-                bool skip = count > 1;
+                bool skip = count > 1 && ground < count;
                 int available = skip ? count - 1 : count;
                 int index = min((int)floor(Hash(Bits(id), Bits(_PaletteInfo.z) * 5u + 3u) * available), available - 1);
                 if (skip && index >= ground) index++;

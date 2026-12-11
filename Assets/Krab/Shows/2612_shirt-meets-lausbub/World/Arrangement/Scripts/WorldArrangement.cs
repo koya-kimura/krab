@@ -15,8 +15,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 {
     /// <summary>
     /// Takes things of the world out of their order (cars and buses, fish, small things, trees, animals, buildings)
-    /// and floats them in front of the camera, placed by one of <see cref="ArrangementSamplers"/> (a circle, a wave,
-    /// a helix, a row, a grid, a ball, a tower, scattered), turning together and each tumbling on its own. They are
+    /// and floats them in front of the camera, placed by one of <see cref="ArrangementSamplers"/> (one, a row,
+    /// a circle, a grid), each tumbling on its own. They are
     /// held in front of the camera (its distance ahead, turned with it), so they stay put on the screen, and drawn
     /// over the world like a layer on top (their depth pulled near, WorldOverlay.hlsl). On the subject shots of
     /// <see cref="WorldCameraRig"/> they are left in the world where they were, for the rig to film; back on another
@@ -37,6 +37,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private const float ReferenceFieldOfView = 55f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
+        // How far ahead of the camera the middle is held (m).
+        private const float AheadDistance = 40f;
+        // Around's camera (WorldCameraRig.Subject.cs): its lens, and how far out it stands: extent * scale + margin.
+        private const float AroundFieldOfView = 50f;
+        private const float AroundExtentScale = 1.5f;
+        private const float AroundMargin = 6f;
 
         // Referenced so player builds include them.
         [SerializeField] private Shader _pieceShader;
@@ -81,6 +87,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void Start()
         {
+            // A saved layout from the longer list is off.
+            if (_layout.Get() < 0 || _layout.Get() > ArrangementSamplers.All.Length) _layout.Set(0);
             var piece = FindShader(_pieceShader, PieceShaderName);
             var life = FindShader(_lifeShader, LifeShaderName);
             var building = FindShader(_buildingShader, BuildingShaderName);
@@ -119,6 +127,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         {
             var beat = CurrentBeat();
             UpdateAuto(beat);
+            UpdateCycle(beat);
             UpdateFlow(beat);
             if (!IsOn) _hasFrame = false;
         }
@@ -183,7 +192,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         /// <summary>Where the arranged objects are this frame (world space); empty while the arrangement is off.</summary>
         public IReadOnlyList<Vector3> Positions => _drawn ? _positions : System.Array.Empty<Vector3>();
         public Vector3 SubjectCenter => _frame.position;
-        public float SubjectExtent => _extent;
+
+        /// <summary>
+        /// How far Around's camera is to stand out, given as a reach: it stands (reach * 1.5 + 6) away, which is
+        /// worked backwards from the distance at which its lens shows the arrangement as big as the held lens does
+        /// (the held distance, seen through ReferenceFieldOfView), so a cut to Around keeps its size.
+        /// </summary>
+        public float SubjectExtent
+        {
+            get
+            {
+                var zoom = _rig ? Mathf.Max(0.05f, _rig.Zoom) : 1f;
+                var fieldOfView = Mathf.Clamp(AroundFieldOfView * zoom, 5f, 150f);
+                var distance = Ahead * Mathf.Tan(ReferenceFieldOfView * 0.5f * Mathf.Deg2Rad) /
+                               Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+                return Mathf.Max(0f, (distance - AroundMargin) / AroundExtentScale);
+            }
+        }
 
         public void DrawIds(RasterCommandBuffer commands)
         {
@@ -245,7 +270,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         // How far ahead the middle is. Held, they are drawn through a lens of ReferenceFieldOfView whatever the
         // camera's (WorldOverlay.hlsl), so every shot and zoom shows them the same: a cut is a match cut.
-        private float Ahead => Mathf.Max(1f, _distance.Get());
+        private static float Ahead => AheadDistance;
 
         // How wide the camera sees at the arrangement's distance.
         private float FrameWidth()
@@ -279,18 +304,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             _poses.Clear();
             var sampler = ArrangementSamplers.All[Layout - 1];
-            var alongDepth = ArrangementSamplers.AlongDepth(sampler);
-            sampler
-                .Sample(new ArrangementShape(count, Mathf.Max(0.1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
-                    Ahead, FrameWidth()), _poses);
+            sampler.Sample(new ArrangementShape(count, Mathf.Max(0.1f, _radius.Get()), _spacing, (float)_flowDone,
+                BaseSize, FrameWidth()), _poses);
 
             var beats = (float)beat;
-            var spin = alongDepth ? Quaternion.identity : Quaternion.Euler(0f, beats * _spin.Get(), 0f);
             var tumble = _tumble.Get();
-            var bob = _float.Get();
             // Standing facing the camera turns the layout's level up into the frame, and the turning with it.
-            var facing = _facing.Get() == 1 && !alongDepth ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+            var facing = _facing.Get() == 1 ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
             var flip = FlipTurn();
+            var appear = AppearScale(beat);
             var shown = Mathf.Min(_things.Count, _poses.Count);
             ClearCopies();
             _positions.Clear();
@@ -301,14 +323,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _placed.Clear();
             for (var i = 0; i < shown; i++)
             {
-                var thing = _things[i];
+                var thing = appear < 1f ? _things[i].Scaled(appear) : _things[i];
+                _things[i] = thing;
                 var pose = _poses[i];
-                var offset = spin * pose.position;
-                var lift = Mathf.Sin(beats * Mathf.PI * 0.5f + thing.Phase * 6.28f) * bob -
-                           Sink(i, shown, beats, Mathf.Max(thing.Length * 2f, _spacing * 1.5f));
-                var local = flip * (facing * offset + Vector3.up * lift);
+                var offset = pose.position;
+                var local = flip * (facing * offset);
                 var position = _frame.position + _frame.rotation * local;
-                var localTurn = flip * facing * spin * pose.rotation * Flap(i, shown, beats) *
+                var localTurn = flip * facing * pose.rotation *
                                 Quaternion.AngleAxis(beats * tumble * thing.TumbleRate, thing.Axis);
                 var turn = _frame.rotation * localTurn;
                 Remember(local, localTurn);
@@ -325,8 +346,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         // The flow goes on by the beats since the last frame, so changing its speed never jumps the objects; a jump
-        // of the clock (a new BPM base, a long freeze) is not counted. Not wrapped: the ball and the drift move on
-        // at speeds of their own.
+        // of the clock (a new BPM base, a long freeze) is not counted. Not wrapped.
         private void UpdateFlow(double beat)
         {
             var delta = double.IsNaN(_flowBeat) ? 0.0 : beat - _flowBeat;

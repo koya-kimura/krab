@@ -99,7 +99,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             for (var i = 0; i < PaletteSize; i++) _paletteColors[i] = i < count ? palette.Colors[i].Get().linear : Vector4.zero;
             // Where the subjects were and are no longer (held frames), the background's ground color if it
             // is painted.
-            var background = _background.Paint.Get() ? Mathf.Abs(_background.Ground.Get()) % count : -1;
+            var background = _background.Paint.Get() ? _background.GroundIndex(count) : -1;
 
             // Hidden shaders declare no properties, so the colors are not made linear for them: done here.
             _material.SetVectorArray(PaletteId, _paletteColors);

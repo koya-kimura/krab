@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Krab.Common.Output.PostEffects;
 using Krab.Common.Views;
 using Krab.Console.Settings;
 using Krab.Console.Unity;
@@ -24,6 +25,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private const string TextPanelId = "text";
         private const string ArrangementPanelId = "arrangement";
         private const string LightsPanelId = "lights";
+        private const string LightsEditPanelId = "lightsEdit";
+        private const string PostPanelId = "post";
 
         // PrefsGUI keys (without the "World." prefix) or MIDI ids of buttons, by group, each optionally followed by
         // "|" and the name to show. Add or remove freely; the rest stays in 保管庫.
@@ -95,8 +98,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _console.Register(new ConsolePanel(TextPanelId, "文字", CreateTextPanel, "◇"));
             _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
             _console.Register(new ConsolePanel(ShapesPanelId, "図形", CreateShapes, "△"));
-            _console.Register(new ConsolePanel(LightsPanelId, "照明", CreateLights, "✦"));
+            _console.Register(new ConsolePanel(LightsPanelId, "照明", CreateLightsPlay, "✦"));
+            _console.Register(new ConsolePanel(LightsEditPanelId, "照明の編集", CreateLightsEdit, "✧"));
+            _console.Register(new ConsolePanel(PostPanelId, "出力補正", CreatePost, "◑"));
             _settings.Register(_console);
+        }
+
+        // The output's post effects (projector correction and film look), all their settings.
+        private VisualElement CreatePost()
+        {
+            var post = FindFirstObjectByType<OutputPostEffects>();
+            return post ? post.CreateSettings(_ui) : ConsoleUi.Label("出力補正がありません", "kc-dim");
         }
 
         private void BuildSettings()

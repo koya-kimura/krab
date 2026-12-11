@@ -6,6 +6,7 @@ using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Common.Midi.Views;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
+using Krab.Common.Output.PostEffects;
 using Krab.Common.Timing;
 using Krab.Common.Views;
 using Krab.Console.Midi;
@@ -57,18 +58,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         // Below any other UI Document of the Scene.
         private const int ConsoleSortingOrder = -10;
+        private const string PostEffectsShaderPath =
+            "Assets/Krab/Common/Runtime/Output/PostEffects/OutputPostEffects.shader";
 
         // Perform plays the show (worlds and shots small under the program; the paint (held frames among its effects)
-        // and the arrangement; the APC mini mk2 over the text and the lights), Bind puts the
+        // and the arrangement; the APC mini mk2 over the text, the lights and the output's post effects), Bind puts the
         // APC mini mk2 beside what can be learned (the MPD218 stays in View ▾), Tune opens every setting (保管庫),
+        // Light lays out the lights (playing them beside the program, every setting of them below; F4),
         // Preview is the program alone (D on and back). The layout key changes with the panels,
         // so a layout saved before does not hide new ones.
-        private const string ConsoleLayoutKey = "2612.11";
+        private const string ConsoleLayoutKey = "2612.13";
         private static readonly (string Name, string Layout)[] ConsolePresets =
         {
-            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;apc:1.4,text:0.9,shapes:0.8,lights:0.8"),
+            ("Perform", "1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:2.2,arrangement:0.9|1;apc:1.4,text:0.9,shapes:0.8,lights:0.8,post:0.8"),
             ("Bind", "1;worlds,camera,paint:2|1;text,arrangement,shapes,lights|1.3;apc:2.4,log"),
             ("Tune", "1;program,stats,paint:1.5|2.2;settings"),
+            ("Light", "1;program:1.4,lights:1.6|1.8;lightsEdit"),
             ("Preview", "1;program")
         };
 
@@ -207,9 +212,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             RemoveLayers(roots.SelectMany(root => root.GetComponentsInChildren<LayerMixer>(true)).Single(),
                 UnusedLayers);
             UpdateCutout(roots);
+            AddPostEffects(roots);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
+        }
+
+        // The output's post effects on the output camera, with their shader so a build includes it.
+        private static void AddPostEffects(GameObject[] roots)
+        {
+            var output = roots.SelectMany(root => root.GetComponentsInChildren<OutputTextureProvider>(true)).Single();
+            var post = output.GetComponent<OutputPostEffects>();
+            if (!post) post = output.gameObject.AddComponent<OutputPostEffects>();
+            post.Shader = AssetDatabase.LoadAssetAtPath<Shader>(PostEffectsShaderPath);
+            EditorUtility.SetDirty(post);
         }
 
         private static void SetLayouts(ConsoleRoot root)

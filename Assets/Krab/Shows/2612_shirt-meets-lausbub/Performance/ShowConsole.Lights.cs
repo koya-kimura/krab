@@ -14,7 +14,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
     // and saves the lights as they are into a preset. The first presets and the next one each have a pad.
     public sealed partial class ShowConsole
     {
-        private const string LightsTabKey = "Krab.Shows.2612.Console.LightsTab";
         private const string LightsMidiPrefix = "Lights.";
         private const int LightPresetPads = 8;
 
@@ -23,7 +22,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             (string.Empty, new[]
             {
                 "World Spotlights On|スポットライト", "World Moving Beams On|ビーム", "World Light Circles On|円",
-                "World Spotlights Dim|暗転"
+                "World Spotlights Show Rig|灯体", "World Spotlights Dim|暗転"
             })
         };
 
@@ -66,14 +65,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
                 () => Presets.Next(LightFade));
-        }
-
-        private VisualElement CreateLights()
-        {
-            var tabs = new ConsoleTabs(LightsTabKey);
-            tabs.Page("演奏", CreateLightsPlay);
-            tabs.Page("編集", CreateLightsEdit);
-            return tabs.Build();
         }
 
         private VisualElement CreateLightsPlay()

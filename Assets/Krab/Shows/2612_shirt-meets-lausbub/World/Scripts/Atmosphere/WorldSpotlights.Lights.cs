@@ -16,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         public void SetLight(int index, Vector3 lens, Vector3 direction, Vector3 right, bool plain, float halfAngle,
             float reach, Color hue, float level, float strength, float beam, float beamLength)
         {
-            var share = Circle(index, lens, direction, _screenDistance, halfAngle, plain);
+            var share = Circle(index, lens, direction, _screenDistance, halfAngle);
             var lit = hue * (level * (1f - share));
             var color = lit * strength;
             var shaft = lit * beam;
@@ -41,10 +41,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         }
 
         // Where the light's axis crosses the screen plane and how wide its cone is there, in the picture; returns how
-        // far that circle has come up past the picture's bottom edge (0 when the light does not reach the plane), or
-        // down past its top for a beam from the ground (fromTop). Only that edge: a circle off a side or the other
-        // edge is still the light turned to the audience, none of it the world's.
-        private float Circle(int i, Vector3 lens, Vector3 direction, float screen, float halfAngle, bool fromTop)
+        // far that circle has come up past the picture's bottom edge (0 when the light does not reach the plane). Only
+        // that edge: a circle off a side or the top is still the light turned to the audience, none of it the
+        // world's. The spots and the beams both hang at the top, so their circles come up from the bottom.
+        private float Circle(int i, Vector3 lens, Vector3 direction, float screen, float halfAngle)
         {
             var view = _camera.transform;
             var inverse = Quaternion.Inverse(view.rotation);
@@ -62,8 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _circleSizes[i] = size;
 
             var radius = Mathf.Max(size * 0.5f, 1e-4f);
-            var past = fromTop ? 1f - center.y : center.y;
-            return Mathf.Clamp01((past + radius) / (2f * radius));
+            return Mathf.Clamp01((center.y + radius) / (2f * radius));
         }
 
         private float ScreenDistance() => Mathf.Clamp(_screen.Get(), 0.3f, Mathf.Max(0.3f, _depth.Get() - 0.3f));

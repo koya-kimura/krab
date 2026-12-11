@@ -10,6 +10,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     public sealed partial class WorldLayerEffects
     {
         private const int PaletteSize = 5;
+        // The ground index that is black whatever the palette (one past its colors; WorldLayerEffects.shader).
+        private const int BlackGround = PaletteSize;
 
         private readonly PrefsInt _palette = new("Arbor Look Palette", 0);
 

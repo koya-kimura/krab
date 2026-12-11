@@ -10,9 +10,9 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 {
     /// <summary>
-    /// Moving beams standing behind the world's subjects: small dark heads in a row near the bottom of the picture,
-    /// far off (the same place on the screen whatever the shot), each throwing a narrow hard beam up through the
-    /// haze. Tilt takes a beam from straight up (0) to straight at the camera (90) or back into the world (below 0),
+    /// Moving beams hung high behind the world's subjects: small dark heads in a row near the top of the picture,
+    /// far off (the same place on the screen whatever the shot), each throwing a narrow hard beam down through the
+    /// haze. Tilt takes a beam from straight down (0) to straight at the camera (90) or back into the world (below 0),
     /// lean swings it left and right in the picture; both and the brightness move by effects. The beams are lights
     /// after the spots in <see cref="WorldSpotlights"/>, which hangs them each frame: they light the world a little,
     /// their beams go through the haze, and turned to the camera they are cut at its screen plane and show as small
@@ -27,13 +27,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private const int MaxBeams = 8;
         // The beam's strength on the world and through the haze, against the settings.
         private const float BeamScale = 0.2f;
-        // Sizes in heads (unit): the head's pivot above the base, and its lens ahead of the pivot.
+        // Sizes in heads (unit): the head's pivot below the mount, and its lens ahead of the pivot.
         private const float PivotUp = 0.7f;
         private const float LensAhead = 0.36f;
         // How dark the clay is: they sit back in the world, not to be noticed.
         private const float Dark = 0.16f;
-        // The world's ground (outside the lake).
-        private const float Ground = 0f;
 
         private static readonly int PiecesId = Shader.PropertyToID("_Pieces");
         private static readonly int PieceTurnsId = Shader.PropertyToID("_PieceTurns");
@@ -107,7 +105,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         public int Count => IsOn && !(_rig && _rig.HidesHungLights) ? Mathf.Clamp(_count.Get(), 1, MaxBeams) : 0;
 
         /// <summary>
-        /// Stands the beams in a row and aims them for this frame, putting them in the lights' slots from start
+        /// Hangs the beams in a row and aims them for this frame, putting them in the lights' slots from start
         /// (after the spots). Called by <see cref="WorldSpotlights"/> once the camera has moved.
         /// </summary>
         public void Hang(WorldSpotlights lights, int start, int count, double beat)
@@ -123,7 +121,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             {
                 var across = count > 1 ? (i / (count - 1f) * 2f - 1f) * Mathf.Clamp01(_width.Get()) : 0f;
                 var stand = BasePoint(across);
-                var pivot = stand + view.up * (_unit * PivotUp);
+                var pivot = stand - view.up * (_unit * PivotUp);
                 var tilt = _tilt.Get() + _tiltEffect.Value(beat, i, count, 5);
                 var lean = _lean.Get() + _fan.Get() * across + _leanEffect.Value(beat, i, count, 6);
                 var local = Aim(inverse * (pivot - view.position), tilt, lean);
@@ -151,19 +149,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             }
         }
 
-        // Straight up the picture leaned left or right (lean, degrees), then to the camera (tilt 0 to 90, all the way
+        // Straight down the picture leaned left or right (lean, degrees), then to the camera (tilt 0 to 90, all the way
         // at 90, from the pivot in the camera's frame) or back into the world (below 0). In the camera's frame.
         private static Vector3 Aim(Vector3 pivot, float tilt, float lean)
         {
-            var up = Quaternion.AngleAxis(-lean, Vector3.forward) * Vector3.up;
-            if (tilt <= 0f) return Quaternion.AngleAxis(-tilt, Vector3.right) * up;
+            var down = Quaternion.AngleAxis(-lean, Vector3.forward) * Vector3.down;
+            if (tilt <= 0f) return Quaternion.AngleAxis(tilt, Vector3.right) * down;
 
-            return Vector3.Slerp(up, -pivot.normalized, Mathf.Clamp01(tilt / 90f));
+            return Vector3.Slerp(down, -pivot.normalized, Mathf.Clamp01(tilt / 90f));
         }
 
-        // Where a beam stands (across -1 left to 1 right of the picture), in the world: the same place on the screen
-        // whatever the lens, at the depth set and its height up from the picture's bottom, but never under the ground
-        // (height 0) while the camera is above it: there it stands on the ground. Sets the head's size.
+        // Where a beam hangs (across -1 left to 1 right of the picture), in the world: the same place on the screen
+        // whatever the lens, at the depth set and its height down from the picture's top. Sets the head's size.
         private Vector3 BasePoint(float across)
         {
             var view = _camera.transform;
@@ -171,10 +168,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var halfHeight = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * depth;
             var halfWidth = halfHeight * _camera.aspect;
             _unit = Mathf.Clamp(_lampSize.Get(), 0.005f, 0.2f) * halfHeight * 2f;
-            var y = -halfHeight + Mathf.Clamp01(_height.Get()) * halfHeight * 2f;
-            var point = view.position + view.rotation * new Vector3(across * halfWidth, y, depth);
-            if (view.position.y > Ground) point.y = Mathf.Max(point.y, Ground);
-            return point;
+            var y = halfHeight - Mathf.Clamp01(_height.Get()) * halfHeight * 2f;
+            return view.position + view.rotation * new Vector3(across * halfWidth, y, depth);
         }
 
         // A color for each beam in turn from one past the spots' first.
@@ -187,7 +182,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// </summary>
         public void DrawFixtures(int count)
         {
-            if (!_showFixtures.Get() || !_material || _properties == null) return;
+            if (!_material || _properties == null) return;
 
             _pieces.Clear();
             _turns.Clear();
@@ -195,10 +190,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             for (var i = 0; i < count; i++)
             {
                 var stand = view.rotation;
-                AddAt(_bases[i], stand, new Vector3(0f, 0.12f, 0f), new Vector3(0.9f, 0.24f, 0.7f));
-                foreach (var side in new[] { -1f, 1f })
-                    AddAt(_bases[i], _yokes[i], new Vector3(side * 0.36f, 0.5f, 0f), new Vector3(0.07f, 0.56f, 0.2f));
-                AddAt(_bases[i], _yokes[i], new Vector3(0f, 0.27f, 0f), new Vector3(0.78f, 0.06f, 0.24f));
+                // Hung: the mount at the top, the yoke's arms down from it to the head.
+                AddAt(_bases[i], stand, new Vector3(0f, -0.12f, 0f), new Vector3(0.9f, 0.24f, 0.7f));
+                AddAt(_bases[i], _yokes[i], new Vector3(-0.36f, -0.5f, 0f), new Vector3(0.07f, 0.56f, 0.2f));
+                AddAt(_bases[i], _yokes[i], new Vector3(0.36f, -0.5f, 0f), new Vector3(0.07f, 0.56f, 0.2f));
+                AddAt(_bases[i], _yokes[i], new Vector3(0f, -0.27f, 0f), new Vector3(0.78f, 0.06f, 0.24f));
                 AddAt(_pivots[i], _heads[i], Vector3.zero, new Vector3(0.5f, 0.5f, 0.62f));
                 AddAt(_pivots[i], _heads[i], new Vector3(0f, 0f, 0.32f), new Vector3(0.36f, 0.36f, 0.03f),
                     PieceShape.Plate, _lenses[i]);

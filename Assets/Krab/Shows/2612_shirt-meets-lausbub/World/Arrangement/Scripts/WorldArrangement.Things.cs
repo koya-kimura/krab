@@ -147,6 +147,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 };
             }
 
+            /// <summary>The same thing scaled by a factor (coming in from small).</summary>
+            public Thing Scaled(float factor) => new(this, factor);
+
             /// <summary>Into a set of copies, with its middle at the position.</summary>
             public void AddTo(ArrangementCopySet set, Vector3 position, Quaternion turn)
             {
