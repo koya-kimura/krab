@@ -23362,15 +23362,15 @@
         },
         {
             "key": "World.World Spotlights Count",
-            "value": "{\"value\":5}"
+            "value": "{\"value\":7}"
         },
         {
             "key": "World.World Spotlights Strength",
-            "value": "{\"value\":14.255935668945313}"
+            "value": "{\"value\":1.876085877418518}"
         },
         {
             "key": "World.World Spotlights Angle",
-            "value": "{\"value\":18.530405044555665}"
+            "value": "{\"value\":74.85118865966797}"
         },
         {
             "key": "World.World Spotlights Beam",
@@ -23378,7 +23378,7 @@
         },
         {
             "key": "World.World Spotlights Dim",
-            "value": "{\"value\":0.8691372871398926}"
+            "value": "{\"value\":1.0}"
         },
         {
             "key": "World.World Spotlights Speed",
@@ -29346,7 +29346,7 @@
         },
         {
             "key": "World.World Spotlights Shape",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World.World Spotlights Near",
@@ -29446,11 +29446,11 @@
         },
         {
             "key": "World.World Spotlights Tilt",
-            "value": "{\"value\":40.289527893066409}"
+            "value": "{\"value\":54.46439743041992}"
         },
         {
             "key": "World Spotlights Tilt FX Form",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":6}"
         },
         {
             "key": "World Spotlights Tilt FX Size",
@@ -29466,7 +29466,7 @@
         },
         {
             "key": "World Spotlights Pan FX Form",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":6}"
         },
         {
             "key": "World Spotlights Pan FX Size",
@@ -29478,7 +29478,7 @@
         },
         {
             "key": "World.World Spotlights Show Rig",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "World.World Light Circles On",
@@ -29486,7 +29486,7 @@
         },
         {
             "key": "World.World Light Circles Max Opacity",
-            "value": "{\"value\":0.9004054665565491}"
+            "value": "{\"value\":0.3543718159198761}"
         },
         {
             "key": "Midi.Binding.World.LightCircles.On.Type",
@@ -29522,11 +29522,11 @@
         },
         {
             "key": "World Spotlights Dimmer FX Size",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Spotlights Dimmer FX Phase",
-            "value": "{\"value\":360.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Spotlights Dimmer FX Wings",
@@ -29790,19 +29790,19 @@
         },
         {
             "key": "World Spotlights Tilt FX Period",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":2}"
         },
         {
             "key": "World Spotlights Tilt FX Order",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Spotlights Pan FX Period",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World Spotlights Pan FX Order",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Spotlights Dimmer FX Period",
@@ -29810,7 +29810,7 @@
         },
         {
             "key": "World Spotlights Dimmer FX Order",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World.World Moving Beams On",
@@ -29818,7 +29818,7 @@
         },
         {
             "key": "World.World Spotlights Shape Aspect",
-            "value": "{\"value\":7.233665943145752}"
+            "value": "{\"value\":3.0}"
         },
         {
             "key": "World.World Spotlights Shape Slits",
@@ -29826,15 +29826,15 @@
         },
         {
             "key": "World.World Spotlights Shape Dots",
-            "value": "{\"value\":12}"
+            "value": "{\"value\":8}"
         },
         {
             "key": "World.World Spotlights Gobo Spin",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Light Circles Softness",
-            "value": "{\"value\":3.0}"
+            "value": "{\"value\":1.396641731262207}"
         },
         {
             "key": "Midi.Binding.World.Beams.On.Type",
@@ -29902,7 +29902,7 @@
         },
         {
             "key": "World.World Moving Beams Tilt",
-            "value": "{\"value\":-20.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Moving Beams Lean",
@@ -29910,7 +29910,7 @@
         },
         {
             "key": "World.World Moving Beams Fan",
-            "value": "{\"value\":20.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Moving Beams Count",
@@ -29930,7 +29930,7 @@
         },
         {
             "key": "World Moving Beams Tilt FX Size",
-            "value": "{\"value\":30.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Tilt FX Phase",
@@ -29942,7 +29942,7 @@
         },
         {
             "key": "World Moving Beams Lean FX Size",
-            "value": "{\"value\":20.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Lean FX Phase",
@@ -29954,11 +29954,11 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Size",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Phase",
-            "value": "{\"value\":360.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Wings",
@@ -30602,7 +30602,7 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Period",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Moving Beams Dimmer FX Order",

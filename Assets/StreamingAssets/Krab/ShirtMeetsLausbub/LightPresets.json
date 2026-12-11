@@ -1,207 +1,6 @@
 {
     "presets": [
         {
-            "name": "test",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 90.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": -17.058473587036133
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 16.493927001953125
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 7.233665943145752
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 12.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 1.500000238418579
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 2.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 360.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": -20.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 30.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 2.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 360.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
             "name": "上から 白い丸",
             "values": [
                 {
@@ -604,207 +403,6 @@
             ]
         },
         {
-            "name": "左右スキャン",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 10.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.25
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 35.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
             "name": "中央から波",
             "values": [
                 {
@@ -906,207 +504,6 @@
                 {
                     "key": "World Spotlights Dimmer FX Phase",
                     "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "木漏れ日 ゆっくり",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 7.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.25
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.4
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 180.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Order",
@@ -1609,1212 +1006,6 @@
             ]
         },
         {
-            "name": "ビーム 扇",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 25.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 30.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "ビーム 交差",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": -30.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 25.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 180.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "ビーム ランダム点滅",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 10.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 15.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 6.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "ビーム＋スポット",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 10.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.5
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 180.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 15.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "前に灯す 並び",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 90.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "前に灯す ランダム点滅",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 90.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 10.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.5
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 6.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 2.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
             "name": "前に灯す チェイス",
             "values": [
                 {
@@ -3016,207 +1207,6 @@
             ]
         },
         {
-            "name": "前に灯す 揺れ",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 80.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 6.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.5
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 180.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
             "name": "前に灯す＋ビーム",
             "values": [
                 {
@@ -3225,7 +1215,7 @@
                 },
                 {
                     "key": "World Spotlights Tilt",
-                    "value": 90.0
+                    "value": 56.03937911987305
                 },
                 {
                     "key": "World Spotlights Pan",
@@ -3241,216 +1231,15 @@
                 },
                 {
                     "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
+                    "value": 3.0920677185058595
                 },
                 {
                     "key": "World Spotlights Shape Slits",
-                    "value": 5.0
+                    "value": 6.0
                 },
                 {
                     "key": "World Spotlights Shape Dots",
                     "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.25
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 6.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 20.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.6
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 180.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
-                    "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "前に灯す 順番 左→右",
-            "values": [
-                {
-                    "key": "World Spotlights On",
-                    "value": 1.0
-                },
-                {
-                    "key": "World Spotlights Tilt",
-                    "value": 90.0
-                },
-                {
-                    "key": "World Spotlights Pan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 10.0
                 },
                 {
                     "key": "World Spotlights Gobo Spin",
@@ -3510,7 +1299,7 @@
                 },
                 {
                     "key": "World Spotlights Dimmer FX Period",
-                    "value": 2.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Size",
@@ -3522,7 +1311,7 @@
                 },
                 {
                     "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
+                    "value": 4.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Wings",
@@ -3542,7 +1331,7 @@
                 },
                 {
                     "key": "World Moving Beams Fan",
-                    "value": 0.0
+                    "value": 20.0
                 },
                 {
                     "key": "World Moving Beams Tilt FX Form",
@@ -3594,19 +1383,19 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
+                    "value": 3.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
+                    "value": 0.6000000238418579
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
+                    "value": 180.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Order",
@@ -3627,7 +1416,7 @@
                 },
                 {
                     "key": "World Spotlights Tilt",
-                    "value": 90.0
+                    "value": 45.112918853759769
                 },
                 {
                     "key": "World Spotlights Pan",
@@ -3635,7 +1424,7 @@
                 },
                 {
                     "key": "World Spotlights Fan",
-                    "value": 0.0
+                    "value": 42.08164978027344
                 },
                 {
                     "key": "World Spotlights Shape",
@@ -3659,15 +1448,15 @@
                 },
                 {
                     "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Period",
-                    "value": 4.0
+                    "value": 5.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
+                    "value": 1.1464985609054566
                 },
                 {
                     "key": "World Spotlights Tilt FX Phase",
@@ -3679,7 +1468,7 @@
                 },
                 {
                     "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Pan FX Form",
@@ -3687,11 +1476,11 @@
                 },
                 {
                     "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
+                    "value": 2.0
                 },
                 {
                     "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
+                    "value": 2.345107316970825
                 },
                 {
                     "key": "World Spotlights Pan FX Phase",
@@ -3703,19 +1492,19 @@
                 },
                 {
                     "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Form",
-                    "value": 7.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Period",
-                    "value": 1.0
+                    "value": 2.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Size",
-                    "value": 1.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Phase",
@@ -3723,7 +1512,7 @@
                 },
                 {
                     "key": "World Spotlights Dimmer FX Order",
-                    "value": 3.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Spotlights Dimmer FX Wings",
@@ -4021,15 +1810,15 @@
             ]
         },
         {
-            "name": "ビーム 順番",
+            "name": "図形 回るリング列",
             "values": [
                 {
                     "key": "World Spotlights On",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Tilt",
-                    "value": 0.0
+                    "value": 90.0
                 },
                 {
                     "key": "World Spotlights Pan",
@@ -4041,7 +1830,7 @@
                 },
                 {
                     "key": "World Spotlights Shape",
-                    "value": 0.0
+                    "value": 5.0
                 },
                 {
                     "key": "World Spotlights Shape Aspect",
@@ -4057,11 +1846,11 @@
                 },
                 {
                     "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Form",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Period",
@@ -4069,11 +1858,11 @@
                 },
                 {
                     "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
+                    "value": 10.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
+                    "value": 360.0
                 },
                 {
                     "key": "World Spotlights Tilt FX Order",
@@ -4085,7 +1874,7 @@
                 },
                 {
                     "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Pan FX Period",
@@ -4093,11 +1882,11 @@
                 },
                 {
                     "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
+                    "value": 8.0
                 },
                 {
                     "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
+                    "value": 180.0
                 },
                 {
                     "key": "World Spotlights Pan FX Order",
@@ -4133,7 +1922,7 @@
                 },
                 {
                     "key": "World Moving Beams On",
-                    "value": 1.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Moving Beams Tilt",
@@ -4145,7 +1934,7 @@
                 },
                 {
                     "key": "World Moving Beams Fan",
-                    "value": 20.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Moving Beams Tilt FX Form",
@@ -4197,15 +1986,15 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Form",
-                    "value": 7.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Period",
-                    "value": 1.0
+                    "value": 4.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Size",
-                    "value": 1.0
+                    "value": 0.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Phase",
@@ -4213,7 +2002,1213 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "図形 格子がずれる",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 90.0
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 10.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
                     "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 9.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 180.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 9.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 180.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "図形 互い違いの四角",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 90.0
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 8.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 15.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 180.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 0.5
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 180.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "図形2 木漏れ日が漂う",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 8.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.25
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 180.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 270.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 0.5
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 360.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "図形2 ドットがせり上がる",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 64.0
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 12.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 540.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "照明",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 56.0
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 8.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 10.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                }
+            ]
+        },
+        {
+            "name": "照明 2",
+            "values": [
+                {
+                    "key": "World Spotlights On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Tilt",
+                    "value": 54.46439743041992
+                },
+                {
+                    "key": "World Spotlights Pan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Shape",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Aspect",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Shape Slits",
+                    "value": 5.0
+                },
+                {
+                    "key": "World Spotlights Shape Dots",
+                    "value": 8.0
+                },
+                {
+                    "key": "World Spotlights Gobo Spin",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Form",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Period",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Pan FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Period",
+                    "value": 2.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Order",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams On",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Fan",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Tilt FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Lean FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Form",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Period",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Size",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Phase",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Dimmer FX Order",
+                    "value": 0.0
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
