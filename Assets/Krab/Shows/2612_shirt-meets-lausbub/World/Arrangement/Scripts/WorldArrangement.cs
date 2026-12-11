@@ -176,6 +176,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         public bool HasSubject => _drawn && _positions.Count > 0;
+
+        /// <summary>Where the arranged objects are this frame (world space); empty while the arrangement is off.</summary>
+        public IReadOnlyList<Vector3> Positions => _drawn ? _positions : System.Array.Empty<Vector3>();
         public Vector3 SubjectCenter => _frame.position;
         public float SubjectExtent => _extent;
 
@@ -264,16 +267,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             _poses.Clear();
-            ArrangementSamplers.All[Layout - 1]
+            var sampler = ArrangementSamplers.All[Layout - 1];
+            var alongDepth = ArrangementSamplers.AlongDepth(sampler);
+            sampler
                 .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
                     Mathf.Max(1f, _distance.Get()), FrameWidth()), _poses);
 
             var beats = (float)beat;
-            var spin = Quaternion.Euler(0f, beats * _spin.Get(), 0f);
+            var spin = alongDepth ? Quaternion.identity : Quaternion.Euler(0f, beats * _spin.Get(), 0f);
             var tumble = _tumble.Get();
             var bob = _float.Get();
             // Standing facing the camera turns the layout's level up into the frame, and the turning with it.
-            var facing = _facing.Get() == 1 ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+            var facing = _facing.Get() == 1 && !alongDepth ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
             var flip = FlipTurn();
             var shown = Mathf.Min(_things.Count, _poses.Count);
             ClearCopies();

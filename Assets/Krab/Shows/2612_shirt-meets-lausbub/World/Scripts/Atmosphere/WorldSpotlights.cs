@@ -1,6 +1,7 @@
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
+using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnitySimpleContainer;
@@ -29,6 +30,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private static readonly int DirectionsId = Shader.PropertyToID("_WorldSpotDirections");
         private static readonly int ColorsId = Shader.PropertyToID("_WorldSpotColors");
         private static readonly int BeamId = Shader.PropertyToID("_WorldSpotBeam");
+        private static readonly int ShapeId = Shader.PropertyToID("_WorldSpotShape");
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
@@ -39,6 +41,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly Color[] _hues = new Color[MaxLights];
         private readonly float[] _levels = new float[MaxLights];
         private readonly Vector3[] _aims = new Vector3[MaxLights];
+        private readonly Vector3[] _targets = new Vector3[MaxLights];
+        private readonly float[] _depths = new float[MaxLights];
+        private readonly int[] _byDepth = new int[MaxLights];
+        private readonly int[] _depthRank = new int[MaxLights];
+        private readonly System.Collections.Generic.List<(float Ahead, int Index)> _targetOrder = new();
         private readonly Vector3[] _randomAims = new Vector3[MaxLights];
         private readonly bool[] _randomOn = new bool[MaxLights];
         private readonly System.Random _random = new();
@@ -47,6 +54,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private WorldArrangement _arrangement;
         private Material _material;
         private IBPMManager _bpmManager;
+        private WorldLayerEffects _effects;
         private long _beatStep = long.MinValue;
         private bool _aimed;
 
@@ -85,9 +93,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         }
 
         [Inject]
-        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi)
+        public void Construct([Nullable] IBPMManager bpmManager, [Nullable] IMidiBindingProvider midi,
+            [Nullable] WorldLayerEffects effects)
         {
             _bpmManager = bpmManager;
+            _effects = effects;
             _midi.Bind(midi);
         }
 
@@ -114,6 +124,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         public Vector3 LightPosition(int index) => _positions[index];
 
+        /// <summary>Where the light points (normalized).</summary>
+        public Vector3 LightDirection(int index) => _directions[index];
+
+        /// <summary>True while the lights are square (their cones, beams and the circles drawn where they hang).</summary>
+        public bool IsSquare => _shape.Get() == 1;
+
         /// <summary>The light's color before its strength and flash.</summary>
         public Color LightColor(int index) => _hues[index];
 
@@ -127,6 +143,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
             var count = IsOn ? Mathf.Clamp(_count.Get(), 1, MaxLights) : 0;
             Shader.SetGlobalFloat(CountId, count);
+            Shader.SetGlobalFloat(ShapeId, IsSquare ? 1f : 0f);
             LightCount = count;
             if (count == 0)
             {
@@ -138,6 +155,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var stage = _arrangement && _arrangement.TryGetStage(view, out var held)
                 ? held
                 : new Pose(view.position + view.forward * Mathf.Max(1f, _distance.Get()), view.rotation);
+            stage.position = Vector3.Lerp(stage.position, view.position, Mathf.Clamp(_near.Get(), 0f, 0.9f));
             Aim(stage, count, WorldClock.Beat(_bpmManager));
 
             Shader.SetGlobalVectorArray(PositionsId, _positions);
@@ -147,7 +165,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Aimed?.Invoke();
         }
 
-        // Hangs the lights on a bar above the stage, aims them by the move and lights them by the flash.
+        // Hangs the lights on a bar above the stage (or each above the object it lights), aims them by the move (or at
+        // their objects) and lights them by the flash.
         private void Aim(Pose stage, int count, double beat)
         {
             var step = (long)System.Math.Floor(beat);
@@ -166,27 +185,91 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var cosInner = Mathf.Cos(outer * 0.6f);
             var blend = _aimed ? 1f - Mathf.Exp(-AimSharpness * Time.deltaTime) : 1f;
             var strength = _strength.Get();
+            var view = _camera.transform;
+            var targets = AimTargets(view);
 
             for (var i = 0; i < count; i++)
             {
-                var across = count > 1 ? i / (count - 1f) * 2f - 1f : 0f;
-                var hang = new Vector3(across * width, height, -height * 0.25f);
-                var target = Move(i, count, across, phase) * sweep;
-                _aims[i] = Vector3.Lerp(_aims[i], target, blend);
+                Vector3 position;
+                Vector3 aimAt;
+                if (targets > 0)
+                {
+                    // Above its object (a little toward the camera), pointing at it.
+                    var target = _targets[i % targets];
+                    // Smoothed in the stage's frame, as the bar's aims are.
+                    var aim = Quaternion.Inverse(stage.rotation) * (target - stage.position);
+                    _aims[i] = _aimed ? Vector3.Lerp(_aims[i], aim, blend) : aim;
+                    aimAt = stage.position + stage.rotation * _aims[i];
+                    position = aimAt + Vector3.up * height - view.forward * (height * 0.25f);
+                }
+                else
+                {
+                    var across = count > 1 ? i / (count - 1f) * 2f - 1f : 0f;
+                    var hang = new Vector3(across * width, height, -height * 0.25f);
+                    var aim = Move(i, count, across, phase) * sweep;
+                    _aims[i] = _aimed ? Vector3.Lerp(_aims[i], aim, blend) : aim;
+                    position = stage.position + stage.rotation * hang;
+                    aimAt = stage.position + stage.rotation * _aims[i];
+                }
 
-                var position = stage.position + stage.rotation * hang;
-                var aimAt = stage.position + stage.rotation * _aims[i];
                 var direction = (aimAt - position).normalized;
                 var reach = (aimAt - position).magnitude * 2f + 20f;
                 _positions[i] = new Vector4(position.x, position.y, position.z, reach);
                 _directions[i] = new Vector4(direction.x, direction.y, direction.z, cosOuter);
-                _hues[i] = ColorOf(i, count);
+                _depths[i] = Vector3.Dot(aimAt - view.position, view.forward);
+            }
+
+            RankByDepth(count);
+            for (var i = 0; i < count; i++)
+            {
+                _hues[i] = ColorOf(i);
                 _levels[i] = Mathf.Clamp01(Flash(i, count, beat));
                 var color = _hues[i] * (strength * _levels[i]);
                 _colors[i] = new Vector4(color.r, color.g, color.b, cosInner);
             }
 
             _aimed = true;
+        }
+
+        // The arranged objects to aim at, nearest first, in _targets; 0 aims at the stage instead.
+        private int AimTargets(Transform view)
+        {
+            if (_aim.Get() != 1 || !_arrangement) return 0;
+
+            var positions = _arrangement.Positions;
+            _targetOrder.Clear();
+            for (var i = 0; i < positions.Count; i++)
+            {
+                var ahead = Vector3.Dot(positions[i] - view.position, view.forward);
+                if (ahead > 1f) _targetOrder.Add((ahead, i));
+            }
+
+            _targetOrder.Sort((a, b) => a.Ahead.CompareTo(b.Ahead));
+            var count = Mathf.Min(_targetOrder.Count, MaxLights);
+            for (var i = 0; i < count; i++) _targets[i] = positions[_targetOrder[i].Index];
+            return count;
+        }
+
+        // Each light's place from near (0) to far by where it lights; ties (a bar's lights) left to right.
+        private void RankByDepth(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                // Insertion: a few lights at most.
+                var j = i;
+                while (j > 0 && Nearer(i, _byDepth[j - 1]))
+                {
+                    _byDepth[j] = _byDepth[j - 1];
+                    j--;
+                }
+
+                _byDepth[j] = i;
+            }
+
+            for (var rank = 0; rank < count; rank++) _depthRank[_byDepth[rank]] = rank;
+
+            bool Nearer(int a, int b) =>
+                Mathf.Abs(_depths[a] - _depths[b]) < 0.5f ? a < b : _depths[a] < _depths[b];
         }
 
         private void DrawBeams(int count, Pose stage)

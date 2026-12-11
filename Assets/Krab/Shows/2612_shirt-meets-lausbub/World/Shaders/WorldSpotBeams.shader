@@ -52,15 +52,18 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 float spread = sqrt(1.0 - cosEdge * cosEdge) / cosEdge;
                 float beamLength = _WorldSpotBeam.y;
 
-                float3 side = abs(axis.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0);
-                float3 u = normalize(cross(axis, side));
-                float3 v = cross(axis, u);
+                float3 u;
+                float3 v;
+                WorldSpotFrame(axis, u, v);
 
                 // A fan of triangles from the apex to the far ring.
                 uint segment = vertexID / 3;
                 uint corner = vertexID % 3;
                 float angle = (segment + (corner == 2 ? 1 : 0)) * (TWO_PI / SEGMENTS);
-                float3 radial = u * cos(angle) + v * sin(angle);
+                float2 round = float2(cos(angle), sin(angle));
+                // Square: the ring pushed out to a square (a corner every eighth of the way round).
+                round /= lerp(1.0, max(abs(round.x), abs(round.y)), step(0.5, _WorldSpotShape));
+                float3 radial = u * round.x + v * round.y;
                 float t = corner == 0 ? 0.0 : 1.0;
                 float3 position = apex + (axis + radial * spread) * (beamLength * t);
 

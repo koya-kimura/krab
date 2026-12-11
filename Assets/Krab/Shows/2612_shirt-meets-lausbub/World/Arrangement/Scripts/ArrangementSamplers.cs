@@ -52,8 +52,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         public static readonly IArrangementSampler[] All =
         {
             new Ring(), new Wave(), new Spiral(), new Line(), new Grid(), new Sphere(), new Tower(), new Scatter(),
-            new Tunnel(), new Single()
+            new Tunnel(), new Single(), new Depth()
         };
+
+        /// <summary>True for layouts laid along the camera's depth, which neither spin nor stand up to face it.</summary>
+        public static bool AlongDepth(IArrangementSampler sampler) => sampler is Depth;
 
         // Facing along a curve, upright; straight up or down keeps the last sideways look.
         private static Quaternion Along(Vector3 tangent)
@@ -304,6 +307,39 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                     var angle = (i % PerRing + 0.5f) * Mathf.PI * 2f / PerRing;
                     var position = new Vector3(Mathf.Cos(angle) * shape.Radius, Mathf.Sin(angle) * shape.Radius, z);
                     poses.Add(new Pose(position, Quaternion.identity));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Spread from near the camera to well behind the middle, one behind another and scattered across the frame
+        /// (wider the farther, as the camera sees it); the flow brings them slowly toward the camera, the passed ones
+        /// coming in again at the far end.
+        /// </summary>
+        private sealed class Depth : IArrangementSampler
+        {
+            // Of the camera's distance: the nearest is this much of it in front of the camera, the farthest this much
+            // behind the middle.
+            private const float Near = 0.2f;
+            private const float Behind = 0.6f;
+            // How slowly they come on, against the other layouts' flow.
+            private const float Pace = 0.25f;
+
+            public string Name => "奥行き";
+
+            public void Sample(in ArrangementShape shape, List<Pose> poses)
+            {
+                var front = -shape.Toward * (1f - Near);
+                var length = shape.Toward * (1f - Near + Behind);
+                for (var i = 0; i < shape.Count; i++)
+                {
+                    var z = front + Slot(i, shape.Count, -shape.Flow * Pace) * length;
+                    // Across the frame as wide at this depth as the camera sees it.
+                    var scale = (shape.Toward + z) / shape.Toward;
+                    var x = (Hash(shape.Seed, i, 1) - 0.5f) * shape.Span * 0.8f * scale;
+                    var y = (Hash(shape.Seed, i, 2) - 0.5f) * shape.Radius * 0.5f * scale;
+                    var turn = Quaternion.Euler(0f, Hash(shape.Seed, i, 3) * 360f, 0f);
+                    poses.Add(new Pose(new Vector3(x, y, z), turn));
                 }
             }
         }

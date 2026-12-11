@@ -12,7 +12,7 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
 {
     /// <summary>
-    /// A 2D circle on the shapes' layer where each spotlight hangs: smaller and darker the farther it is, in the
+    /// A 2D circle (a parallelogram leaning the light's way, for square lights) on the shapes' layer where each spotlight hangs: smaller and darker the farther it is, in the
     /// light's hue, flashing with it. Only while the spotlights are on; the far ones are drawn first.
     /// </summary>
     [RequireComponent(typeof(TargetCameraCanvas))]
@@ -94,6 +94,30 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 ui.Slider(_far, "遠く（m）", 10f, 500f));
         }
 
+        // A square leaning the way the light points on the screen, for the square lights.
+        private void Parallelogram(Camera view, int index, Vector2 center, float size, float width, float height)
+        {
+            var from = view.WorldToViewportPoint(_lights.LightPosition(index));
+            var to = view.WorldToViewportPoint(_lights.LightPosition(index) + _lights.LightDirection(index) * 5f);
+            var toward = new Vector2((to.x - from.x) * width, (to.y - from.y) * height * (_invertY ? -1f : 1f));
+            toward = toward.sqrMagnitude > 1e-6f ? toward.normalized : Vector2.down;
+            var across = new Vector2(-toward.y, toward.x);
+            var side = across * size;
+            var lean = (toward * 0.9f + across * 0.5f) * (size * 0.8f);
+            _canvas.BeginShape();
+            Corner(-0.5f, -0.5f);
+            Corner(0.5f, -0.5f);
+            Corner(0.5f, 0.5f);
+            Corner(-0.5f, 0.5f);
+            _canvas.EndShape(ShapeCloseMode.Close);
+
+            void Corner(float a, float b)
+            {
+                var point = center + side * a + lean * b;
+                _canvas.Vertex(point.x, point.y);
+            }
+        }
+
         // From the spotlights' frame, after the camera moved and before the canvas captures it.
         private void Draw()
         {
@@ -138,8 +162,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                     _canvas.ResetMatrix();
                     _canvas.NoStroke();
                     _canvas.Fill(color);
-                    _canvas.EllipseMode = ShapeMode.Center;
-                    _canvas.Circle(x, y, size);
+                    if (_lights.IsSquare)
+                        Parallelogram(view, index, new Vector2(x, y), size, width, height);
+                    else
+                    {
+                        _canvas.EllipseMode = ShapeMode.Center;
+                        _canvas.Circle(x, y, size);
+                    }
                 }
                 finally
                 {
