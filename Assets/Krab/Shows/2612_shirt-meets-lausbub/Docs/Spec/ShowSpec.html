@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.25（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>52b2b94</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.26（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>4327fdd</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -693,7 +693,10 @@
     <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90 度</td><td class="num">−30</td><td>0 で真下、90 でカメラを真っすぐ向く（その間はなめらかに）。マイナスで世界の奥へ向く</td></tr>
     <tr><td>横の向き</td><td><code>Pan</code></td><td class="num">−60–60 度</td><td class="num">0</td><td>画面の縦軸のまわりに全灯を回す</td></tr>
     <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45 度</td><td class="num">0</td><td>端の灯ほど外へ開く（マイナスで内へ）</td></tr>
-    <tr><td>形</td><td><code>Shape</code></td><td class="num">丸・四角</td><td class="num">丸</td><td>四角で光の断面・筋・客席側の丸が四角になる</td></tr>
+    <tr><td>形</td><td><code>Shape</code></td><td class="num">丸・四角・横長・縦長・ドット・リング・スリット・木漏れ日</td><td class="num">丸</td><td>光の断面・筋・客席側の丸の形（ゴボ）。全灯で同じ。<a href="#spot-shapes">形の一覧</a></td></tr>
+    <tr><td>縦横比</td><td><code>Shape Aspect</code></td><td class="num">1.5–8</td><td class="num">3</td><td>横長・縦長の長い辺 ÷ 短い辺</td></tr>
+    <tr><td>スリットの数</td><td><code>Shape Slits</code></td><td class="num">2–10</td><td class="num">4</td><td>スリットの帯の数</td></tr>
+    <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
     <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>11.3</td></tr>
     <tr><th rowspan="5">光</th><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td></td></tr>
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
@@ -734,11 +737,21 @@
     <tr><th>光の筋</th><td>灯ごとに円錐の形で、加算で描く。スクリーン面より手前は描かない。円錐の真ん中（カメラに向いた面）が最も明るく、灯の口元と先のほうで薄くなる。霧が濃いところでは最大 80% 薄くなる</td></tr>
     <tr><th>スクリーン面</th><td>光も光の筋も、スクリーン面より手前（カメラ側）では 0.25 m かけて消える。丸が画面の下の端から上がってきた割合だけ、その灯の世界への光と筋が弱まる（丸が下の端を越えきれば世界には届かない。そのあと左右や上へはみ出しても戻らない）</td></tr>
     <tr><th>暗転</th><td>スポットライトがオンのあいだ、空の3色（霧の色もこれに従う）と太陽の強さ、光芒の強さに（1 − 暗転）を掛ける。明るさのエフェクトで消えている瞬間も暗転は続く</td></tr>
-    <tr><th>四角</th><td>形が四角のとき、灯の横と縦のそれぞれで円錐と同じ広がりの四角錐になる。光の筋も四角い柱になる</td></tr>
+    <tr id="spot-shapes"><th>形</th><td>灯の向きに沿った横（灯体の横）と縦で光を切り抜く。灯体と一緒に回る。
+      <ul>
+        <li>丸：円錐のまま</li>
+        <li>四角：横と縦のそれぞれで円錐と同じ広がりの四角錐。光の筋も四角い柱</li>
+        <li>横長・縦長：四角を縦または横に <code>縦横比</code> 分の1に細くしたもの（横長は灯体の横、縦長は縦に長い。下を向いた灯では縦長が奥へ伸びる）</li>
+        <li>ドット：六角形に並べた小さな丸（横に <code>ドットの数</code>、大きさは少しずつ違う）。外側に欠けた丸は出さない</li>
+        <li>リング：真ん中を抜いた輪</li>
+        <li>スリット：灯体の横向きの帯を <code>スリットの数</code> 本</li>
+        <li>木漏れ日：ノイズでまだらに抜けた形（灯ごとに違う）。客席側は灯ごとに決まった小さな丸の集まり</li>
+      </ul>
+      ドット・リング・スリット・木漏れ日は、縁を硬くし、光の筋も同じ形で抜く（ドット・スリット・木漏れ日は筋が細い光の束になる）。客席側の丸も同じ形で描く</td></tr>
   </tbody>
 </table>
 <h3>11.5 客席を向いた灯の丸</h3>
-<p>灯の光の軸がスクリーン面を横切る所に、その灯の丸を「光の丸」のレイヤー（文字のすぐ下、世界の上）に p5.Unite で描きます。位置はその点の画面上の位置、大きさはそこでの円錐の太さ（レンズからの距離 × 広がり）で、どちらも計算で決まります。灯がカメラへ向くにつれて丸は画面の下から上がってきて、向き 90 で灯の位置に重なります。色は灯の色、濃さは「最大の濃さ」× 明るさのエフェクトで、形が四角なら四角になります。最大の濃さが 1 未満のあいだは丸を加算で重ね（重なった所は明るくなり、下の絵も透けて見える）、1 では上に塗ります。</p>
+<p>灯の光の軸がスクリーン面を横切る所に、その灯の丸を「光の丸」のレイヤー（文字のすぐ下、世界の上）に p5.Unite で描きます。位置はその点の画面上の位置、大きさはそこでの円錐の太さ（レンズからの距離 × 広がり）で、どちらも計算で決まります。灯がカメラへ向くにつれて丸は画面の下から上がってきて、向き 90 で灯の位置に重なります。色は灯の色、濃さは「最大の濃さ」× 明るさのエフェクトで、形は灯の形（四角・ドット・リングなど）に合わせ、画面での灯体の向きに回します。最大の濃さが 1 未満のあいだは丸を加算で重ね（重なった所は明るくなり、下の絵も透けて見える）、1 では上に塗ります。</p>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー（<code>World Light Circles </code>の後）</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
