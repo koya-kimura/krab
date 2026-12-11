@@ -14,34 +14,105 @@ float4 _WorldSpotColors[WORLD_SPOT_MAX];
 // The screen plane in front of the camera: xyz = the camera's forward, w = minus its distance along it. Light nearer
 // the camera than the plane is cut (it shows as a circle on the layer above instead).
 float4 _WorldSpotScreen;
-// 0 round cones, 1 square ones (as wide across both of the light's sides as the round one is).
+// The shape the light is cut to (a gobo), the same for every light: 0 round, 1 square, 2 wide, 3 tall, 4 dots,
+// 5 ring, 6 slits, 7 dappled (as through leaves). Wide and tall are rectangles across and along the head.
 float _WorldSpotShape;
+// x = a wide or tall shape's long side over its short one, y = slits, z = dots across.
+float4 _WorldSpotShapeParams;
+// xyz = each head's right (across it, square to where it points), so the shapes turn with the heads.
+float4 _WorldSpotRights[WORLD_SPOT_MAX];
 
-// The light's sides: across (u) and up from it (v), the same for the beams.
-void WorldSpotFrame(float3 axis, out float3 u, out float3 v)
+// The light's sides: across the head (u) and up it (v), the same for the beams.
+void WorldSpotFrame(int i, out float3 u, out float3 v)
 {
-    float3 side = abs(axis.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0);
-    u = normalize(cross(axis, side));
-    v = cross(axis, u);
+    u = _WorldSpotRights[i].xyz;
+    v = cross(_WorldSpotDirections[i].xyz, u);
 }
 
-// How far into a light's cone a direction from it is: 1 in the core, 0 outside the edge.
+int WorldSpotShapeIndex()
+{
+    return (int)round(_WorldSpotShape);
+}
+
+float WorldSpotHash(float2 p)
+{
+    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+}
+
+float WorldSpotNoise(float2 p)
+{
+    float2 cell = floor(p);
+    float2 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = WorldSpotHash(cell);
+    float b = WorldSpotHash(cell + float2(1, 0));
+    float c = WorldSpotHash(cell + float2(0, 1));
+    float d = WorldSpotHash(cell + float2(1, 1));
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+// Dots on a hexagonal grid, dotsAcross over the light's width, each a little smaller or larger; only whole dots
+// inside the edge. WorldLightCircles draws the same grid.
+float WorldSpotDots(float2 p)
+{
+    float cell = 2.0 / max(_WorldSpotShapeParams.z, 1.0);
+    float2 spacing = float2(cell, cell * 1.7320508);
+    float2 a = round(p / spacing) * spacing;
+    float2 b = (floor(p / spacing) + 0.5) * spacing;
+    float2 center = dot(p - a, p - a) < dot(p - b, p - b) ? a : b;
+    if (length(center) > 1.0 - cell * 0.45) return 0;
+
+    float radius = cell * 0.42 * lerp(0.55, 1.0, WorldSpotHash(round(center * 1000.0)));
+    return 1.0 - smoothstep(radius * 0.8, radius, length(p - center));
+}
+
+// What is lit inside the outline at p (in edge widths: 1 is the cone's edge across the head), 1 lit; light: which
+// light, so each dapples differently.
+float WorldSpotPattern(float2 p, int light)
+{
+    int shape = WorldSpotShapeIndex();
+    if (shape == 4) return WorldSpotDots(p);
+    if (shape == 5) return smoothstep(0.5, 0.6, length(p));
+    if (shape == 6)
+    {
+        float s = frac((p.y * 0.5 + 0.5) * max(_WorldSpotShapeParams.y, 1.0));
+        return smoothstep(0.1, 0.22, s) * (1.0 - smoothstep(0.58, 0.7, s));
+    }
+
+    if (shape == 7) return smoothstep(0.48, 0.62, WorldSpotNoise(p * 2.6 + light * 17.31));
+    return 1;
+}
+
+// How far out toward the outline p is: 1 on it.
+float WorldSpotOutline(float2 p)
+{
+    int shape = WorldSpotShapeIndex();
+    float aspect = max(_WorldSpotShapeParams.x, 1.0);
+    if (shape == 1) return max(abs(p.x), abs(p.y));
+    if (shape == 2) return max(abs(p.x), abs(p.y) * aspect);
+    if (shape == 3) return max(abs(p.x) * aspect, abs(p.y));
+    return length(p);
+}
+
+// How far into a light's cone a direction from it is: 1 in the core, 0 outside the edge, its shape cut out.
 float WorldSpotCone(int i, float3 fromLight)
 {
     float3 axis = _WorldSpotDirections[i].xyz;
+    float along = dot(fromLight, axis);
+    if (along <= 1e-4) return 0;
+
     float cosEdge = _WorldSpotDirections[i].w;
     float cosCore = _WorldSpotColors[i].w;
-    float along = dot(fromLight, axis);
-    if (_WorldSpotShape < 0.5) return smoothstep(cosEdge, cosCore, along);
+    float edge = sqrt(1.0 - cosEdge * cosEdge) / cosEdge;
+    float core = sqrt(1.0 - cosCore * cosCore) / cosCore / edge;
+    // The patterned shapes keep a crisp edge, so their outer parts read.
+    if (WorldSpotShapeIndex() >= 4) core = max(core, 0.95);
 
-    // Square: the larger of the two sideways slopes against the cone's.
     float3 u;
     float3 v;
-    WorldSpotFrame(axis, u, v);
-    float slope = max(abs(dot(fromLight, u)), abs(dot(fromLight, v))) / max(along, 1e-4);
-    float edge = sqrt(1.0 - cosEdge * cosEdge) / cosEdge;
-    float core = sqrt(1.0 - cosCore * cosCore) / cosCore;
-    return along > 0 ? 1.0 - smoothstep(core, edge, slope) : 0;
+    WorldSpotFrame(i, u, v);
+    float2 p = float2(dot(fromLight, u), dot(fromLight, v)) / (along * edge);
+    return (1.0 - smoothstep(core, 1.0, WorldSpotOutline(p))) * WorldSpotPattern(p, i);
 }
 
 // 1 beyond the screen plane, 0 nearer the camera than it, soft over a quarter meter.

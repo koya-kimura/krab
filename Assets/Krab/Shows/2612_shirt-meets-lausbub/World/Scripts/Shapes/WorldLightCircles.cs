@@ -13,7 +13,7 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
 {
     /// <summary>
-    /// The spotlights turned to the audience, as flat circles (squares for square lights) on a layer of their own
+    /// The spotlights turned to the audience, as flat circles (or the lights' other shapes) on a layer of their own
     /// under the text: where a head's light crosses the screen plane in front of the camera, as wide as its cone is
     /// there, in its color and brightness (WorldSpotlights works them out). They come up from the bottom of the
     /// picture as the head turns toward the camera. The light on the performer in the room, drawn in the picture.
@@ -21,7 +21,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
     /// they cover it.
     /// </summary>
     [RequireComponent(typeof(TargetCameraCanvas))]
-    public sealed class WorldLightCircles : MonoBehaviour, ISettingsTarget
+    public sealed partial class WorldLightCircles : MonoBehaviour, ISettingsTarget
     {
         private const string Key = "World Light Circles ";
         private const string MidiPrefix = "World.LightCircles.";
@@ -116,27 +116,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 var color = _lights.LightColor(i);
                 color.a = alpha;
 
-                _canvas.Push();
-                try
-                {
-                    _canvas.ResetMatrix();
-                    _canvas.NoStroke();
-                    _canvas.Fill(color);
-                    if (_lights.IsSquare)
-                    {
-                        _canvas.RectMode = ShapeMode.Center;
-                        _canvas.Rect(x, y, size, size);
-                    }
-                    else
-                    {
-                        _canvas.EllipseMode = ShapeMode.Center;
-                        _canvas.Circle(x, y, size);
-                    }
-                }
-                finally
-                {
-                    _canvas.Pop();
-                }
+                DrawShape(i, x, y, size * 0.5f, color);
             }
         }
 

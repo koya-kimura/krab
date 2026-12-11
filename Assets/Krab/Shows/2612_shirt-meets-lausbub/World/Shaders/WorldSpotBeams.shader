@@ -40,6 +40,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 float3 normalWS : TEXCOORD1;
                 float along : TEXCOORD2;
                 nointerpolation float3 color : TEXCOORD3;
+                // xy = where on the outline (in edge widths) times along, z = along: divided, the point on the
+                // outline whatever the depth, for the shape's pattern.
+                float3 outline : TEXCOORD4;
+                nointerpolation uint light : TEXCOORD5;
             };
 
             Varyings vert(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
@@ -54,15 +58,20 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
 
                 float3 u;
                 float3 v;
-                WorldSpotFrame(axis, u, v);
+                WorldSpotFrame(light, u, v);
 
                 // A fan of triangles from the apex to the far ring.
                 uint segment = vertexID / 3;
                 uint corner = vertexID % 3;
                 float angle = (segment + (corner == 2 ? 1 : 0)) * (TWO_PI / SEGMENTS);
                 float2 round = float2(cos(angle), sin(angle));
-                // Square: the ring pushed out to a square (a corner every eighth of the way round).
-                round /= lerp(1.0, max(abs(round.x), abs(round.y)), step(0.5, _WorldSpotShape));
+                // Square, wide and tall: the ring pushed out to a square (a corner every eighth of the way round),
+                // then narrowed across or along the head.
+                int shape = WorldSpotShapeIndex();
+                float aspect = max(_WorldSpotShapeParams.x, 1.0);
+                if (shape >= 1 && shape <= 3) round /= max(abs(round.x), abs(round.y));
+                if (shape == 2) round.y /= aspect;
+                if (shape == 3) round.x /= aspect;
                 float3 radial = u * round.x + v * round.y;
                 float t = corner == 0 ? 0.0 : 1.0;
                 float3 position = apex + (axis + radial * spread) * (beamLength * t);
@@ -72,6 +81,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 output.normalWS = normalize(radial - axis * spread);
                 output.along = t;
                 output.color = _WorldSpotColors[light].rgb;
+                output.outline = float3(round * t, t);
+                output.light = light;
                 return output;
             }
 
@@ -83,7 +94,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 // Faint at the lamp's mouth, fading out toward the far end.
                 float along = saturate(input.along * 6.0) * pow(saturate(1.0 - input.along), 1.5);
                 float haze = 1.0 - ArborFogAmount(input.positionWS) * 0.8;
-                float3 color = input.color * body * along * haze * _WorldSpotBeam.x *
+                // The shape's pattern a little inside the outline: dots, slits and leaves streak the beam as rays.
+                float2 outline = input.outline.xy / max(input.outline.z, 1e-4);
+                float pattern = WorldSpotPattern(outline * 0.85, (int)input.light);
+                float3 color = input.color * body * along * haze * pattern * _WorldSpotBeam.x *
                     WorldSpotBeyondScreen(input.positionWS);
                 return half4(color, 0);
             }

@@ -36,6 +36,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private static readonly int ScreenId = Shader.PropertyToID("_WorldSpotScreen");
         private static readonly int BeamId = Shader.PropertyToID("_WorldSpotBeam");
         private static readonly int ShapeId = Shader.PropertyToID("_WorldSpotShape");
+        private static readonly int ShapeParamsId = Shader.PropertyToID("_WorldSpotShapeParams");
+        private static readonly int RightsId = Shader.PropertyToID("_WorldSpotRights");
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
@@ -43,6 +45,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly Vector4[] _positions = new Vector4[MaxLights];
         private readonly Vector4[] _directions = new Vector4[MaxLights];
         private readonly Vector4[] _colors = new Vector4[MaxLights];
+        private readonly Vector4[] _rights = new Vector4[MaxLights];
         private readonly Color[] _hues = new Color[MaxLights];
         private readonly float[] _levels = new float[MaxLights];
         private readonly float[] _circleShares = new float[MaxLights];
@@ -136,8 +139,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>Where the light points (normalized).</summary>
         public Vector3 LightDirection(int index) => _directions[index];
 
-        /// <summary>True while the lights are square (their cones, beams and circles).</summary>
-        public bool IsSquare => _shape.Get() == 1;
+        /// <summary>The shape the lights are cut to (their cones, beams and circles), the same for every light.</summary>
+        public LightShape Shape => (LightShape)Mathf.Clamp(_shape.Get(), 0, ShapeNames.Length - 1);
+
+        /// <summary>A wide or tall shape's long side over its short one.</summary>
+        public float ShapeAspect => Mathf.Max(1f, _shapeAspect.Get());
+
+        /// <summary>How many slits run across the light.</summary>
+        public int Slits => Mathf.Max(1, _slits.Get());
+
+        /// <summary>How many dots run across the light.</summary>
+        public int Dots => Mathf.Max(1, _dots.Get());
+
+        /// <summary>Across the head (its right), square to where it points: the shapes' horizontal.</summary>
+        public Vector3 LightRight(int index) => _rights[index];
 
         /// <summary>The light's color before its strength and brightness.</summary>
         public Color LightColor(int index) => _hues[index];
@@ -169,7 +184,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
             var count = Shown ? Mathf.Clamp(_count.Get(), 1, MaxLights) : 0;
             Shader.SetGlobalFloat(CountId, count);
-            Shader.SetGlobalFloat(ShapeId, IsSquare ? 1f : 0f);
+            Shader.SetGlobalFloat(ShapeId, (float)Shape);
+            Shader.SetGlobalVector(ShapeParamsId, new Vector4(ShapeAspect, Slits, Dots, 0f));
             LightCount = count;
             _rigDrawn = false;
             if (count == 0) return;
@@ -178,6 +194,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Shader.SetGlobalVectorArray(PositionsId, _positions);
             Shader.SetGlobalVectorArray(DirectionsId, _directions);
             Shader.SetGlobalVectorArray(ColorsId, _colors);
+            Shader.SetGlobalVectorArray(RightsId, _rights);
             DrawBeams(count);
             if (_showRig.Get()) DrawRig(count);
             Aimed?.Invoke();
@@ -220,6 +237,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 _yokes[i] = yoke;
                 _positions[i] = new Vector4(lens.x, lens.y, lens.z, reach);
                 _directions[i] = new Vector4(direction.x, direction.y, direction.z, cosOuter);
+                var right = head * Vector3.right;
+                _rights[i] = new Vector4(right.x, right.y, right.z, 0f);
                 _circleShares[i] = Circle(i, lens, direction, screen, outer);
 
                 _hues[i] = ColorOf(i, step);
@@ -300,6 +319,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 worldBounds = new Bounds(_camera.transform.position, Vector3.one * (length * 2f + 10f))
             };
             Graphics.RenderPrimitives(renderParams, MeshTopology.Triangles, BeamVertices, count);
+        }
+
+        /// <summary>The shapes a light is cut to, in WorldSpot.hlsl's order (_WorldSpotShape).</summary>
+        public enum LightShape
+        {
+            Round,
+            Square,
+            Wide,
+            Tall,
+            Dots,
+            Ring,
+            Slits,
+            Dappled
         }
     }
 }

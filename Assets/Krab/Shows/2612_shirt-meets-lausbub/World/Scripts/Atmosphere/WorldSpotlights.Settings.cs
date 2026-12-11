@@ -15,13 +15,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private const string DimmerKey = Key + "Dimmer FX ";
 
         private static readonly string[] ColorNames = { "順に", "拍で回す" };
-        private static readonly string[] ShapeNames = { "丸", "四角" };
+        // In WorldSpot.hlsl's order (_WorldSpotShape).
+        private static readonly string[] ShapeNames =
+            { "丸", "四角", "横長", "縦長", "ドット", "リング", "スリット", "木漏れ日" };
 
         private readonly PrefsBool _on = new(Key + "On", false);
         private readonly PrefsInt _count = new(Key + "Count", 4);
         // The lights take the paint's palette in use, one color after another.
         private readonly PrefsInt _colorOrder = new(Key + "Color Order", 0);
         private readonly PrefsInt _shape = new(Key + "Shape", 0);
+        // A wide or tall shape's long side over its short one; slits across the light; dots across it.
+        private readonly PrefsFloat _shapeAspect = new(Key + "Shape Aspect", 3f);
+        private readonly PrefsInt _slits = new(Key + "Shape Slits", 4);
+        private readonly PrefsInt _dots = new(Key + "Shape Dots", 7);
         private readonly PrefsFloat _angle = new(Key + "Angle", 20f);
         private readonly PrefsFloat _strength = new(Key + "Strength", 3f);
         private readonly PrefsFloat _beam = new(Key + "Beam", 1f);
@@ -55,7 +61,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             ("照明", new[]
             {
                 Key + "On|スポットライト", Key + "Tilt|向き（0 下・90 カメラ）", Key + "Pan|横の向き", Key + "Fan|扇",
-                Key + "Shape|形", Key + "Color Order|色"
+                Key + "Shape|形", Key + "Shape Aspect|縦横比（横長・縦長）", Key + "Shape Slits|スリットの数",
+                Key + "Shape Dots|ドットの数（横に）", Key + "Color Order|色"
             }),
             ("光", new[]
             {
@@ -96,6 +103,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                     ui.Button("次の縦振り", NextTilt, MidiPrefix + "Next Move", "Spotlights Next Tilt"),
                     ui.Button("次の明るさ", NextDimmer, MidiPrefix + "Next Flash", "Spotlights Next Dimmer")),
                 ui.Choice(_shape, "形", ShapeNames),
+                ui.Slider(_shapeAspect, "縦横比（横長・縦長）", 1.5f, 8f),
+                ui.Slider(_slits, "スリットの数", 2, 10),
+                ui.Slider(_dots, "ドットの数（横に）", 3, 14),
                 ui.Choice(_colorOrder, "色（塗りのパレットから）", ColorNames),
                 ui.Slider(_count, "数", 1, MaxLights),
                 ui.Slider(_strength, "強さ", 0f, 20f),
