@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.26（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>4327fdd</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.28（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>017c00e</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -200,7 +200,7 @@
 <h3>重なり順（上が手前）</h3>
 <div class="stack">
   <div class="top"><b>文字</b><span>Type Layout のパターン（文字パネル）</span></div>
-  <div class="s2"><b>光の丸</b><span>客席を向いたスポットライトの丸（11.5）</span></div>
+  <div class="s2"><b>光の丸</b><span>客席を向いたスポットライト・ビームの丸（11.5・11.6）</span></div>
   <div class="s2"><b>配置</b><span>世界の物をカメラの前に並べた層（前面の層）</span></div>
   <div class="s3"><b>図形</b><span>ShapeSynth の図形（図形パネル）</span></div>
   <div class="s4"><b>世界</b><span>空・地面・街・湖・森・動物・落とした物</span></div>
@@ -685,11 +685,12 @@
 <p>ここに出る8つ以外のパターンは、起動時にオフになり、パネルにも出ません。</p>
 <h2 id="lights"><span class="no">11</span>照明と時刻</h2>
 <p>画面の上の端に横向きのバーを固定し、最大8灯の灯（バーンドア付きの灯体）を吊ります。バーはどのショットでも画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離に置き、レンズの画角に合わせて大きさを変えます）。灯は画面の横軸を中心に首を振り、向き 90 でカメラを真っすぐ向きます。下や奥を向いているときは、スポットライトとして世界を照らし（光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません）、カメラのほうを向くと、光はカメラの前の「スクリーン面」で切れて世界には届かなくなり、光がスクリーン面を横切る所に丸（11.5）が画面の下から上がってきます。世界の中の照明と、演者を照らす照明が行き来するためのものです。上から見下ろすショット（Canopy・Orbit）と Around のあいだは、スポットライトはオンでも消え、暗転もかかりません（灯・光の筋・丸とも）。<br>バーは灯の数にかかわらず画面の幅いっぱいに渡します。バーと灯体はいつも世界のどの物より手前（カメラのすぐ前の薄い奥行き、配置よりも手前）に描かれ、塗りのエフェクト（パターン・塗り・輪郭）はかからず、コマ落としの被写体や図形にも覆われません。灯体はグレー（世界の粘土の色をグレーに寄せたもの）です。</p>
-<h3>11.1 設定（照明パネル）</h3>
+<h3>11.1 設定（照明パネルの「編集」タブ）</h3>
+<p>照明パネルは「演奏」と「編集」の2つのタブに分かれます。演奏タブでプリセットを選び（<a href="#light-presets">11.7</a>）、編集タブで細かい設定とプリセットの保存をします。</p>
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>World Spotlights </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
-    <tr><th rowspan="6">照明</th><td>スポットライト</td><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>MIDI <code>World.Spotlights.On</code></td></tr>
+    <tr><th rowspan="10">照明</th><td>スポットライト</td><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>MIDI <code>World.Spotlights.On</code></td></tr>
     <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90 度</td><td class="num">−30</td><td>0 で真下、90 でカメラを真っすぐ向く（その間はなめらかに）。マイナスで世界の奥へ向く</td></tr>
     <tr><td>横の向き</td><td><code>Pan</code></td><td class="num">−60–60 度</td><td class="num">0</td><td>画面の縦軸のまわりに全灯を回す</td></tr>
     <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45 度</td><td class="num">0</td><td>端の灯ほど外へ開く（マイナスで内へ）</td></tr>
@@ -697,6 +698,7 @@
     <tr><td>縦横比</td><td><code>Shape Aspect</code></td><td class="num">1.5–8</td><td class="num">3</td><td>横長・縦長の長い辺 ÷ 短い辺</td></tr>
     <tr><td>スリットの数</td><td><code>Shape Slits</code></td><td class="num">2–10</td><td class="num">4</td><td>スリットの帯の数</td></tr>
     <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
+    <tr><td>形の回転</td><td><code>Gobo Spin</code></td><td class="num">−2–2</td><td class="num">0</td><td>形が光の軸のまわりに回る（ゴボローテーション）。1小節（4拍）に回る回数で、拍に合わせて回る。マイナスで逆回り。世界に当たる形と客席側の丸が同じ角度で回る。速さを変えても角度は飛ばない</td></tr>
     <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>11.3</td></tr>
     <tr><th rowspan="5">光</th><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td></td></tr>
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
@@ -757,9 +759,46 @@
   <tbody>
     <tr><th>円</th><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>MIDI <code>World.LightCircles.On</code></td></tr>
     <tr><th>最大の濃さ</th><td><code>Max Opacity</code></td><td class="num">0–1</td><td class="num">0.6</td><td>1 未満で加算、1 で上に塗る</td></tr>
+    <tr><th>縁のぼかし</th><td><code>Softness</code></td><td class="num">0–12 px</td><td class="num">3</td><td>丸の縁をほんの少しぼかす（1080 の高さでの px、ほかの大きさでは比例）。中は均一な塗りのまま</td></tr>
   </tbody>
 </table>
-<h3>11.6 時刻</h3>
+<h3 id="beams">11.6 ムービングビーム</h3>
+<p>世界の被写体より奥の地面に、小さく暗い灯体を横一列に立て、細く硬い光の筋（ビーム）を霧の中へ上に投げます。灯体は画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離、画面の下から <code>高さ</code>）。その位置が地面（高さ 0）より下なら地面に立ちます（湖の中を除く）。灯体は暗い粘土の色で、世界の物と同じ奥行きに描くので、手前の物に隠れ、塗りのエフェクトもかかります。スポットライトの後ろの灯として扱い、世界を少しだけ照らし、光の筋が霧の中に見えます。形はスポットライトの形にかかわらず丸です。<code>向き</code> がプラスでカメラへ向くと、光はスクリーン面で切れ、小さな丸が光の丸のレイヤーに出ます。丸は画面の上の端から下りてきて、その分だけ世界の光と筋が弱まります。上から見下ろすショットと Around では消えます。暗転はスポットライトがオンのときだけかかります。</p>
+<table>
+  <thead><tr><th style="width:10%">グループ</th><th style="width:15%">表示名</th><th style="width:18%">キー（<code>World Moving Beams </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><th rowspan="9">ムービングビーム</th><td>ビーム</td><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>MIDI <code>World.Beams.On</code></td></tr>
+    <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90</td><td class="num">0</td><td>0 で真上、90 でカメラを真っすぐ向く、マイナスで奥へ倒れる</td></tr>
+    <tr><td>傾き</td><td><code>Lean</code></td><td class="num">−60–60</td><td class="num">0</td><td>画面の中で左右に傾ける（プラスで右）</td></tr>
+    <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45</td><td class="num">20</td><td>端のビームほど外へ傾ける。マイナスで内へ倒れて交差する</td></tr>
+    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>塗りのパレットの色を順に。スポットライトより1つずらして始める</td></tr>
+    <tr><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td>並びの幅に等間隔</td></tr>
+    <tr><td>広がり</td><td><code>Angle</code></td><td class="num">0.5–20</td><td class="num">3</td><td>ビームの太さ（度）</td></tr>
+    <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–10</td><td class="num">3</td><td>霧の中の筋の明るさ</td></tr>
+    <tr><td>世界への光</td><td><code>Strength</code></td><td class="num">0–10</td><td class="num">1</td><td>当たった所を照らす強さ（弱め）</td></tr>
+    <tr><th>エフェクト</th><td colspan="5">「縦振り」（<code>Tilt FX</code>、向きを動かす）・「横振り」（<code>Lean FX</code>、傾きを動かす）・「明るさ」（<code>Dimmer FX</code>）。中身はスポットライトのエフェクト（11.2）と同じで、値は別に持つ</td></tr>
+    <tr><th rowspan="6">置き場所</th><td>灯体</td><td><code>Show Fixtures</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>灯体を描く</td></tr>
+    <tr><td>並びの幅</td><td><code>Width</code></td><td class="num">0–1</td><td class="num">0.8</td><td>画面の幅に対して</td></tr>
+    <tr><td>高さ</td><td><code>Height</code></td><td class="num">0–0.5</td><td class="num">0.12</td><td>画面の下から、画面の高さに対して（地面より下なら地面に立つ）</td></tr>
+    <tr><td>奥行き</td><td><code>Depth</code></td><td class="num">2–60</td><td class="num">14</td><td>カメラからの距離（m）</td></tr>
+    <tr><td>灯の大きさ</td><td><code>Lamp Size</code></td><td class="num">0.005–0.1</td><td class="num">0.025</td><td>画面の高さに対して</td></tr>
+    <tr><td>届く距離</td><td><code>Reach</code></td><td class="num">5–200</td><td class="num">60</td><td>光と筋の長さ（m）</td></tr>
+    <tr><th>パッド</th><td colspan="5">「次の縦振り」（<code>World.Beams.Next Move</code>）・「次の横振り」（<code>World.Beams.Next Swing</code>）・「次の明るさ」（<code>World.Beams.Next Flash</code>）：押すたびにそのエフェクトの波形を次へ</td></tr>
+  </tbody>
+</table>
+
+<h3 id="light-presets">11.7 プリセット（キュー）</h3>
+<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。</p>
+<table>
+  <thead><tr><th style="width:15%">タブ</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><th>演奏</th><td>プリセットのチップ（今のものが点く。押すとフェードで移る）・「次」・スポットライト／ビーム／円のオンオフ・暗転・フェード（<code>Show Light Fade Beats</code>、0–16 拍、初期値 1、0 ですぐ）。パフォーマンス画面で使う</td></tr>
+    <tr><th>編集</th><td>名前の欄・「新しく保存」（今の状態を最後に足す）・「上書き」「名前を変える」「←」「→」「消す」（どれも選んでいるプリセットに）・プリセットのチップ（押すとすぐ移る）。その下に、スポットライト・ビーム・丸・光芒・時刻のすべての設定</td></tr>
+  </tbody>
+</table>
+<p>フェードでは、数値はなめらかに（始めと終わりをゆるやかに）移り、形・波形・オンオフなどの選択はフェードの始めに切り替わります。最初の8つのプリセットと「次」にパッドがあります。入っている例：「奥をゆっくり」「客席へドット」「ビーム交差」「回るスリット」。</p>
+
+<h3>11.8 時刻</h3>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -950,10 +989,16 @@
     <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code></td><td>パターンを押す</td></tr>
     <tr><td><code>Text.Next</code></td><td>次だけ</td></tr>
     <tr><td><code>Text.Off</code></td><td>全部オフ</td></tr>
-    <tr><th rowspan="4">照明</th><td><code>World.Spotlights.On</code></td><td>スポットライトのオンオフ</td></tr>
+    <tr><th rowspan="10">照明</th><td><code>Lights.Preset 1</code>〜<code>Lights.Preset 8</code></td><td>照明のプリセット1〜8へ（フェードで）</td></tr>
+    <tr><td><code>Lights.Next</code></td><td>照明の次のプリセットへ</td></tr>
+    <tr><td><code>World.Spotlights.On</code></td><td>スポットライトのオンオフ</td></tr>
     <tr><td><code>World.Spotlights.Next Move</code></td><td>次の縦振り（縦振りの波形を次へ）</td></tr>
     <tr><td><code>World.Spotlights.Next Flash</code></td><td>次の明るさ（明るさの波形を次へ）</td></tr>
     <tr><td><code>World.LightCircles.On</code></td><td>客席を向いた灯の丸のオンオフ</td></tr>
+    <tr><td><code>World.Beams.On</code></td><td>ムービングビームのオンオフ</td></tr>
+    <tr><td><code>World.Beams.Next Move</code></td><td>ビームの次の縦振り</td></tr>
+    <tr><td><code>World.Beams.Next Swing</code></td><td>ビームの次の横振り</td></tr>
+    <tr><td><code>World.Beams.Next Flash</code></td><td>ビームの次の明るさ</td></tr>
     <tr><th>空気と光</th><td><code>World.Arbor.Fog</code> ／ <code>Sky</code> ／ <code>Focus</code> ／ <code>Rack</code> ／ <code>Dust</code> ／ <code>Rays</code> ／ <code>Grade</code></td><td>各オンオフ</td></tr>
     <tr><th>テンポ</th><td><code>Tempo.Tap</code></td><td>タップテンポ</td></tr>
   </tbody>
@@ -967,7 +1012,7 @@
   <tbody>
     <tr><th>世界</th><td>世界の切り替え ← World Zones ／ 配置 ← World Arrangement ／ 街 ← Skyline City ／ 街の車 ← Skyline Traffic ／ 湖 ← Lake ／ 森の木 ← Arbor Forest ／ 森の草 ← Arbor Grass ／ 森の動物 ← Arbor Fauna ／ 森の道 ← Arbor Path ／ 風 ← Arbor Wind</td></tr>
     <tr><th>図形</th><td>図形 ← World Shapes ／ ShapeSynthのプリセットとルーパー ← Performance</td></tr>
-    <tr><th>空気と光</th><td>空・霧・光・時刻 ← Arbor Atmosphere ／ スポットライト ← World Spotlights ／ 客席を向いた灯の丸 ← World Light Circles ／ 光芒 ← Arbor God Rays ／ 塵 ← Arbor Dust ／ 色調 ← Arbor Grade ／ ピント ← Arbor Focus</td></tr>
+    <tr><th>空気と光</th><td>空・霧・光・時刻 ← Arbor Atmosphere ／ スポットライト ← World Spotlights ／ ムービングビーム ← World Moving Beams ／ 客席を向いた灯の丸 ← World Light Circles ／ 光芒 ← Arbor God Rays ／ 塵 ← Arbor Dust ／ 色調 ← Arbor Grade ／ ピント ← Arbor Focus</td></tr>
     <tr><th>塗り</th><td>塗り・パレット・コマ ← Arbor Look ／ 被写体の種類 ← Arbor Subjects</td></tr>
     <tr><th>カメラ</th><td>カメラ ← Arbor Camera</td></tr>
     <tr><th>文字</th><td>文字 ← Type Layout</td></tr>
