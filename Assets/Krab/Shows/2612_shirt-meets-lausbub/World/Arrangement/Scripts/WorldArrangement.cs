@@ -34,6 +34,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // Their depth, nearest to farthest, is squeezed between these many times the camera's near plane.
         private const float OverlayNear = 1.2f;
         private const float OverlayFar = 2.5f;
+        // The lens the distance is set for (the walking shot's); other lenses move the things to look the same.
+        private const float ReferenceFieldOfView = 55f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
 
@@ -172,7 +174,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
             var held = !_rig || !_rig.FilmsSubject;
             stage = held || !_hasFrame
-                ? new Pose(view.position + view.forward * Mathf.Max(1f, _distance.Get()), view.rotation)
+                ? new Pose(view.position + view.forward * Ahead, view.rotation)
                 : _frame;
             return true;
         }
@@ -213,7 +215,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var held = !_rig || !_rig.FilmsSubject;
             if (held || !_hasFrame)
             {
-                _frame = new Pose(view.position + view.forward * Mathf.Max(1f, _distance.Get()), view.rotation);
+                _frame = new Pose(view.position + view.forward * Ahead, view.rotation);
                 _hasFrame = true;
             }
 
@@ -242,10 +244,23 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;
         }
 
+        // How far ahead the middle is: the distance as seen through a lens of ReferenceFieldOfView, farther for a
+        // narrower lens and nearer for a wider one, so the things look the same size on every shot and through the
+        // zoom (a cut is a match cut; the depth within the arrangement is all that looks a little different).
+        private float Ahead
+        {
+            get
+            {
+                var fieldOfView = Mathf.Clamp(_camera.fieldOfView, 1f, 179f);
+                return Mathf.Max(1f, _distance.Get()) * Mathf.Tan(ReferenceFieldOfView * 0.5f * Mathf.Deg2Rad) /
+                       Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+            }
+        }
+
         // How wide the camera sees at the arrangement's distance.
         private float FrameWidth()
         {
-            var height = 2f * Mathf.Max(1f, _distance.Get()) * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var height = 2f * Ahead * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
             return height * Mathf.Max(1f, _camera.aspect);
         }
 
@@ -277,7 +292,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var alongDepth = ArrangementSamplers.AlongDepth(sampler);
             sampler
                 .Sample(new ArrangementShape(count, Mathf.Max(0.1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
-                    Mathf.Max(1f, _distance.Get()), FrameWidth()), _poses);
+                    Ahead, FrameWidth()), _poses);
 
             var beats = (float)beat;
             var spin = alongDepth ? Quaternion.identity : Quaternion.Euler(0f, beats * _spin.Get(), 0f);
