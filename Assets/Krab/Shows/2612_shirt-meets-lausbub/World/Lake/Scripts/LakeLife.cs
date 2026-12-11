@@ -16,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
         public const float Radius = 40f;
 
         /// <summary>How deep the bed is in the middle.</summary>
-        public const float Depth = 6f;
+        public const float Depth = 12f;
 
         /// <summary>The water's height, just over the ground.</summary>
         public const float Surface = 0.05f;

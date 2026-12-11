@@ -52,6 +52,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         {
             if (!_ground) return false;
 
+            // Wholly under the ground: the lake's bed is only a skin, so nothing touches it from below.
+            if (position.y < (_lake ? _lake.GroundUnder(position) : 0f)) return true;
+
             var half = Vector3.Max(thing.Size, Vector3.one * 0.1f) * 0.5f;
             var count = Physics.OverlapBoxNonAlloc(position, half, _overlaps, turn, Physics.AllLayers,
                 QueryTriggerInteraction.Ignore);

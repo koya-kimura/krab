@@ -3,6 +3,7 @@ using Krab.Common.Timing;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
+using Krab.Shows.ShirtMeetsLausbub.World.Lake;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnitySimpleContainer;
@@ -57,6 +58,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private IBPMManager _bpmManager;
         private WorldLayerEffects _effects;
         private WorldCameraRig _rig;
+        private LakeWater _lake;
         private long _beatStep = long.MinValue;
         private bool _aimed;
 
@@ -64,6 +66,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         {
             _camera = GetComponent<Camera>();
             _arrangement = GetComponent<WorldArrangement>();
+            _lake = GetComponent<LakeWater>();
         }
 
         private void Start()
@@ -216,6 +219,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                     _aims[i] = _aimed ? Vector3.Lerp(_aims[i], aim, blend) : aim;
                     position = stage.position + stage.rotation * hang;
                     aimAt = stage.position + stage.rotation * _aims[i];
+                    // In the lake the pools fall on its bed, below the stage.
+                    if (_lake && !_lake.Hidden) aimAt.y = Mathf.Min(aimAt.y, _lake.GroundUnder(aimAt));
                 }
 
                 var direction = (aimAt - position).normalized;

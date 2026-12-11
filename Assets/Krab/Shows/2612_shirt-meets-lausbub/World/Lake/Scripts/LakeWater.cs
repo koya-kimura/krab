@@ -122,6 +122,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
         /// <summary>Not drawn (a bare world), whatever the settings say; it keeps running unseen.</summary>
         public bool Hidden { get; set; }
 
+        /// <summary>The ground's height under a point: the lake's bed while the lake is shown, else 0.</summary>
+        public float GroundUnder(Vector3 position) =>
+            Hidden ? 0f : LakeLife.Bed(new Vector2(position.x, position.z).magnitude);
+
         public void DrawIds(RasterCommandBuffer commands)
         {
             var count = Mathf.Min(_lifeCount, WorldCutoutIds.Capacity(WorldCutoutIds.Sea, WorldCutoutIds.Vehicles));
