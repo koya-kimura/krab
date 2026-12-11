@@ -23,6 +23,7 @@ namespace Krab.Common.Output.Layers
 
         private readonly PrefsString _order = new("Layers Order", string.Empty);
         private readonly List<Layer> _frontToBack = new();
+        private readonly HashSet<string> _hidden = new();
 
         private string _appliedOrder;
 
@@ -30,7 +31,7 @@ namespace Krab.Common.Output.Layers
         private void Awake()
         {
             foreach (var layer in _layers)
-                layer.ApplyVisibility();
+                layer.ApplyVisibility(false);
         }
 
         private void Start()
@@ -50,7 +51,17 @@ namespace Krab.Common.Output.Layers
             if (order != _appliedOrder) ApplyOrder(order);
 
             foreach (var layer in _layers)
-                layer.ApplyVisibility();
+                layer.ApplyVisibility(_hidden.Contains(layer.Name));
+        }
+
+        /// <summary>
+        /// Hides a layer for now, whatever its saved visibility says (which is left as it is), or lets it show by that
+        /// again.
+        /// </summary>
+        public void SetHidden(string layerName, bool hidden)
+        {
+            if (hidden) _hidden.Add(layerName);
+            else _hidden.Remove(layerName);
         }
 
         public string SettingsTitle => "Layers";
@@ -118,11 +129,11 @@ namespace Krab.Common.Output.Layers
 
             public PrefsBool Visible => _visible ??= new PrefsBool($"Layers {_name} Visible", true);
 
-            public void ApplyVisibility()
+            public void ApplyVisibility(bool hidden)
             {
                 if (!_camera) return;
 
-                var visible = Visible.Get();
+                var visible = !hidden && Visible.Get();
                 if (_camera.enabled != visible) _camera.enabled = visible;
             }
         }

@@ -189,6 +189,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         public bool HasSubject => _drawn && _positions.Count > 0;
 
+        /// <summary>Nothing of it drawn for now (held, falling or stuck), whatever the settings say.</summary>
+        public bool Hidden { get; set; }
+
         /// <summary>Where the arranged objects are this frame (world space); empty while the arrangement is off.</summary>
         public IReadOnlyList<Vector3> Positions => _drawn ? _positions : System.Array.Empty<Vector3>();
         public Vector3 SubjectCenter => _frame.position;
@@ -227,6 +230,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private void OnCameraUpdated(CinemachineBrain brain)
         {
             if (!brain || brain.gameObject != gameObject || _held == null) return;
+
+            if (Hidden)
+            {
+                _drawn = _droppedDrawn = _stuckDrawn = false;
+                return;
+            }
 
             UpdateKeyLight(_camera.transform);
             DrawDropped();

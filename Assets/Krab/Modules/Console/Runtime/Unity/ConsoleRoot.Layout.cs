@@ -21,6 +21,9 @@ namespace Krab.Console.Unity
         /// <summary>The preset the layout is now, else null (edited since, or none).</summary>
         public string ActivePreset => _activePreset;
 
+        /// <summary>The preset the layout last came from; kept while it is edited since.</summary>
+        public string BasePreset => _basePreset;
+
         /// <summary>
         /// A preset, or, when it is the one on the screen, the layout from before it (e.g. a full-screen preview on
         /// one key and back). Without bars, the title and status bars are hidden while it is on.

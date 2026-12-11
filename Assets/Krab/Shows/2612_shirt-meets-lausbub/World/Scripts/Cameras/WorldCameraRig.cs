@@ -25,6 +25,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private const string MidiPrefix = "World.Arbor.Camera.";
         private const float BeatsPerBar = 4f;
         private const int ActivePriority = 10;
+        private const int WalkShot = 0;
 
         private static readonly string[] SwitchNames = { "カット", "なめらか" };
         private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
@@ -73,6 +74,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private float _orbitDegrees;
         private CinemachineBrain _brain;
         private bool _frozen;
+        private bool _wasNeutral;
         // The camera's own beats: they stop while it is frozen.
         private double _cameraBeat;
         // How far the roll has turned, shared by every shot.
@@ -101,15 +103,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             var beatDelta = (float)Math.Max(0.0, beat - _lastBeat);
             _lastBeat = beat;
             // Frozen: every shot stays where it is (no path, orbit, roll, shake or beat cuts) until let go.
-            if (_frozen) beatDelta = 0f;
+            if (_frozen || Neutral) beatDelta = 0f;
             else UpdateAuto(beat);
             if (beatDelta <= 4f) _cameraBeat += beatDelta;
             // A jump of the clock (a new BPM base, a long freeze) does not turn it.
             if (beatDelta <= 4f) _rollAngle = Mathf.Repeat(_rollAngle + beatDelta * _roll.Get(), 360f);
-            var dutch = _dutch.Get() + _rollAngle;
+            var dutch = Neutral ? 0f : _dutch.Get() + _rollAngle;
 
+            // Into and out of the neutral view at once.
             var blendSeconds = _blendSeconds.Get();
-            _brain.DefaultBlend = _switch.Get() == 0 || blendSeconds <= 0f
+            var cut = Neutral || _wasNeutral;
+            _wasNeutral = Neutral;
+            _brain.DefaultBlend = cut || _switch.Get() == 0 || blendSeconds <= 0f
                 ? new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f)
                 : new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, blendSeconds);
 
@@ -125,20 +130,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 
                 if (shot.TryGetComponent<CinemachineRecomposer>(out var recomposer))
                 {
-                    recomposer.Tilt = style.Tilt + _tiltOffset.Get();
+                    recomposer.Tilt = style.Tilt + (Neutral ? 0f : _tiltOffset.Get());
                     recomposer.Pan = style.Pan;
                     recomposer.Dutch = dutch;
-                    recomposer.ZoomScale = Mathf.Max(0.05f, _zoom.Get());
+                    recomposer.ZoomScale = Neutral ? 1f : Mathf.Max(0.05f, _zoom.Get());
                 }
 
                 if (shot.TryGetComponent<CinemachineBasicMultiChannelPerlin>(out var noise))
-                    noise.AmplitudeGain = _frozen ? 0f : _noise.Get();
+                    noise.AmplitudeGain = _frozen || Neutral ? 0f : _noise.Get();
 
                 if (shot.TryGetComponent<CinemachineSplineDolly>(out var dolly))
                 {
                     _pathPositions[i] = (_pathPositions[i] + beatDelta * style.Pace / loopBeats) % 1f;
                     dolly.CameraPosition = _pathPositions[i];
-                    dolly.SplineOffset = new Vector3(0f, style.Height * HeightScale + _heightOffset.Get(), 0f);
+                    dolly.SplineOffset = new Vector3(0f,
+                        style.Height * HeightScale + (Neutral ? 0f : _heightOffset.Get()), 0f);
                 }
 
                 if (shot.TryGetComponent<CinemachineOrbitalFollow>(out var orbit))
@@ -165,6 +171,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             get => _frozen;
             set => _frozen = value;
         }
+
+        /// <summary>
+        /// The plain view to light by: the walking shot, still where it is, with none of the settings on top (zoom,
+        /// height, tilt, dutch, roll, shake, beat cuts). The settings themselves are left as they are; let go, the
+        /// shot set is back at once.
+        /// </summary>
+        public bool Neutral { get; set; }
 
         /// <summary>Holds the camera still, or lets it go on from where it stopped.</summary>
         public void ToggleFreeze() => _frozen = !_frozen;
@@ -301,7 +314,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             _midi.Bind(midi);
         }
 
-        private int ActiveShot => Mathf.Clamp(_shot.Get(), 0, ShotCount - 1);
+        private int ActiveShot => Neutral ? WalkShot : Mathf.Clamp(_shot.Get(), 0, ShotCount - 1);
 
         // On every N-th beat (counted from beat 0, so it lands on the grid), a cut, a jump or either.
         private void UpdateAuto(double beat)

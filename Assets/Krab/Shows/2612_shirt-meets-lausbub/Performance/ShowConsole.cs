@@ -77,12 +77,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             UpdateShots();
             UpdateTempo();
             UpdateLights();
+            UpdateLightStage();
             UpdateStatus();
         }
 
         private void OnDestroy()
         {
             Paused = false;
+            if (_lightStage) LeaveLightStage();
             if (_output != null) _output.TextureChanged -= OnTextureChanged;
         }
 
