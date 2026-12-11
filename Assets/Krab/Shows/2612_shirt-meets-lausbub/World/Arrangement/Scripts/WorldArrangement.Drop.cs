@@ -123,8 +123,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 bounds.Encapsulate(BoundsOf(dropped));
             }
 
-            _falling.Draw(_camera, gameObject.layer, bounds, new Vector4(FallingLight(), 0f, 0f, 0f), _city, _lake);
-            _landed.Draw(_camera, gameObject.layer, bounds, Vector4.zero, _city, _lake);
+            var share = FallingLight();
+            _falling.Draw(_camera, gameObject.layer, bounds, new Vector4(share, 0f, 0f, 0f), share, _city, _lake);
+            _landed.Draw(_camera, gameObject.layer, bounds, Vector4.zero, 0f, _city, _lake);
             _droppedDrawn = true;
         }
 

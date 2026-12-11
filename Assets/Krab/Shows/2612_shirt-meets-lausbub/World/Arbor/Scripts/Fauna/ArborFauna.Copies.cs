@@ -13,6 +13,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         private static readonly int AgentTurnedId = Shader.PropertyToID("_AgentTurned");
         private static readonly int IdOffsetId = Shader.PropertyToID("_IdOffset");
         private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
+        private static readonly int LensId = Shader.PropertyToID("_ArrangementLens");
 
         public static int SpeciesCount => ArborSpecies.All.Count;
 
@@ -47,6 +48,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
 
             /// <summary>How they are lit and shown (WorldOverlay.hlsl): the camera's light's share, how far faded.</summary>
             public Vector4 Look { get; set; }
+
+            /// <summary>The held lens's share (WorldOverlay.hlsl): 1 held, 0 the camera's own.</summary>
+            public float Lens { get; set; }
 
             public void Clear() => _animals.Clear();
 
@@ -136,6 +140,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     properties.SetFloat(AgentTurnedId, 1f);
                     properties.SetInt(IdOffsetId, _idBase);
                     properties.SetVector(LookId, Look);
+                    properties.SetVector(LensId, new Vector4(Lens, 0f, 0f, 0f));
                     properties.SetInt(VertexOffsetId, fauna._vertexOffsets[s]);
                     properties.SetInt(AgentOffsetId, _offsets[s]);
                     properties.SetColor(ColorId, all[s].Color);

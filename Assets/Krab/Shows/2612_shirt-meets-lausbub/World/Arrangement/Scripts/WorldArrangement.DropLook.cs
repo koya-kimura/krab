@@ -5,13 +5,15 @@ using UnityEngine;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 {
     // How the things are lit and go: held, they take a light fixed to the camera (from its upper left) instead of the
-    // world's sun, sky and time of day; dropped, they go over to the world's light while they fall. Those held into
+    // world's sun, sky and time of day, and are seen through the held lens (ReferenceFieldOfView); dropped, they go
+    // over to the world's light and the camera's own lens, evenly, while they fall. Those held into
     // the ground stay where they were and fade away instead of falling (WorldOverlay.hlsl).
     public sealed partial class WorldArrangement
     {
         private const float StuckFadeBeats = 1f;
 
         private static readonly int ArrangementKeyId = Shader.PropertyToID("_ArrangementKey");
+        private static readonly int LensScaleId = Shader.PropertyToID("_ArrangementLensScale");
         // Toward the camera's light, in the camera's frame: up, left and a little from the front.
         private static readonly Vector3 KeyDirection = new Vector3(-0.5f, 0.8f, -0.4f).normalized;
 
@@ -29,9 +31,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var toward = view.rotation * KeyDirection;
             Shader.SetGlobalVector(ArrangementKeyId,
                 new Vector4(toward.x, toward.y, toward.z, Mathf.Max(0f, _heldLight.Get())));
+            // From the camera's lens to the held one: the picture grows by how much narrower the held lens is.
+            var fieldOfView = Mathf.Clamp(_camera.fieldOfView, 1f, 179f);
+            Shader.SetGlobalFloat(LensScaleId, Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) /
+                                               Mathf.Tan(ReferenceFieldOfView * 0.5f * Mathf.Deg2Rad));
         }
 
-        // The camera's light's share: all of it held, none once the world's light has taken over after dropping.
+        // The camera's light's and the held lens's share: all of it held, going evenly to none over the beats after
+        // dropping.
         private float FallingLight()
         {
             var beats = Mathf.Max(0f, _lightBeats.Get());
@@ -77,7 +84,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 bounds.Encapsulate(new Bounds(position, Vector3.one * thing.Length * 2f));
             }
 
-            _stuckCopies.Draw(_camera, gameObject.layer, bounds, new Vector4(FallingLight(), fade, 0f, 0f), _city,
+            var share = FallingLight();
+            _stuckCopies.Draw(_camera, gameObject.layer, bounds, new Vector4(share, fade, 0f, 0f), share, _city,
                 _lake);
             _stuckDrawn = true;
         }

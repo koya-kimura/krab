@@ -34,7 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // Their depth, nearest to farthest, is squeezed between these many times the camera's near plane.
         private const float OverlayNear = 1.2f;
         private const float OverlayFar = 2.5f;
-        // The lens the distance is set for (the walking shot's); other lenses move the things to look the same.
+        // The lens the things are drawn through while held (the walking shot's), whatever the camera's.
         private const float ReferenceFieldOfView = 55f;
         // Each kind's ids from WorldCutoutIds.Arranged; ranges of more than MaxCount each.
         private const int IdRange = 400;
@@ -220,7 +220,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             Arrange(CurrentBeat(), view);
-            Draw(held ? OverlayDepth() : new Vector4(1f, 0f, 0f, 0f));
+            Draw(held ? OverlayDepth() : new Vector4(1f, 0f, 0f, 0f), held ? 1f : 0f);
         }
 
         // The straight map of clip depth that takes the copies' depths (nearest to farthest, a whole length of room
@@ -244,23 +244,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             float Depth(float distance) => (-projection.m22 * distance + projection.m23) / distance;
         }
 
-        // How far ahead the middle is: the distance as seen through a lens of ReferenceFieldOfView, farther for a
-        // narrower lens and nearer for a wider one, so the things look the same size on every shot and through the
-        // zoom (a cut is a match cut; the depth within the arrangement is all that looks a little different).
-        private float Ahead
-        {
-            get
-            {
-                var fieldOfView = Mathf.Clamp(_camera.fieldOfView, 1f, 179f);
-                return Mathf.Max(1f, _distance.Get()) * Mathf.Tan(ReferenceFieldOfView * 0.5f * Mathf.Deg2Rad) /
-                       Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
-            }
-        }
+        // How far ahead the middle is. Held, they are drawn through a lens of ReferenceFieldOfView whatever the
+        // camera's (WorldOverlay.hlsl), so every shot and zoom shows them the same: a cut is a match cut.
+        private float Ahead => Mathf.Max(1f, _distance.Get());
 
         // How wide the camera sees at the arrangement's distance.
         private float FrameWidth()
         {
-            var height = 2f * Ahead * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var height = 2f * Ahead * Mathf.Tan(ReferenceFieldOfView * 0.5f * Mathf.Deg2Rad);
             return height * Mathf.Max(1f, _camera.aspect);
         }
 
@@ -350,10 +341,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void ClearCopies() => _held.Clear();
 
-        private void Draw(Vector4 look)
+        private void Draw(Vector4 look, float lens)
         {
             var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
-            _held.Draw(_camera, gameObject.layer, bounds, look, _city, _lake);
+            _held.Draw(_camera, gameObject.layer, bounds, look, lens, _city, _lake);
         }
 
         private Shader FindShader(Shader assigned, string shaderName)

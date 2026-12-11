@@ -17,6 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     internal sealed class ArrangementCopySet : IDisposable
     {
         private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
+        private static readonly int LensId = Shader.PropertyToID("_ArrangementLens");
 
         private readonly Material _pieceMaterial;
         private readonly Material _lifeMaterial;
@@ -54,7 +55,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         }
 
         /// <param name="look">x: the camera's light's share (1 held), y: how far faded (WorldOverlay.hlsl).</param>
-        public void Draw(Camera camera, int layer, Bounds bounds, Vector4 look, SkylineCity city,
+        /// <param name="lens">The held lens's share (1 held, 0 the camera's own).</param>
+        public void Draw(Camera camera, int layer, Bounds bounds, Vector4 look, float lens, SkylineCity city,
             LakeWater lake)
         {
             if (city)
@@ -67,8 +69,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _pieceMaterial.SetVector(LookId, look);
             _lifeMaterial.SetVector(LookId, look);
             _buildingMaterial.SetVector(LookId, look);
-            if (Trees != null) Trees.Look = look;
-            if (Animals != null) Animals.Look = look;
+            var lensShare = new Vector4(lens, 0f, 0f, 0f);
+            _pieceMaterial.SetVector(LensId, lensShare);
+            _lifeMaterial.SetVector(LensId, lensShare);
+            _buildingMaterial.SetVector(LensId, lensShare);
+            if (Trees != null)
+            {
+                Trees.Look = look;
+                Trees.Lens = lens;
+            }
+
+            if (Animals != null)
+            {
+                Animals.Look = look;
+                Animals.Lens = lens;
+            }
             Vehicles.Draw(camera, layer, bounds);
             Pieces.Draw(camera, layer, bounds);
             Life.Draw(camera, layer, bounds);

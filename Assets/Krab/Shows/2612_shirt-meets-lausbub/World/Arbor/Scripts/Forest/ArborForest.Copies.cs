@@ -10,6 +10,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
     {
         private static readonly int TreeIdOffsetId = Shader.PropertyToID("_TreeIdOffset");
         private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
+        private static readonly int LensId = Shader.PropertyToID("_ArrangementLens");
         private static readonly int WindParamsId = Shader.PropertyToID("_ArborWindParams");
 
         /// <summary>How many kinds of tree there are; a copy picks one.</summary>
@@ -47,6 +48,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
 
             /// <summary>How they are lit and shown (WorldOverlay.hlsl): the camera's light's share, how far faded.</summary>
             public Vector4 Look { get; set; }
+
+            /// <summary>The held lens's share (WorldOverlay.hlsl): 1 held, 0 the camera's own.</summary>
+            public float Lens { get; set; }
 
             public void Clear() => _trees.Clear();
 
@@ -154,6 +158,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     tube.SetInteger(InstanceOffsetId, offsets[variant]);
                     tube.SetInteger(TreeIdOffsetId, _idOffset);
                     tube.SetVector(LookId, Look);
+                    tube.SetVector(LensId, new Vector4(Lens, 0f, 0f, 0f));
                     // No wind: it is a field over the world, so a copy moving through it (held by the camera) would
                     // shake from frame to frame.
                     tube.SetVector(WindParamsId, Vector4.zero);
@@ -169,6 +174,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     leaf.SetInteger(InstanceOffsetId, offsets[variant]);
                     leaf.SetInteger(TreeIdOffsetId, _idOffset);
                     leaf.SetVector(LookId, Look);
+                    leaf.SetVector(LensId, new Vector4(Lens, 0f, 0f, 0f));
                     leaf.SetVector(WindParamsId, Vector4.zero);
                     leaf.SetColor(ColorId, forest._leafColor.Get());
                 }

@@ -11,8 +11,15 @@
 // z, w = the held layer's clip depth, z * depth + w * w (both 0: as in the world).
 float4 _ArrangementLook;
 
+// x = the held lens's share (1 held: seen through the held lens, 0 the camera's own); per set of copies.
+float4 _ArrangementLens;
+// How much the picture grows from the camera's lens to the held one (global).
+float _ArrangementLensScale;
+
 float4 OverlayClip(float4 positionCS)
 {
+    // Scaling the clip position about the middle of the frame is changing the lens (the frustum is symmetric).
+    if (_ArrangementLens.x > 0.0) positionCS.xy *= lerp(1.0, _ArrangementLensScale, _ArrangementLens.x);
     if (_ArrangementLook.z != 0.0) positionCS.z = _ArrangementLook.z * positionCS.z + _ArrangementLook.w * positionCS.w;
     return positionCS;
 }
