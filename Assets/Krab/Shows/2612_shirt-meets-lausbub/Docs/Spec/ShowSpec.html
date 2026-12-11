@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.19（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>b04a4af</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.20（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>cbd39d6</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -874,7 +874,7 @@
 <table>
   <thead><tr><th style="width:16%">項目</th><th style="width:26%">キー</th><th>内容</th></tr></thead>
   <tbody>
-    <tr><th>BPM</th><td>タイトルバー</td><td>− / + で 1 ずつ。<b>TAP</b>・<kbd>Enter</kbd>・<code>Tempo.Tap</code> でタップテンポ（直近の Tap Count 回の平均。2 秒あくと数え直し、50 ms 以内に重なった入力は1回に数える）。世界の拍・配置・照明・ルーパー・カメラのループはすべてこの拍で進む</td></tr>
+    <tr><th>BPM</th><td>タイトルバー</td><td>− / + で 1 ずつ。<b>TAP</b>・<kbd>Enter</kbd>・<code>Tempo.Tap</code> でタップテンポ（直近の Tap Count 回の平均。2 秒あくと数え直し、50 ms 以内に重なった入力は1回に数える）。2回目のタップから新しいテンポがすぐ効き、最後のタップを拍の頭として、次の拍の頭で揃うように1拍のあいだだけ拍の進みを速めるか遅らせる（0.5〜1.5 倍。拍は戻らない）。世界の拍・配置・照明・ルーパー・カメラのループはすべてこの拍で進む</td></tr>
     <tr><th>フレームレート固定</th><td><code>Show Frame Rate Fixed</code>（初期 オン）</td><td>固定中は VSync オフ</td></tr>
     <tr><th>フレームレート</th><td><code>Show Frame Rate</code>（24・30・60、初期 30）</td><td>ステータスバーに「今のfps / 目標」</td></tr>
     <tr><th>出力</th><td>保管庫「テンポと出力」</td><td>出力（Output Texture）・Syphon・Spout・レイヤー</td></tr>
