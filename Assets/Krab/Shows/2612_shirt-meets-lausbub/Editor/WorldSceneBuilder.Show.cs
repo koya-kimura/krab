@@ -12,7 +12,6 @@ using Krab.Console.Midi;
 using Krab.Console.Unity;
 using Krab.Shows.ShirtMeetsLausbub.Performance;
 using Krab.Shows.ShirtMeetsLausbub.World;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using PrefsGUI.Kvs;
 using UnityEditor;
 using UnityEditor.SceneManagement;

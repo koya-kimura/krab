@@ -25,7 +25,7 @@ Assets/Krab/ 直下は「共通基盤・機能モジュール・試作・公演�
 
 - asmdef：Commonは `Krab.Common`（Runtime）・`Krab.Common.Editor`。モジュールは `Core`・`Unity`・`Performance` などフォルダごとに `Krab.<名前>.<フォルダ>`。ShowsとLabsはasmdefを持たずAssembly-CSharpに入る。モジュールのasmdefからShows・Labsは参照できない。
 
-| `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`ImageLayer`）。将来は別パッケージへ切り出す可能性がある |
+| `Assets/Krab/Modules/<名前>/` | 機能モジュール（`ShapeSynth`、`TypeLayout`、`Console`）。ImageLayerと各Labsの試作は12/12公演の前に消した（Gitの履歴に残る）。将来は別パッケージへ切り出す可能性がある |
 | `Assets/Krab/Modules/<名前>/Runtime/` | `Core/`（Unity非依存・`noEngineReferences`）、`Unity/`（Unity接続）、`Performance/`（演奏UI）など |
 | `Assets/Krab/Modules/<名前>/Tests/` / `Samples/` / `Docs/` | テスト、検証Scene（作るツールは `Samples/Editor/` の `〜SceneBuilder`）、設計資料と計画 |
 | `Assets/Krab/Labs/<名前>/` | 使い心地を試す試作モジュール。asmdef・Core分割・テストは不要。良ければ `Modules/` へ移す（`Assets/Krab/Labs/README.md`） |

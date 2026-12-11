@@ -2,19 +2,19 @@
 
 LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用にコピーし、1つの地続きの世界にしたものです。銭湯は外し、海は街の真ん中の湖（Lake）に作り直しました。このVJ専用なので、Modulesには昇格しません。元のLabs（Arbor・Sento・Skyline）は2026-12-09に削除しました。
 
-状態：**統合の第1段階**。3つの世界の配置、世界の切り替え（霧のホワイトアウトで移る）、森と街のカリングまで。カメラはArborのリグのままで、Cameraworkの結果は後で取り込む。層ごとの塗りパターン・コマ落としはすべての世界で効く（下の「Look」）。
+状態：**本番用（12/12）**。街・湖の中・森の3つの世界と切り替え（霧のホワイトアウトで移る）、カメラ、層ごとの塗りパターン・コマ落とし（下の「Look」）、配置、図形、照明（スポットライト・ムービングビーム・客席を向いた灯の丸・プリセット）。本番はビルドしたアプリで動かす。
 
 操作する人向けの仕様書（何を押すと何が起きるか、設定の場所と初期値、MIDI一覧）は `Docs/Spec/ShowSpec.html`。仕様を変えたら同じ作業の中で更新する。
 
 ## 試す
 
-1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynth・ImageLayerのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
+1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynthのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
 2. 画面はConsole（`Modules/Console`）。右上（またはF1〜F3）で3つのレイアウトを切り替える。
-   - Perform（F1）：本番。Program・Worlds・Camera・Live・MPD218。
-   - Bind（F2）：MIDIの割り当て。MPD218のパッド・つまみを右クリック→Learn→Live・Worlds・Cameraの部品を押す。
+   - Perform（F1）：本番。Program・Worlds・Camera・エフェクト・配置・APC mini mk2・文字・図形・照明。
+   - Bind（F2）：MIDIの割り当て。APC mini mk2（とMPD218）のパッド・つまみを右クリック→Learn→画面の部品を押す。
    - Tune（F3）：保管庫。全コンポーネントの全設定。検索欄で名前やコンポーネント名から絞り込む。
-   - フレームレートは初期値で30fpsに固定（Console の `ShowFrameRate`：保管庫の Frame Rate か Live で 24 / 30 / 60 と固定のオンオフ。固定中はVSyncオフ）。Commonの `ApplicationFrameSetting` は設定のキーが他のSceneと共通なので、このSceneには置かない。バーには「今のfps / 目標」が出る。
-   - Live に出す設定は `Performance/ShowConsole.Settings.cs` の `LiveSettings`（PrefsGUIのキーかボタンのMIDI ID）で決める。保存は右上の Save か Cmd/Ctrl+S。
+   - フレームレートは初期値で30fpsに固定（Console の `ShowFrameRate`：保管庫の Frame Rate で 24 / 30 / 60 と固定のオンオフ。固定中はVSyncオフ）。Commonの `ApplicationFrameSetting` は設定のキーが他のSceneと共通なので、このSceneには置かない。バーには「今のfps / 目標」が出る。
+   - パネルに出す設定は `Performance/ShowConsole.Settings.cs` の `WorldSettings`・`CameraSettings`・`TextSettings` と、各コンポーネントの `Live`（PrefsGUIのキーと表示名）で決める。保存は右上の Save か Cmd/Ctrl+S。
 
 ## 地図
 
@@ -54,7 +54,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **光と描き方**（`Shaders/WorldOverlay.hlsl`、`WorldArrangement.DropLook.cs`）：持っているあいだは、各シェーダーの `OverlayClip` で、配置の一番手前から一番奥までの奥行きをカメラのnear面の1.2〜2.5倍の薄い範囲に詰め込み（`_ArrangementLook.zw`、カメラの投影行列から求めるz/wの一次変換）、世界の上に重ねた層にする（地面の下や木の向こうでも見える。物どうしの前後は保つ）。位置と大きさは本当の場所のままで、霧もその距離のぶん。落とすと詰め込みをやめ、同じ場所の世界の物になる。持っているあいだは太陽・空・時刻の光を使わず、カメラの左上に固定した光（`持っている間の光`）で塗る。落とすと `世界の光へ移る`（拍）のあいだに世界の光へ移る（落としたときから数え、組ごとの値なので、移る途中で次を落とすと前の組も持っている光に戻る）。スポットライトはどちらでも当たる。落とす瞬間に地面（または湖底）に刺さっている物は落とさず、その場で1拍かけてディザで消える。木の複製は風を止める（風は世界の場所で決まるので、カメラと一緒に動くと毎フレーム揺れるため）。
 - **動き**：`全体の回転`（度／拍）、`ころがり`（1つずつ自分の軸で、度／拍）、`ゆれ`（上下）、`大きさ`（倍、0.05〜3倍。`広さ` は0.2〜40m）。`拍ごとに並べ方` で、N拍ごとにランダムな別の並べ方へ一度に変わる。`seed` は、ものの混ざり方・種類・色・ころがりの軸・散らばりの乱数を変える。
 - **カメラ**：配置専用のカメラはない。`WorldCameraRig` に配置を外から回って撮るショット `Around` がある（`IWorldCameraSubject`、スクリプトで動かす1台のCinemachineカメラ）。このショットのあいだ、配置はカットした瞬間の位置で世界に置かれ（重ね描きもしない）、回転・ゆれは続く。ほかのショットに戻るとまたカメラに固定される。配置がオフのときは世界の中心（`World Focus`）を撮る。
-- コンソールは `配置` パネル（Perform・Bindのレイアウトに入れた。レイアウトの保存キーは `2612.7`）。MIDIは `World.Arrangement.Shuffle`（seed）、画面にボタンのない `On`（オフと直前の並べ方を行き来）・`Next`（次の並べ方）もパッドには使える。古いSceneは `Krab/Shows/2612/Update World Arrangement` で加える（公演Sceneと `Samples/World.unity` は加えてある）。
+- コンソールは `配置` パネル（Perform・Bindのレイアウトに入れた）。MIDIは `World.Arrangement.Shuffle`（seed）、`On`（オフと直前の並べ方を行き来）・`Next`（次の並べ方）。古いSceneは `Krab/Shows/2612/Update World Arrangement` で加える（公演Sceneと `Samples/World.unity` は加えてある）。
 
 ## 照明（World Spotlights）
 
@@ -71,7 +71,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **プリセット（キュー）**（`Performance/LightPresets.cs`・`ShowConsole.Lights.cs`）：`WorldSpotlights.PresetKeys` と `WorldMovingBeams.PresetKeys` の設定（オン/オフ・向き・形・回転・エフェクト）を名前付きで `Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json` に保存する。キーは `PrefsParam.allDic` から探す（登録時に `World.` が前に付くので、後ろが一致するものも探す）。選ぶと `Show Light Fade Beats` 拍かけて数値を移し（0 ですぐ）、整数とオンオフは始めに切り替える。照明パネルは「演奏」（チップ・次・オンオフ・暗転・フェード）と「編集」（すべての設定と保存・上書き・名前・並べ替え・消す）のタブ。MIDI は `Lights.Preset 1`〜`8` と `Lights.Next`。
 - **客席を向いた灯の丸**（`Scripts/Shapes/WorldLightCircles.cs`）：位置と大きさは `WorldSpotlights` が計算する（`CircleCenter`・`CircleSize`・`CircleShare`）。p5.Unite の `TargetCameraCanvas` で描く。`最大の濃さ`（初期値 0.6）が 1 未満なら加算、1 なら上に塗る（p5.Unite の描画マテリアルは公開されていないので、`_drawingContext._material` をリフレクションで取ってブレンドを変える）。レイヤーは「Light Circles」（Unityのレイヤー29、OverlayLayerCamera の順番 10）で、`Krab/Shows/2612/Add World Light Circles` が作る。縁のぼかし（`WorldLightCircles.Soft.cs`）：レイヤーのカメラは出力へ直接描くので、p5.Unite のキャンバスは隠したカメラ（「Light Circles Canvas」、このレイヤーだけを見る、深度バッファ付きの専用テクスチャ）へ描き、そのテクスチャを `Shaders/WorldLightCirclesSoft.shader`（円盤状の24点のぼかし）で少しぼかしてレイヤーのカメラに重ねる（加算か上塗りかは丸と同じ）。
 - **ムービングビーム**（`WorldMovingBeams.cs`・`.Settings.cs`、Worldカメラ）：被写体より奥の地面に小さく暗い灯体を横一列に立て（カメラから `奥行き`、画面の下から `高さ` の同じ位置。そこが地面（高さ 0）より下ならカメラが地面より上のとき地面に立つ）、細い光の筋を上へ投げる。`向き` 0 真上・90 カメラ・マイナスで奥、`傾き`・`扇` で画面の中の左右。エフェクトは縦振り（向き）・横振り（傾き）・明るさで、スポットライトとは別の値。ビームはスポットライトの後ろの灯として `WorldSpotlights` が毎フレーム `Hang` を呼び、`SetLight`（`WorldSpotlights.Lights.cs`）で同じ配列に入る（`plain`：形にかかわらず丸、硬い筋、丸は画面の上の端から下りてくる）。光は全部で16まで（`WORLD_SPOT_MAX`）。グローバル配列は最初に設定した長さに固定されるので、8 から 16 に増やしたときに名前を `_WorldLight*`（Positions・Directions・Colors・Rights）に変えた。筋の色と長さは灯ごとに `_WorldSpotBeamColors`。灯体は `SkylinePiece` の暗い粘土で世界と同じ奥行きに描く（カットアウトidなし）。上から見下ろすショットと Around では消える。
-- **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（2〜32拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
+- **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（オフ・16・32・64・128拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
 - コンソールは `照明` パネル（スポットライト・ムービングビーム・客席を向いた灯の丸・時刻。Perform・Bindのレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Next Move`（次の縦振り）・`Next Flash`（次の明るさ）・`World.LightCircles.On`・`World.Beams.On`・`World.Beams.Next Move`・`Next Swing`（次の横振り）・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
 
 ## 図形（World Shapes）
@@ -114,15 +114,15 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - IDを持たない草・道・空・地面・塵・光芒、湖底と水面は背景として扱う。世界のコンポーネントが無効のときはIDを描かない。
 - **層ごと**：背景の層・被写体の層（`WorldCutoutFill` で選んだ種類）・前面の層（カメラの前に配置した物、id 60000〜）が、それぞれ別の設定を持つ（キーは `Arbor Look Background …` / `Arbor Look Subjects …` / `Arbor Look Front …`、MIDIは `World.Arbor.Look Background Pattern` など）。画素の層は、その画素の物体で決まる。コマ落としでは前面も被写体として扱う。
 - **塗りパターン**：`パターン` をオンにすると、`種類` の `四角`（モザイク）・`図形`（マスごとにランダムな形）・`三角`・`X`（マスの対角線）で描く（オフはそのまま）。マスは画面の中心から並ぶ格子で、マスの中心の色（中心が別の層ならその画素の色）の形を、層の地の色（パレットの1色、選ばない）の上に描く。設定は `マスの大きさ`・`明るさで大きさ`（暗いところほど形を大きく・線を太く）・`四分木`。キーは `Arbor Look <層> Pattern On` / `Pattern Kind`、MIDIは `World.Arbor.Look <層> Pattern`（オンオフ）・`Pattern Kind`（次の種類）。Consoleの層のタブは、一番上にエフェクトのボタン（パターン・塗り・単色・モノクロ・ポスタリゼーション・輪郭）、その下にパターン・ポスタリゼーション・輪郭の設定が並ぶ。
-- **四分木**：マスの4点の明るさの差と、違う物体が入っているかを見て、しきい値を越えたら4つに分ける（段数・しきい値は固定）。
+- **四分木**：マスの4点の明るさの差と、違う物体が入っているかを見て、しきい値を越えたら4つに分ける（段数 `Quadtree Levels`・しきい値 `Quadtree Detail` は保存される設定で、画面には出していない）。
 - **色・加工**：`塗り` は物体をパレットの色（地の色は除く。`色 seed` で選び直し）、IDのないところを地の色にする。`単色` は層を地の次の1色で塗る（`塗り` と一緒なら、IDのないところは地の色）。`モノクロ`・`ポスタリゼーション`（段階）・`輪郭`（IDが変わる境目、手前の物体の側、色は `輪郭の色`）。陰影の作り込み・線画・反転は外した。
 - **パレット**：5つ（accent5・vivid5・base4・warmBase4・mix5）、それぞれ最大5色。Consoleの塗りパネルの `パレット` タブに1行ずつ並び、名前を押すとそのパレットを使い（使っている行は左に線）、色を押すと小さなウインドウでカラーホイール（`ColorPopup`）が開いてその色を編集でき、`−`・`+` で色の数を変える。輪郭の色は使っているパレットの色と黒・白から選ぶ。PrefsGUIに保存される。Hidden シェーダーはプロパティを宣言しないので、色はC#で `.linear` にして渡す。
 - **被写体の層**：動物・湖の生き物・車・桶（今は無し）・ビル・木の種類ごとのオンオフ（キーはもとの `Arbor Cutout Animals` などのまま）。選んだ種類はすべて被写体の層に入る。コマ落としの対象を背景と分けるのに使う。
-- **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 15 / 12 / 10 / 7.5（フレーム数から。12は3・2フレームの交互）か、1/4拍・1/2拍・1拍ごとに減らす。塗りのエフェクトの1つで、背景と被写体の層それぞれの `コマ落とし` でオンにする（両方なら全体。前面は被写体と一緒に止まるので、前面のタブにはない）。`更新` は両方で共通（キーは `Arbor Look Frames Speed`、MIDIは `World.Arbor.Look Background Frames` などのオンオフ、`World.Arbor.Frames Next` で次の更新、`Frames Off` で両方オフ）。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
-- パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Target` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
+- **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 2・3・4・5・6・8・12コマに1回か、1/4拍・1/2拍・1拍ごとに減らす。塗りのエフェクトの1つで、背景と被写体の層それぞれの `コマ落とし` でオンにする（両方なら全体。前面は被写体と一緒に止まるので、前面のタブにはない）。`更新` は両方で共通（キーは `Arbor Look Frames Speed`、MIDIは `World.Arbor.Look Background Frames` などのオンオフ、`World.Arbor.Frames Next` で次の更新、`Frames Off` で両方オフ）。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
+- パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
-- コンソールのPerformは「塗り」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.10`。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、`P` 一時停止・再生（`Time.timeScale` を 0 にして拍・世界・カメラ・文字・図形をその瞬間で止める。タイトルバーの `一時停止 P` も同じ）、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
-- Consoleの画面では、ラジオで選べるものに「次の〜」ボタンを置かない（世界・ショット・パターン・地の色・パレット・コマ落としの更新と対象）。それらのMIDI id（`World.Zones.Next`・`World.Arbor.Camera.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
+- コンソールのPerformは「エフェクト」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.11`（`WorldSceneBuilder.Show.ConsoleLayoutKey`）。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F3 Perform・Bind・Tune、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、`P` 一時停止・再生（`Time.timeScale` を 0 にして拍・世界・カメラ・文字・図形をその瞬間で止める。タイトルバーの `一時停止 P` も同じ）、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
+- 「次の〜」は、本番で使うものだけ画面にボタンを置く（Cameraの `次のショット`、エフェクトの `次の更新`・`次の地の色`、照明の `次`）。ほかのMIDI id（`World.Zones.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
 ## スクリプトの構成
@@ -133,12 +133,17 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 | --- | --- |
 | `Scripts/` | 世界の切り替え（`WorldZones`）、時計、カリング、MIDIパッド、設定キーの接頭辞（`WorldPrefsScope`） |
 | `Scripts/Cameras/` | カメラリグ（`WorldCameraRig`）、撮る対象（`IWorldStage`・`IWorldCameraSubject`）、被写界深度（`WorldFocus`） |
-| `Scripts/Atmosphere/` | 空・霧・光（`WorldAtmosphere`）、チリ、光の筋、色調整 |
+| `Scripts/Atmosphere/` | 空・霧・光（`WorldAtmosphere`）、チリ、光の筋、色調整、スポットライト（`WorldSpotlights`）・ムービングビーム（`WorldMovingBeams`）とそのエフェクト（`WorldLightEffect`） |
+| `Scripts/Shapes/` | 図形の層（`WorldShapes`）、客席を向いた灯の丸（`WorldLightCircles`） |
 | `Scripts/Cutout/` | 被写体の層（`WorldCutoutFill`）と、層ごとの塗りパターン・コマ落とし（`WorldLayerEffects`） |
 | `Shaders/` | 上のシェーダーと、各世界のシェーダーが読む霧・光（`WorldAtmosphere.hlsl`） |
 | `Settings/` | 被写界深度のVolume Profile（`WorldVolume.asset`） |
 | `Arbor/Scripts/Forest/` | 森（L-systemの木・配置・道・草・風） |
 | `Arbor/Scripts/Fauna/` | 動物 |
+| `Skyline/Scripts/` | 街（区画・建物・車） |
+| `Lake/Scripts/` | 湖と湖の中（水・生き物） |
+| `Arrangement/Scripts/` | 配置（並べ方・落とす・残像） |
+| `../Performance/` | コンソール（`ShowConsole`）、照明のプリセット（`LightPresets`）、フレームレート |
 
 - もとはArbor（森）の部品だったので、設定のキー（`Arbor Fog Density` など）、MIDI id（`World.Arbor.Camera.Next` など）、シェーダーの共通プロパティ（`_ArborFog…` など）、設定UIの見出し（`Arbor Atmosphere` など）は `Arbor` のまま。保存した設定と割り当てを保つため変えない。
 - 参照の取り方：同じGameObject（Worldカメラ）の部品は `GetComponent`、別のGameObjectのもの（`WorldZones`・`WorldCameraRig`・`WorldPrefsScope` など）は `[Inject]` で受ける（`Assets/Krab/Docs/CodingStyle.md`）。

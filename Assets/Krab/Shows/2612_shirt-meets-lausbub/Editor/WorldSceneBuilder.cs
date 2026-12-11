@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using Krab.Common.Output.Layers;
 using Krab.Shows.ShirtMeetsLausbub.World;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
@@ -38,6 +37,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         // The city keeps clear a little past the lake's shore stones; the streets around it end there.
         private const float LakeClearRadius = LakeLife.Radius + 4f;
+
+        // Inside the water, halfway out from the middle, above the weeds.
+        private static readonly Vector3 UnderLakeFocus = new(0f, -2.5f, 0f);
 
         // The size of the world and how much is in it; the rest starts as each Lab does.
         private static readonly (string key, string value)[] Defaults =
@@ -168,9 +170,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             return layer.GetComponent<OverlayLayerCamera>();
         }
 
-        private static readonly Vector3 UnderLakeFocus = new(0f, -2.5f, 0f);
-
-        // Inside the water, halfway out from the middle, above the weeds.
         private static void SetUnderLakeLoop(WorldZone zone)
         {
             zone.SetAreaRadius(LakeLife.Radius * 0.5f);

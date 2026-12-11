@@ -1,4 +1,5 @@
 using Krab.Common.Views;
+using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,6 +16,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         public static readonly string[] FormNames = { "なし", "サイン", "矩形", "ノコギリ", "往復", "ランダム" };
         public static readonly string[] PeriodNames = { "1/4拍", "1/2拍", "1拍", "2拍", "4拍", "8拍" };
         public static readonly string[] OrderNames = { "左→右", "右→左", "中央→外", "外→中央", "ランダム" };
+        // How the lights take the paint's palette: in turn, or moved on by the beat.
+        public static readonly string[] ColorOrderNames = { "順に", "拍で回す" };
 
         private static readonly double[] Periods = { 0.25, 0.5, 1, 2, 4, 8 };
 
@@ -37,6 +40,28 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>The keys of an effect's settings made under key.</summary>
         public static string[] Keys(string key) => new[]
             { key + "Form", key + "Period", key + "Size", key + "Phase", key + "Order", key + "Wings" };
+
+        /// <summary>The effect's keys with their names, as the show console's panels take them.</summary>
+        public static string[] LiveKeys(string key) => new[]
+        {
+            key + "Form|波形", key + "Period|1周", key + "Size|振れ幅", key + "Phase|ずらし", key + "Order|順番",
+            key + "Wings|ウィング"
+        };
+
+        /// <summary>
+        /// The paint's palette in use, a color for each light in turn from first (moved on by the beat if
+        /// colorOrder is 1); white without it.
+        /// </summary>
+        public static Color PaletteColor(WorldLayerEffects effects, int colorOrder, int i, long beatStep)
+        {
+            if (!effects) return Color.white;
+
+            var colors = effects.PaletteColors(effects.SelectedPalette);
+            if (colors.Length == 0) return Color.white;
+
+            var shift = colorOrder == 1 ? (int)(beatStep % colors.Length) : 0;
+            return colors[(i + shift) % colors.Length];
+        }
 
         public PrefsInt Form { get; }
 

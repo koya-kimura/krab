@@ -4,7 +4,6 @@ using Krab.Common.Views;
 using Krab.Console.Settings;
 using Krab.Console.Unity;
 using Krab.Console.Unity.Controls;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
 using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
@@ -62,7 +61,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             ("Arbor Wind", "世界", "風"),
             ("Arbor Atmosphere", "空気と光", "空・霧・光・時刻"),
             ("World Spotlights", "空気と光", "スポットライト"),
-            ("World Light Dots", "空気と光", "照明の丸"),
+            ("World Moving Beams", "空気と光", "ムービングビーム"),
+            ("World Light Circles", "空気と光", "客席を向いた灯の丸"),
             ("Arbor God Rays", "空気と光", "光芒"),
             ("Arbor Dust", "空気と光", "塵"),
             ("Arbor Grade", "空気と光", "色調"),
@@ -83,10 +83,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         };
 
         private ConsoleSettingsPanels _settings;
-        private WorldCutoutFill _fill;
         private WorldLayerEffects _effects;
-        private WorldArrangement _arrangement;
-        private WorldSpotlights _spotlights;
         private IEnumerable<ISettingsTarget> _settingsTargets;
 
         private void RegisterSettings()

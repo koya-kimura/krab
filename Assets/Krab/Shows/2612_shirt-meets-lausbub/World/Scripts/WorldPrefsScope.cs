@@ -9,8 +9,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World
 {
     /// <summary>
     /// Lets another world reuse the Arbor components with settings of its own: before anything reads them, puts a
-    /// prefix on the keys of every PrefsGUI setting of the Labs components in this scene ("Skyline.Arbor Fog"), and
-    /// gives some of them other starting values. Saved values still win over the starting values.
+    /// prefix on the keys of every PrefsGUI setting of the show's world components in this scene
+    /// ("Skyline.Arbor Fog"), and gives some of them other starting values. Saved values still win over the starting values.
     /// </summary>
     [DefaultExecutionOrder(-10000)]
     [DisallowMultipleComponent]

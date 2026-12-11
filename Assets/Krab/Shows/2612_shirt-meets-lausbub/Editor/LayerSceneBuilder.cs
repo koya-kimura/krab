@@ -8,8 +8,6 @@ using Krab.Common.Midi.Output;
 using Krab.Common.Midi.Views;
 using Krab.Common.Output;
 using Krab.Common.Output.Layers;
-using Krab.ImageLayer.Performance;
-using Krab.ImageLayer.Unity.Rendering;
 using Krab.ShapeSynth.Performance;
 using Krab.ShapeSynth.Unity;
 using Krab.ShapeSynth.Unity.Rendering;
@@ -27,14 +25,13 @@ using UnityEngine.SceneManagement;
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
     /// <summary>
-    /// Puts the TypeLayout, ShapeSynth and ImageLayer layers on the output camera, each on its own overlay camera,
+    /// Puts the TypeLayout and ShapeSynth layers on the output camera, each on its own overlay camera,
     /// under one <see cref="LayerMixer"/>. Builds the sample Scene and sets up performance Scenes the same way.
     /// </summary>
     public static class LayerSceneBuilder
     {
         public const string SampleScenePath = "Assets/Krab/Shows/2612_shirt-meets-lausbub/Samples/LayerMixer.unity";
 
-        private const string ImageShaderPath = "Assets/Krab/Modules/ImageLayer/Runtime/Unity/Shaders/ImageLayerImage.shader";
         private const int OrderStep = 10;
 
         private static readonly string[] CommonPrefabs =
@@ -87,7 +84,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             EditorSceneManager.MarkSceneDirty(scene);
         }
 
-        /// <summary>Front to back: TypeLayout, ShapeSynth, ImageLayer. The output camera only clears to black.</summary>
+        /// <summary>Front to back: TypeLayout, ShapeSynth. The output camera only clears to black.</summary>
         public static LayerMixer AddLayers(Camera outputCamera)
         {
             if (!outputCamera) throw new ArgumentNullException(nameof(outputCamera));
@@ -105,8 +102,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var layers = new[]
             {
                 ("Type Layout", CreateLayer("Type Layout", root.transform, outputCamera, AddTypeLayout)),
-                ("Shape Synth", CreateLayer("Shape Synth", root.transform, outputCamera, AddShapeSynth)),
-                ("Image Layer", CreateLayer("Image Layer", root.transform, outputCamera, AddImageLayer))
+                ("Shape Synth", CreateLayer("Shape Synth", root.transform, outputCamera, AddShapeSynth))
             };
 
             var serialized = new SerializedObject(mixer);
@@ -157,15 +153,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             layerObject.AddComponent<TargetCameraCanvas>().TargetCamera = camera;
             SetReference(layerObject.AddComponent<ShapeSynthController>(), "_outputCamera", camera);
             layerObject.AddComponent<ShapeSynthPerformance>();
-        }
-
-        private static void AddImageLayer(GameObject layerObject, Camera camera)
-        {
-            var images = layerObject.AddComponent<ImageLayerCanvas>();
-            images.Shader = AssetDatabase.LoadAssetAtPath<Shader>(ImageShaderPath);
-            if (!images.Shader) throw new FileNotFoundException("ImageLayer shader is missing.", ImageShaderPath);
-
-            SetReference(layerObject.AddComponent<ImageLayerPerformance>(), "_images", images);
         }
 
         private static void SetReference(UnityEngine.Object target, string field, UnityEngine.Object value)

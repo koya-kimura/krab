@@ -52,6 +52,5 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 | MIDI | Devices | APC mini mk2 Simulator, MPD218 Simulator |
 | ShapeSynth | Performance | Performance |
 | TypeLayout | Performance | Type Layout |
-| ImageLayer | Performance | Image Layer |
 | Labs | — | 各試作 |
 | Other | — | 属性のない対象（公演の世界など） |

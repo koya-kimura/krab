@@ -13,6 +13,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         private const string SoftShaderName = "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLightCirclesSoft";
         // The softness is in pixels of a picture this tall; others scale with it.
         private const float SoftnessHeight = 1080f;
+        // Bounds that never cull the full-screen triangle.
+        private const float AnywhereBounds = 100000f;
 
         private static readonly int CirclesTextureId = Shader.PropertyToID("_CirclesTexture");
         private static readonly int SoftnessId = Shader.PropertyToID("_Softness");
@@ -108,13 +110,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
             _softMaterial.SetTexture(CirclesTextureId, _texture);
             _softMaterial.SetFloat(SoftnessId, Mathf.Max(0f, _softness.Get()) * _texture.height / SoftnessHeight);
             _softMaterial.SetFloat(FlipYId, _flipSoft ? 1f : 0f);
-            _softMaterial.SetFloat(SrcBlendId, (float)BlendMode.One);
-            _softMaterial.SetFloat(DstBlendId, (float)(added ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
+            SetBlend(_softMaterial, added);
             var renderParams = new RenderParams(_softMaterial)
             {
                 camera = _camera,
                 layer = gameObject.layer,
-                worldBounds = new Bounds(_camera.transform.position, Vector3.one * 100000f)
+                worldBounds = new Bounds(_camera.transform.position, Vector3.one * AnywhereBounds)
             };
             Graphics.RenderPrimitives(renderParams, MeshTopology.Triangles, 3);
         }

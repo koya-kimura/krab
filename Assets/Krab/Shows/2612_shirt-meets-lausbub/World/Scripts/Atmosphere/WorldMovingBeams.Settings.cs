@@ -15,8 +15,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private const string LeanKey = Key + "Lean FX ";
         private const string DimmerKey = Key + "Dimmer FX ";
 
-        private static readonly string[] ColorNames = { "順に", "拍で回す" };
-
         private readonly PrefsBool _on = new(Key + "On", false);
         private readonly PrefsInt _count = new(Key + "Count", 4);
         // The paint's palette in use, one color after another from one past the spots'.
@@ -61,9 +59,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 Key + "Color Order|色", Key + "Count|数", Key + "Angle|広がり", Key + "Beam|光の筋",
                 Key + "Strength|世界への光"
             }),
-            ("ビームの縦振り", Effect(TiltKey)),
-            ("ビームの横振り", Effect(LeanKey)),
-            ("ビームの明るさ", Effect(DimmerKey)),
+            ("ビームの縦振り", WorldLightEffect.LiveKeys(TiltKey)),
+            ("ビームの横振り", WorldLightEffect.LiveKeys(LeanKey)),
+            ("ビームの明るさ", WorldLightEffect.LiveKeys(DimmerKey)),
             ("ビームの置き場所", new[]
             {
                 Key + "Show Fixtures|灯体", Key + "Width|並びの幅", Key + "Height|高さ（画面の下から）",
@@ -97,7 +95,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                     ui.Button("次の縦振り", NextTilt, MidiPrefix + "Next Move", "Beams Next Tilt"),
                     ui.Button("次の横振り", NextLean, MidiPrefix + "Next Swing", "Beams Next Lean"),
                     ui.Button("次の明るさ", NextDimmer, MidiPrefix + "Next Flash", "Beams Next Dimmer")),
-                ui.Choice(_colorOrder, "色（塗りのパレットから）", ColorNames),
+                ui.Choice(_colorOrder, "色（塗りのパレットから）", WorldLightEffect.ColorOrderNames),
                 ui.Slider(_count, "数", 1, MaxBeams),
                 ui.Slider(_angle, "広がり（度）", 0.5f, 20f),
                 ui.Slider(_beam, "光の筋", 0f, 10f),
@@ -112,12 +110,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_lampSize, "灯の大きさ（画面の高さに対して）", 0.005f, 0.1f),
                 ui.Slider(_reach, "届く距離（m）", 5f, 200f));
         }
-
-        private static string[] Effect(string key) => new[]
-        {
-            key + "Form|波形", key + "Period|1周", key + "Size|振れ幅", key + "Phase|ずらし", key + "Order|順番",
-            key + "Wings|ウィング"
-        };
 
         private void NextTilt() => _tiltEffect.NextForm();
 

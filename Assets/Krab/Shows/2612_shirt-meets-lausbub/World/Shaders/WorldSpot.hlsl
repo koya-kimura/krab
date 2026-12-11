@@ -5,6 +5,16 @@
 // globals: cones of light that every world shader adds to its own.
 #define WORLD_SPOT_MAX 16
 
+// The shapes, as WorldSpotlights.LightShape numbers them.
+#define WORLD_SPOT_ROUND 0
+#define WORLD_SPOT_SQUARE 1
+#define WORLD_SPOT_WIDE 2
+#define WORLD_SPOT_TALL 3
+#define WORLD_SPOT_DOTS 4
+#define WORLD_SPOT_RING 5
+#define WORLD_SPOT_SLITS 6
+#define WORLD_SPOT_DAPPLED 7
+
 float _WorldSpotCount;
 // xyz = where the light hangs, w = its reach (meters).
 float4 _WorldLightPositions[WORLD_SPOT_MAX];
@@ -80,15 +90,15 @@ float WorldSpotDots(float2 p)
 float WorldSpotPattern(float2 p, int light)
 {
     int shape = WorldSpotShapeIndex();
-    if (shape == 4) return WorldSpotDots(p);
-    if (shape == 5) return smoothstep(0.5, 0.6, length(p));
-    if (shape == 6)
+    if (shape == WORLD_SPOT_DOTS) return WorldSpotDots(p);
+    if (shape == WORLD_SPOT_RING) return smoothstep(0.5, 0.6, length(p));
+    if (shape == WORLD_SPOT_SLITS)
     {
         float s = frac((p.y * 0.5 + 0.5) * max(_WorldSpotShapeParams.y, 1.0));
         return smoothstep(0.1, 0.22, s) * (1.0 - smoothstep(0.58, 0.7, s));
     }
 
-    if (shape == 7) return smoothstep(0.48, 0.62, WorldSpotNoise(p * 2.6 + light * 17.31));
+    if (shape == WORLD_SPOT_DAPPLED) return smoothstep(0.48, 0.62, WorldSpotNoise(p * 2.6 + light * 17.31));
     return 1;
 }
 
@@ -97,9 +107,9 @@ float WorldSpotOutline(float2 p)
 {
     int shape = WorldSpotShapeIndex();
     float aspect = max(_WorldSpotShapeParams.x, 1.0);
-    if (shape == 1) return max(abs(p.x), abs(p.y));
-    if (shape == 2) return max(abs(p.x), abs(p.y) * aspect);
-    if (shape == 3) return max(abs(p.x) * aspect, abs(p.y));
+    if (shape == WORLD_SPOT_SQUARE) return max(abs(p.x), abs(p.y));
+    if (shape == WORLD_SPOT_WIDE) return max(abs(p.x), abs(p.y) * aspect);
+    if (shape == WORLD_SPOT_TALL) return max(abs(p.x) * aspect, abs(p.y));
     return length(p);
 }
 
@@ -116,14 +126,17 @@ float WorldSpotCone(int i, float3 fromLight)
     float core = sqrt(1.0 - cosCore * cosCore) / cosCore / edge;
     bool plain = WorldSpotPlain(i);
     // The patterned shapes keep a crisp edge, so their outer parts read.
-    if (!plain && WorldSpotShapeIndex() >= 4) core = max(core, 0.95);
+    if (!plain && WorldSpotShapeIndex() >= WORLD_SPOT_DOTS) core = max(core, 0.95);
 
     float3 u;
     float3 v;
     WorldSpotFrame(i, u, v);
     float2 p = float2(dot(fromLight, u), dot(fromLight, v)) / (along * edge);
     if (plain) return 1.0 - smoothstep(core, 1.0, length(p));
-    return (1.0 - smoothstep(core, 1.0, WorldSpotOutline(p))) * WorldSpotPattern(p, i);
+
+    float inside = 1.0 - smoothstep(core, 1.0, WorldSpotOutline(p));
+    // The pattern (noise for the dappled shape) only where the outline lets light through.
+    return inside > 0 ? inside * WorldSpotPattern(p, i) : 0;
 }
 
 // 1 beyond the screen plane, 0 nearer the camera than it, soft over a quarter meter.
@@ -144,10 +157,12 @@ float3 WorldSpotLight(float3 positionWS, float3 normal, float wrap)
         float3 toLight = _WorldLightPositions[i].xyz - positionWS;
         float distance = max(length(toLight), 1e-4);
         float3 l = toLight / distance;
-        float cone = WorldSpotCone(i, -l);
         float reach = saturate(1.0 - distance / max(_WorldLightPositions[i].w, 1e-3));
         float facing = saturate(dot(normal, l) * (1.0 - wrap) + wrap);
-        sum += _WorldLightColors[i].rgb * cone * reach * reach * facing;
+        // Points the light cannot reach or does not face skip the cone and its shape.
+        if (reach * facing <= 0) continue;
+
+        sum += _WorldLightColors[i].rgb * WorldSpotCone(i, -l) * reach * reach * facing;
     }
 
     return sum * WorldSpotBeyondScreen(positionWS);

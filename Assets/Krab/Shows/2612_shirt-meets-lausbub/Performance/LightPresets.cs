@@ -168,7 +168,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (!PrefsParam.allDic.TryGetValue(key, out param))
             {
                 var suffix = "." + key;
-                param = PrefsParam.allDic.FirstOrDefault(pair => pair.Key.EndsWith(suffix)).Value;
+                param = PrefsParam.allDic.FirstOrDefault(pair => pair.Key.EndsWith(suffix, StringComparison.Ordinal)).Value;
             }
 
             if (param != null) _found[key] = param;

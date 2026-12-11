@@ -15,7 +15,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private const string PanKey = Key + "Pan FX ";
         private const string DimmerKey = Key + "Dimmer FX ";
 
-        private static readonly string[] ColorNames = { "順に", "拍で回す" };
         // In WorldSpot.hlsl's order (_WorldSpotShape).
         private static readonly string[] ShapeNames =
             { "丸", "四角", "横長", "縦長", "ドット", "リング", "スリット", "木漏れ日" };
@@ -84,9 +83,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             {
                 Key + "Count|数", Key + "Strength|強さ", Key + "Angle|広がり", Key + "Beam|光の筋", Key + "Dim|暗転"
             }),
-            ("縦振り", Effect(TiltKey)),
-            ("横振り", Effect(PanKey)),
-            ("明るさ", Effect(DimmerKey)),
+            ("縦振り", WorldLightEffect.LiveKeys(TiltKey)),
+            ("横振り", WorldLightEffect.LiveKeys(PanKey)),
+            ("明るさ", WorldLightEffect.LiveKeys(DimmerKey)),
             ("吊り", new[]
             {
                 Key + "Show Rig|バーと灯", Key + "Bar Width|バーの幅", Key + "Lamp Size|灯の大きさ",
@@ -123,7 +122,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_slits, "スリットの数", 2, 10),
                 ui.Slider(_dots, "ドットの数（横に）", 3, 14),
                 ui.Slider(_goboSpin, "形の回転（回／小節、マイナスで逆）", -2f, 2f),
-                ui.Choice(_colorOrder, "色（塗りのパレットから）", ColorNames),
+                ui.Choice(_colorOrder, "色（塗りのパレットから）", WorldLightEffect.ColorOrderNames),
                 ui.Slider(_count, "数", 1, MaxLights),
                 ui.Slider(_strength, "強さ", 0f, 20f),
                 ui.Slider(_angle, "広がり（度）", 2f, 80f),
@@ -140,27 +139,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_reach, "届く距離（m）", 5f, 200f));
         }
 
-        private static string[] Effect(string key) => new[]
-        {
-            key + "Form|波形", key + "Period|1周", key + "Size|振れ幅", key + "Phase|ずらし", key + "Order|順番",
-            key + "Wings|ウィング"
-        };
-
         private void NextTilt() => _tiltEffect.NextForm();
 
         private void NextDimmer() => _dimmerEffect.NextForm();
 
-        // The paint's palette in use, a color for each light in turn (moved on by the beat if chosen); white without it.
-        private Color ColorOf(int i, long beatStep)
-        {
-            if (!_effects) return Color.white;
-
-            var colors = _effects.PaletteColors(_effects.SelectedPalette);
-            if (colors.Length == 0) return Color.white;
-
-            var shift = _colorOrder.Get() == 1 ? (int)(beatStep % colors.Length) : 0;
-            return colors[(i + shift) % colors.Length];
-        }
+        private Color ColorOf(int i, long beatStep) =>
+            WorldLightEffect.PaletteColor(_effects, _colorOrder.Get(), i, beatStep);
 
         private void RegisterMidi()
         {

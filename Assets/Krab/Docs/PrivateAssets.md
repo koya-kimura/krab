@@ -15,7 +15,7 @@
 
 ## Private/ の中の並び
 
-`Krab/` と同じ並びにする。今はImageLayerとTypeLayoutのフォントが対応している。
+`Krab/` と同じ並びにする。今はTypeLayoutのフォントが対応している（ImageLayerは消した。画像の置き方はGitの履歴を参照）。
 
 | 内容 | 場所 |
 | --- | --- |

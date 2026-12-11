@@ -13,8 +13,8 @@ using UnitySimpleContainer;
 namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 {
     /// <summary>
-    /// Picks one Cinemachine shot at a time and drives every shot from the beat. Dolly shots travel the forest path
-    /// (each at its own height, angle and pace); the orbit shot circles the whole forest from outside; the subject
+    /// Picks one Cinemachine shot at a time and drives every shot from the beat. Dolly shots travel each world's path
+    /// (each at its own height, angle and pace); the orbit shot circles the whole world from outside; the subject
     /// shots film one thing up close (<see cref="IWorldCameraSubject"/>, the arrangement, else the focus). Shots change
     /// with a cut (or a blend), and a shot may jump to another point of its own motion at once; both by hand or every
     /// few beats on the beat.
@@ -41,7 +41,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             new("Orbit", 0f, 0f, 0f, 45f, 1f, true)
         };
 
-        private CinemachineBrain _brain;
         [Tooltip("The world being filmed: a component that is an IWorldStage (the forest, the city).")]
         [FormerlySerializedAs("_forest")]
         [SerializeField] private MonoBehaviour _stage;
@@ -65,13 +64,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private readonly PrefsFloat _orbitDegreesPerBeat = new("Arbor Camera Orbit Degrees Per Beat", 1f);
 
         private readonly WorldMidiActions _midi = new();
+        private readonly System.Random _random = new();
 
         private float[] _pathPositions = Array.Empty<float>();
         private IBPMManager _bpmManager;
         private double _lastBeat;
         private long _autoStep = long.MinValue;
         private float _orbitDegrees;
-        private readonly System.Random _random = new();
+        private CinemachineBrain _brain;
+        private bool _frozen;
+        // The camera's own beats: they stop while it is frozen.
+        private double _cameraBeat;
+        // How far the roll has turned, shared by every shot.
+        private float _rollAngle;
 
         private void Start()
         {
@@ -164,10 +169,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         /// <summary>Holds the camera still, or lets it go on from where it stopped.</summary>
         public void ToggleFreeze() => _frozen = !_frozen;
 
-        private bool _frozen;
-        // The camera's own beats: they stop while it is frozen.
-        private double _cameraBeat;
-
         /// <summary>The world being filmed; must be an <see cref="IWorldStage"/>.</summary>
         public MonoBehaviour Stage
         {
@@ -213,9 +214,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 
         /// <summary>Back to no roll (Dutch alone); the speed stays.</summary>
         public void ResetRoll() => _rollAngle = 0f;
-
-        // How far the roll has turned, shared by every shot.
-        private float _rollAngle;
 
         public float Dutch
         {

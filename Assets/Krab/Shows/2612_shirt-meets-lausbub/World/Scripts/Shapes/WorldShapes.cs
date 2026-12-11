@@ -79,6 +79,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 _midi.Add(MidiId(slot), () => Trigger(captured));
             }
 
+            _midi.AddToggle(MidiPrefix + "Visible", () => _visible.Get(), value => _visible.Set(value));
         }
 
         private void LateUpdate()

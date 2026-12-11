@@ -1,25 +1,18 @@
 using System;
 using System.IO;
 using System.Linq;
-using Krab.Common.Output.Layers;
+using Krab.Console.Unity;
 using Krab.Shows.ShirtMeetsLausbub.World;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
+using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
 using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using Krab.Shows.ShirtMeetsLausbub.World.Cutout;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
-using Krab.Shows.ShirtMeetsLausbub.World.Arrangement;
-using Krab.Shows.ShirtMeetsLausbub.World.Lake;
 using Krab.Shows.ShirtMeetsLausbub.World.Skyline;
-using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
-using UnityEngine.Splines;
 
 namespace Krab.Shows.ShirtMeetsLausbub.Editor
 {
@@ -142,7 +135,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         /// <summary>
         /// The active Scene's world (the World sample or the show) with <see cref="WorldArrangement"/> and
-        /// <see cref="WorldSpotlights"/> on its layer,
+        /// <see cref="WorldSpotlights"/> and <see cref="WorldMovingBeams"/> on its layer,
         /// and the show's console with its panel. Open it first, in Edit Mode.
         /// </summary>
         [MenuItem("Krab/Shows/2612/Update World Arrangement")]
@@ -159,7 +152,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             AddArrangement(city.gameObject, rig);
             // The show's console gets the arrangement panel in its layouts.
-            var console = roots.SelectMany(root => root.GetComponentsInChildren<Krab.Console.Unity.ConsoleRoot>(true))
+            var console = roots.SelectMany(root => root.GetComponentsInChildren<ConsoleRoot>(true))
                 .FirstOrDefault();
             if (console && scene.path == ShowScenePath) SetLayouts(console);
 

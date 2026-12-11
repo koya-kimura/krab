@@ -88,6 +88,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Destroy(_material);
         }
 
+        public Shader PieceShader
+        {
+            get => _pieceShader;
+            set => _pieceShader = value;
+        }
+
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi, [Nullable] WorldLayerEffects effects,
             [Nullable] WorldCameraRig rig)
@@ -95,12 +101,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _effects = effects;
             _rig = rig;
             _midi.Bind(midi);
-        }
-
-        public Shader PieceShader
-        {
-            get => _pieceShader;
-            set => _pieceShader = value;
         }
 
         /// <summary>How many beams there are this frame: none while off, on a shot from above or Around.</summary>
@@ -177,18 +177,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             return point;
         }
 
-        // The paint's palette in use, a color for each beam in turn from one past the spots' first (moved on by the
-        // beat if chosen); white without it.
-        private Color ColorOf(int i, long beatStep)
-        {
-            if (!_effects) return Color.white;
-
-            var colors = _effects.PaletteColors(_effects.SelectedPalette);
-            if (colors.Length == 0) return Color.white;
-
-            var shift = _colorOrder.Get() == 1 ? (int)(beatStep % colors.Length) : 0;
-            return colors[(i + 1 + shift) % colors.Length];
-        }
+        // A color for each beam in turn from one past the spots' first.
+        private Color ColorOf(int i, long beatStep) =>
+            WorldLightEffect.PaletteColor(_effects, _colorOrder.Get(), i + 1, beatStep);
 
         /// <summary>
         /// Draws the heads as the city's clay pieces, small and dark where they stand in the world (things in front

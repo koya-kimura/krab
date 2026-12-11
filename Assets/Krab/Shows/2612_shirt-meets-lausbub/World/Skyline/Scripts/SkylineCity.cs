@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Views;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;
 using PrefsGUI;
 using Unity.Mathematics;

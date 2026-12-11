@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Krab.ShapeSynth.Core.Presets;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -101,18 +100,17 @@ namespace Krab.ShapeSynth.Unity.Persistence
             return document;
         }
 
-        /// <summary>File names and write times of the presets and the Value library, to notice saves from elsewhere.</summary>
+        /// <summary>
+        /// Write times of the preset folder and the Value library, to notice saves from elsewhere. Presets are saved
+        /// by replacing the file (<see cref="WriteAtomically"/>), which changes the folder's write time, so the folder
+        /// is checked instead of every file: checking hundreds of files each second took milliseconds on the main
+        /// thread. A preset edited in place by another program is noticed at the next save or restart.
+        /// </summary>
         public string FilesSignature()
         {
-            var signature = new StringBuilder();
-            if (File.Exists(ValuesPath))
-                signature.Append(ValuesPath).Append('|').Append(File.GetLastWriteTimeUtc(ValuesPath).Ticks).Append('\n');
-            foreach (var file in PresetFiles())
-            {
-                signature.Append(file).Append('|').Append(File.GetLastWriteTimeUtc(file).Ticks).Append('\n');
-            }
-
-            return signature.ToString();
+            var folder = Directory.Exists(DirectoryPath) ? Directory.GetLastWriteTimeUtc(DirectoryPath).Ticks : 0L;
+            var values = File.Exists(ValuesPath) ? File.GetLastWriteTimeUtc(ValuesPath).Ticks : 0L;
+            return folder + "|" + values;
         }
 
         public IReadOnlyList<PresetDocument> List()

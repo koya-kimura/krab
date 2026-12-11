@@ -1,7 +1,7 @@
 #ifndef KRAB_LABS_ARBOR_ATMOSPHERE_INCLUDED
 #define KRAB_LABS_ARBOR_ATMOSPHERE_INCLUDED
 
-// Shared sky and fog. Set as globals by ArborAtmosphere so trees fade into exactly the sky behind them.
+// Shared sky and fog. Set as globals by WorldAtmosphere so trees fade into exactly the sky behind them.
 
 float4 _ArborSkyZenith;
 float4 _ArborSkyHorizon;
@@ -14,14 +14,14 @@ float4 _ArborFogParams;
 float4 _ArborLightParams;
 // Tint on the ambient light taken from the sky.
 float4 _ArborAmbientColor;
-// Color grading, set by ArborGrade. rgb = tint, a = strength.
+// Color grading, set by WorldGrade. rgb = tint, a = strength.
 float4 _ArborGradeShadows;
 float4 _ArborGradeHighlights;
 // x = saturation, y = contrast, z = black lift, w = 1 while grading is on.
 float4 _ArborGradeParams;
 // x = 1 to draw the ground plane, y = ground mottling scale (per world unit).
 float4 _ArborGroundParams;
-// x = focus distance, y = blur strength, z = 1 while depth of field is on. Set by ArborFocus for the dust.
+// x = focus distance, y = blur strength, z = 1 while depth of field is on. Set by WorldFocus for the dust.
 float4 _ArborFocusParams;
 
 float ArborHash(float3 p)
@@ -104,7 +104,7 @@ float3 ArborApplyFog(float3 color, float3 positionWS)
 }
 
 // Split toning in a gamma-like space: shadows and highlights each shift toward a hue without changing their
-// brightness, plus saturation, contrast around the middle and a lift of the blacks. Applied by every opaque Arbor
+// brightness, plus saturation, contrast around the middle and a lift of the blacks. Applied by every opaque world
 // shader to its final color, so it grades this layer only.
 float3 ArborGrade(float3 color)
 {

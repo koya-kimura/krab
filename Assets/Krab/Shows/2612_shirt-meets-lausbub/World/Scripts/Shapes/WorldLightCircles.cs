@@ -42,6 +42,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         private readonly WorldMidiActions _midi = new();
         private TargetCameraCanvas _canvas;
         private Material _material;
+        private bool _materialMissing;
         private bool? _added;
 
         private void Awake()
@@ -114,16 +115,19 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         {
             if (!_on.Get() || !_canvas) return;
 
+            var opacity = Mathf.Clamp01(_opacity.Get());
+            if (!AnyShown(opacity)) return;
+
             var width = _camera.pixelWidth;
             var height = _camera.pixelHeight;
-            var opacity = Mathf.Clamp01(_opacity.Get());
+            var added = opacity < 0.999f;
             _canvas.EnsureInitialized();
-            Blend(opacity < 0.999f);
+            Blend(added);
             PrepareSoft(width, height);
             for (var i = 0; i < _lights.LightCount; i++)
             {
                 var alpha = _lights.LightLevel(i) * opacity;
-                if (_lights.CircleShare(i) <= 0f || alpha <= 0.005f) continue;
+                if (!Shown(i, alpha)) continue;
 
                 var center = _lights.CircleCenter(i);
                 var x = center.x * width;
@@ -135,8 +139,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 DrawShape(i, x, y, size * 0.5f, color);
             }
 
-            LaySoft(opacity < 0.999f);
+            LaySoft(added);
         }
+
+        // Whether any light shows a circle this frame; without one the hidden camera and the blur are skipped.
+        private bool AnyShown(float opacity)
+        {
+            for (var i = 0; i < _lights.LightCount; i++)
+            {
+                if (Shown(i, _lights.LightLevel(i) * opacity)) return true;
+            }
+
+            return false;
+        }
+
+        private bool Shown(int light, float alpha) => _lights.CircleShare(light) > 0f && alpha > 0.005f;
 
         // Adds the circles onto the picture, or covers it with them (p5.Unite's own blending): the canvas's
         // drawing material is not exposed, so it is found by name; without it the circles stay covering.
@@ -144,13 +161,25 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         {
             if (_added == added) return;
 
-            _material ??= CanvasMaterial(_canvas);
-            if (!_material) return;
+            if (!_material)
+            {
+                // Looked up once: without it the circles stay covering, rather than warning every frame.
+                if (_materialMissing) return;
 
-            // p5.Unite's colors are premultiplied: One One adds color × alpha.
-            _material.SetFloat(SrcBlendId, (float)BlendMode.One);
-            _material.SetFloat(DstBlendId, (float)(added ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
+                _material = CanvasMaterial(_canvas);
+                _materialMissing = !_material;
+                if (_materialMissing) return;
+            }
+
+            SetBlend(_material, added);
             _added = added;
+        }
+
+        // p5.Unite's colors are premultiplied: One One adds color × alpha, One OneMinusSrcAlpha covers.
+        private static void SetBlend(Material material, bool added)
+        {
+            material.SetFloat(SrcBlendId, (float)BlendMode.One);
+            material.SetFloat(DstBlendId, (float)(added ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
         }
 
         private static Material CanvasMaterial(UCanvas canvas)

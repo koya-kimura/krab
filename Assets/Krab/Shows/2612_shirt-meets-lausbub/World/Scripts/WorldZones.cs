@@ -6,7 +6,6 @@ using System.Text;
 using Krab.Common.Midi.Bindings;
 using Krab.Common.Timing;
 using Krab.Common.Views;
-using Krab.Shows.ShirtMeetsLausbub.World.Arbor;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna;
 using Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest;
 using Krab.Shows.ShirtMeetsLausbub.World.Cameras;

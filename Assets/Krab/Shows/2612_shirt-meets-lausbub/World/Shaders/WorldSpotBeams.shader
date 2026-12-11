@@ -28,6 +28,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "WorldAtmosphere.hlsl"
 
+            // Must match WorldSpotlights.BeamVertices (SEGMENTS * 3).
             #define SEGMENTS 32
 
             struct Varyings
@@ -70,9 +71,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 float aspect = max(_WorldSpotShapeParams.x, 1.0);
                 if (!plain)
                 {
-                    if (shape >= 1 && shape <= 3) round /= max(abs(round.x), abs(round.y));
-                    if (shape == 2) round.y /= aspect;
-                    if (shape == 3) round.x /= aspect;
+                    if (shape >= WORLD_SPOT_SQUARE && shape <= WORLD_SPOT_TALL) round /= max(abs(round.x), abs(round.y));
+                    if (shape == WORLD_SPOT_WIDE) round.y /= aspect;
+                    if (shape == WORLD_SPOT_TALL) round.x /= aspect;
                 }
 
                 float3 radial = u * round.x + v * round.y;

@@ -99,8 +99,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _rigPieces.Clear();
             _rigTurns.Clear();
             var view = _camera.transform;
-            BarPoint(0f, out var unit);
-            var barCenter = BarPoint(0f, out _) + view.up * (unit * BarAbove);
+            var barPoint = BarPoint(0f, out var unit);
+            var barCenter = barPoint + view.up * (unit * BarAbove);
             // Across the whole picture, whatever the count, a little past its edges.
             var barLength = HalfWidth() * 2f + unit * 4f;
             Add(barCenter, view.rotation, new Vector3(barLength, unit * 0.09f, unit * 0.09f), Metal);

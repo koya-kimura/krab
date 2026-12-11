@@ -1,6 +1,6 @@
 # Layer Mixer
 
-TypeLayout・ShapeSynth・ImageLayerの3つの描画レイヤーを、設定UIの「Layers」タブ1か所で表示/非表示・重なり順を操作する。
+TypeLayout・ShapeSynthなどの描画レイヤーを、設定UIの「Layers」タブ1か所で表示/非表示・重なり順を操作する。
 
 ## 方式
 
@@ -18,7 +18,7 @@ TypeLayout・ShapeSynth・ImageLayerの3つの描画レイヤーを、設定UI�
 | `Shows/2612_shirt-meets-lausbub/Editor/LayerSceneBuilder.cs` | メニュー `Krab/Layers/...`。検証Sceneの作成と、開いているSceneへのレイヤー追加 |
 | `Shows/2612_shirt-meets-lausbub/Samples/LayerMixer.unity` | 検証Scene |
 
-各レイヤーは1つのGameObjectにまとまっている：Camera＋`OverlayLayerCamera`＋描画Component（`TypeLayoutPerformance` / `ShapeSynthController`＋`ShapeSynthPerformance` / `ImageLayerCanvas`＋`ImageLayerPerformance`）。描画サイズはそのCameraから取り、`OverlayLayerCamera` が出力RTを同期するので出力解像度になる。
+各レイヤーは1つのGameObjectにまとまっている：Camera＋`OverlayLayerCamera`＋描画Component（`TypeLayoutPerformance` / `ShapeSynthController`＋`ShapeSynthPerformance`）。描画サイズはそのCameraから取り、`OverlayLayerCamera` が出力RTを同期するので出力解像度になる。
 
 ## UIと保存
 
