@@ -19,8 +19,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// a circle, a grid), each tumbling on its own. They are
     /// held in front of the camera (its distance ahead, turned with it), so they stay put on the screen, and drawn
     /// over the world like a layer on top (their depth pulled near, WorldOverlay.hlsl). On the subject shots of
-    /// <see cref="WorldCameraRig"/> they are left in the world where they were, for the rig to film; back on another
-    /// shot they follow the camera again. Drawn with the world's own shaders, so they keep their look; their ids
+    /// <see cref="WorldCameraRig"/> they are left in the world where they were, for the rig to film, still drawn over
+    /// the world (nothing of it hides them); back on another shot they follow the camera again. Drawn with the world's own shaders, so they keep their look; their ids
     /// (<see cref="WorldCutoutIds.Arranged"/> on) put them all in the subject layer.
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -243,8 +243,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 _hasFrame = true;
             }
 
+            // Drawn over the world either way: left in the world for a subject shot (Around), buildings between the
+            // camera and them would hide them otherwise. Only held, through the held lens.
             Arrange(CurrentBeat(), view);
-            Draw(held ? OverlayDepth() : new Vector4(1f, 0f, 0f, 0f), held ? 1f : 0f);
+            Draw(OverlayDepth(), held ? 1f : 0f);
         }
 
         // The straight map of clip depth that takes the copies' depths (nearest to farthest, a whole length of room
