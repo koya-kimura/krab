@@ -65,6 +65,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 _effects.SelectedPalette = palette;
                 changed();
             }, "kc-button--small");
+            Learnable(use, "Palette.Use " + (palette + 1), $"パレット {palette + 1}", () =>
+            {
+                _effects.SelectedPalette = palette;
+                changed();
+            }, () => _effects.SelectedPalette == palette);
             use.style.width = 96f;
             use.style.height = PaletteSwatchSize;
             use.style.unityTextAlign = TextAnchor.MiddleLeft;

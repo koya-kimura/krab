@@ -47,9 +47,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             foreach (var pattern in Patterns)
             {
-                var action = _midi.RegisterTrigger(TextMidiPrefix + pattern.Name, pattern.Name, ConsolePalette.Accent,
+                _midi.RegisterTrigger(TextMidiPrefix + pattern.Name, pattern.Name, ConsolePalette.Accent,
                     () => Press(pattern), isOn: () => pattern.Enabled);
-                _textMidiIds[pattern] = action.Id;
+                // As registered: Learn adds the console's prefix itself.
+                _textMidiIds[pattern] = TextMidiPrefix + pattern.Name;
             }
 
             _midi.RegisterTrigger(TextMidiPrefix + "Next", "文字 次", ConsolePalette.Accent, NextTextAlone);
@@ -62,9 +63,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var solo = new ToggleChip("ソロ", ConsolePalette.Accent, value: _textSolo.Get());
             solo.ValueChanged += (_, value) => _textSolo.Set(value);
+            Learnable(solo, TextMidiPrefix + "Solo", "文字 ソロ", () => _textSolo.Set(!_textSolo.Get()), _textSolo.Get);
             var count = ConsoleUi.Label(string.Empty, "kc-dim");
-            var head = ConsoleUi.Wrap(solo, ConsoleUi.Button("全部オフ", TextOff, "kc-button--small"),
-                ConsoleUi.Button("次だけ", NextTextAlone, "kc-button--small"), count);
+            var head = ConsoleUi.Wrap(solo,
+                ConsoleBind.Trigger(ConsoleUi.Button("全部オフ", TextOff, "kc-button--small"), TextMidiPrefix + "Off"),
+                ConsoleBind.Trigger(ConsoleUi.Button("次だけ", NextTextAlone, "kc-button--small"), TextMidiPrefix + "Next"),
+                count);
 
             _textChips.RemoveAll(entry => entry.Chip.panel == null);
             var chips = new List<VisualElement>();

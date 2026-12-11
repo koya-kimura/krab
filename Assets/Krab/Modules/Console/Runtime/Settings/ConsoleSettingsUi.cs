@@ -33,6 +33,8 @@ namespace Krab.Console.Settings
 
         private readonly ConsoleMidi _midi;
         private readonly HashSet<string> _knobIds = new();
+        // Triggers made for controls without a MIDI id of their own.
+        private readonly HashSet<string> _ownTriggers = new();
         private readonly Dictionary<string, Func<VisualElement>> _views = new();
         private readonly HashSet<string> _claimed = new();
         private string _owner = string.Empty;
@@ -113,7 +115,8 @@ namespace Krab.Console.Settings
             Button Create()
             {
                 var button = ConsoleUi.Button(text, onClick);
-                MarkTrigger(button, midiId, midiLabel ?? text);
+                if (string.IsNullOrEmpty(midiId)) MarkOwnTrigger(button, $"{_owner}.{text}", text, onClick);
+                else MarkTrigger(button, midiId, midiLabel ?? text);
                 return button;
             }
 
@@ -134,7 +137,9 @@ namespace Krab.Console.Settings
                 {
                     if (chip.Value != prefs.Get()) chip.SetValueWithoutNotify(prefs.Get());
                 });
-                MarkTrigger(chip, midiId, midiLabel ?? name, prefs.Get, ConsolePalette.Accent);
+                if (string.IsNullOrEmpty(midiId))
+                    MarkOwnTrigger(chip, prefs.key, name, () => prefs.Set(!prefs.Get()), prefs.Get);
+                else MarkTrigger(chip, midiId, midiLabel ?? name, prefs.Get, ConsolePalette.Accent);
                 return chip;
             }
 
@@ -295,6 +300,18 @@ namespace Krab.Console.Settings
 
             ConsoleBind.Trigger(element, midiId);
             if (_midi) _midi.RegisterExternalTrigger(midiId, label, color, isOn);
+        }
+
+        // Lets Learn bind a control that has no MIDI id of its own: a pad trigger under the key, made the first time
+        // (so what was learned onto it comes back next run), pressing it as a click would.
+        private void MarkOwnTrigger(VisualElement element, string key, string label, Action press,
+            Func<bool> isOn = null)
+        {
+            if (!_midi) return;
+
+            if (_ownTriggers.Add(key)) _midi.RegisterTrigger(key, label, ConsolePalette.Accent, press, null, isOn);
+            // Marked with the id as registered: the console's own prefix is added when Learn looks it up.
+            ConsoleBind.Trigger(element, key);
         }
 
         private static VisualElement Wide(VisualElement field)

@@ -34,7 +34,9 @@ namespace Krab.Console.Settings
                 {
                     if (chip.Value != get()) chip.SetValueWithoutNotify(get());
                 });
-                MarkTrigger(chip, midiId, midiLabel ?? label);
+                if (string.IsNullOrEmpty(midiId))
+                    MarkOwnTrigger(chip, $"{_owner}.{label}", label, () => set(!get()), get);
+                else MarkTrigger(chip, midiId, midiLabel ?? label);
                 return chip;
             }
 
@@ -49,6 +51,8 @@ namespace Krab.Console.Settings
         public VisualElement Choice(string label, IReadOnlyList<string> options, Func<int> get, Action<int> set,
             string id = null)
         {
+            var key = id ?? $"{_owner}.{label}";
+
             VisualElement Create()
             {
                 var buttons = new List<Button>();
@@ -57,6 +61,9 @@ namespace Krab.Console.Settings
                 {
                     var option = index;
                     var button = ConsoleUi.Button(options[index], () => set(option), "kc-button--small");
+                    // Each option on a pad of its own.
+                    MarkOwnTrigger(button, $"{key}.{option}", $"{label} {options[index]}", () => set(option),
+                        () => get() == option);
                     buttons.Add(button);
                     row.Add(button);
                 }
@@ -73,7 +80,7 @@ namespace Krab.Console.Settings
                 return ConsoleUi.Stack(ConsoleUi.Label(label, "kc-dim", "kc-small"), row);
             }
 
-            _views[id ?? $"{_owner}.{label}"] = Create;
+            _views[key] = Create;
             return Mark(Create(), label);
         }
 

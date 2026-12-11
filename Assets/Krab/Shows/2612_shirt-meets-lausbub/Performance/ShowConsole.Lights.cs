@@ -58,18 +58,33 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             for (var i = 0; i < LightPresetPads; i++)
             {
                 var index = i;
-                var action = _midi.RegisterTrigger(LightsMidiPrefix + "Preset " + (i + 1), "照明 " + (i + 1),
+                _midi.RegisterTrigger(LightsMidiPrefix + "Preset " + (i + 1), "照明 " + (i + 1),
                     ConsolePalette.Accent, () => Presets.Apply(index, LightFade), isOn: () => Presets.Current == index);
-                _lightPresetMidiIds[i] = action.Id;
+                // As registered: Learn adds the console's prefix itself.
+                _lightPresetMidiIds[i] = LightsMidiPrefix + "Preset " + (i + 1);
             }
 
             _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
                 () => Presets.Next(LightFade));
         }
 
+        // The preset of that name, wherever it is in the order now.
+        private void ApplyNamed(string presetName)
+        {
+            var names = Presets.Names;
+            for (var i = 0; i < names.Count; i++)
+            {
+                if (names[i] != presetName) continue;
+
+                Presets.Apply(i, LightFade);
+                return;
+            }
+        }
+
         private VisualElement CreateLightsPlay()
         {
-            var head = ConsoleUi.Wrap(ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"));
+            var head = ConsoleUi.Wrap(ConsoleBind.Trigger(
+                ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"));
             return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)),
                 _settings.CreateLive(LightsPlay), _ui.Slider(_lightFade, "フェード（拍、0 ですぐ）", 0f, 16f));
         }
@@ -150,6 +165,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                     self.SetValueWithoutNotify(true);
                 };
                 if (i < LightPresetPads && _lightPresetMidiIds[i] != null) ConsoleBind.Trigger(chip, _lightPresetMidiIds[i]);
+                // Past the first ones, by name, so a learned pad keeps its preset when the order changes.
+                else if (i >= LightPresetPads)
+                {
+                    var presetName = names[i];
+                    Learnable(chip, LightsMidiPrefix + "Preset " + presetName, "照明 " + presetName,
+                        () => ApplyNamed(presetName));
+                }
                 list.Add(chip);
             }
         }

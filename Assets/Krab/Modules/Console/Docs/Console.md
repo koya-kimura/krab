@@ -65,6 +65,7 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
   - Learn：先にパッド・つまみを選び、次に画面のUIを押して割り当てる。パッドにはトリガーの印が付いたボタン・カード、つまみにはつまみ・フェーダーが光る。押したUIは動かない。右クリックかバナーの「取り消し」でやめる。
   - 割り当てを外す。
 - 画面のUIに印を付けるのは `ConsoleBind`。`Knob` と `Fader` は自分のパラメーターで自動で付く。ボタンやカードは `ConsoleBind.Trigger(element, "World.0")` で、`RegisterTrigger` したIDと結ぶ。
+- `ConsoleSettingsUi` のボタン・スイッチ・選択肢（1つずつ）は、MIDIのidを持たないものも `MarkOwnTrigger` で `<owner>.<名前>`（選択肢は `<キー>.<番号>`）のトリガーを作ってLearnできる。`ConsoleBind.Trigger` には登録したままのid（`_idPrefix` なし）を付ける（Learnが前に付けて探す）。
 - 登録していないパラメーターのつまみ・フェーダーもLearnできる（その場で登録する）。ただし割り当てを次の起動へ残すには、起動時に `RegisterParameter` しておく（Commonの保存は登録したときに読まれるため）。
 - ラベルは `PlayerPrefs` の `Krab.Console.Midi.Label.<ID>` に保存する。空にすると既定のラベルに戻る。
 - 画面のパッドは実機のノートとして `Mpd218InputAdapter` に流すので、Learn中に画面のパッドを押しても割り当てられる。MIDIがないSceneでは、そのノートを既定に持つトリガーを直接呼ぶ。

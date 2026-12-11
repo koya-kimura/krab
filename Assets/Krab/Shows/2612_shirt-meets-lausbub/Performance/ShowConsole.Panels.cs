@@ -117,9 +117,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             ConsoleBind.Trigger(tap, TapTempoMidiId);
             var pause = new ToggleChip("一時停止 P", ConsolePalette.Accent, value: Paused);
             pause.ValueChanged += (_, value) => Paused = value;
+            Learnable(pause, "Pause", "一時停止", () => Paused = !Paused, () => Paused);
             pause.schedule.Execute(() => pause.SetValueWithoutNotify(Paused)).Every(200);
-            return ConsoleUi.Group(ConsoleUi.IconButton("−", () => NudgeBpm(-BpmStep), "BPM −1"), readout,
-                ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), tap, _beats, pause);
+            var down = Learnable(ConsoleUi.IconButton("−", () => NudgeBpm(-BpmStep), "BPM −1"), "Tempo.Down", "BPM −1",
+                () => NudgeBpm(-BpmStep));
+            var up = Learnable(ConsoleUi.IconButton("+", () => NudgeBpm(BpmStep), "BPM +1"), "Tempo.Up", "BPM +1",
+                () => NudgeBpm(BpmStep));
+            return ConsoleUi.Group(down, readout, up, tap, _beats, pause);
         }
 
         // Stops the whole show where it is (Unity's time: the beat, the world, the camera and the text),
@@ -140,6 +144,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private void RegisterTempoMidi()
         {
             if (_midi) _midi.RegisterTrigger(TapTempoMidiId, "Tap Tempo", ConsolePalette.Accent, TapTempo);
+        }
+
+        private readonly HashSet<string> _ownTriggers = new();
+
+        // Lets Learn bind a control of these panels that had no pad: a trigger under id (registered the first time,
+        // so what was learned onto it comes back), pressing it as a click would.
+        private T Learnable<T>(T element, string id, string label, Action press, Func<bool> isOn = null)
+            where T : VisualElement
+        {
+            if (_midi && _ownTriggers.Add(id))
+                _midi.RegisterTrigger(id, label, ConsolePalette.Accent, press, isOn: isOn);
+            return ConsoleBind.Trigger(element, id);
         }
 
         // isOn lights the pad while what it plays is on (the world, the shot); without it only while held.
