@@ -74,7 +74,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
                 Varyings output;
                 output.positionWS = mul(instance.objectToWorld, float4(tubeVertex.position, 1)).xyz;
                 output.positionWS += ArborWindOffset(output.positionWS, instance.objectToWorld._m03_m13_m23);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;
                 output.treeId = 40000 + _TreeIdOffset + tree + 1;

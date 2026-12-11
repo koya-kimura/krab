@@ -1,11 +1,21 @@
 #ifndef KRAB_WORLD_OVERLAY_INCLUDED
 #define KRAB_WORLD_OVERLAY_INCLUDED
 
-// How WorldArrangement's copies are lit and shown, per set of copies (zero for everything else in the world):
-// held in front of the camera they take a light of their own, fixed to the camera, instead of the sun, the sky and
-// the time of day; dropped, they go over to the world's light while they fall. Those dropped into the ground fade.
-// x = the camera's light's share (1 held, 0 the world's), y = how far gone (0 whole, 1 gone, as a dither).
+// How WorldArrangement's copies are drawn, lit and shown, per set of copies (zero for everything else in the world):
+// held in front of the camera they are a layer over the world (their depth squeezed into a thin slab just past the
+// near plane, so neither the ground nor the trees cover them, but they keep their order among themselves) and take
+// a light of their own, fixed to the camera, instead of the sun, the sky and the time of day; dropped, they are
+// things of the world where they are and go over to the world's light while they fall. Those dropped into the
+// ground fade.
+// x = the camera's light's share (1 held, 0 the world's), y = how far gone (0 whole, 1 gone, as a dither),
+// z, w = the held layer's clip depth, z * depth + w * w (both 0: as in the world).
 float4 _ArrangementLook;
+
+float4 OverlayClip(float4 positionCS)
+{
+    if (_ArrangementLook.z != 0.0) positionCS.z = _ArrangementLook.z * positionCS.z + _ArrangementLook.w * positionCS.w;
+    return positionCS;
+}
 // The camera's light (global): xyz toward it, w its strength.
 float4 _ArrangementKey;
 

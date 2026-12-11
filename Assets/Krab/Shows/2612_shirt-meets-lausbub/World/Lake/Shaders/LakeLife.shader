@@ -179,7 +179,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 
                 Varyings output;
                 output.positionWS = origin + turned;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 output.normalWS = normalWS;
                 output.color = life.color;
                 output.id = shape < 0.5 || shape > 4.5 ? 0 : instanceID + 1;

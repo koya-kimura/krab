@@ -201,7 +201,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
 
                 Varyings output;
                 output.positionWS = positionWS;
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(positionWS));
                 output.normalWS = normalWS;
                 output.tint = agent.tint;
                 output.id = _IdOffset + _AgentOffset + instanceID + 1;

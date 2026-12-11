@@ -91,7 +91,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
 
                 Varyings output;
                 output.positionWS = center + (right * rotated.x + up * rotated.y) * leaf.size * scale;
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
                 // Each leaf varies in brightness and tilt, so the crown reads as flecks rather than one smooth blob.
                 float3 jitter = float3(ArborHash(float3(leafIndex, local, 1.9)),
                                        ArborHash(float3(leafIndex, local, 2.7)),
