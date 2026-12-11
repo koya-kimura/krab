@@ -253,6 +253,14 @@ namespace Krab.Console.Settings
                     Refresh(parameter, ParameterSource.Code);
                 });
                 readout.RegisterCallback<DetachFromPanelEvent>(_ => parameter.Changed -= Refresh);
+                // A double click on the number types a value in (clamped to the fader's range; Esc gives up).
+                readout.RegisterCallback<MouseDownEvent>(evt =>
+                {
+                    if (evt.clickCount != 2) return;
+
+                    evt.StopPropagation();
+                    InlineEdit.Begin(readout, parameter.FormattedValue, text => TypeValue(parameter, whole, text));
+                });
                 Every(fader, Sync);
                 return Wide(ConsoleUi.Field(name, fader, readout));
             }
@@ -308,6 +316,15 @@ namespace Krab.Console.Settings
         {
             element.schedule.Execute(update).Every(RefreshMilliseconds);
             return element;
+        }
+
+        // A typed value, as the fader's own move; text that is not a number leaves it as it was.
+        private static void TypeValue(ConsoleParameter parameter, bool whole, string text)
+        {
+            if (!double.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out var value) || double.IsNaN(value) || double.IsInfinity(value)) return;
+
+            parameter.SetValue(whole ? Math.Round(value) : value, ParameterSource.Ui);
         }
 
         private static string FormatWhole(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);

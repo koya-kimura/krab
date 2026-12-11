@@ -75,7 +75,7 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 | 部品 | 用途 |
 | --- | --- |
 | `Knob` | パラメーターのつまみ。上下ドラッグ（Shiftで細かく）、ホイール、ダブルクリックで初期値 |
-| `Fader` | 横・縦のフェーダー。クリック・ドラッグで設定、ダブルクリックで初期値 |
+| `Fader` | 横・縦のフェーダー。クリック・ドラッグで設定、ダブルクリックで初期値。`ConsoleSettingsUi` のスライダーは、右の数値をダブルクリックすると `InlineEdit` で数値を入力できる（範囲外は端に丸める、整数は四捨五入、Escで取り消し） |
 | `PadGrid` / `Pad` | パッド。番号は実機と同じく左下が1。押した瞬間（PointerDown）に発火、`Flash`・`SetLatched`・`BeginEdit`（ラベルの入力欄） |
 | `SegmentedControl` | 排他の切り替えボタン |
 | `SelectCard` | 色の帯付きのカード（世界・章・ショット）。`Selected`、`SetBadge`（LIVE/NEXT）、`SetProgress` |

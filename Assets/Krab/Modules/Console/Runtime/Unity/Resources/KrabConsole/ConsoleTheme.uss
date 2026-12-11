@@ -514,6 +514,7 @@
 .kc-root TextField:focus > .unity-base-text-field__input { border-color: var(--kc-accent); }
 
 .kc-root TextField.kc-inline-edit { margin: 0; flex-grow: 0; }
+.kc-root .kc-field TextField.kc-inline-edit { min-width: 56px; }
 .kc-root .kc-small { font-size: 10px; }
 
 /* ===== MIDI learn ===== */
