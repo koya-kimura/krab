@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.29（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>6afd1e6</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.30（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>b962424</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -216,7 +216,7 @@
 <h2 id="start"><span class="no">02</span>起動と基本操作</h2>
 <ol>
   <li>Unity で対象 Scene を開いて Play します。最初の世界は City です。</li>
-  <li>画面は Console です。右上のレイアウト（<span class="tag blue">Perform</span>・<span class="tag line">Bind</span>・<span class="tag line">Tune</span>・<span class="tag line">Preview</span>）または <kbd>F1</kbd>〜<kbd>F3</kbd> で切り替えます。</li>
+  <li>画面は Console です。右上のレイアウト（<span class="tag blue">Perform</span>・<span class="tag line">Bind</span>・<span class="tag line">Tune</span>・<span class="tag line">Light</span>・<span class="tag line">Preview</span>）または <kbd>F1</kbd>〜<kbd>F4</kbd> で切り替えます。</li>
   <li>設定を変えたら、タイトルバーの <b>Save</b> または <kbd>⌘</kbd> <kbd>S</kbd> で保存します。保存しないと、次の起動で元に戻ります。</li>
 </ol>
 <div class="note warn">
@@ -230,9 +230,10 @@
 <table>
   <thead><tr><th style="width:12%">名前</th><th style="width:26%">キー</th><th>用途</th><th>並び（左の列から）</th></tr></thead>
   <tbody>
-    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②エフェクト・配置 ／ ③APC mini mk2・文字・図形・照明</td></tr>
+    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②エフェクト・配置 ／ ③APC mini mk2・文字・図形・照明・出力補正</td></tr>
     <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・エフェクト ／ ②文字・配置・図形・照明 ／ ③APC mini mk2・Log（MPD218 は View ▾ から出す）</td></tr>
     <tr><th>Tune</th><td class="nw"><kbd>F3</kbd></td><td>全設定の調整（保管庫）</td><td>①Program・Stats・エフェクト ／ ②保管庫</td></tr>
+    <tr><th>Light</th><td class="nw"><kbd>F4</kbd></td><td>照明の操作と編集</td><td>①Program・照明（演奏） ／ ②照明の編集</td></tr>
     <tr><th>Preview</th><td class="nw"><kbd>D</kbd></td><td>出力の確認</td><td>Program だけを全面に表示。タイトルバーとステータスバーも隠れる。<kbd>D</kbd> をもう一度押すと直前のレイアウトに戻る</td></tr>
   </tbody>
 </table>
@@ -246,14 +247,14 @@
       <div class="panelmap"><div class="cell" style="height:180px"><b>エフェクト</b><span>背景・被写体・前面・パレット</span></div><div class="cell" style="height:70px"><b>配置</b></div></div>
     </div>
     <div class="col" style="flex:1">
-      <div class="panelmap"><div class="cell" style="height:72px"><b>APC mini mk2</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>図形</b></div><div class="cell" style="height:52px"><b>照明</b></div></div>
+      <div class="panelmap"><div class="cell" style="height:72px"><b>APC mini mk2</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>図形</b></div><div class="cell" style="height:52px"><b>照明</b></div><div class="cell" style="height:52px"><b>出力補正</b></div></div>
     </div>
   </div>
 </div>
 <ul>
   <li>タイトルバーの <b>配置を保存</b> を押すと、今のパネルの配置と大きさを、今のプリセットとして保存します。以後そのプリセットを押すと、保存した配置に戻ります。</li>
   <li><b>View ▾</b> の「保存した配置を消す（今のプリセット）」で元の配置に戻ります。「Reset layout」でも初期の並びに戻ります。View ▾ では各パネルの表示・非表示も切り替えられます。</li>
-  <li>レイアウトの保存キーは <code>2612.11</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
+  <li>レイアウトの保存キーは <code>2612.13</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
   <li>畳める見出し（▸）は、最初は閉じています。開閉の状態は覚えます。</li>
 </ul>
 
@@ -265,10 +266,12 @@
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">5章</a></td></tr>
     <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
     <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、次の地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
-    <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす</td><td><a href="#arrangement">8章</a></td></tr>
+    <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす・落として戻す</td><td><a href="#arrangement">8章</a></td></tr>
     <tr><th>図形</th><td>図形を出す、4つの図形、4つのルーパー</td><td><a href="#shapes">9章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">10章</a></td></tr>
-    <tr><th>照明</th><td>「演奏」タブ：照明のプリセット（チップ・次）、スポットライト／ビーム／円のオンオフ、暗転、フェード。「編集」タブ：プリセットの保存・上書き・名前・並べ替え・消す、スポットライト・ムービングビーム・客席を向いた灯（円）・光芒・時刻のすべての設定</td><td><a href="#lights">11章</a></td></tr>
+    <tr><th>照明</th><td>照明のプリセット（チップ・次）、スポットライト／ビーム／円／灯体のオンオフ、暗転、フェード。Perform・Bind にも出る</td><td><a href="#lights">11章</a></td></tr>
+    <tr><th>照明の編集</th><td>プリセットの保存・上書き・名前・並べ替え・消す、スポットライト・ムービングビーム・客席を向いた灯（円）・光芒・時刻のすべての設定。Light レイアウト（<kbd>F4</kbd>）に出る</td><td><a href="#lights">11章</a></td></tr>
+    <tr><th>出力補正</th><td>出力の最後にかける補正（プロジェクター補正・レンズ・ハレーション・トーン・色かぶり・彩度・グレイン・周辺減光）。Perform の右の列の照明の下に出る</td><td><a href="#post">13.1</a></td></tr>
     <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッドと 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。右クリックで「名前を変える」「LEDの色…」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">14.1</a></td></tr>
     <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">14章</a></td></tr>
     <tr><th>保管庫</th><td>全コンポーネントの全設定。グループごとに日本語名で並ぶ。検索欄あり</td><td><a href="#vault">15章</a></td></tr>
@@ -288,7 +291,7 @@
     <tr><th rowspan="5">右</th><td>Save</td><td>全設定を保存（<kbd>⌘</kbd> <kbd>S</kbd>）</td></tr>
     <tr><td>− 100% +</td><td>部品の大きさ（50〜200%、10%刻み）。数字を押すと100%に戻る。レイアウトの保存キーごとに覚える</td></tr>
     <tr><td>配置を保存</td><td>今のパネル配置を今のプリセットとして保存</td></tr>
-    <tr><td>Perform / Bind / Tune / Preview</td><td>レイアウトの切り替え</td></tr>
+    <tr><td>Perform / Bind / Tune / Light / Preview</td><td>レイアウトの切り替え</td></tr>
     <tr><td>View ▾</td><td>パネルの表示・非表示、配置のリセット</td></tr>
     <tr><th>ステータス左</th><td>今の世界</td><td>例：Bare Land</td></tr>
     <tr><th>ステータス右</th><td>fps</td><td>「今のfps / 目標」</td></tr>
@@ -301,7 +304,7 @@
   <thead><tr><th style="width:15%">キー</th><th>動作</th></tr></thead>
   <tbody>
     <tr><th><kbd>⌘</kbd> <kbd>S</kbd></th><td>設定を保存</td></tr>
-    <tr><th><kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd></th><td>Perform / Bind / Tune</td></tr>
+    <tr><th><kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd> / <kbd>F4</kbd></th><td>Perform / Bind / Tune / Light</td></tr>
     <tr><th><kbd>D</kbd></th><td>Program だけを全面に（Preview）。もう一度で戻る</td></tr>
     <tr><th><kbd>Enter</kbd></th><td>タップテンポ（テンキーの Enter も）</td></tr>
     <tr><th><kbd>P</kbd></th><td>一時停止・再生（タイトルバーの「一時停止 P」と同じ）</td></tr>
@@ -372,7 +375,7 @@
     <tr><td class="num">3</td><th>Truck</th><td>道に対して横を向いて進む</td><td class="num">4 m</td><td class="num">40°</td><td class="num">0.6</td></tr>
     <tr><td class="num">4</td><th>Canopy</th><td>高い所から見下ろす</td><td class="num">32 m</td><td class="num">50°</td><td class="num">0.5</td></tr>
     <tr><td class="num">5</td><th>Orbit</th><td>世界の外から中心を回る</td><td class="num">—</td><td class="num">45°</td><td class="num">1°/拍</td></tr>
-    <tr><td class="num">6</td><th>Around</th><td>配置が出ていれば、このショットに入った瞬間の位置で配置を世界に置き、まわりを回る（2°/拍）。配置がオフなら世界の中心を撮る。ほかのショットに戻ると、配置はまたカメラの前に付く</td><td class="num">—</td><td class="num">50°×ズーム</td><td class="num">—</td></tr>
+    <tr><td class="num">6</td><th>Around</th><td>配置が出ていれば、このショットに入った瞬間の位置で配置を世界に置き、まわりを回る（2°/拍。配置の見た目の大きさは Walk などと同じ）。配置がオフなら世界の中心を撮る。ほかのショットに戻ると、配置はまたカメラの前に付く</td><td class="num">—</td><td class="num">50°×ズーム</td><td class="num">—</td></tr>
   </tbody>
 </table>
 <p>速さは「ループの拍数で道を何周するか」です。高さは世界ごとの倍率（湖の中は 0：道の高さのまま）と <code>Arbor Camera Height Offset</code> で変わります。</p>
@@ -433,8 +436,9 @@
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>Arbor Look &lt;層&gt; </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
-    <tr><th rowspan="7">エフェクト</th><td>パターン</td><td><code>Pattern On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>格子のマスで描き直す</td></tr>
+    <tr><th rowspan="8">エフェクト</th><td>パターン</td><td><code>Pattern On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>格子のマスで描き直す</td></tr>
     <tr><td>塗り</td><td><code>Paint</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>物体ごとにパレットの1色（地の色は除く）。IDのないところは地の色</td></tr>
+    <tr><td>地の色を黒</td><td><code>Black</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>パレットによらず、その層の地の色を黒にする（塗り・単色の「地の色」は黒になる）。MIDI <code>World.Arbor.Look &lt;層&gt; Black</code></td></tr>
     <tr><td>単色</td><td><code>Ink</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>層を1色（地の色の次の色）で塗る</td></tr>
     <tr><td>モノクロ</td><td><code>Mono</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>白黒にする</td></tr>
     <tr><td>ポスタリゼーション</td><td><code>Posterize</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>色の段階を減らす</td></tr>
@@ -547,21 +551,55 @@
   <thead><tr><th class="num" style="width:5%">#</th><th style="width:15%">名前</th><th>並び</th><th>流れ（<code>流れ</code> が 0 以外のとき）</th></tr></thead>
   <tbody>
     <tr><td class="num">0</td><th>オフ</th><td>配置を出さない</td><td>—</td></tr>
-    <tr><td class="num">1</td><th>円</th><td>水平の円</td><td>円に沿って周回</td></tr>
-    <tr><td class="num">2</td><th>波</th><td>1周で3回上下する円</td><td>波の上を周回</td></tr>
-    <tr><td class="num">3</td><th>らせん</th><td>3巻きのらせん</td><td>上り、上の端から下へ入り直す</td></tr>
-    <tr><td class="num">4</td><th>一列</th><td>横一列。数が少なくても画面より長い</td><td>ベルトのように横へ流れ、反対の端から入り直す</td></tr>
-    <tr><td class="num">5</td><th>格子</th><td>正方形の格子</td><td>行ごとに左右交互にスライド</td></tr>
-    <tr><td class="num">6</td><th>球</th><td>球面に足を内側にして立つ（小さな星）</td><td>1つずつ自分の軸で球面を回る</td></tr>
-    <tr><td class="num">7</td><th>塔</th><td>縦に積み、1つずつ回す</td><td>段ごとに逆向きに回る</td></tr>
-    <tr><td class="num">8</td><th>散らばり</th><td>球の中のどこでも、向きもばらばら</td><td>なめらかに漂い、広さの中に収まる</td></tr>
-    <tr><td class="num">9</td><th>トンネル</th><td>奥行き方向に4つずつの輪</td><td>カメラへ向かってきて後ろへ抜け、奥から入り直す</td></tr>
-    <tr><td class="num">10</td><th>一点</th><td>真ん中に1つだけ</td><td>ゆっくり回る</td></tr>
-    <tr><td class="num">11</td><th>奥行き</th><td>カメラの手前（距離の 20%）から真ん中の奥（距離の 60% 先）まで、前後に1つずつずらし、横はその奥行きで見える幅に散らす。回転と「カメラに向けて立てる」はかからない</td><td>ゆっくりカメラへ寄ってきて、抜けたものは奥から入り直す</td></tr>
+    <tr><td class="num">1</td><th>一点</th><td>真ん中に1つだけ</td><td>ゆっくり回る</td></tr>
+    <tr><td class="num">2</td><th>一列</th><td>横一列。数が少なくても画面より長い</td><td>ベルトのように横へ流れ、反対の端から入り直す</td></tr>
+    <tr><td class="num">3</td><th>円</th><td>水平の円</td><td>円に沿って周回</td></tr>
+    <tr><td class="num">4</td><th>格子</th><td>正方形の格子</td><td>行ごとに左右交互にスライド</td></tr>
   </tbody>
 </table>
+<p>流れの速さは、大きさや数を変えても同じです（大きさで速さは変わりません）。</p>
 
-<figure class="fig"><svg viewBox="0 0 900 262" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="10" y="12" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="118.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="115.7" y="63.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="109.2" y="66.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="99.5" y="69.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="88.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="76.5" y="69.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="66.8" y="66.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="60.3" y="63.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="58.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="60.3" y="53.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="66.8" y="49.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="76.5" y="47.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="88.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="99.5" y="47.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="109.2" y="49.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="115.7" y="53.8" width="4.0" height="3.2" fill="#005AFF"/><text x="90" y="126" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">1　円</text><rect x="190" y="12" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="298.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="296.5" y="55.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="292.3" y="57.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="285.6" y="65.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="277.3" y="74.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="78.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="258.7" y="74.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="250.4" y="65.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="243.7" y="57.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="239.5" y="55.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="238.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="239.5" y="61.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="243.7" y="59.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="250.4" y="51.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="258.7" y="42.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="38.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="277.3" y="42.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="285.6" y="51.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="292.3" y="59.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="296.5" y="61.2" width="4.0" height="3.2" fill="#005AFF"/><text x="270" y="126" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">2　波</text><rect x="370" y="12" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="472.0" y="86.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.7" y="88.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="467.0" y="89.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="461.2" y="90.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="454.0" y="90.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="446.1" y="89.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="438.5" y="88.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="431.8" y="85.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="427.0" y="82.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.4" y="79.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.3" y="75.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="426.8" y="72.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="431.6" y="69.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="438.2" y="66.7" width="4.0" height="3.2" fill="#005AFF"/><rect x="445.8" y="65.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="453.6" y="64.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="460.9" y="64.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="466.8" y="65.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.6" y="66.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="472.0" y="68.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.8" y="69.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="467.2" y="71.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="461.4" y="72.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="454.3" y="72.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="446.4" y="71.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="438.7" y="69.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="432.1" y="67.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="427.1" y="64.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.4" y="61.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.3" y="57.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="426.7" y="54.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="431.4" y="51.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="437.9" y="48.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="445.5" y="46.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="453.3" y="46.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="460.6" y="46.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="466.6" y="46.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.5" y="48.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="472.0" y="49.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.9" y="51.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="467.3" y="52.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="461.7" y="53.7" width="4.0" height="3.2" fill="#005AFF"/><rect x="454.6" y="53.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="446.7" y="53.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="439.0" y="51.7" width="4.0" height="3.2" fill="#005AFF"/><rect x="432.3" y="49.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="427.3" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.5" y="43.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.2" y="39.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="426.5" y="35.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="431.1" y="32.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="437.6" y="30.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="445.2" y="28.7" width="4.0" height="3.2" fill="#005AFF"/><rect x="453.0" y="27.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="460.4" y="27.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="466.4" y="28.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="470.4" y="29.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="472.0" y="31.5" width="4.0" height="3.2" fill="#005AFF"/><text x="450" y="126" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">3　らせん</text><rect x="550" y="12" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="592.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="598.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="604.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="610.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="616.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="622.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="628.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="634.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="640.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="646.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="652.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="658.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="664.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><text x="630" y="126" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">4　一列</text><rect x="730" y="12" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="784.0" y="34.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="784.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="784.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="784.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="784.0" y="82.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="796.0" y="34.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="796.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="796.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="796.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="796.0" y="82.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="808.0" y="34.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="808.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="808.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="808.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="808.0" y="82.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="820.0" y="34.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="820.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="820.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="820.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="820.0" y="82.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="832.0" y="34.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="832.0" y="46.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="832.0" y="58.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="832.0" y="70.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="832.0" y="82.4" width="4.0" height="3.2" fill="#005AFF"/><text x="810" y="126" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">5　格子</text><rect x="10" y="142" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="95.0" y="217.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="79.2" y="215.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="89.3" y="214.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="98.8" y="212.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="68.5" y="210.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="106.2" y="209.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="82.0" y="207.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="76.8" y="205.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="111.9" y="204.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="63.6" y="202.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="99.6" y="200.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="96.4" y="199.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="63.3" y="197.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="116.4" y="195.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="71.1" y="194.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="84.2" y="192.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="110.8" y="190.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="58.0" y="189.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="109.3" y="187.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="86.6" y="185.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="69.0" y="184.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="117.2" y="182.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="64.1" y="180.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="94.3" y="179.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="101.9" y="177.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="62.0" y="175.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="112.0" y="174.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="78.1" y="172.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="79.8" y="170.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="108.4" y="169.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="67.1" y="167.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="98.8" y="165.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="91.0" y="164.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="76.0" y="162.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="99.9" y="160.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="83.2" y="159.2" width="4.0" height="3.2" fill="#005AFF"/><text x="90" y="256" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">6　球</text><rect x="190" y="142" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="268.0" y="156.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="162.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="169.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="175.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="182.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="188.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="194.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="201.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="207.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="214.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="268.0" y="220.4" width="4.0" height="3.2" fill="#005AFF"/><text x="270" y="256" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">7　塔</text><rect x="370" y="142" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="431.2" y="191.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="439.7" y="194.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="456.0" y="162.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="416.8" y="208.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="432.6" y="172.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="479.7" y="186.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="469.5" y="187.0" width="4.0" height="3.2" fill="#005AFF"/><rect x="456.9" y="167.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="456.6" y="210.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="449.5" y="202.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="459.0" y="162.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="464.5" y="193.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="435.3" y="160.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="471.4" y="186.8" width="4.0" height="3.2" fill="#005AFF"/><rect x="462.0" y="211.1" width="4.0" height="3.2" fill="#005AFF"/><rect x="461.7" y="213.7" width="4.0" height="3.2" fill="#005AFF"/><rect x="441.3" y="206.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="444.5" y="214.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="472.2" y="164.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="424.7" y="171.4" width="4.0" height="3.2" fill="#005AFF"/><rect x="477.8" y="184.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="456.1" y="176.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="448.5" y="181.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="438.5" y="193.5" width="4.0" height="3.2" fill="#005AFF"/><text x="450" y="256" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">8　散らばり</text><rect x="550" y="142" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><circle cx="630" cy="190" r="30.0" fill="none" stroke="#d6d6d6"/><circle cx="630" cy="190" r="23.4" fill="none" stroke="#d6d6d6"/><circle cx="630" cy="190" r="16.8" fill="none" stroke="#d6d6d6"/><circle cx="630" cy="190" r="10.2" fill="none" stroke="#d6d6d6"/><rect x="649.2" y="209.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="606.8" y="209.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="606.8" y="167.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="649.2" y="167.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="644.6" y="204.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="611.5" y="204.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="611.5" y="171.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="644.5" y="171.9" width="4.0" height="3.2" fill="#005AFF"/><rect x="639.9" y="200.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="616.1" y="200.3" width="4.0" height="3.2" fill="#005AFF"/><rect x="616.1" y="176.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="639.9" y="176.5" width="4.0" height="3.2" fill="#005AFF"/><rect x="635.2" y="195.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="620.8" y="195.6" width="4.0" height="3.2" fill="#005AFF"/><rect x="620.8" y="181.2" width="4.0" height="3.2" fill="#005AFF"/><rect x="635.2" y="181.2" width="4.0" height="3.2" fill="#005AFF"/><text x="630" y="256" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">9　トンネル</text><rect x="730" y="142" width="160" height="96" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="803.8" y="185.0" width="12.5" height="10.0" fill="#005AFF"/><text x="810" y="256" font-size="12.5" text-anchor="middle" fill="#111111" font-weight="700">10　一点</text></svg><figcaption><b>図11</b>並べ方（カメラから見た目安）</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif">
+<rect x="10" y="12" width="200" height="100" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/>
+<rect x="105.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<text x="110" y="134" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">1　一点</text>
+<rect x="230" y="12" width="200" height="100" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/>
+<rect x="242.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="262.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="282.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="302.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="322.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="342.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="362.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="382.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="402.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<text x="330" y="134" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">2　一列</text>
+<rect x="450" y="12" width="200" height="100" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/>
+<rect x="545.0" y="80.0" width="10" height="8" fill="#005AFF"/>
+<rect x="575.0" y="77.1" width="10" height="8" fill="#005AFF"/>
+<rect x="597.0" y="69.0" width="10" height="8" fill="#005AFF"/>
+<rect x="605.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="597.0" y="47.0" width="10" height="8" fill="#005AFF"/>
+<rect x="575.0" y="38.9" width="10" height="8" fill="#005AFF"/>
+<rect x="545.0" y="36.0" width="10" height="8" fill="#005AFF"/>
+<rect x="515.0" y="38.9" width="10" height="8" fill="#005AFF"/>
+<rect x="493.0" y="47.0" width="10" height="8" fill="#005AFF"/>
+<rect x="485.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="493.0" y="69.0" width="10" height="8" fill="#005AFF"/>
+<rect x="515.0" y="77.1" width="10" height="8" fill="#005AFF"/>
+<text x="550" y="134" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">3　円</text>
+<rect x="670" y="12" width="200" height="100" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/>
+<rect x="725.0" y="30.0" width="10" height="8" fill="#005AFF"/>
+<rect x="765.0" y="30.0" width="10" height="8" fill="#005AFF"/>
+<rect x="805.0" y="30.0" width="10" height="8" fill="#005AFF"/>
+<rect x="725.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="765.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="805.0" y="58.0" width="10" height="8" fill="#005AFF"/>
+<rect x="725.0" y="86.0" width="10" height="8" fill="#005AFF"/>
+<rect x="765.0" y="86.0" width="10" height="8" fill="#005AFF"/>
+<rect x="805.0" y="86.0" width="10" height="8" fill="#005AFF"/>
+<text x="770" y="134" font-size="12" text-anchor="middle" fill="#111111" font-weight="700">4　格子</text>
+</svg><figcaption><b>図11</b>並べ方（カメラから見た目安）</figcaption></figure>
 <h3>8.2 もの（<code>World Arrangement Objects</code>、初期 車）</h3>
 <p>車（15%でバス）・魚・小物（岩・水草・桶・箱）・木・動物（止まった姿）・ビル・まぜる。どの物も、一番長い辺が <code>大きさ</code> × 4 m にそろいます（魚もビルも同じ大きさ）。</p>
 
@@ -571,22 +609,21 @@
   <tbody>
     <tr><th rowspan="2">配置</th><td>並べ方</td><td><code>Layout</code></td><td class="num">8.1</td><td class="num">オフ</td><td></td></tr>
     <tr><td>もの</td><td><code>Objects</code></td><td class="num">8.2</td><td class="num">車</td><td></td></tr>
-    <tr><th rowspan="5">形</th><td>数</td><td><code>Count</code></td><td class="num">1–300</td><td class="num">24</td><td>一点は常に1つ</td></tr>
+    <tr><th rowspan="4">形</th><td>数</td><td><code>Count</code></td><td class="num">1–300</td><td class="num">24</td><td>一点は常に1つ</td></tr>
     <tr><td>広さ</td><td><code>Radius</code></td><td class="num">0.2–40 m</td><td class="num">18</td><td></td></tr>
     <tr><td>大きさ</td><td><code>Size</code></td><td class="num">0.05–3 倍</td><td class="num">1</td><td>1 で一番長い辺 4 m</td></tr>
-    <tr><td>カメラからの距離</td><td><code>Distance</code></td><td class="num">1–50 m</td><td class="num">40</td><td>並びの中心までの距離</td></tr>
     <tr><td>向き</td><td><code>Facing</code></td><td class="num">水平・正面</td><td class="num">水平</td><td>正面は並びの面を起こして画面と平行に</td></tr>
-    <tr><th rowspan="6">動き</th><td>動き方</td><td><code>Motion</code></td><td class="num">なし・せり上がり（一斉）・せり上がり（波）・波打ち</td><td class="num">なし</td><td>せり上がりは2拍周期で沈んで生える。波は並び順に1拍かけて遅れる。波打ちは1つずつ倒れては起きる</td></tr>
-    <tr><td>流れ</td><td><code>Flow</code></td><td class="num">−8–8 周／16拍</td><td class="num">1</td><td>マイナスで逆向き。速さを変えても位置は飛ばない</td></tr>
-    <tr><td>全体の回転</td><td><code>Spin</code></td><td class="num">−20–20 度／拍</td><td class="num">1.5</td><td>全体を縦の軸で回す</td></tr>
+    <tr><th rowspan="3">動き</th><td>流れ</td><td><code>Flow</code></td><td class="num">−8–8 周／16拍</td><td class="num">1</td><td>マイナスで逆向き。速さを変えても位置は飛ばない</td></tr>
     <tr><td>ころがり</td><td><code>Tumble</code></td><td class="num">0–90 度／拍</td><td class="num">0</td><td>1つずつ自分の軸で回る</td></tr>
-    <tr><td>ゆれ</td><td><code>Float</code></td><td class="num">0–3 m</td><td class="num">0.3</td><td>上下に揺れる（4拍で1往復）</td></tr>
     <tr><td>拍ごとに並べ方</td><td><code>Auto Beats</code></td><td class="num">オフ・1・2・4・8・16・32拍</td><td class="num">オフ</td><td>N拍ごとにランダムな別の並べ方へ（オフにはしない）</td></tr>
     <tr><th rowspan="2">残像</th><td>残像</td><td><code>Trail</code></td><td class="num">0–8 個</td><td class="num">0</td><td>少し前の位置に同じ物を残す。総数は 400 − 数 まで</td></tr>
     <tr><td>間隔</td><td><code>Trail Step</code></td><td class="num">1/16・1/8・1/4・1/2・1拍</td><td class="num">1/4拍</td><td></td></tr>
     <tr><th rowspan="2">光</th><td>持っている間の光</td><td><code>Held Light</code></td><td class="num">0–2</td><td class="num">1</td><td>持っているあいだ、カメラの左上に固定した光の強さ（太陽・空・時刻は使わない）</td></tr>
     <tr><td>世界の光へ移る</td><td><code>Drop Light Beats</code></td><td class="num">0–8 拍</td><td class="num">1</td><td>落としてから、世界の光へ移りきるまで（0 で落とした瞬間に世界の光）</td></tr>
     <tr><th>落とす</th><td>重力</td><td><code>Drop Gravity</code></td><td class="num">1–40 m/s²</td><td class="num">9.81</td><td>落ちる速さ</td></tr>
+    <tr><th rowspan="3">落として戻す</th><td>周期（拍）</td><td><code>Cycle Beats</code></td><td class="num">0–32 拍</td><td class="num">0（オフ）</td><td><a href="#cycle">8.7</a></td></tr>
+    <tr><td>落ちる拍</td><td><code>Cycle Fall Beats</code></td><td class="num">1–32 拍</td><td class="num">2</td><td>周期の終わりの何拍で落とすか（周期を超えない）</td></tr>
+    <tr><td>戻るまで（拍）</td><td><code>Cycle Back Beats</code></td><td class="num">1–32 拍</td><td class="num">4</td><td>落ち始めから何拍で戻るか</td></tr>
   </tbody>
 </table>
 
@@ -599,13 +636,13 @@
     <tr><th>落とす</th><td><code>World.Arrangement.Drop</code></td><td><a href="#drop">8.6</a></td></tr>
     <tr><th>片付ける</th><td><code>World.Arrangement.Clear Dropped</code></td><td>落とした物を全部消す</td></tr>
     <tr><th>オン・オフ</th><td><code>World.Arrangement.On</code></td><td>オフと直前の並べ方を行き来する</td></tr>
-    <tr><th>次の並べ方</th><td><code>World.Arrangement.Next</code></td><td>次の並べ方（奥行きの次は円）</td></tr>
+    <tr><th>次の並べ方</th><td><code>World.Arrangement.Next</code></td><td>次の並べ方（格子の次は一点）</td></tr>
   </tbody>
 </table>
 
 <h3>8.5 描き方</h3>
 <ul>
-  <li>毎フレーム、カメラの前方 <code>カメラからの距離</code> を中心に、カメラの向きで並べます。位置と大きさは見えている場所のままで、奥行きだけをカメラのすぐ前の薄い範囲に詰めて描くので、地面の下に入った部分も木の向こうの物も、世界の上に見えます（物どうしの前後は保つ）。霧はその距離のぶんかかります。持っているあいだは、カメラの画角（ショット・ズーム）にかかわらず画角 55°（Walk）のレンズで描くので、ショットを切り替えても配置はまったく同じ画に映ります（マッチカット）。落とすと同じ場所の世界の物になり、そこからは地面や木と前後します。距離と大きさを同じ割合で変えても見た目は同じなので、落としたときに世界とどう重なるかは距離で決まります。</li>
+  <li>毎フレーム、カメラの前方 40 m を中心に、カメラの向きで並べます。位置と大きさは見えている場所のままで、奥行きだけをカメラのすぐ前の薄い範囲に詰めて描くので、地面の下に入った部分も木の向こうの物も、世界の上に見えます（物どうしの前後は保つ）。霧はその距離のぶんかかります。持っているあいだは、カメラの画角（ショット・ズーム）にかかわらず画角 55°（Walk）のレンズで描くので、ショットを切り替えても配置はまったく同じ画に映ります（マッチカット）。落とすと同じ場所の世界の物になり、そこからは地面や木と前後します。Around に切り替えても配置の見た目の大きさは変わりません（カメラが同じ大きさに見える所まで離れます）。</li>
   <li>ショット Around のあいだは、カットした瞬間の位置で世界に置かれ、重ね描きもしません。</li>
   <li>持っているあいだは、太陽・空・時刻の光を使わず、カメラの左上に固定した光（<code>持っている間の光</code>）で塗ります。画面上の陰影の向きはいつも同じです。スポットライトは当たります。</li>
   <li>配置した物は塗りの「前面」の層です。</li>
@@ -627,8 +664,11 @@
 </table>
 <div class="note warn">
   <span class="label">注意</span>
-  カメラが高い位置にあり、<code>カメラからの距離</code> が遠いと、着地まで時間がかかり、着地する前に画面の外へ出ます。着地を見せたいときは、低いショット（Walk・Low）にするか距離を短くします。
+  カメラが高い位置にあると、着地まで時間がかかり、着地する前に画面の外へ出ます。着地を見せたいときは、低いショット（Walk・Low）にします。
 </div>
+
+<h3 id="cycle">8.7 落として戻す</h3>
+<p>周期（<code>Cycle Beats</code>）を 0 以外にすると、配置が出ているあいだ、周期ごとに自動で「落とす」（8.6）と「戻る」を繰り返します。拍の 0 から数えた周期の終わりの <code>落ちる拍</code> に入ると、物を落とします（パッドの「落とす」と同じ落ち方）。落ち始めから <code>戻るまで</code> の拍がたつと、落とした物を片付け、元の並べ方を、新しく混ぜ直した物（seed が変わる）で、小さい所から大きくなるように出します（約1拍）。落とすときは配置が出ている必要があり、出ていなければ次の周期まで何もしません。戻るのを待っているあいだは周期の判定を止めます。0 に戻すとオフです。</p>
 
 <h2 id="shapes"><span class="no">09</span>図形</h2>
 <p>ShapeSynth の図形を、世界の上・配置の下に重ねます。塗りのエフェクトは図形にはかかりません。</p>
@@ -684,9 +724,9 @@
 </table>
 <p>ここに出る8つ以外のパターンは、起動時にオフになり、パネルにも出ません。</p>
 <h2 id="lights"><span class="no">11</span>照明と時刻</h2>
-<p>画面の上の端に横向きのバーを固定し、最大8灯の灯（バーンドア付きの灯体）を吊ります。バーはどのショットでも画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離に置き、レンズの画角に合わせて大きさを変えます）。灯は画面の横軸を中心に首を振り、向き 90 でカメラを真っすぐ向きます。下や奥を向いているときは、スポットライトとして世界を照らし（光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません）、カメラのほうを向くと、光はカメラの前の「スクリーン面」で切れて世界には届かなくなり、光がスクリーン面を横切る所に丸（11.5）が画面の下から上がってきます。世界の中の照明と、演者を照らす照明が行き来するためのものです。上から見下ろすショット（Canopy・Orbit）と Around のあいだは、スポットライトはオンでも消え、暗転もかかりません（灯・光の筋・丸とも）。<br>バーは灯の数にかかわらず画面の幅いっぱいに渡します。バーと灯体はいつも世界のどの物より手前（カメラのすぐ前の薄い奥行き、配置よりも手前）に描かれ、塗りのエフェクト（パターン・塗り・輪郭）はかからず、コマ落としの被写体や図形にも覆われません。灯体はグレー（世界の粘土の色をグレーに寄せたもの）です。</p>
-<h3>11.1 設定（照明パネルの「編集」タブ）</h3>
-<p>照明パネルは「演奏」と「編集」の2つのタブに分かれます。演奏タブでプリセットを選び（<a href="#light-presets">11.7</a>）、編集タブで細かい設定とプリセットの保存をします。</p>
+<p>画面の上の端に横向きのバーを固定し、最大8灯の灯（バーンドア付きの灯体）を吊ります。バーはどのショットでも画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離に置き、レンズの画角に合わせて大きさを変えます）。灯は画面の横軸を中心に首を振り、向き 90 でカメラを真っすぐ向きます。下や奥を向いているときは、スポットライトとして世界を照らし（光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません）、カメラのほうを向くと、光はカメラの前の「スクリーン面」で切れて世界には届かなくなり、光がスクリーン面を横切る所に丸（11.5）が画面の下から上がってきます。世界の中の照明と、演者を照らす照明が行き来するためのものです。上から見下ろすショット（Canopy・Orbit）と Around のあいだは、スポットライトはオンでも消え、暗転もかかりません（灯・光の筋・丸とも）。<br>バーは灯の数にかかわらず画面の幅いっぱいに渡します。バーと灯体はいつも世界のどの物より手前（カメラのすぐ前の薄い奥行き、配置よりも手前）に描かれ、塗りのエフェクト（パターン・塗り・輪郭）はかからず、コマ落としの被写体や図形にも覆われません。灯体はグレー（世界の粘土の色をグレーに寄せたもの）です。灯体を描くかどうかは「灯体」（<code>Show Rig</code>）1つで、スポットライトのバー・灯もムービングビームの灯体もまとめて出し入れします。</p>
+<h3>11.1 設定（照明の編集パネル）</h3>
+<p>照明は「照明」パネル（演奏）と「照明の編集」パネルの2つに分かれます。照明パネルでプリセットを選び（<a href="#light-presets">11.7</a>）、照明の編集パネルで細かい設定とプリセットの保存をします。Light レイアウト（<kbd>F4</kbd>）は、左に Program と照明、右に照明の編集を並べます。</p>
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>World Spotlights </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -698,7 +738,7 @@
     <tr><td>縦横比</td><td><code>Shape Aspect</code></td><td class="num">1.5–8</td><td class="num">3</td><td>横長・縦長の長い辺 ÷ 短い辺</td></tr>
     <tr><td>スリットの数</td><td><code>Shape Slits</code></td><td class="num">2–10</td><td class="num">4</td><td>スリットの帯の数</td></tr>
     <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
-    <tr><td>形の回転</td><td><code>Gobo Spin</code></td><td class="num">−2–2</td><td class="num">0</td><td>形が光の軸のまわりに回る（ゴボローテーション）。1小節（4拍）に回る回数で、拍に合わせて回る。マイナスで逆回り。世界に当たる形と客席側の丸が同じ角度で回る。速さを変えても角度は飛ばない</td></tr>
+    <tr><td>形の回転</td><td><code>Gobo Spin</code></td><td class="num">−2–2</td><td class="num">0</td><td>形が光の軸のまわりに回る（ゴボローテーション）。1小節（4拍）に回る回数。拍の時計ではなく、時間 × BPM でなめらかに回る（タップや小節の補正で止まったり急いだりしない）。マイナスで逆回り。世界に当たる形と客席側の丸が同じ角度で回る。速さを変えても角度は飛ばない</td></tr>
     <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>11.3</td></tr>
     <tr><th rowspan="5">光</th><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td></td></tr>
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
@@ -706,7 +746,7 @@
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–5</td><td class="num">1</td><td>0 で筋を描かない</td></tr>
     <tr><td>暗転</td><td><code>Dim</code></td><td class="num">0–1</td><td class="num">0.6</td><td>オンのあいだ、空・霧・環境光・太陽をこの割合だけ落とす</td></tr>
     <tr><th>縦振り・横振り・明るさ</th><td colspan="5">それぞれエフェクト（11.2）。キーは <code>Tilt FX </code>・<code>Pan FX </code>・<code>Dimmer FX </code> の後に 11.2 のキー</td></tr>
-    <tr><th rowspan="6">吊り</th><td>バーと灯</td><td><code>Show Rig</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>オフでバーと灯体を描かない（光と丸はそのまま）</td></tr>
+    <tr><th rowspan="6">吊り</th><td>灯体</td><td><code>Show Rig</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>オフでバー・灯とムービングビームの灯体を描かない（光と丸はそのまま）。MIDI <code>World.Spotlights.Fixtures</code>。ムービングビームには灯体だけの設定はない</td></tr>
     <tr><td>バーの幅</td><td><code>Bar Width</code></td><td class="num">0.1–1</td><td class="num">0.75</td><td>両端の灯の間隔、画面の幅に対して（バー自体はいつも画面いっぱい）</td></tr>
     <tr><td>灯の大きさ</td><td><code>Lamp Size</code></td><td class="num">0.03–0.3</td><td class="num">0.0672</td><td>灯体の大きさ、画面の高さに対して</td></tr>
     <tr><td>奥行き</td><td><code>Depth</code></td><td class="num">1–30 m</td><td class="num">6</td><td>カメラからバーまでの距離。画面上の大きさは変わらず、照らす位置が変わる</td></tr>
@@ -763,12 +803,12 @@
   </tbody>
 </table>
 <h3 id="beams">11.6 ムービングビーム</h3>
-<p>世界の被写体より奥の地面に、小さく暗い灯体を横一列に立て、細く硬い光の筋（ビーム）を霧の中へ上に投げます。灯体は画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離、画面の下から <code>高さ</code>）。その位置が地面（高さ 0）より下なら地面に立ちます（湖の中を除く）。灯体は暗い粘土の色で、世界の物と同じ奥行きに描くので、手前の物に隠れ、塗りのエフェクトもかかります。スポットライトの後ろの灯として扱い、世界を少しだけ照らし、光の筋が霧の中に見えます。形はスポットライトの形にかかわらず丸です。<code>向き</code> がプラスでカメラへ向くと、光はスクリーン面で切れ、小さな丸が光の丸のレイヤーに出ます。丸は画面の上の端から下りてきて、その分だけ世界の光と筋が弱まります。上から見下ろすショットと Around では消えます。暗転はスポットライトがオンのときだけかかります。</p>
+<p>画面の上の奥に、小さく暗い灯体を横一列に吊り、細く硬い光の筋（ビーム）を霧の中へ下に投げます。灯体は画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離、画面の上から <code>高さ</code>）。灯体は暗い粘土の色で、世界の物と同じ奥行きに描くので、手前の物に隠れ、塗りのエフェクトもかかります。灯体の出し入れはスポットライトの「灯体」（<code>World Spotlights Show Rig</code>）と共通です。スポットライトの後ろの灯として扱い、世界を少しだけ照らし、光の筋が霧の中に見えます。形はスポットライトの形にかかわらず丸です。<code>向き</code> がプラスでカメラへ向くと、光はスクリーン面で切れ、小さな丸が光の丸のレイヤーに出ます。丸はスポットライトと同じく画面の下から上がってきて、その分だけ世界の光と筋が弱まります。上から見下ろすショットと Around では消えます。暗転はスポットライトがオンのときだけかかります。</p>
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:15%">表示名</th><th style="width:18%">キー（<code>World Moving Beams </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th rowspan="9">ムービングビーム</th><td>ビーム</td><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>MIDI <code>World.Beams.On</code></td></tr>
-    <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90</td><td class="num">0</td><td>0 で真上、90 でカメラを真っすぐ向く、マイナスで奥へ倒れる</td></tr>
+    <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90</td><td class="num">0</td><td>0 で真下、90 でカメラを真っすぐ向く、マイナスで世界の奥へ向く</td></tr>
     <tr><td>傾き</td><td><code>Lean</code></td><td class="num">−60–60</td><td class="num">0</td><td>画面の中で左右に傾ける（プラスで右）</td></tr>
     <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45</td><td class="num">20</td><td>端のビームほど外へ傾ける。マイナスで内へ倒れて交差する</td></tr>
     <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>塗りのパレットの色を順に。スポットライトより1つずらして始める</td></tr>
@@ -777,9 +817,8 @@
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–10</td><td class="num">3</td><td>霧の中の筋の明るさ</td></tr>
     <tr><td>世界への光</td><td><code>Strength</code></td><td class="num">0–10</td><td class="num">1</td><td>当たった所を照らす強さ（弱め）</td></tr>
     <tr><th>エフェクト</th><td colspan="5">「縦振り」（<code>Tilt FX</code>、向きを動かす）・「横振り」（<code>Lean FX</code>、傾きを動かす）・「明るさ」（<code>Dimmer FX</code>）。中身はスポットライトのエフェクト（11.2）と同じで、値は別に持つ</td></tr>
-    <tr><th rowspan="6">置き場所</th><td>灯体</td><td><code>Show Fixtures</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>灯体を描く</td></tr>
-    <tr><td>並びの幅</td><td><code>Width</code></td><td class="num">0–1</td><td class="num">0.8</td><td>画面の幅に対して</td></tr>
-    <tr><td>高さ</td><td><code>Height</code></td><td class="num">0–0.5</td><td class="num">0.12</td><td>画面の下から、画面の高さに対して（地面より下なら地面に立つ）</td></tr>
+    <tr><th rowspan="5">置き場所</th><td>並びの幅</td><td><code>Width</code></td><td class="num">0–1</td><td class="num">0.8</td><td>画面の幅に対して</td></tr>
+    <tr><td>高さ</td><td><code>Height</code></td><td class="num">0–0.5</td><td class="num">0.12</td><td>画面の上から、画面の高さに対して（大きいほど下に吊る）</td></tr>
     <tr><td>奥行き</td><td><code>Depth</code></td><td class="num">2–60</td><td class="num">14</td><td>カメラからの距離（m）</td></tr>
     <tr><td>灯の大きさ</td><td><code>Lamp Size</code></td><td class="num">0.005–0.1</td><td class="num">0.025</td><td>画面の高さに対して</td></tr>
     <tr><td>届く距離</td><td><code>Reach</code></td><td class="num">5–200</td><td class="num">60</td><td>光と筋の長さ（m）</td></tr>
@@ -790,10 +829,10 @@
 <h3 id="light-presets">11.7 プリセット（キュー）</h3>
 <p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定は Editor とアプリで共通の <code>~/Library/Application Support/DefaultCompany/krab/Prefs.json</code> に残ります）。</p>
 <table>
-  <thead><tr><th style="width:15%">タブ</th><th>内容</th></tr></thead>
+  <thead><tr><th style="width:15%">パネル</th><th>内容</th></tr></thead>
   <tbody>
-    <tr><th>演奏</th><td>プリセットのチップ（今のものが点く。押すとフェードで移る）・「次」・スポットライト／ビーム／円のオンオフ・暗転・フェード（<code>Show Light Fade Beats</code>、0–16 拍、初期値 1、0 ですぐ）。パフォーマンス画面で使う</td></tr>
-    <tr><th>編集</th><td>名前の欄・「新しく保存」（今の状態を最後に足す）・「上書き」「名前を変える」「←」「→」「消す」（どれも選んでいるプリセットに）・プリセットのチップ（押すとすぐ移る）。その下に、スポットライト・ビーム・丸・光芒・時刻のすべての設定</td></tr>
+    <tr><th>照明</th><td>プリセットのチップ（今のものが点く。押すとフェードで移る）・「次」・スポットライト／ビーム／円／灯体のオンオフ・暗転・フェード（<code>Show Light Fade Beats</code>、0–16 拍、初期値 1、0 ですぐ）。パフォーマンス画面で使う</td></tr>
+    <tr><th>照明の編集</th><td>名前の欄・「新しく保存」（今の状態を最後に足す）・「上書き」「名前を変える」「←」「→」「消す」（どれも選んでいるプリセットに）・プリセットのチップ（押すとすぐ移る）。その下に、スポットライト・ビーム・丸・光芒・時刻のすべての設定</td></tr>
   </tbody>
 </table>
 <p>フェードでは、数値はなめらかに（始めと終わりをゆるやかに）移り、形・波形・オンオフなどの選択はフェードの始めに切り替わります。最初の8つのプリセットと「次」にパッドがあります。入っている例：「奥をゆっくり」「客席へドット」「ビーム交差」「回るスリット」。</p>
@@ -937,9 +976,64 @@
     <tr><th>BPM</th><td>タイトルバー</td><td>− / + で 1 ずつ。<b>TAP</b>・<kbd>Enter</kbd>・<code>Tempo.Tap</code> でタップテンポ（直近の Tap Count 回の平均。2 秒あくと数え直し、50 ms 以内に重なった入力は1回に数える）。2回目のタップから新しいテンポがすぐ効き、最後のタップを拍の頭として、次の拍の頭で揃うように1拍のあいだだけ拍の進みを速めるか遅らせる（0.5〜1.5 倍。拍は戻らない）。世界の拍・配置・照明・ルーパー・カメラのループはすべてこの拍で進む</td></tr>
     <tr><th>フレームレート固定</th><td><code>Show Frame Rate Fixed</code>（初期 オン）</td><td>固定中は VSync オフ</td></tr>
     <tr><th>フレームレート</th><td><code>Show Frame Rate</code>（24・30・60、初期 30）</td><td>ステータスバーに「今のfps / 目標」</td></tr>
-    <tr><th>出力</th><td>保管庫「テンポと出力」</td><td>出力（Output Texture）・Syphon・Spout・レイヤー</td></tr>
+    <tr><th>出力</th><td>保管庫「テンポと出力」</td><td>出力（Output Texture）・Syphon・Spout・レイヤー。出力の補正は <a href="#post">13.1</a></td></tr>
   </tbody>
 </table>
+<h3 id="post">13.1 出力補正</h3>
+<p>出力（Syphon ／ Spout とコンソールの Program）の絵に、最後に補正をかけます。会場のプロジェクターの色・明るさ・黒の浮きを合わせるためのもので、あわせてフィルムのような質感（にじみ・粒・周辺の暗さ）も足せます。出力用のカメラに付いた <code>Output Post Effects</code> が、そのフレームのカメラがすべて描き終わったあとに、出力の絵をその場で直します。補正は「出力補正」パネル（Perform の右の列、照明の下）に出ます。値は PrefsGUI で保存されます（プリセットはありません）。</p>
+<p>いちばん上の「出力補正」のスイッチ（<code>Output Post On</code>、初期値 オフ、MIDI <code>Output.Post.On</code>）が全体のオンオフです。オフのあいだは何も処理せず、負荷もかかりません。「すべて戻す」で全部の値を初期値に戻します（全体のスイッチと MIDI の割り当ては変えません）。各グループは畳める見出しで、中に「オン」（グループごとのオンオフ。初期値はすべてオン）と、そのグループの値だけを初期値に戻す「戻す」があります。かける順番は次の通りです。</p>
+<table>
+  <thead><tr><th style="width:8%">順</th><th>処理</th></tr></thead>
+  <tbody>
+    <tr><th>1</th><td>レンズ（色収差・ソフト）</td></tr>
+    <tr><th>2</th><td>ハレーション</td></tr>
+    <tr><th>3</th><td>トーン → 色かぶり → 彩度</td></tr>
+    <tr><th>4</th><td>グレイン</td></tr>
+    <tr><th>5</th><td>周辺減光</td></tr>
+    <tr><th>最後</th><td>プロジェクター補正</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:15%">グループ</th><th style="width:30%">設定</th><th style="width:20%">範囲</th><th style="width:10%">初期値</th><th>働き</th></tr></thead>
+  <tbody>
+    <tr><th rowspan="8">プロジェクター補正（最後にかかる）</th><td>明るさ</td><td class="num">−0.3〜0.3</td><td class="num">0</td><td>全体の明るさを足し引き</td></tr>
+    <tr><td>コントラスト</td><td class="num">0.5〜1.5</td><td class="num">1</td><td>中間を軸に開く／つぶす</td></tr>
+    <tr><td>ガンマ</td><td class="num">0.5〜2</td><td class="num">1</td><td>中間の明るさ</td></tr>
+    <tr><td>黒の浮き（＋で持ち上げ、−で沈める）</td><td class="num">−0.2〜0.2</td><td class="num">0</td><td>黒の位置</td></tr>
+    <tr><td>最大の明るさ</td><td class="num">0.3〜1</td><td class="num">1</td><td>白の上限。下げると白が頭打ちになる</td></tr>
+    <tr><td>色温度（−で青く、＋で赤く）</td><td class="num">−1〜1</td><td class="num">0</td><td>青と赤のバランス</td></tr>
+    <tr><td>ゲイン R・G・B</td><td class="num">0.5〜1.5</td><td class="num">1</td><td>色ごとの強さ</td></tr>
+    <tr><td>彩度</td><td class="num">0〜2</td><td class="num">1</td><td>色の濃さ</td></tr>
+    <tr><th rowspan="3">1 レンズ</th><td>色収差 ε</td><td class="num">0〜0.03</td><td class="num">0</td><td>画面の端ほど R と B がずれる</td></tr>
+    <tr><td>ソフト（ぼかしと混ぜる）</td><td class="num">0〜1</td><td class="num">0</td><td>ぼかした絵と混ぜる割合</td></tr>
+    <tr><td>ソフトのぼかし（段）</td><td class="num">1〜6</td><td class="num">3</td><td>ぼかしの広さ</td></tr>
+    <tr><th rowspan="4">2 ハレーション</th><td>しきい値 T</td><td class="num">0〜1</td><td class="num">0.7</td><td>これより明るい所がにじむ</td></tr>
+    <tr><td>強さ k</td><td class="num">0〜3</td><td class="num">0</td><td>にじみの量（0 でなし）</td></tr>
+    <tr><td>にじみの広さ（段）</td><td class="num">1〜6</td><td class="num">4</td><td>にじみの広がり</td></tr>
+    <tr><td>にじみの色</td><td>色</td><td>橙（1, 0.4, 0.2）</td><td>にじみにかかる色</td></tr>
+    <tr><th rowspan="6">3 トーン</th><td>リフト（黒を持ち上げる）</td><td class="num">0〜0.3</td><td class="num">0</td><td>黒浮き</td></tr>
+    <tr><td>ガンマ γ</td><td class="num">0.5〜2</td><td class="num">1</td><td>中間の明るさ</td></tr>
+    <tr><td>ゲイン（白）</td><td class="num">0.5〜1.5</td><td class="num">1</td><td>白の強さ</td></tr>
+    <tr><td>黒の行き先 b（R・G・B）</td><td class="num">0〜0.3</td><td class="num">0</td><td>黒をどの色に落とすか</td></tr>
+    <tr><td>白の行き先 w（R・G・B）</td><td class="num">0.5〜1</td><td class="num">1</td><td>白をどの色に落とすか</td></tr>
+    <tr><td>S字カーブ k</td><td class="num">0〜1</td><td class="num">0</td><td>コントラストの付け方</td></tr>
+    <tr><th rowspan="4">3 色かぶり</th><td>シャドウの色 tₛ（R・G・B）</td><td class="num">−0.2〜0.2</td><td class="num">0</td><td>暗い所にかける色</td></tr>
+    <tr><td>ハイライトの色 tₕ（R・G・B）</td><td class="num">−0.2〜0.2</td><td class="num">0</td><td>明るい所にかける色</td></tr>
+    <tr><td>かかり方 p</td><td class="num">0.5〜4</td><td class="num">2</td><td>色の切り替わりの鋭さ</td></tr>
+    <tr><td>色の行列 M（R ← ・G ← ・B ← の各 R・G・B の9つ）</td><td class="num">−1〜2</td><td class="num">単位行列（対角 1、ほか 0）</td><td>行が出力の R・G・B</td></tr>
+    <tr><th rowspan="4">3 彩度（赤を残す）</th><td>彩度 s₀</td><td class="num">0〜2</td><td class="num">1</td><td>色の濃さ</td></tr>
+    <tr><td>赤を残す</td><td>オン/オフ</td><td class="num">オフ</td><td>赤い所だけ彩度を保つ</td></tr>
+    <tr><td>赤の色相（度）</td><td class="num">−60〜60</td><td class="num">0</td><td>残す色の中心</td></tr>
+    <tr><td>残す幅 σ（度）</td><td class="num">2〜90</td><td class="num">20</td><td>残す色の幅</td></tr>
+    <tr><th rowspan="2">4 グレイン</th><td>強さ a</td><td class="num">0〜0.3</td><td class="num">0</td><td>粒の量（0 でなし）</td></tr>
+    <tr><td>粒の大きさ（px）</td><td class="num">1〜6</td><td class="num">1.5</td><td>粒の大きさ</td></tr>
+    <tr><th rowspan="4">5 周辺減光</th><td>式</td><td>べき／cos⁴（レンズ）</td><td>べき</td><td>減らし方の式</td></tr>
+    <tr><td>強さ k（べき）</td><td class="num">0〜1</td><td class="num">0</td><td>1 − 強さ·r^p。0 でなし</td></tr>
+    <tr><td>p（べき）</td><td class="num">0.5〜6</td><td class="num">2</td><td>暗くなり始める位置の鋭さ</td></tr>
+    <tr><td>α（cos⁴）</td><td class="num">0〜1.5</td><td class="num">0.8</td><td>cos⁴ の式のときの強さ</td></tr>
+  </tbody>
+</table>
+<p>初期値は何もかけない値なので、オンにしただけでは絵は変わりません。プロジェクターを合わせるときは、プロジェクター補正のグループだけを動かします。保存の名前は <code>Output Post …</code> です。</p>
 <h2 id="midi"><span class="no">14</span>MIDI 割り当て一覧</h2>
 <p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。APC mini mk2（または MPD218）パネルのパッド・フェーダーの名前・つまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。割り当ては機材ごとに別々に保存され、APC と MPD218 に同じ操作を置くこともできます。</p>
 <h3 id="midi-apc">14.1 APC mini mk2（本番の機材）</h3>
@@ -965,11 +1059,12 @@
     <tr><td><code>World.Arbor.Camera.Jump</code></td><td>時間を飛ばす</td></tr>
     <tr><td><code>World.Arbor.Camera.Freeze</code></td><td>静止のオンオフ</td></tr>
     <tr><td><code>World.Arbor.Camera.Roll Reset</code></td><td>ロールを戻す</td></tr>
-    <tr><th rowspan="11">塗り</th><td><code>World.Arbor.Look &lt;層&gt; Pattern</code></td><td>パターンのオンオフ（層＝Background・Subjects・Front）</td></tr>
+    <tr><th rowspan="12">塗り</th><td><code>World.Arbor.Look &lt;層&gt; Pattern</code></td><td>パターンのオンオフ（層＝Background・Subjects・Front）</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Pattern Kind</code></td><td>次のパターンの種類</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Paint</code> ／ <code>Ink</code> ／ <code>Mono</code> ／ <code>Posterize</code> ／ <code>Outline</code> ／ <code>Quadtree</code></td><td>各エフェクトのオンオフ</td></tr>
     <tr><td><code>World.Arbor.Look Background Frames</code> ／ <code>Subjects Frames</code></td><td>コマ落としのオンオフ</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Ground</code></td><td>地の色を次の色へ</td></tr>
+    <tr><td><code>World.Arbor.Look &lt;層&gt; Black</code></td><td>地の色を黒にするオンオフ</td></tr>
     <tr><td><code>World.Arbor.Frames Next</code></td><td>コマ落としの次の更新</td></tr>
     <tr><td><code>World.Arbor.Frames Off</code></td><td>コマ落としを背景・被写体ともオフ</td></tr>
     <tr><td><code>World.Arbor.Look Palette</code></td><td>次のパレット</td></tr>
@@ -989,9 +1084,10 @@
     <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code></td><td>パターンを押す</td></tr>
     <tr><td><code>Text.Next</code></td><td>次だけ</td></tr>
     <tr><td><code>Text.Off</code></td><td>全部オフ</td></tr>
-    <tr><th rowspan="10">照明</th><td><code>Lights.Preset 1</code>〜<code>Lights.Preset 8</code></td><td>照明のプリセット1〜8へ（フェードで）</td></tr>
+    <tr><th rowspan="11">照明</th><td><code>Lights.Preset 1</code>〜<code>Lights.Preset 8</code></td><td>照明のプリセット1〜8へ（フェードで）</td></tr>
     <tr><td><code>Lights.Next</code></td><td>照明の次のプリセットへ</td></tr>
     <tr><td><code>World.Spotlights.On</code></td><td>スポットライトのオンオフ</td></tr>
+    <tr><td><code>World.Spotlights.Fixtures</code></td><td>灯体（バー・灯・ビームの灯）を描くオンオフ</td></tr>
     <tr><td><code>World.Spotlights.Next Move</code></td><td>次の縦振り（縦振りの波形を次へ）</td></tr>
     <tr><td><code>World.Spotlights.Next Flash</code></td><td>次の明るさ（明るさの波形を次へ）</td></tr>
     <tr><td><code>World.LightCircles.On</code></td><td>客席を向いた灯の丸のオンオフ</td></tr>
@@ -1003,6 +1099,7 @@
     <tr><td><code>World.Arbor.Gust</code> ／ <code>ReseedTrees</code> ／ <code>ReseedLayout</code></td><td>突風 ／ 木を作り直す ／ 並びを作り直す</td></tr>
     <tr><th>空気と光</th><td><code>World.Arbor.Fog</code> ／ <code>Sky</code> ／ <code>Focus</code> ／ <code>Rack</code> ／ <code>Dust</code> ／ <code>Rays</code> ／ <code>Grade</code></td><td>各オンオフ</td></tr>
     <tr><th>テンポ</th><td><code>Tempo.Tap</code></td><td>タップテンポ</td></tr>
+    <tr><th>出力補正</th><td><code>Output.Post.On</code></td><td>出力補正の全体のオンオフ（<a href="#post">13.1</a>）</td></tr>
   </tbody>
 </table>
 <p>スライダーやラジオ（並べ方・ズームなど）も、Learn でつまみやパッドに割り当てられます。コンソールが自分で持つもの（<code>Tempo.Tap</code>・<code>Text.*</code>・<code>Lights.*</code> など）は、保存される割り当ての名前の前に <code>2612.Console.</code> が付きます（Learn の画面では付きません）。</p>
