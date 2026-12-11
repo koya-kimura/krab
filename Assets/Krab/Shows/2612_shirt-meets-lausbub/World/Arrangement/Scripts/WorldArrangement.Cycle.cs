@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 {
-    // Dropping and coming back by itself, on the beat: in the last few beats of every cycle the things held fall (the
-    // Drop pad's own fall), and a few beats after they began to fall they are cleared and the arrangement is back in
-    // its layout, growing in from small.
+    // Dropping and coming back by itself, on the beat: at the beat set in every cycle the things held fall (the Drop
+    // pad's own fall) and stay where they land; at the next cycle's start the arrangement is back in its layout with
+    // new things, growing in from small.
     public sealed partial class WorldArrangement
     {
         private const int MaxCycleBeats = 32;
@@ -14,11 +14,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         // A cycle's drop is let go within this many beats of its time (a frame lands in it, whatever the frame rate).
         private const float DropWindowBeats = 1f;
 
-        // The cycle in beats (0 is off), the last beats of it in which they fall, and the beats from the start of the
-        // fall to the return.
+        // The cycle in beats (0 is off) and the beat in it at which they begin to fall (from the cycle's start).
         private readonly PrefsInt _cycleBeats = new(Key + "Cycle Beats", 0);
-        private readonly PrefsInt _cycleFallBeats = new(Key + "Cycle Fall Beats", 2);
-        private readonly PrefsInt _cycleBackBeats = new(Key + "Cycle Back Beats", 4);
+        private readonly PrefsInt _cycleDropAt = new(Key + "Cycle Drop Beat", 6);
 
         private bool _cycleWaiting;
         private double _cycleDropBeat;
@@ -37,19 +35,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 return;
             }
 
+            var step = (long)System.Math.Floor(beat / cycle);
             if (_cycleWaiting)
             {
-                // Also back at once if the clock jumped back past the fall.
-                if (beat >= _cycleDropBeat + Mathf.Max(1, _cycleBackBeats.Get()) || beat < _cycleDropBeat)
-                    ComeBack(beat);
+                // Back at the next cycle's start, also at once if the clock jumped back past the fall.
+                if (step != _cycleDoneStep || beat < _cycleDropBeat) ComeBack(beat);
                 return;
             }
 
             if (!IsOn) return;
 
-            var step = (long)System.Math.Floor(beat / cycle);
-            var fall = Mathf.Clamp(_cycleFallBeats.Get(), 1, cycle);
-            var into = beat - step * cycle - (cycle - fall);
+            var into = beat - step * cycle - Mathf.Clamp(_cycleDropAt.Get(), 1, Mathf.Max(1, cycle - 1));
             if (step == _cycleDoneStep || into < 0.0 || into >= DropWindowBeats) return;
 
             Drop();
@@ -62,10 +58,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _cycleLayout = _lastLayout;
         }
 
+        // Those that fell stay: the things coming back are others.
         private void ComeBack(double beat)
         {
             _cycleWaiting = false;
-            ClearDropped();
             _layout.Set(Mathf.Clamp(_cycleLayout, 1, ArrangementSamplers.All.Length));
             _appearBeat = beat;
         }

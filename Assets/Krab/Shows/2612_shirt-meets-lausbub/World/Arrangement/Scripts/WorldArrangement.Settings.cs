@@ -62,7 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" }),
             ("落として戻す", new[]
             {
-                Key + "Cycle Beats|周期（拍）", Key + "Cycle Fall Beats|落ちる拍", Key + "Cycle Back Beats|戻るまで（拍）"
+                Key + "Cycle Beats|周期（拍）", Key + "Cycle Drop Beat|落ち始める拍"
             })
         };
 
@@ -107,10 +107,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                     ui.Button("落とす", Drop, MidiPrefix + "Drop", "Arrangement Drop"),
                     ui.Button("片付ける", ClearDropped, MidiPrefix + "Clear Dropped", "Arrangement Clear Dropped")),
                 ui.Slider(_gravity, "重力（m/s²）", 1f, 40f),
-                ui.Section("落として戻す（周期ごとに、終わりの数拍で落とし、少し後に元の並べ方が小さいところから戻る。0でオフ）"),
+                ui.Section("落として戻す（周期ごとに、決めた拍で落とし、次の周期の頭で元の並べ方が別の物で小さいところから戻る。落ちた物は残る。0でオフ）"),
                 ui.Slider(_cycleBeats, "周期（拍、0でオフ）", 0, MaxCycleBeats),
-                ui.Slider(_cycleFallBeats, "落ちる拍（周期の終わりの何拍）", 1, MaxCycleBeats),
-                ui.Slider(_cycleBackBeats, "戻るまで（落ち始めから何拍）", 1, MaxCycleBeats));
+                ui.Slider(_cycleDropAt, "落ち始める拍（周期の頭から、次の周期の頭で戻る）", 1, MaxCycleBeats - 1));
         }
 
         private void NextLayout() => _layout.Set(Layout % ArrangementSamplers.All.Length + 1);
