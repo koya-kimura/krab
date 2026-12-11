@@ -12,7 +12,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         private static readonly int AgentTurnsId = Shader.PropertyToID("_AgentTurns");
         private static readonly int AgentTurnedId = Shader.PropertyToID("_AgentTurned");
         private static readonly int IdOffsetId = Shader.PropertyToID("_IdOffset");
-        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
+        private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
 
         public static int SpeciesCount => ArborSpecies.All.Count;
 
@@ -45,8 +45,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     _properties[i] = new MaterialPropertyBlock();
             }
 
-            /// <summary>How their depth is squeezed near (WorldOverlay.hlsl); zero leaves it.</summary>
-            public Vector4 OverlayDepth { get; set; }
+            /// <summary>How they are lit and shown (WorldOverlay.hlsl): the camera's light's share, how far faded.</summary>
+            public Vector4 Look { get; set; }
 
             public void Clear() => _animals.Clear();
 
@@ -135,7 +135,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
                     properties.SetBuffer(AgentTurnsId, _turnBuffer);
                     properties.SetFloat(AgentTurnedId, 1f);
                     properties.SetInt(IdOffsetId, _idBase);
-                    properties.SetVector(OverlayDepthId, OverlayDepth);
+                    properties.SetVector(LookId, Look);
                     properties.SetInt(VertexOffsetId, fauna._vertexOffsets[s]);
                     properties.SetInt(AgentOffsetId, _offsets[s]);
                     properties.SetColor(ColorId, all[s].Color);

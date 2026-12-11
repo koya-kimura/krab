@@ -68,8 +68,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         {
             if (!_drawn || _placed.Count == 0) return;
 
+            UpdateGround();
+            _dropBeat = CurrentBeat();
+            _stuck.Clear();
             foreach (var (thing, position, turn) in _placed)
-                _dropped.Add(CreateDropped(thing, position, turn));
+            {
+                if (InGround(thing, position, turn))
+                    _stuck.Add((thing, position, turn));
+                else
+                    _dropped.Add(CreateDropped(thing, position, turn));
+            }
+
             _placed.Clear();
             while (_dropped.Count > MaxDropped)
                 RemoveDropped(0);
@@ -81,6 +90,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         private void ClearDropped()
         {
+            _stuck.Clear();
             for (var i = _dropped.Count - 1; i >= 0; i--)
                 RemoveDropped(i);
         }
@@ -113,7 +123,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 bounds.Encapsulate(BoundsOf(dropped));
             }
 
-            _falling.Draw(_camera, gameObject.layer, bounds, Vector4.zero, _city, _lake);
+            _falling.Draw(_camera, gameObject.layer, bounds, new Vector4(FallingLight(), 0f, 0f, 0f), _city, _lake);
             _landed.Draw(_camera, gameObject.layer, bounds, Vector4.zero, _city, _lake);
             _droppedDrawn = true;
         }

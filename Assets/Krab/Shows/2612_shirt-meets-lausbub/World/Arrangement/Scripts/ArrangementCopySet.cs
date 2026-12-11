@@ -16,7 +16,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
     /// </summary>
     internal sealed class ArrangementCopySet : IDisposable
     {
-        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
+        private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
 
         private readonly Material _pieceMaterial;
         private readonly Material _lifeMaterial;
@@ -53,8 +53,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             Animals?.Clear();
         }
 
-        /// <param name="overlayDepth">Held in front (WorldOverlay.hlsl), or zero where they are in the world.</param>
-        public void Draw(Camera camera, int layer, Bounds bounds, Vector4 overlayDepth, SkylineCity city,
+        /// <param name="look">x: the camera's light's share (1 held), y: how far faded (WorldOverlay.hlsl).</param>
+        public void Draw(Camera camera, int layer, Bounds bounds, Vector4 look, SkylineCity city,
             LakeWater lake)
         {
             if (city)
@@ -64,11 +64,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             }
 
             if (lake) lake.ApplyLook(_lifeMaterial);
-            _pieceMaterial.SetVector(OverlayDepthId, overlayDepth);
-            _lifeMaterial.SetVector(OverlayDepthId, overlayDepth);
-            _buildingMaterial.SetVector(OverlayDepthId, overlayDepth);
-            if (Trees != null) Trees.OverlayDepth = overlayDepth;
-            if (Animals != null) Animals.OverlayDepth = overlayDepth;
+            _pieceMaterial.SetVector(LookId, look);
+            _lifeMaterial.SetVector(LookId, look);
+            _buildingMaterial.SetVector(LookId, look);
+            if (Trees != null) Trees.Look = look;
+            if (Animals != null) Animals.Look = look;
             Vehicles.Draw(camera, layer, bounds);
             Pieces.Draw(camera, layer, bounds);
             Life.Draw(camera, layer, bounds);

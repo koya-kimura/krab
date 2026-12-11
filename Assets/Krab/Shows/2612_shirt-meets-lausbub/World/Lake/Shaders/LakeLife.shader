@@ -179,7 +179,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 
                 Varyings output;
                 output.positionWS = origin + turned;
-                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = normalWS;
                 output.color = life.color;
                 output.id = shape < 0.5 || shape > 4.5 ? 0 : instanceID + 1;
@@ -188,6 +188,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 
             half4 frag(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 float3 normalWS = normalize(input.normalWS);
                 if (dot(normalWS, _WorldSpaceCameraPos - input.positionWS) < 0) normalWS = -normalWS;
 
@@ -197,15 +198,16 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
                 float depth = max(_SeaParams.x - input.positionWS.y, 0.0);
                 float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z;
                 color += caustics * saturate(normalWS.y * 0.7 + 0.3) * exp(-depth * 0.2) * GetMainLight().color *
-                    input.color.rgb;
+                    input.color.rgb * OverlayWorld();
 
                 color = lerp(color, input.color.rgb * 1.2, input.color.a);
-                return SkylineFinish(LakeUnderwater(color, OverlayFogPosition(input.positionWS)), input.positionWS);
+                return SkylineFinish(LakeUnderwater(color, input.positionWS), input.positionWS);
             }
 
             // The life's id (_CutoutIdBase + instance + 1), for the world cutout.
             float4 fragId(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 if (_CutoutIdBase < 0.5 || input.id < 0.5) discard;
 
                 return float4((_CutoutIdBase + input.id) / 65535.0, 0, 0, 1);

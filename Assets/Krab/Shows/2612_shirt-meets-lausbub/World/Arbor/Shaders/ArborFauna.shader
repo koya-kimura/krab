@@ -201,7 +201,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
 
                 Varyings output;
                 output.positionWS = positionWS;
-                output.positionCS = OverlayClip(TransformWorldToHClip(positionWS));
+                output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = normalWS;
                 output.tint = agent.tint;
                 output.id = _IdOffset + _AgentOffset + instanceID + 1;
@@ -226,13 +226,15 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
             // The same light as the trees: a wrapped key light plus ambient from the sky.
             half4 frag(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 float3 normal = normalize(input.normalWS);
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.7 + 0.3);
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
+                light = OverlayLight(light, normal);
                 light += WorldSpotLight(input.positionWS, normal, 0.3);
                 float3 color = _Color.rgb * input.tint * light;
-                return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(input.positionWS))), 1);
+                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
 
             ENDHLSL
@@ -256,6 +258,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborFauna"
 
             float4 fragId(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 return float4(input.id / 65535.0, 0, 0, 1);
             }
 

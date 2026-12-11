@@ -9,7 +9,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
     public sealed partial class ArborForest
     {
         private static readonly int TreeIdOffsetId = Shader.PropertyToID("_TreeIdOffset");
-        private static readonly int OverlayDepthId = Shader.PropertyToID("_OverlayDepth");
+        private static readonly int LookId = Shader.PropertyToID("_ArrangementLook");
         private static readonly int WindParamsId = Shader.PropertyToID("_ArborWindParams");
 
         /// <summary>How many kinds of tree there are; a copy picks one.</summary>
@@ -45,8 +45,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                 _idOffset = Mathf.Max(0, idBase - WorldCutoutIds.Trees);
             }
 
-            /// <summary>How their depth is squeezed near (WorldOverlay.hlsl); zero leaves it.</summary>
-            public Vector4 OverlayDepth { get; set; }
+            /// <summary>How they are lit and shown (WorldOverlay.hlsl): the camera's light's share, how far faded.</summary>
+            public Vector4 Look { get; set; }
 
             public void Clear() => _trees.Clear();
 
@@ -153,7 +153,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     tube.SetInteger(SegmentOffsetId, forest._variantSegmentOffsets[variant]);
                     tube.SetInteger(InstanceOffsetId, offsets[variant]);
                     tube.SetInteger(TreeIdOffsetId, _idOffset);
-                    tube.SetVector(OverlayDepthId, OverlayDepth);
+                    tube.SetVector(LookId, Look);
                     // No wind: it is a field over the world, so a copy moving through it (held by the camera) would
                     // shake from frame to frame.
                     tube.SetVector(WindParamsId, Vector4.zero);
@@ -168,7 +168,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Forest
                     leaf.SetInteger(LeafOffsetId, forest._variantLeafOffsets[variant]);
                     leaf.SetInteger(InstanceOffsetId, offsets[variant]);
                     leaf.SetInteger(TreeIdOffsetId, _idOffset);
-                    leaf.SetVector(OverlayDepthId, OverlayDepth);
+                    leaf.SetVector(LookId, Look);
                     leaf.SetVector(WindParamsId, Vector4.zero);
                     leaf.SetColor(ColorId, forest._leafColor.Get());
                 }

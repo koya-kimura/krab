@@ -74,7 +74,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
                 Varyings output;
                 output.positionWS = mul(instance.objectToWorld, float4(tubeVertex.position, 1)).xyz;
                 output.positionWS += ArborWindOffset(output.positionWS, instance.objectToWorld._m03_m13_m23);
-                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = mul((float3x3)instance.objectToWorld, tubeVertex.normal);
                 output.tint = instance.options.x;
                 output.treeId = 40000 + _TreeIdOffset + tree + 1;
@@ -84,18 +84,21 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborTube"
             // Light shading: a wrapped key light from the scene's main light, plus ambient taken from the sky.
             half4 frag(Varyings input, bool isFrontFace : SV_IsFrontFace) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 float3 normal = normalize(input.normalWS) * (isFrontFace ? 1 : -1);
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.7 + 0.3);
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
+                light = OverlayLight(light, normal);
                 light += WorldSpotLight(input.positionWS, normal, 0.3);
                 float3 color = _Color.rgb * input.tint * light;
-                return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(input.positionWS))), 1);
+                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
 
             // Same shape as the colors, but the tree's id, tested against the depth the colors left.
             float4 fragId(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 return float4(input.treeId / 65535.0, 0, 0, 1);
             }
 

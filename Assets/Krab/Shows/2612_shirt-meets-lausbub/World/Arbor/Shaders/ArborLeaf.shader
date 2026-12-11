@@ -91,7 +91,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
 
                 Varyings output;
                 output.positionWS = center + (right * rotated.x + up * rotated.y) * leaf.size * scale;
-                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 // Each leaf varies in brightness and tilt, so the crown reads as flecks rather than one smooth blob.
                 float3 jitter = float3(ArborHash(float3(leafIndex, local, 1.9)),
                                        ArborHash(float3(leafIndex, local, 2.7)),
@@ -113,6 +113,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
 
             half4 frag(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 // 0 = disc, 1 = square, 2 = diamond.
                 float2 uv = input.uv;
                 float inside = _LeafShape == 0 ? 1.0 - dot(uv, uv)
@@ -130,14 +131,15 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/ArborLeaf"
                 Light mainLight = GetMainLight();
                 float wrapped = saturate(dot(normal, mainLight.direction) * 0.6 + 0.4);
                 float3 light = ArborAmbient(normal.y * 0.5 + 0.5) + mainLight.color * wrapped * _ArborLightParams.y;
+                light = OverlayLight(light, normal);
                 light += WorldSpotLight(input.positionWS, normal, 0.4);
 
                 // Looking toward the light, thin outer leaves glow with light passing through them.
                 float3 view = normalize(input.positionWS - _WorldSpaceCameraPos);
                 float through = pow(saturate(dot(view, mainLight.direction)), 4.0) * input.leafInfo.y;
-                light += mainLight.color * through * _LeafLook.y * _ArborLightParams.y;
+                light += mainLight.color * through * _LeafLook.y * _ArborLightParams.y * OverlayWorld();
                 float3 color = _Color.rgb * input.shade * light;
-                return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(input.positionWS))), 1);
+                return half4(ArborGrade(ArborApplyFog(color, input.positionWS)), 1);
             }
 
             // Same shape and clipping as the colors, but the tree's id, tested against the depth the colors left.

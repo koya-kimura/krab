@@ -89,6 +89,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 FallingIdRange);
             _landed = new ArrangementCopySet(piece, life, building, _forest, _fauna, WorldCutoutIds.Dropped,
                 DroppedIdRange);
+            // Fading where they were held, among the falling ones' ids (the ranges are full).
+            _stuckCopies = new ArrangementCopySet(piece, life, building, _forest, _fauna, WorldCutoutIds.Falling,
+                FallingIdRange);
             CreateGround();
 
             _rig = _zones ? _zones.Rig : null;
@@ -121,6 +124,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _held?.Dispose();
             _falling?.Dispose();
             _landed?.Dispose();
+            _stuckCopies?.Dispose();
         }
 
         [Inject]
@@ -183,6 +187,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 _landed.DrawIds(commands);
             }
 
+            if (_stuckDrawn) _stuckCopies.DrawIds(commands);
+
             if (_drawn) _held.DrawIds(commands);
         }
 
@@ -191,7 +197,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         {
             if (!brain || brain.gameObject != gameObject || _held == null) return;
 
+            UpdateKeyLight(_camera.transform);
             DrawDropped();
+            DrawStuck();
             _drawn = IsOn;
             if (!_drawn) return;
 
@@ -299,7 +307,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private void Draw()
         {
             var bounds = new Bounds(_frame.position, Vector3.one * (_extent * 2f + _spacing * 2f));
-            _held.Draw(_camera, gameObject.layer, bounds, Vector4.zero, _city, _lake);
+            _held.Draw(_camera, gameObject.layer, bounds, new Vector4(1f, 0f, 0f, 0f), _city, _lake);
         }
 
         private Shader FindShader(Shader assigned, string shaderName)

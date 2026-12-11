@@ -108,7 +108,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
 
                 Varyings output;
                 output.positionWS = piece.position + turned;
-                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = normalWS;
                 output.plate = unit.xy;
                 output.color = piece.color;
@@ -119,6 +119,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
 
             half4 frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 // The inside of a tub faces the other way.
                 float3 normalWS = front ? input.normalWS : -input.normalWS;
                 // Round plates: cut the square to a disc, sides included.
@@ -132,6 +133,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylinePiece"
             // The piece's id (_CutoutIdBase + instance + 1), for the world cutout.
             float4 fragId(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 if (_CutoutIdBase < 0.5) discard;
                 if (abs(input.shape - 1) < 0.5) clip(1.0 - length(input.plate));
 

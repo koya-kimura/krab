@@ -62,6 +62,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                 MidiPrefix + "On|オン・オフ", MidiPrefix + "Next|次の並べ方", MidiPrefix + "Shuffle|seed",
                 MidiPrefix + "Flip|ひっくり返す"
             }),
+            ("光", new[] { Key + "Held Light|持っている間の光", Key + "Drop Light Beats|世界の光へ移る" }),
             ("落とす", new[] { MidiPrefix + "Drop|落とす", MidiPrefix + "Clear Dropped|片付ける", Key + "Drop Gravity|重力" })
         };
 
@@ -102,7 +103,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
                     ui.Button("次の並べ方", NextLayout, MidiPrefix + "Next", "Arrangement Next Layout"),
                     ui.Button("seed", Shuffle, MidiPrefix + "Shuffle", "Arrangement Seed"),
                     ui.Button("ひっくり返す", Flip, MidiPrefix + "Flip", "Arrangement Flip")),
-                ui.Section("落とす（世界の物になって落ち、見えなくなると消える）"),
+                ui.Section("光（持っている間はカメラの左上からの光、落とすと世界の光へ移る）"),
+                ui.Slider(_heldLight, "持っている間の光", 0f, 2f),
+                ui.Slider(_lightBeats, "世界の光へ移る（拍）", 0f, 8f),
+                ui.Section("落とす（世界の物になって落ち、見えなくなると消える。地面に刺さった物はその場で消える）"),
                 ui.Row(
                     ui.Button("落とす", Drop, MidiPrefix + "Drop", "Arrangement Drop"),
                     ui.Button("片付ける", ClearDropped, MidiPrefix + "Clear Dropped", "Arrangement Clear Dropped")),

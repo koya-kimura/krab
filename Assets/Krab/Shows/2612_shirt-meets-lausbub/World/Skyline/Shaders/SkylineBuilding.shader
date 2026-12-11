@@ -60,7 +60,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
 
                 Varyings output;
                 output.positionWS = box.center + offset;
-                output.positionCS = OverlayClip(TransformWorldToHClip(output.positionWS));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = normal;
                 output.options = box.options;
                 return output;
@@ -68,6 +68,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
 
             half4 frag(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 float3 light = SkylineClayLight(input.normalWS, input.positionWS);
                 // The sidewalks stay a touch darker than the buildings.
                 if (input.options.x < 0.5) light *= 0.92;
@@ -78,6 +79,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/SkylineBuilding"
             // The building's id, for cutting buildings out later the way Arbor cuts its trees.
             float4 fragId(Varyings input) : SV_Target
             {
+                OverlayFade(input.positionCS);
                 // Sidewalks carry no building.
                 if (input.options.z < 0.5) discard;
 

@@ -1,26 +1,36 @@
 #ifndef KRAB_WORLD_OVERLAY_INCLUDED
 #define KRAB_WORLD_OVERLAY_INCLUDED
 
-// Draws over the world like a layer on top (WorldArrangement's copies held in front of the camera): the depth from
-// the nearest copy to the farthest is squeezed into a thin slab just past the camera's near plane, so the copies
-// keep their order among themselves but come in front of the world. Positions and light stay; the fog thins.
-// x, y: the clip depth becomes x * z + y * w (z/w moved by the same straight map everywhere); z = how far the fog
-// reaches into them (of their real distance); w = 1 on, 0 off.
-float4 _OverlayDepth;
+// How WorldArrangement's copies are lit and shown, per set of copies (zero for everything else in the world):
+// held in front of the camera they take a light of their own, fixed to the camera, instead of the sun, the sky and
+// the time of day; dropped, they go over to the world's light while they fall. Those dropped into the ground fade.
+// x = the camera's light's share (1 held, 0 the world's), y = how far gone (0 whole, 1 gone, as a dither).
+float4 _ArrangementLook;
+// The camera's light (global): xyz toward it, w its strength.
+float4 _ArrangementKey;
 
-float4 OverlayClip(float4 positionCS)
+// The light to use, given the world's (sun and sky, without the spotlights, which light them either way).
+float3 OverlayLight(float3 worldLight, float3 normal)
 {
-    if (_OverlayDepth.w > 0.5) positionCS.z = _OverlayDepth.x * positionCS.z + _OverlayDepth.y * positionCS.w;
-    return positionCS;
+    if (_ArrangementLook.x <= 0.0) return worldLight;
+
+    float key = saturate(dot(normal, _ArrangementKey.xyz) * 0.7 + 0.3);
+    float3 held = (0.35 + key * 0.75) * _ArrangementKey.w;
+    return lerp(worldLight, held, _ArrangementLook.x);
 }
 
-// Where to take the fog (and the water's haze) from: held in front of the camera, a layer on top stays clear of the
-// world's fog, as if it stood nearer by _OverlayDepth.z.
-float3 OverlayFogPosition(float3 positionWS)
+// How much of the world's own light effects (light through leaves, caustics) is left.
+float OverlayWorld()
 {
-    if (_OverlayDepth.w < 0.5) return positionWS;
+    return 1.0 - saturate(_ArrangementLook.x);
+}
 
-    return _WorldSpaceCameraPos + (positionWS - _WorldSpaceCameraPos) * _OverlayDepth.z;
+// Fading away as a dither, so it still writes depth and needs no sorting.
+void OverlayFade(float4 positionCS)
+{
+    if (_ArrangementLook.y <= 0.0) return;
+
+    clip(1.0 - _ArrangementLook.y - InterleavedGradientNoise(positionCS.xy, 0) - 1e-4);
 }
 
 #endif

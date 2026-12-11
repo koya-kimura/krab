@@ -58,13 +58,14 @@ float3 SkylineClayLight(float3 normal, float3 positionWS)
 
     // Dark at the foot, open by about 30 m.
     float height = max(positionWS.y, 0.0);
-    return light * lerp(1.0 - _Shade.x * 0.6, 1.0, saturate(height / 30.0)) + WorldSpotLight(positionWS, normal, 0.1);
+    return OverlayLight(light * lerp(1.0 - _Shade.x * 0.6, 1.0, saturate(height / 30.0)), normal) +
+        WorldSpotLight(positionWS, normal, 0.1);
 }
 
 // Arbor's fog and grading, the same as the forest gets.
 half4 SkylineFinish(float3 color, float3 positionWS)
 {
-    return half4(ArborGrade(ArborApplyFog(color, OverlayFogPosition(positionWS))), 1);
+    return half4(ArborGrade(ArborApplyFog(color, positionWS)), 1);
 }
 
 #endif
