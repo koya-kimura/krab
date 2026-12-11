@@ -161,4 +161,4 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 
 ## Sceneを作り直す
 
-`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。本番Sceneへは、世界とコンソールのない状態で開いてアクティブにし、`Krab/Shows/2612/Add World And Console To Show Scene`（Graphy・出力プレビュー・設定ウインドウ（UiBuilderとMIDIのシミュレーター・バインドUI）も外す。設定の保存先 `PrefsKvsPathCustom` は `Common/Prefs Path` に移す）。
+`Samples/World.unity` を消してから、メニュー `Krab/Shows/2612/Create World Scene` を実行する。本番Sceneへは、世界とコンソールのない状態で開いてアクティブにし、`Krab/Shows/2612/Add World And Console To Show Scene`（Graphy・出力プレビュー・設定ウインドウ（UiBuilderとMIDIのシミュレーター・バインドUI）も外す。設定の保存先は `Common/Prefs Path` の `PrefsPathStreamingAssets` にし、`StreamingAssets/Krab/ShirtMeetsLausbub/Prefs/Prefs.json` に保存してGitに残す。今あるSceneは `Update Show Console And Layers` で置き換わる）。

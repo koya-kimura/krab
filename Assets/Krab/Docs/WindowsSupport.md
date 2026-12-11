@@ -29,6 +29,7 @@ Krabは macOS / Windows のEditorとStandalone Playerで動かすことを想定
   - macOS：`Application.persistentDataPath`
   - Windows：`Modules/Console/Prefabs/SettingsWindow.prefab` の `PrefsKvsPathCustom` で決まる `%dataPath%/../../%productName%Prefs`。Editorではプロジェクトフォルダと同じ階層、Playerではビルドフォルダと同じ階層になる。
 - ShapeSynthのプリセット・共通Value・評価は、どちらのOSでも `StreamingAssets/Krab/ShapeSynth/`（Git管理）。
+- 12/12公演の本番Sceneは `PrefsPathStreamingAssets` で、どちらのOSでも `StreamingAssets/Krab/ShirtMeetsLausbub/Prefs/Prefs.json`（Git管理）に保存する。
 - MacとWindowsの間で設定は自動では引き継がれない。必要ならJSONを手でコピーする。
 
 ## Windows実機での確認項目（未実施）

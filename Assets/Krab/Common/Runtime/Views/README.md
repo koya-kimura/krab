@@ -29,7 +29,7 @@ public sealed class BPMManager : MonoBehaviour, IBPMManager, ISettingsTarget
 | `ISettingsUiProvider` | `SettingsNode` の木をどう並べ、何の部品で描くかを決める。同じGameObjectに置く |
 | `IUiSaveTarget` | `Save` ボタンと ⌘S で、Prefsの保存と一緒に呼ばれる（例：Preset Editorの未保存の変更） |
 
-- 描き方は、Sceneに置く設定ウインドウのプレハブで選ぶ。どちらにも `UiBuilder` とPrefsGUIの保存先（`PrefsKvsPathCustom`）が入っている。
+- 描き方は、Sceneに置く設定ウインドウのプレハブで選ぶ。どちらにも `UiBuilder` とPrefsGUIの保存先（`PrefsKvsPathCustom`）が入っている。保存先を `StreamingAssets` の下にしてGitに残すときは、`PrefsKvsPathCustom` の代わりに `PrefsPathStreamingAssets`（フォルダを指定）を置く。PrefsGUIは最初に見つけた保存先を使うので、Sceneには1つだけにする。
   - `Assets/Krab/Common/Prefabs/RosettaSettingsWindow.prefab`：RosettaUIで描く（`Views/Rosetta/` の `RosettaSettingsWindow` と `RosettaSettingsUi`、asmdefは `Krab.Common.Views.Rosetta`）。公演以外の検証Sceneと、`SampleSceneBuilder` で作るSceneはこちら。
   - `Assets/Krab/Modules/Console/Prefabs/SettingsWindow.prefab`：Consoleの部品で描く（`ConsoleSettingsWindow`）。12/12公演の本番SceneとLayerMixerはこちら。
 - RosettaUI版の設定ウインドウは、以前のRosettaUIの素の形にする。見出しごとのタブ、カテゴリの折りたたみ、対象ごとのボタン（WindowLauncher）で、押すとその設定が横に別窓で開く。

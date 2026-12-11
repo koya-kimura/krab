@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.30（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>b962424</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.31（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>e2848c7</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -827,7 +827,7 @@
 </table>
 
 <h3 id="light-presets">11.7 プリセット（キュー）</h3>
-<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定は Editor とアプリで共通の <code>~/Library/Application Support/DefaultCompany/krab/Prefs.json</code> に残ります）。</p>
+<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。13.2 を参照）。</p>
 <table>
   <thead><tr><th style="width:15%">パネル</th><th>内容</th></tr></thead>
   <tbody>
@@ -1034,6 +1034,14 @@
   </tbody>
 </table>
 <p>初期値は何もかけない値なので、オンにしただけでは絵は変わりません。プロジェクターを合わせるときは、プロジェクター補正のグループだけを動かします。保存の名前は <code>Output Post …</code> です。</p>
+<h3 id="prefs">13.2 設定の保存先</h3>
+<p>設定（PrefsGUI の値。エフェクト・配置・照明・出力補正・MIDI の割り当て・コンソールのレイアウトなど）は、Mac でも Windows でも <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/Prefs/Prefs.json</code> に保存し、Git に残します。照明のプリセット（<code>LightPresets.json</code>）も同じフォルダの上にあります。保存先は Scene の <code>Common/Prefs Path</code> にある <code>PrefsPathStreamingAssets</code> で決まります。</p>
+<ul>
+  <li>Editor で設定して保存し、コミットしてからビルドします。ビルドのときにアプリの中へコピーされ、アプリはそれを読んで始まります。</li>
+  <li>アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると Editor の設定で置き換わります。本番中に変えた値を残したいときは、アプリの中の <code>Prefs.json</code> を Editor 側へコピーします。</li>
+  <li>Editor とアプリはもう同じファイルを使わないので、同時に動かしても互いの保存を上書きしません。</li>
+</ul>
+
 <h2 id="midi"><span class="no">14</span>MIDI 割り当て一覧</h2>
 <p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。APC mini mk2（または MPD218）パネルのパッド・フェーダーの名前・つまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。割り当ては機材ごとに別々に保存され、APC と MPD218 に同じ操作を置くこともできます。</p>
 <h3 id="midi-apc">14.1 APC mini mk2（本番の機材）</h3>
