@@ -94,7 +94,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _settings = new ConsoleSettingsPanels(_ui, _settingsTargets, Array.Empty<(string, string[])>(),
                 SelectedSettingsKey);
             _settings.SetDirectory(VaultDirectory);
-            _console.Register(new ConsolePanel(PaintPanelId, "塗り", CreatePaint, "◐"));
+            _console.Register(new ConsolePanel(PaintPanelId, "エフェクト", CreatePaint, "◐"));
             _console.Register(new ConsolePanel(TextPanelId, "文字", CreateTextPanel, "◇"));
             _console.Register(new ConsolePanel(ArrangementPanelId, "配置", CreateArrangement, "◌"));
             _console.Register(new ConsolePanel(ShapesPanelId, "図形", CreateShapes, "△"));

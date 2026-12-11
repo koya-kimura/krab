@@ -61,17 +61,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _material.SetVectorArray(LayerLinesId, _layerLines);
         }
 
-        // The keys of a layer ("Background", "Subjects") for the show console's tab.
+        // The keys of a layer ("Background", "Subjects", "Front") for the show console's tab. The front's frames are
+        // held with the subjects', so its tab switches those.
         private static (string Group, string[] Keys)[] LayerLive(string name)
         {
             var prefix = Key + name + " ";
-            var holds = name != "Front";
+            var frames = name == "Front" ? Key + "Subjects Frames|コマ落とし（被写体と共通）" : prefix + "Frames|コマ落とし";
             var groups = new List<(string Group, string[] Keys)>
             {
                 ("エフェクト", new[]
                 {
                     prefix + "Pattern On|パターン", prefix + "Paint|塗り", prefix + "Ink|単色", prefix + "Mono|モノクロ",
-                    prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭", prefix + "Frames|コマ落とし"
+                    prefix + "Posterize|ポスタリゼーション", prefix + "Outline|輪郭", frames
                 }),
                 ("パターン", new[]
                 {
@@ -79,14 +80,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     prefix + "Quadtree|四分木"
                 }),
                 ("ポスタリゼーション", new[] { prefix + "Posterize Levels|段階" }),
-                ("輪郭", new[] { prefix + "Outline Width|太さ" })
-            };
-            // The rate is one for the layers that hold.
-            if (holds)
-                groups.Add(("コマ落とし", new[]
+                ("輪郭", new[] { prefix + "Outline Width|太さ" }),
+                // One rate for all the layers.
+                ("コマ落とし", new[]
                 {
                     Key + "Frames Speed|更新", MidiPrefix + "Frames Next|次の更新", MidiPrefix + "Frames Off|オフ"
-                }));
+                })
+            };
             groups.Add(("パッド（押すたびに）", new[] { MidiPrefix + "Look " + name + " Ground|次の地の色" }));
             return groups.ToArray();
         }
