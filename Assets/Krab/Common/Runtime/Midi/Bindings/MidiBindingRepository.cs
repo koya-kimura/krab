@@ -9,6 +9,7 @@ namespace Krab.Common.Midi.Bindings
     {
         private readonly Dictionary<(string, MidiDeviceKind), Entry> _entries = new();
         private readonly Dictionary<string, PrefsColor> _ledColors = new();
+        private readonly Dictionary<string, PrefsInt> _ledChoices = new();
 
         public MidiControl? Load(string paramId, MidiDeviceKind device)
         {
@@ -28,6 +29,16 @@ namespace Krab.Common.Midi.Bindings
             color = new PrefsColor($"Midi.Binding.{paramId}.LedColor", defaultColor);
             _ledColors.Add(paramId, color);
             return color;
+        }
+
+        /// <summary>The LED color picked for the action from a fixed palette (an index); -1 is its own color.</summary>
+        public PrefsInt GetLedChoice(string paramId)
+        {
+            if (_ledChoices.TryGetValue(paramId, out var choice)) return choice;
+
+            choice = new PrefsInt($"Midi.Binding.{paramId}.LedChoice", -1);
+            _ledChoices.Add(paramId, choice);
+            return choice;
         }
 
         public void Save(string paramId, MidiDeviceKind device, MidiControl? control)

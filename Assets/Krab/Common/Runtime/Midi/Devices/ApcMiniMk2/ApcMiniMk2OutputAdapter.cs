@@ -21,33 +21,13 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             SetPadRange(note, note, color);
         }
 
+        // Note On per pad: the channel sets the brightness (channel 6 is 100%), the velocity the palette color.
         public void SetPadRange(int firstNote, int lastNote, Color color)
         {
             if (firstNote < ApcMiniMk2.PadFirst || lastNote > ApcMiniMk2.PadLast || firstNote > lastNote) return;
 
-            // APC mini mk2 SysEx RGB message: each 8-bit component is split into
-            // two 7-bit MIDI data bytes. See the reference protocol helper.
-            var r = Mathf.Clamp(Mathf.RoundToInt(color.r * 255f), 0, 255);
-            var g = Mathf.Clamp(Mathf.RoundToInt(color.g * 255f), 0, 255);
-            var b = Mathf.Clamp(Mathf.RoundToInt(color.b * 255f), 0, 255);
-            Span<byte> message = stackalloc byte[16];
-            message[0] = 0xf0;
-            message[1] = 0x47;
-            message[2] = 0x7f;
-            message[3] = 0x4f;
-            message[4] = 0x24;
-            message[5] = 0x00;
-            message[6] = 0x08;
-            message[7] = (byte)firstNote;
-            message[8] = (byte)lastNote;
-            message[9] = (byte)(r >> 7);
-            message[10] = (byte)(r & 0x7f);
-            message[11] = (byte)(g >> 7);
-            message[12] = (byte)(g & 0x7f);
-            message[13] = (byte)(b >> 7);
-            message[14] = (byte)(b & 0x7f);
-            message[15] = 0xf7;
-            _output.SendRaw(message);
+            var (channel, velocity) = ApcMiniMk2LedPalette.ToNote(color);
+            for (var note = firstNote; note <= lastNote; note++) _output.SendNoteOn(note, velocity, channel);
         }
 
         public void SetButton(int note, bool lit)

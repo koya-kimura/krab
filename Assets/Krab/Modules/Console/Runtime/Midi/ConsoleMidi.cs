@@ -227,6 +227,27 @@ namespace Krab.Console.Midi
             _apc?.Adapter.OnControlChange(ApcMiniMk2.FaderCcFirst + index, value);
 
         /// <summary>Empty text or the default label clears the override.</summary>
+        /// <summary>The APC mini mk2 color picked for the action's pads (ApcMiniMk2LedPalette.Entries), or -1.</summary>
+        public int GetLedChoice(ConsoleMidiAction action) =>
+            action == null || _bindings == null ? -1 : _bindings.GetLedChoice(action.Id);
+
+        /// <summary>Lights the action's pads in a color of the palette (-1 for the action's own); saved with Save.</summary>
+        public void SetLedChoice(ConsoleMidiAction action, int choice)
+        {
+            if (action == null || _bindings == null) return;
+
+            _bindings.SetLedChoice(action.Id, choice);
+            Changed?.Invoke();
+        }
+
+        /// <summary>The color the action's pad shows: the picked LED color, or the action's own.</summary>
+        public Color PadColor(ConsoleMidiAction action)
+        {
+            var choice = GetLedChoice(action);
+            var entries = ApcMiniMk2LedPalette.Entries;
+            return choice >= 0 && choice < entries.Count ? entries[choice].Color : action.Color;
+        }
+
         public void SetLabel(ConsoleMidiAction action, string label)
         {
             label = label?.Trim();

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Krab.Common.Midi.Core;
 using Krab.Common.Midi.Devices.ApcMiniMk2;
@@ -186,7 +187,7 @@ namespace Krab.Console.Midi
             {
                 var control = PadControl(index);
                 var action = _midi.Find(control);
-                _pads[index].SetAssignment(action?.Label, action?.Color);
+                _pads[index].SetAssignment(action?.Label, action != null ? _midi.PadColor(action) : null);
                 _pads[index].EnableInClassList("kc-pad--learning", _midi.LearningControl == control);
             }
 
@@ -234,9 +235,31 @@ namespace Krab.Console.Midi
             ConsoleMenu.Show(from, position, new[]
             {
                 new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label), assigned),
+                new ConsoleMenu.Item("LEDの色…", () => ShowColors(from, position, action), assigned && _midi.HasMidi),
                 new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
                 new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
             });
+        }
+
+        // The fixed colors the APC mini mk2 lights well, and the action's own.
+        private void ShowColors(VisualElement from, Vector2 position, ConsoleMidiAction action)
+        {
+            var current = _midi.GetLedChoice(action);
+            var items = new List<ConsoleMenu.Item>
+            {
+                new(Mark(current < 0) + "操作の色", () => _midi.SetLedChoice(action, -1))
+            };
+            var entries = ApcMiniMk2LedPalette.Entries;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var choice = i;
+                items.Add(new ConsoleMenu.Item(Mark(current == i) + entries[i].Name,
+                    () => _midi.SetLedChoice(action, choice)));
+            }
+
+            ConsoleMenu.Show(from, position, items);
+
+            static string Mark(bool on) => on ? "✓ " : "　 ";
         }
 
         private void OnReceived(ConsoleMidiAction action)
