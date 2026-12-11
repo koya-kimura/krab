@@ -627,6 +627,7 @@ GameObject:
   - component: {fileID: 362332735}
   - component: {fileID: 362332736}
   - component: {fileID: 362332737}
+  - component: {fileID: 362332738}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -1020,6 +1021,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Atmosphere.WorldSpotlights
   _pieceShader: {fileID: 4800000, guid: 768b7ef261c81450f98a9c30c7bc8e86, type: 3}
   _shader: {fileID: 4800000, guid: 3b41eccd555214e38aae81764331441d, type: 3}
+--- !u!114 &362332738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 362332711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66dc6367745a846e59f6d79225db3f81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Atmosphere.WorldMovingBeams
+  _pieceShader: {fileID: 4800000, guid: 768b7ef261c81450f98a9c30c7bc8e86, type: 3}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1679,6 +1693,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6725cacadb8cd4e55a88e27f81df5d79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Krab.Shows.ShirtMeetsLausbub.World.Shapes.WorldLightCircles
+  _softShader: {fileID: 4800000, guid: c568f3a0127864f42a9904b41faa4f22, type: 3}
+  _flipSoft: 0
   _lights: {fileID: 362332737}
   _camera: {fileID: 1110924137}
   _invertY: 1
@@ -1750,7 +1766,7 @@ Camera:
   m_GameObject: {fileID: 1110924132}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
+  m_ClearFlags: 4
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2

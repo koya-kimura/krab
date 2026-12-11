@@ -32,7 +32,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 _canvas.RectMode = ShapeMode.Center;
                 var aspect = _lights.ShapeAspect;
                 var r = radius;
-                switch (_lights.Shape)
+                switch (_lights.ShapeOf(light))
                 {
                     case Shape.Square:
                         _canvas.Rect(0f, 0f, 2f * r, 2f * r);

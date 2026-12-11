@@ -1,3 +1,4 @@
+using System.Linq;
 using Krab.Common.Views;
 using PrefsGUI;
 using UnityEngine;
@@ -28,6 +29,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly PrefsFloat _shapeAspect = new(Key + "Shape Aspect", 3f);
         private readonly PrefsInt _slits = new(Key + "Shape Slits", 4);
         private readonly PrefsInt _dots = new(Key + "Shape Dots", 7);
+        // The shape turning about the beam (gobo rotation), turns a bar (4 beats), in time with the beat; below 0 the
+        // other way.
+        private readonly PrefsFloat _goboSpin = new(Key + "Gobo Spin", 0f);
         private readonly PrefsFloat _angle = new(Key + "Angle", 20f);
         private readonly PrefsFloat _strength = new(Key + "Strength", 3f);
         private readonly PrefsFloat _beam = new(Key + "Beam", 1f);
@@ -55,6 +59,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         private readonly WorldMidiActions _midi = new();
 
+        /// <summary>
+        /// The settings a lights preset (a cue) keeps: on, where the heads point, their shape and its turning, and the
+        /// effects. Not where the bar hangs, the count, strength or darkening, which stay as set.
+        /// </summary>
+        public static string[] PresetKeys => new[]
+            {
+                Key + "On", Key + "Tilt", Key + "Pan", Key + "Fan", Key + "Shape", Key + "Shape Aspect",
+                Key + "Shape Slits", Key + "Shape Dots", Key + "Gobo Spin"
+            }
+            .Concat(WorldLightEffect.Keys(TiltKey)).Concat(WorldLightEffect.Keys(PanKey))
+            .Concat(WorldLightEffect.Keys(DimmerKey)).ToArray();
+
         /// <summary>The keys of the show console's panel, as ConsoleSettingsPanels takes them.</summary>
         public static (string Group, string[] Keys)[] Live => new[]
         {
@@ -62,7 +78,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             {
                 Key + "On|スポットライト", Key + "Tilt|向き（0 下・90 カメラ）", Key + "Pan|横の向き", Key + "Fan|扇",
                 Key + "Shape|形", Key + "Shape Aspect|縦横比（横長・縦長）", Key + "Shape Slits|スリットの数",
-                Key + "Shape Dots|ドットの数（横に）", Key + "Color Order|色"
+                Key + "Shape Dots|ドットの数（横に）", Key + "Gobo Spin|形の回転（回／小節）", Key + "Color Order|色"
             }),
             ("光", new[]
             {
@@ -106,6 +122,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_shapeAspect, "縦横比（横長・縦長）", 1.5f, 8f),
                 ui.Slider(_slits, "スリットの数", 2, 10),
                 ui.Slider(_dots, "ドットの数（横に）", 3, 14),
+                ui.Slider(_goboSpin, "形の回転（回／小節、マイナスで逆）", -2f, 2f),
                 ui.Choice(_colorOrder, "色（塗りのパレットから）", ColorNames),
                 ui.Slider(_count, "数", 1, MaxLights),
                 ui.Slider(_strength, "強さ", 0f, 20f),

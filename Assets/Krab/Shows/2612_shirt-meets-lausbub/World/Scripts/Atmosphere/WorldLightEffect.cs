@@ -34,6 +34,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Wings = new PrefsBool(key + "Wings", wings);
         }
 
+        /// <summary>The keys of an effect's settings made under key.</summary>
+        public static string[] Keys(string key) => new[]
+            { key + "Form", key + "Period", key + "Size", key + "Phase", key + "Order", key + "Wings" };
+
         public PrefsInt Form { get; }
 
         public PrefsInt Period { get; }

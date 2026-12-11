@@ -1,16 +1,19 @@
 #ifndef KRAB_WORLD_SPOT_INCLUDED
 #define KRAB_WORLD_SPOT_INCLUDED
 
-// Stage spotlights (WorldSpotlights), set as globals: cones of light that every world shader adds to its own.
-#define WORLD_SPOT_MAX 8
+// Stage spotlights (WorldSpotlights) and the moving beams behind (WorldMovingBeams, after the spots), set as
+// globals: cones of light that every world shader adds to its own.
+#define WORLD_SPOT_MAX 16
 
 float _WorldSpotCount;
 // xyz = where the light hangs, w = its reach (meters).
-float4 _WorldSpotPositions[WORLD_SPOT_MAX];
+float4 _WorldLightPositions[WORLD_SPOT_MAX];
 // xyz = where it points (normalized), w = cosine of the cone's edge.
-float4 _WorldSpotDirections[WORLD_SPOT_MAX];
+float4 _WorldLightDirections[WORLD_SPOT_MAX];
 // rgb = color times strength, w = cosine of the cone's full-bright core.
-float4 _WorldSpotColors[WORLD_SPOT_MAX];
+float4 _WorldLightColors[WORLD_SPOT_MAX];
+// The beam drawn through the haze: rgb = its color times strength, w = its length (meters).
+float4 _WorldSpotBeamColors[WORLD_SPOT_MAX];
 // The screen plane in front of the camera: xyz = the camera's forward, w = minus its distance along it. Light nearer
 // the camera than the plane is cut (it shows as a circle on the layer above instead).
 float4 _WorldSpotScreen;
@@ -19,14 +22,20 @@ float4 _WorldSpotScreen;
 float _WorldSpotShape;
 // x = a wide or tall shape's long side over its short one, y = slits, z = dots across.
 float4 _WorldSpotShapeParams;
-// xyz = each head's right (across it, square to where it points), so the shapes turn with the heads.
-float4 _WorldSpotRights[WORLD_SPOT_MAX];
+// xyz = each head's right (across it, square to where it points), so the shapes turn with the heads; w = 1 for a
+// plain light (a moving beam): round whatever the shape, and drawn as a hard beam.
+float4 _WorldLightRights[WORLD_SPOT_MAX];
 
 // The light's sides: across the head (u) and up it (v), the same for the beams.
 void WorldSpotFrame(int i, out float3 u, out float3 v)
 {
-    u = _WorldSpotRights[i].xyz;
-    v = cross(_WorldSpotDirections[i].xyz, u);
+    u = _WorldLightRights[i].xyz;
+    v = cross(_WorldLightDirections[i].xyz, u);
+}
+
+bool WorldSpotPlain(int i)
+{
+    return _WorldLightRights[i].w > 0.5;
 }
 
 int WorldSpotShapeIndex()
@@ -97,21 +106,23 @@ float WorldSpotOutline(float2 p)
 // How far into a light's cone a direction from it is: 1 in the core, 0 outside the edge, its shape cut out.
 float WorldSpotCone(int i, float3 fromLight)
 {
-    float3 axis = _WorldSpotDirections[i].xyz;
+    float3 axis = _WorldLightDirections[i].xyz;
     float along = dot(fromLight, axis);
     if (along <= 1e-4) return 0;
 
-    float cosEdge = _WorldSpotDirections[i].w;
-    float cosCore = _WorldSpotColors[i].w;
+    float cosEdge = _WorldLightDirections[i].w;
+    float cosCore = _WorldLightColors[i].w;
     float edge = sqrt(1.0 - cosEdge * cosEdge) / cosEdge;
     float core = sqrt(1.0 - cosCore * cosCore) / cosCore / edge;
+    bool plain = WorldSpotPlain(i);
     // The patterned shapes keep a crisp edge, so their outer parts read.
-    if (WorldSpotShapeIndex() >= 4) core = max(core, 0.95);
+    if (!plain && WorldSpotShapeIndex() >= 4) core = max(core, 0.95);
 
     float3 u;
     float3 v;
     WorldSpotFrame(i, u, v);
     float2 p = float2(dot(fromLight, u), dot(fromLight, v)) / (along * edge);
+    if (plain) return 1.0 - smoothstep(core, 1.0, length(p));
     return (1.0 - smoothstep(core, 1.0, WorldSpotOutline(p))) * WorldSpotPattern(p, i);
 }
 
@@ -130,13 +141,13 @@ float3 WorldSpotLight(float3 positionWS, float3 normal, float wrap)
     [loop]
     for (int i = 0; i < count; i++)
     {
-        float3 toLight = _WorldSpotPositions[i].xyz - positionWS;
+        float3 toLight = _WorldLightPositions[i].xyz - positionWS;
         float distance = max(length(toLight), 1e-4);
         float3 l = toLight / distance;
         float cone = WorldSpotCone(i, -l);
-        float reach = saturate(1.0 - distance / max(_WorldSpotPositions[i].w, 1e-3));
+        float reach = saturate(1.0 - distance / max(_WorldLightPositions[i].w, 1e-3));
         float facing = saturate(dot(normal, l) * (1.0 - wrap) + wrap);
-        sum += _WorldSpotColors[i].rgb * cone * reach * reach * facing;
+        sum += _WorldLightColors[i].rgb * cone * reach * reach * facing;
     }
 
     return sum * WorldSpotBeyondScreen(positionWS);

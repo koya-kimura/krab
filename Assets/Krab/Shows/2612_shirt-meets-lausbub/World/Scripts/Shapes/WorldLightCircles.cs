@@ -47,10 +47,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         private void Awake()
         {
             _canvas = GetComponent<TargetCameraCanvas>();
-            if (_lights && _camera) return;
+            if (_lights && _camera)
+            {
+                CreateSoft();
+                return;
+            }
 
             Debug.LogError($"{nameof(WorldLightCircles)} requires the spotlights and its layer's camera.", this);
             enabled = false;
+        }
+
+        // The hidden camera draws only in frames the circles are drawn in (Draw turns it on).
+        private void Update()
+        {
+            if (_canvasCamera) _canvasCamera.enabled = false;
         }
 
         private void Start()
@@ -68,7 +78,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
             if (_lights) _lights.Aimed -= Draw;
         }
 
-        private void OnDestroy() => _midi.Clear();
+        private void OnDestroy()
+        {
+            _midi.Clear();
+            DestroySoft();
+        }
 
         [Inject]
         public void Construct([Nullable] IMidiBindingProvider midi)
@@ -83,7 +97,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         {
             ("客席を向いた灯（円）", new[]
             {
-                Key + "On|円", Key + "Max Opacity|最大の濃さ（1 未満で加算）"
+                Key + "On|円", Key + "Max Opacity|最大の濃さ（1 未満で加算）", Key + "Softness|縁のぼかし（px）"
             })
         };
 
@@ -91,7 +105,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         {
             return ui.Column(
                 ui.Toggle(_on, "客席を向いた灯の円", MidiPrefix + "On", "Light Circles On / Off"),
-                ui.Slider(_opacity, "最大の濃さ（1 未満で加算、1 で上に塗る）", 0f, 1f));
+                ui.Slider(_opacity, "最大の濃さ（1 未満で加算、1 で上に塗る）", 0f, 1f),
+                ui.Slider(_softness, "縁のぼかし（px、1080 の高さで）", 0f, 12f));
         }
 
         // From the spotlights' frame, after the camera moved and before the canvas captures it.
@@ -104,6 +119,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
             var opacity = Mathf.Clamp01(_opacity.Get());
             _canvas.EnsureInitialized();
             Blend(opacity < 0.999f);
+            PrepareSoft(width, height);
             for (var i = 0; i < _lights.LightCount; i++)
             {
                 var alpha = _lights.LightLevel(i) * opacity;
@@ -118,6 +134,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
 
                 DrawShape(i, x, y, size * 0.5f, color);
             }
+
+            LaySoft(opacity < 0.999f);
         }
 
         // Adds the circles onto the picture, or covers it with them (p5.Unite's own blending): the canvas's

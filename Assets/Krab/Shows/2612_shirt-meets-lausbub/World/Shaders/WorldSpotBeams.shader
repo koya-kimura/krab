@@ -30,9 +30,6 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
 
             #define SEGMENTS 32
 
-            // x = strength, y = length (meters).
-            float4 _WorldSpotBeam;
-
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -44,17 +41,19 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 // outline whatever the depth, for the shape's pattern.
                 float3 outline : TEXCOORD4;
                 nointerpolation uint light : TEXCOORD5;
+                nointerpolation float plain : TEXCOORD6;
             };
 
             Varyings vert(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
             {
                 Varyings output = (Varyings)0;
                 uint light = min(instanceID, WORLD_SPOT_MAX - 1);
-                float3 apex = _WorldSpotPositions[light].xyz;
-                float3 axis = _WorldSpotDirections[light].xyz;
-                float cosEdge = clamp(_WorldSpotDirections[light].w, 0.05, 0.9999);
+                float3 apex = _WorldLightPositions[light].xyz;
+                float3 axis = _WorldLightDirections[light].xyz;
+                float cosEdge = clamp(_WorldLightDirections[light].w, 0.05, 0.9999);
                 float spread = sqrt(1.0 - cosEdge * cosEdge) / cosEdge;
-                float beamLength = _WorldSpotBeam.y;
+                float beamLength = _WorldSpotBeamColors[light].w;
+                bool plain = WorldSpotPlain(light);
 
                 float3 u;
                 float3 v;
@@ -69,9 +68,13 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 // then narrowed across or along the head.
                 int shape = WorldSpotShapeIndex();
                 float aspect = max(_WorldSpotShapeParams.x, 1.0);
-                if (shape >= 1 && shape <= 3) round /= max(abs(round.x), abs(round.y));
-                if (shape == 2) round.y /= aspect;
-                if (shape == 3) round.x /= aspect;
+                if (!plain)
+                {
+                    if (shape >= 1 && shape <= 3) round /= max(abs(round.x), abs(round.y));
+                    if (shape == 2) round.y /= aspect;
+                    if (shape == 3) round.x /= aspect;
+                }
+
                 float3 radial = u * round.x + v * round.y;
                 float t = corner == 0 ? 0.0 : 1.0;
                 float3 position = apex + (axis + radial * spread) * (beamLength * t);
@@ -80,9 +83,10 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 output.positionCS = TransformWorldToHClip(position);
                 output.normalWS = normalize(radial - axis * spread);
                 output.along = t;
-                output.color = _WorldSpotColors[light].rgb;
+                output.color = _WorldSpotBeamColors[light].rgb;
                 output.outline = float3(round * t, t);
                 output.light = light;
+                output.plain = plain ? 1.0 : 0.0;
                 return output;
             }
 
@@ -91,13 +95,17 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldSpotBeams"
                 float3 view = normalize(_WorldSpaceCameraPos - input.positionWS);
                 float facing = abs(dot(normalize(input.normalWS), view));
                 float body = facing * facing;
-                // Faint at the lamp's mouth, fading out toward the far end.
-                float along = saturate(input.along * 6.0) * pow(saturate(1.0 - input.along), 1.5);
+                // Faint at the lamp's mouth, fading out toward the far end; a moving beam (plain) is hard from its
+                // lens and carries far.
+                bool plain = input.plain > 0.5;
+                float along = plain
+                    ? saturate(input.along * 60.0) * pow(saturate(1.0 - input.along), 0.7)
+                    : saturate(input.along * 6.0) * pow(saturate(1.0 - input.along), 1.5);
                 float haze = 1.0 - ArborFogAmount(input.positionWS) * 0.8;
                 // The shape's pattern a little inside the outline: dots, slits and leaves streak the beam as rays.
                 float2 outline = input.outline.xy / max(input.outline.z, 1e-4);
-                float pattern = WorldSpotPattern(outline * 0.85, (int)input.light);
-                float3 color = input.color * body * along * haze * pattern * _WorldSpotBeam.x *
+                float pattern = plain ? 1.0 : WorldSpotPattern(outline * 0.85, (int)input.light);
+                float3 color = input.color * body * along * haze * pattern *
                     WorldSpotBeyondScreen(input.positionWS);
                 return half4(color, 0);
             }

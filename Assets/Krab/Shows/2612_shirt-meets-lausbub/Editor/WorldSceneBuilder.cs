@@ -296,6 +296,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             spotlights.Shader = Load<Shader>("Shaders/WorldSpotBeams.shader");
             spotlights.PieceShader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
             EditorUtility.SetDirty(spotlights);
+
+            // The moving beams stand behind the world's subjects, lit through the spotlights.
+            var beams = layerObject.GetComponent<WorldMovingBeams>();
+            if (!beams) beams = layerObject.AddComponent<WorldMovingBeams>();
+            beams.PieceShader = Load<Shader>("Skyline/Shaders/SkylinePiece.shader");
+            EditorUtility.SetDirty(beams);
             if (!rig) return;
 
             // The rig's subject shots film the arrangement.

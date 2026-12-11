@@ -124,6 +124,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
             var circlesObject = new SerializedObject(circles);
             circlesObject.FindProperty("_lights").objectReferenceValue = lights;
             circlesObject.FindProperty("_camera").objectReferenceValue = camera;
+            circlesObject.FindProperty("_softShader").objectReferenceValue =
+                Load<Shader>("Shaders/WorldLightCirclesSoft.shader");
             circlesObject.ApplyModifiedPropertiesWithoutUndo();
 
             // In the mixer just behind the text (the first, frontmost layer).

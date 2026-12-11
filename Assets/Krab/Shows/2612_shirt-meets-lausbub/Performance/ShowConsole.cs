@@ -78,6 +78,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             UpdateWorlds();
             UpdateShots();
             UpdateTempo();
+            UpdateLights();
             UpdateStatus();
         }
 

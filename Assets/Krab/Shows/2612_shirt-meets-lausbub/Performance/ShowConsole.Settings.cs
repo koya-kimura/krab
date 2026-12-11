@@ -106,6 +106,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             _settings?.Build();
             RegisterTextMidi();
+            RegisterLightMidi();
             RegisterTempoMidi();
         }
 
@@ -121,9 +122,5 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateTextPanel() => ConsoleUi.Stack(_settings.CreateLive(TextSettings), CreateText());
 
         private VisualElement CreateArrangement() => _settings.CreateLive(WorldArrangement.Live);
-
-        private VisualElement CreateLights() => ConsoleUi.Stack(_settings.CreateLive(WorldSpotlights.Live),
-            _settings.CreateLive(WorldLightCircles.Live), _settings.CreateLive(WorldGodRays.Live),
-            _settings.CreateLive(WorldAtmosphere.TimeLive));
     }
 }

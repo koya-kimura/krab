@@ -1,0 +1,166 @@
+using System.Collections.Generic;
+using System.Linq;
+using Krab.Console.Unity;
+using Krab.Console.Unity.Controls;
+using Krab.Shows.ShirtMeetsLausbub.World.Atmosphere;
+using Krab.Shows.ShirtMeetsLausbub.World.Shapes;
+using PrefsGUI;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Krab.Shows.ShirtMeetsLausbub.Performance
+{
+    // The lights panel: 演奏 picks the presets (cues) and holds the few switches played live; 編集 has every setting
+    // and saves the lights as they are into a preset. The first presets and the next one each have a pad.
+    public sealed partial class ShowConsole
+    {
+        private const string LightsTabKey = "Krab.Shows.2612.Console.LightsTab";
+        private const string LightsMidiPrefix = "Lights.";
+        private const int LightPresetPads = 8;
+
+        private static readonly (string Group, string[] Keys)[] LightsPlay =
+        {
+            (string.Empty, new[]
+            {
+                "World Spotlights On|スポットライト", "World Moving Beams On|ビーム", "World Light Circles On|円",
+                "World Spotlights Dim|暗転"
+            })
+        };
+
+        // Beats a preset takes to come in; 0 at once.
+        private readonly PrefsFloat _lightFade = new("Show Light Fade Beats", 1f);
+        private readonly List<(VisualElement List, bool Editing)> _lightPresetLists = new();
+        private readonly string[] _lightPresetMidiIds = new string[LightPresetPads];
+        private LightPresets _lightPresets;
+
+        private LightPresets Presets
+        {
+            get
+            {
+                if (_lightPresets != null) return _lightPresets;
+
+                _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys));
+                _lightPresets.Changed += RefillLightPresets;
+                return _lightPresets;
+            }
+        }
+
+        private float LightFade => Mathf.Max(0f, _lightFade.Get());
+
+        private void UpdateLights()
+        {
+            _lightPresets?.Tick(Time.deltaTime, _bpmManager?.CurrentBpm ?? 120f);
+        }
+
+        private void RegisterLightMidi()
+        {
+            if (!_midi) return;
+
+            for (var i = 0; i < LightPresetPads; i++)
+            {
+                var index = i;
+                var action = _midi.RegisterTrigger(LightsMidiPrefix + "Preset " + (i + 1), "照明 " + (i + 1),
+                    ConsolePalette.Accent, () => Presets.Apply(index, LightFade), isOn: () => Presets.Current == index);
+                _lightPresetMidiIds[i] = action.Id;
+            }
+
+            _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
+                () => Presets.Next(LightFade));
+        }
+
+        private VisualElement CreateLights()
+        {
+            var tabs = new ConsoleTabs(LightsTabKey);
+            tabs.Page("演奏", CreateLightsPlay);
+            tabs.Page("編集", CreateLightsEdit);
+            return tabs.Build();
+        }
+
+        private VisualElement CreateLightsPlay()
+        {
+            var head = ConsoleUi.Wrap(ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"));
+            return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)),
+                _settings.CreateLive(LightsPlay), _ui.Slider(_lightFade, "フェード（拍、0 ですぐ）", 0f, 16f));
+        }
+
+        private VisualElement CreateLightsEdit()
+        {
+            var name = new TextField { value = string.Empty, tooltip = "新しいプリセットの名前（名前を変えるときも）" };
+            var current = ConsoleUi.Label(string.Empty, "kc-dim");
+            var save = ConsoleUi.Wrap(
+                ConsoleUi.Button("新しく保存", () => Presets.SaveNew(name.value), "kc-button--small"),
+                ConsoleUi.Button("上書き", () => Presets.Overwrite(Presets.Current), "kc-button--small"),
+                ConsoleUi.Button("名前を変える", () => Presets.Rename(Presets.Current, name.value), "kc-button--small"),
+                ConsoleUi.Button("←", () => Presets.Move(Presets.Current, -1), "kc-button--small"),
+                ConsoleUi.Button("→", () => Presets.Move(Presets.Current, 1), "kc-button--small"),
+                ConsoleUi.Button("消す", () => Presets.Delete(Presets.Current), "kc-button--small"));
+            string shown = null;
+            current.schedule.Execute(() =>
+            {
+                var index = Presets.Current;
+                var selected = index >= 0 ? Presets.Names[index] : "なし";
+                if (ReferenceEquals(selected, shown)) return;
+                shown = selected;
+                current.text = $"選んでいるもの：{selected}";
+            }).Every(150);
+
+            var presets = ConsoleUi.Fold("プリセット", "Show Light Presets Edit", ConsoleUi.Field("名前", name), save,
+                current, PresetList(true));
+            return ConsoleUi.Stack(presets, _settings.CreateLive(WorldSpotlights.Live),
+                _settings.CreateLive(WorldMovingBeams.Live), _settings.CreateLive(WorldLightCircles.Live),
+                _settings.CreateLive(WorldGodRays.Live), _settings.CreateLive(WorldAtmosphere.TimeLive));
+        }
+
+        // The presets as chips, the current one lit; pressing one moves the lights to it (at once while editing, so
+        // what is saved over it starts from it).
+        private VisualElement PresetList(bool editing)
+        {
+            var list = ConsoleUi.Wrap();
+            _lightPresetLists.RemoveAll(entry => entry.List.panel == null && entry.List.parent == null);
+            _lightPresetLists.Add((list, editing));
+            Fill(list, editing);
+            list.schedule.Execute(() =>
+            {
+                var i = 0;
+                foreach (var chip in list.Children().OfType<ToggleChip>())
+                {
+                    var on = Presets.Current == i++;
+                    if (chip.Value != on) chip.SetValueWithoutNotify(on);
+                }
+            }).Every(150);
+            return list;
+        }
+
+        private void RefillLightPresets()
+        {
+            _lightPresetLists.RemoveAll(entry => entry.List.panel == null && entry.List.parent == null);
+            foreach (var (list, editing) in _lightPresetLists) Fill(list, editing);
+        }
+
+        private void Fill(VisualElement list, bool editing)
+        {
+            list.Clear();
+            var names = Presets.Names;
+            if (names.Count == 0)
+            {
+                list.Add(ConsoleUi.Label("プリセットがありません（編集タブで保存）", "kc-dim"));
+                return;
+            }
+
+            for (var i = 0; i < names.Count; i++)
+            {
+                var index = i;
+                var label = i < LightPresetPads ? $"{i + 1} {names[i]}" : names[i];
+                var chip = new ToggleChip(label, ConsolePalette.Accent, value: Presets.Current == i);
+                chip.style.flexGrow = 0f;
+                chip.ValueChanged += (self, _) =>
+                {
+                    Presets.Apply(index, editing ? 0f : LightFade);
+                    self.SetValueWithoutNotify(true);
+                };
+                if (i < LightPresetPads && _lightPresetMidiIds[i] != null) ConsoleBind.Trigger(chip, _lightPresetMidiIds[i]);
+                list.Add(chip);
+            }
+        }
+    }
+}
