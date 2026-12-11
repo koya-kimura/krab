@@ -8,8 +8,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
     // changes; the saved look stays.
     public sealed partial class WorldAtmosphere
     {
-        public static readonly string[] TimeCycleNames = { "オフ", "2拍", "4拍", "8拍", "16拍", "32拍" };
-        private static readonly int[] TimeCycleBeats = { 0, 2, 4, 8, 16, 32 };
+        public static readonly string[] TimeCycleNames = { "オフ", "16拍", "32拍", "64拍", "128拍" };
+        private static readonly int[] TimeCycleBeats = { 0, 16, 32, 64, 128 };
 
         private static readonly Sky Dusk = new(new Color(0.22f, 0.18f, 0.32f), new Color(1f, 0.52f, 0.28f),
             new Color(0.3f, 0.2f, 0.16f), new Color(1f, 0.72f, 0.5f), 0.9f, 6f, 1f);

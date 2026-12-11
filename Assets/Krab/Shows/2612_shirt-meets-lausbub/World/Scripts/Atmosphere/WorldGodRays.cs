@@ -26,6 +26,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private static readonly int RayParamsId = Shader.PropertyToID("_RayParams");
         private static readonly int RayLookId = Shader.PropertyToID("_RayLook");
         private static readonly int RayColorId = Shader.PropertyToID("_RayColor");
+        private static readonly int RayFadeId = Shader.PropertyToID("_RayFade");
 
         // Referenced so player builds include it.
         [SerializeField] private Shader _shader;
@@ -41,6 +42,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly PrefsFloat _cycle = new("Arbor Rays Cycle", 0.15f);
         private readonly PrefsFloat _streaks = new("Arbor Rays Streaks", 0.6f);
         private readonly PrefsColor _color = new("Arbor Rays Color", new Color(1f, 0.9f, 0.72f));
+        // Where up the shafts (a part of their height) they start fading out, so their tops are never seen.
+        private readonly PrefsFloat _topFade = new("Arbor Rays Top Fade", 0.35f);
 
         private readonly WorldMidiActions _midi = new();
 
@@ -92,6 +95,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _material.SetVector(RayLookId,
                 new Vector4(_intensity.Get() * _amount, _forwardScatter.Get(), _cycle.Get(), _streaks.Get()));
             _material.SetColor(RayColorId, _color.Get());
+            _material.SetVector(RayFadeId, new Vector4(Mathf.Clamp01(_topFade.Get()), 0f, 0f, 0f));
 
             var renderParams = new RenderParams(_material)
             {
@@ -116,6 +120,15 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         public string SettingsTitle => "Arbor God Rays";
 
+        /// <summary>The keys of the show console's lights panel, as ConsoleSettingsPanels takes them.</summary>
+        public static (string Group, string[] Keys)[] Live => new[]
+        {
+            ("光芒", new[]
+            {
+                "Arbor Rays|光芒", "Arbor Rays Intensity|強さ", "Arbor Rays Count|数", "Arbor Rays Top Fade|上のぼかし"
+            })
+        };
+
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
@@ -129,6 +142,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_forwardScatter, "Forward Scatter (toward light)", 0f, 1f),
                 ui.Slider(_cycle, "Cycle (come and go)", 0f, 1f),
                 ui.Slider(_streaks, "Streaks", 0f, 1f),
+                ui.Slider(_topFade, "Top Fade (where up they start fading)", 0f, 1f),
                 ui.Color(_color, "Color"));
         }
 

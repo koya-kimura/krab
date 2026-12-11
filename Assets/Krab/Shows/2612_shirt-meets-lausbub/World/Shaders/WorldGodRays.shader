@@ -33,6 +33,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldGodRays"
             // w = streaks along the shafts.
             float4 _RayLook;
             float4 _RayColor;
+            // x = where up the shafts (a part of their height) they start fading out.
+            float4 _RayFade;
 
             // A shaft is a long quad from the ground up toward the light: (across -1..1, along 0..1).
             static const float2 Corners[6] =
@@ -72,6 +74,8 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldGodRays"
                 Light mainLight = GetMainLight();
                 float3 toLight = normalize(mainLight.direction);
                 float reach = _RayParams.y / max(toLight.y, 0.15);
+                // A low sun lays the shafts nearly flat, long across the view: they go as the sun sets.
+                float lowSun = smoothstep(0.2, 0.45, toLight.y);
                 float3 alongPoint = base + toLight * reach * corner.y;
 
                 float3 toCamera = _WorldSpaceCameraPos - alongPoint;
@@ -81,7 +85,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldGodRays"
                 Varyings output;
                 output.positionWS = alongPoint + across * corner.x * width;
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.shaft = float4(corner.x, corner.y, edge * alive * lerp(0.5, 1.2, seed.z), seed.x);
+                output.shaft = float4(corner.x, corner.y, edge * alive * lowSun * lerp(0.5, 1.2, seed.z), seed.x);
                 return output;
             }
 
@@ -93,6 +97,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldGodRays"
                 // Soft across the shaft, faded at the ground and up in the canopy.
                 float profile = pow(saturate(1.0 - abs(across)), 2.0);
                 float ends = smoothstep(0.0, 0.12, along) * (1.0 - smoothstep(0.55, 1.0, along));
+                // Gone well below their tops, by height, so no end shows whichever way they lean.
+                float top = _RayParams.y;
+                ends *= 1.0 - smoothstep(top * _RayFade.x, top * lerp(_RayFade.x, 1.0, 0.6), input.positionWS.y);
 
                 // Streaks running along the shaft, drifting slowly.
                 float streak = ArborValueNoise(float3(across * 3.0, along * 1.5 - _RayParams.w * 0.05,
