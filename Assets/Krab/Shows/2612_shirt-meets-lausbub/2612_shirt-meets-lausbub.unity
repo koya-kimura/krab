@@ -1923,7 +1923,7 @@ MonoBehaviour:
   _showsLake: 1
   _showsForest: 0
   _loopHalf: 18
-  _loopHeight: -2.2
+  _loopHeight: -5
   _look:
   - _key: Arbor Sky Zenith
     _value: '#4E7A52'
@@ -1935,8 +1935,6 @@ MonoBehaviour:
     _value: 0.08
   - _key: Arbor Ground Plane
     _value: false
-  - _key: Arbor Fog Density
-    _value: 0.045
   - _key: Arbor Fog Height Falloff
     _value: 0
   - _key: Arbor Ambient
@@ -1963,6 +1961,8 @@ MonoBehaviour:
     _value: 0.9
   - _key: Arbor Camera Orbit Elevation
     _value: 5
+  - _key: Arbor Fog Density
+    _value: 0.012
 --- !u!1 &1381997353
 GameObject:
   m_ObjectHideFlags: 0

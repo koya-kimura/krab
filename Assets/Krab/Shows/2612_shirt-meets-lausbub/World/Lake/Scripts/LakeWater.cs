@@ -34,7 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Lake
         [SerializeField] private Shader _waterShader;
 
         private readonly PrefsColor _seaColor = new("Lake Color", new Color(0.07f, 0.2f, 0.16f));
-        private readonly PrefsFloat _haze = new("Lake Haze", 0.22f);
+        private readonly PrefsFloat _haze = new("Lake Haze", 0.04f);
         private readonly PrefsFloat _caustics = new("Lake Caustics", 1f);
         private readonly PrefsFloat _waves = new("Lake Water Waves", 0.25f);
         private readonly PrefsFloat _clarity = new("Lake Water Clarity", 0.75f);

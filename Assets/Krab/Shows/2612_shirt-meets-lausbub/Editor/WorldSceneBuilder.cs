@@ -67,7 +67,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private static readonly (string key, string value)[] UnderLakeLook =
         {
             ("Arbor Sky Zenith", "#4E7A52"), ("Arbor Sky Horizon", "#24442E"), ("Arbor Sky Ground", "#0A1A10"),
-            ("Arbor Sky Mottling", "0.08"), ("Arbor Ground Plane", "false"), ("Arbor Fog Density", "0.045"),
+            ("Arbor Sky Mottling", "0.08"), ("Arbor Ground Plane", "false"), ("Arbor Fog Density", "0.012"),
             ("Arbor Fog Height Falloff", "0"), ("Arbor Ambient", "1.2"), ("Arbor Ambient Color", "#8FC49A"),
             ("Arbor Key Light", "0.5"), ("Arbor Light Pitch", "70"), ("Arbor Light Yaw", "150"),
             ("Arbor Grade", "false"), ("Arbor Dust", "true"), ("Arbor Focus", "false"), ("Arbor Rays", "false"),
@@ -174,7 +174,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         private static void SetUnderLakeLoop(WorldZone zone)
         {
             zone.SetAreaRadius(LakeLife.Radius * 0.5f);
-            zone.SetLoop(LakeLife.Radius * 0.45f, -2.2f);
+            zone.SetLoop(LakeLife.Radius * 0.45f, -5f);
         }
 
         private static SplineContainer CreatePath(string name, Transform parent)
