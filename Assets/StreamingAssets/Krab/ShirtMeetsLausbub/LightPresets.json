@@ -3024,7 +3024,7 @@
                 },
                 {
                     "key": "World Spotlights Tilt",
-                    "value": 54.46439743041992
+                    "value": 51.01911926269531
                 },
                 {
                     "key": "World Spotlights Pan",
@@ -3040,7 +3040,7 @@
                 },
                 {
                     "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
+                    "value": 7.446728229522705
                 },
                 {
                     "key": "World Spotlights Shape Slits",
@@ -3056,19 +3056,19 @@
                 },
                 {
                     "key": "World Spotlights Tilt FX Form",
-                    "value": 6.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Period",
                     "value": 2.0
                 },
                 {
+                    "key": "World Spotlights Tilt FX Period",
+                    "value": 4.0
+                },
+                {
                     "key": "World Spotlights Tilt FX Size",
-                    "value": 0.0
+                    "value": 14.331214904785157
                 },
                 {
                     "key": "World Spotlights Tilt FX Phase",
-                    "value": 0.0
+                    "value": 190.1100616455078
                 },
                 {
                     "key": "World Spotlights Tilt FX Order",
@@ -3076,7 +3076,7 @@
                 },
                 {
                     "key": "World Spotlights Tilt FX Wings",
-                    "value": 0.0
+                    "value": 1.0
                 },
                 {
                     "key": "World Spotlights Pan FX Form",
