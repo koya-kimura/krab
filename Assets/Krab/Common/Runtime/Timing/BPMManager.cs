@@ -18,6 +18,11 @@ namespace Krab.Common.Timing
         private double _lastBeat;
         private float _pendingBpm;
 
+        // While bringing the beat onto a tap: the speed (beats per second) until it reaches the target beat.
+        private bool _aligning;
+        private double _alignRate;
+        private double _alignTarget;
+
         private void Awake()
         {
             _currentBpm = _bpm;
@@ -28,7 +33,15 @@ namespace Krab.Common.Timing
         {
             if (!Mathf.Approximately(_bpm, _pendingBpm)) _pendingBpm = _bpm;
 
-            Beat += Time.deltaTime * (_currentBpm / 60.0);
+            if (_aligning)
+            {
+                Beat += Time.deltaTime * _alignRate;
+                if (Beat >= _alignTarget) _aligning = false;
+            }
+            else
+            {
+                Beat += Time.deltaTime * (_currentBpm / 60.0);
+            }
 
             if (Math.Floor(Beat) > Math.Floor(_lastBeat))
             {
@@ -52,6 +65,17 @@ namespace Krab.Common.Timing
 
             _bpm.Set(bpm);
             _pendingBpm = bpm;
+        }
+
+        public void AlignBpm(float bpm)
+        {
+            if (bpm < _minBpm || _maxBpm < bpm) return;
+
+            _bpm.Set(bpm);
+            _pendingBpm = bpm;
+            _currentBpm = bpm;
+            _alignRate = BeatAlignment.Rate(Beat, bpm, out _alignTarget);
+            _aligning = true;
         }
 
         public string SettingsTitle => "BPM";

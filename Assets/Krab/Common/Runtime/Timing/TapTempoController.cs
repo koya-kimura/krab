@@ -48,12 +48,12 @@ namespace Krab.Common.Timing
         }
 
         /// <summary>
-        /// One tap; from the second within the timeout on, sets the BPM from the last taps. A second tap in the same
-        /// instant (one press reaching here twice) is ignored.
+        /// One tap; from the second within the timeout on, sets the BPM from the last taps and brings the beat's head
+        /// onto the tap by the next beat. A second tap in the same instant (one press reaching here twice) is ignored.
         /// </summary>
         public void Tap()
         {
-            if (_counter.Tap(Time.unscaledTimeAsDouble, _tapCount.Get(), out var bpm)) _bpmManager?.SetBpm(bpm);
+            if (_counter.Tap(Time.unscaledTimeAsDouble, _tapCount.Get(), out var bpm)) _bpmManager?.AlignBpm(bpm);
         }
     }
 }
