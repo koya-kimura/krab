@@ -55,6 +55,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly Vector4[] _rights = new Vector4[MaxAll];
         private readonly Color[] _hues = new Color[MaxAll];
         private readonly float[] _levels = new float[MaxAll];
+        private readonly Vector3[] _restRights = new Vector3[MaxAll];
         private readonly float[] _circleShares = new float[MaxAll];
         private readonly Vector2[] _circleCenters = new Vector2[MaxAll];
         private readonly float[] _circleSizes = new float[MaxAll];
@@ -172,6 +173,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>Across the head (its right), square to where it points: the shapes' horizontal.</summary>
         public Vector3 LightRight(int index) => _rights[index];
 
+        /// <summary>The head's right before the shape's turn (<see cref="ShapeTurn"/>) about where it points.</summary>
+        public Vector3 LightRestRight(int index) => _restRights[index];
+
+        /// <summary>How far the shape has turned about the light's direction (degrees), the same for every spot.</summary>
+        public float ShapeTurn => _spin;
+
         /// <summary>The light's color before its strength and brightness.</summary>
         public Color LightColor(int index) => _hues[index];
 
@@ -258,9 +265,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 _heads[i] = head;
                 _yokes[i] = yoke;
                 var level = Mathf.Clamp01(_dimmerEffect.Level(beat, i, count, 3));
-                var right = Quaternion.AngleAxis(spin, direction) * (head * Vector3.right);
+                var rest = head * Vector3.right;
+                var right = Quaternion.AngleAxis(spin, direction) * rest;
                 SetLight(i, lens, direction, right, false, outer, reach, ColorOf(i, step), level, strength, beam,
                     reach * 0.6f);
+                _restRights[i] = rest;
             }
         }
 

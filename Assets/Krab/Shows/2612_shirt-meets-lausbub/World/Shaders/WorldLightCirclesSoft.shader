@@ -50,6 +50,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/WorldLightCirclesSoft"
                 Varyings output;
                 float2 corner = float2((vertexID << 1) & 2, vertexID & 2);
                 output.positionCS = float4(corner * 2.0 - 1.0, UNITY_NEAR_CLIP_VALUE, 1.0);
+                // Written in clip space past the camera's projection, so the flip it makes when drawing into a texture
+                // (the layer's, on Metal and Direct3D) is made here: without it the circles came out upside down.
+                output.positionCS.y *= _ProjectionParams.x;
                 output.uv = corner;
                 if (_FlipY > 0.5) output.uv.y = 1.0 - output.uv.y;
                 return output;

@@ -69,11 +69,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
             }
         }
 
-        // Turns the canvas so x runs across the head and y up it, as they lie on the screen (mirrored if need be).
+        // Turns the canvas so x runs across the head and y up it, as they lie on the screen (mirrored if need be),
+        // then by the shape's turn within that: the head's own right is laid on the screen, not the turning one, whose
+        // angle there would speed up and slow down wherever the light is not square to the screen.
         private void Turn(int light)
         {
             var view = Quaternion.Inverse(_lights.ViewCamera.transform.rotation);
-            var right = _lights.LightRight(light);
+            var right = _lights.LightRestRight(light);
             var up = Vector3.Cross(_lights.LightDirection(light), right);
             var across = OnCanvas(view * right);
             var along = OnCanvas(view * up);
@@ -81,6 +83,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
 
             _canvas.Rotate(Mathf.Atan2(across.y, across.x));
             if (across.x * along.y - across.y * along.x < 0f) _canvas.Scale(1f, -1f);
+            if (_lights.LightRight(light) != right) _canvas.Rotate(_lights.ShapeTurn * Mathf.Deg2Rad);
         }
 
         // A direction in the camera's frame on the canvas (y down when it counts from the top).

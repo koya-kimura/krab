@@ -23,6 +23,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             _positions[index] = new Vector4(lens.x, lens.y, lens.z, reach);
             _directions[index] = new Vector4(direction.x, direction.y, direction.z, Mathf.Cos(halfAngle));
             _rights[index] = new Vector4(right.x, right.y, right.z, plain ? 1f : 0f);
+            // Not turned unless the caller says so (the spots set theirs after this).
+            _restRights[index] = right;
             _colors[index] = new Vector4(color.r, color.g, color.b, Mathf.Cos(halfAngle * (plain ? 0.8f : 0.6f)));
             _beamColors[index] = new Vector4(shaft.r, shaft.g, shaft.b, beamLength);
             _circleShares[index] = share;
