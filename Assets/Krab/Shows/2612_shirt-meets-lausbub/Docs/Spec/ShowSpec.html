@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.31（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>e2848c7</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.34（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>f20cda3</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -196,23 +196,21 @@
 </table>
 
 <h2 id="overview"><span class="no">01</span>概要とレイヤー構成</h2>
-<p>1つの地続きの3D世界（街・湖の中・森・何もない地面）をカメラが巡り、その上に「図形」「配置」「文字」を重ねて出力します。出力は RenderTexture を経由して Syphon（macOS）または Spout（Windows）へ送ります。</p>
+<p>1つの地続きの3D世界（街・湖の中・森・何もない地面）をカメラが巡り、その上に「配置」「文字」を重ねて出力します。出力は RenderTexture を経由して Syphon（macOS）または Spout（Windows）へ送ります。</p>
 <h3>重なり順（上が手前）</h3>
 <div class="stack">
   <div class="top"><b>文字</b><span>Type Layout のパターン（文字パネル）</span></div>
-  <div class="s2"><b>光の丸</b><span>客席を向いたスポットライト・ビームの丸（11.5・11.6）</span></div>
+  <div class="s2"><b>光の丸</b><span>客席を向いたスポットライト・ビームの丸（10.5・10.6）</span></div>
   <div class="s2"><b>配置</b><span>世界の物をカメラの前に並べた層（前面の層）</span></div>
-  <div class="s3"><b>図形</b><span>ShapeSynth の図形（図形パネル）</span></div>
   <div class="s4"><b>世界</b><span>空・地面・街・湖・森・動物・落とした物</span></div>
 </div>
 <ul>
-  <li>世界と配置には、塗りのエフェクト（パターン・塗り・輪郭など）がかかります。図形と文字にはかかりません。</li>
-  <li>図形は世界の上に重なりますが、配置した物の画素の上には重なりません。そのため配置は図形より前に見えます。</li>
-  <li>落とした物は、着地すると世界の物（被写体の層）になり、図形はその上にも重なります。</li>
+  <li>世界と配置には、塗りのエフェクト（パターン・塗り・輪郭など）がかかります。文字にはかかりません。</li>
+  <li>落とした物は、着地すると世界の物（被写体の層）になります。</li>
   <li>文字・世界は、レイヤーごとにオンオフできます（<code>Layers Type Layout Visible</code>・<code>Layers World Visible</code>）。</li>
 </ul>
 
-<figure class="fig"><svg viewBox="0 0 900 165" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="10" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="72" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">3D の世界</text><text x="72" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">カメラが撮る</text><line x1="137" y1="76" x2="152.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="158.0,76.0 150.0,72.0 150.0,80.0" fill="#111111"/><rect x="160" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="222" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">画面効果</text><text x="222" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">霧・ぼかし・色調</text><line x1="287" y1="76" x2="302.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="308.0,76.0 300.0,72.0 300.0,80.0" fill="#111111"/><rect x="310" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="372" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">塗り</text><text x="372" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">IDで3つの層に分ける</text><rect x="318" y="98" width="33" height="16" fill="#bdbdbd" stroke="#bdbdbd" stroke-width="1" rx="0"/><text x="334.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">背景</text><rect x="355" y="98" width="33" height="16" fill="#03AF7A" stroke="#03AF7A" stroke-width="1" rx="0"/><text x="371.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">被写体</text><rect x="392" y="98" width="33" height="16" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="408.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">前面</text><line x1="437" y1="76" x2="452.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="458.0,76.0 450.0,72.0 450.0,80.0" fill="#111111"/><rect x="460" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="522" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">図形を重ねる</text><text x="522" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">配置の画素以外に</text><line x1="587" y1="76" x2="602.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="608.0,76.0 600.0,72.0 600.0,80.0" fill="#111111"/><rect x="610" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="672" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">文字を重ねる</text><text x="672" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">一番手前</text><line x1="737" y1="76" x2="752.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="758.0,76.0 750.0,72.0 750.0,80.0" fill="#111111"/><rect x="760" y="30" width="125" height="92" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="822" y="64" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">出力</text><text x="822" y="86" font-size="11" text-anchor="middle" fill="#ddd" font-weight="400">Syphon ／ Spout</text><text x="10" y="150" font-size="11.5" text-anchor="start" fill="#555" font-weight="400">世界と配置は塗りの対象。図形と文字は塗りの後に重なるので、塗りのエフェクトはかからない。</text></svg><figcaption><b>図1</b>描画の流れ</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 750 165" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="10" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="72" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">3D の世界</text><text x="72" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">カメラが撮る</text><line x1="137" y1="76" x2="152.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="158.0,76.0 150.0,72.0 150.0,80.0" fill="#111111"/><rect x="160" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="222" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">画面効果</text><text x="222" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">霧・ぼかし・色調</text><line x1="287" y1="76" x2="302.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="308.0,76.0 300.0,72.0 300.0,80.0" fill="#111111"/><rect x="310" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="372" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">塗り</text><text x="372" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">IDで3つの層に分ける</text><rect x="318" y="98" width="33" height="16" fill="#bdbdbd" stroke="#bdbdbd" stroke-width="1" rx="0"/><text x="334.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">背景</text><rect x="355" y="98" width="33" height="16" fill="#03AF7A" stroke="#03AF7A" stroke-width="1" rx="0"/><text x="371.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">被写体</text><rect x="392" y="98" width="33" height="16" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="408.5" y="110" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="400">前面</text><line x1="437" y1="76" x2="452.0" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="458.0,76.0 450.0,72.0 450.0,80.0" fill="#111111"/><rect x="460" y="30" width="125" height="92" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="522" y="64" font-size="14" text-anchor="middle" fill="#111111" font-weight="700">文字を重ねる</text><text x="522" y="86" font-size="11" text-anchor="middle" fill="#555" font-weight="400">一番手前</text><line x1="587" y1="76" x2="602" y2="76.0" stroke="#111111" stroke-width="1.5"/><polygon points="608,76.0 600,72.0 600,80.0" fill="#111111"/><rect x="610" y="30" width="125" height="92" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="672" y="64" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">出力</text><text x="672" y="86" font-size="11" text-anchor="middle" fill="#ddd" font-weight="400">Syphon ／ Spout</text><text x="10" y="150" font-size="11.5" text-anchor="start" fill="#555" font-weight="400">世界と配置は塗りの対象。文字は塗りの後に重なるので、塗りのエフェクトはかからない。</text></svg><figcaption><b>図1</b>描画の流れ</figcaption></figure>
 <h2 id="start"><span class="no">02</span>起動と基本操作</h2>
 <ol>
   <li>Unity で対象 Scene を開いて Play します。最初の世界は City です。</li>
@@ -230,8 +228,8 @@
 <table>
   <thead><tr><th style="width:12%">名前</th><th style="width:26%">キー</th><th>用途</th><th>並び（左の列から）</th></tr></thead>
   <tbody>
-    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②エフェクト・配置 ／ ③APC mini mk2・文字・図形・照明・出力補正</td></tr>
-    <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・エフェクト ／ ②文字・配置・図形・照明 ／ ③APC mini mk2・Log（MPD218 は View ▾ から出す）</td></tr>
+    <tr><th>Perform</th><td class="nw"><kbd>F1</kbd></td><td>本番の操作</td><td>①Program・Worlds・Camera ／ ②エフェクト・配置 ／ ③APC mini mk2・文字・照明・出力補正</td></tr>
+    <tr><th>Bind</th><td class="nw"><kbd>F2</kbd></td><td>MIDI の割り当て（Learn）</td><td>①Worlds・Camera・エフェクト ／ ②文字・配置・照明 ／ ③APC mini mk2・Log（MPD218 は View ▾ から出す）</td></tr>
     <tr><th>Tune</th><td class="nw"><kbd>F3</kbd></td><td>全設定の調整（保管庫）</td><td>①Program・Stats・エフェクト ／ ②保管庫</td></tr>
     <tr><th>Light</th><td class="nw"><kbd>F4</kbd></td><td>照明の操作と編集</td><td>①Program・照明（演奏） ／ ②照明の編集</td></tr>
     <tr><th>Preview</th><td class="nw"><kbd>D</kbd></td><td>出力の確認</td><td>Program だけを全面に表示。タイトルバーとステータスバーも隠れる。<kbd>D</kbd> をもう一度押すと直前のレイアウトに戻る</td></tr>
@@ -247,14 +245,14 @@
       <div class="panelmap"><div class="cell" style="height:180px"><b>エフェクト</b><span>背景・被写体・前面・パレット</span></div><div class="cell" style="height:70px"><b>配置</b></div></div>
     </div>
     <div class="col" style="flex:1">
-      <div class="panelmap"><div class="cell" style="height:72px"><b>APC mini mk2</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>図形</b></div><div class="cell" style="height:52px"><b>照明</b></div><div class="cell" style="height:52px"><b>出力補正</b></div></div>
+      <div class="panelmap"><div class="cell" style="height:72px"><b>APC mini mk2</b></div><div class="cell" style="height:60px"><b>文字</b></div><div class="cell" style="height:52px"><b>照明</b></div><div class="cell" style="height:52px"><b>出力補正</b></div></div>
     </div>
   </div>
 </div>
 <ul>
   <li>タイトルバーの <b>配置を保存</b> を押すと、今のパネルの配置と大きさを、今のプリセットとして保存します。以後そのプリセットを押すと、保存した配置に戻ります。</li>
   <li><b>View ▾</b> の「保存した配置を消す（今のプリセット）」で元の配置に戻ります。「Reset layout」でも初期の並びに戻ります。View ▾ では各パネルの表示・非表示も切り替えられます。</li>
-  <li>レイアウトの保存キーは <code>2612.13</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
+  <li>レイアウトの保存キーは <code>2612.14</code> です。パネル構成を変えたときはこの番号を上げるので、保存していた配置は初期値に戻ります。</li>
   <li>畳める見出し（▸）は、最初は閉じています。開閉の状態は覚えます。</li>
 </ul>
 
@@ -267,14 +265,13 @@
     <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
     <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、次の地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
     <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす・落として戻す</td><td><a href="#arrangement">8章</a></td></tr>
-    <tr><th>図形</th><td>図形を出す、4つの図形、4つのルーパー</td><td><a href="#shapes">9章</a></td></tr>
-    <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">10章</a></td></tr>
-    <tr><th>照明</th><td>照明のプリセット（チップ・次）、スポットライト／ビーム／円／灯体のオンオフ、暗転、フェード。Perform・Bind にも出る</td><td><a href="#lights">11章</a></td></tr>
-    <tr><th>照明の編集</th><td>プリセットの保存・上書き・名前・並べ替え・消す、スポットライト・ムービングビーム・客席を向いた灯（円）・光芒・時刻のすべての設定。Light レイアウト（<kbd>F4</kbd>）に出る</td><td><a href="#lights">11章</a></td></tr>
-    <tr><th>出力補正</th><td>出力の最後にかける補正（プロジェクター補正・レンズ・ハレーション・トーン・色かぶり・彩度・グレイン・周辺減光）。Perform の右の列の照明の下に出る</td><td><a href="#post">13.1</a></td></tr>
-    <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッドと 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。右クリックで「名前を変える」「LEDの色…」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">14.1</a></td></tr>
-    <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">14章</a></td></tr>
-    <tr><th>保管庫</th><td>全コンポーネントの全設定。グループごとに日本語名で並ぶ。検索欄あり</td><td><a href="#vault">15章</a></td></tr>
+    <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">9章</a></td></tr>
+    <tr><th>照明</th><td>照明のプリセット（チップ・次）、スポットライト／ビーム／円／灯体のオンオフ、暗転、フェード。Perform・Bind にも出る</td><td><a href="#lights">10章</a></td></tr>
+    <tr><th>照明の編集</th><td>プリセットの保存・上書き・名前・並べ替え・消す、スポットライト・ムービングビーム・客席を向いた灯（円）・光芒・時刻のすべての設定。Light レイアウト（<kbd>F4</kbd>）に出る</td><td><a href="#lights">10章</a></td></tr>
+    <tr><th>出力補正</th><td>出力の最後にかける補正（プロジェクター補正・レンズ・ハレーション・トーン・色かぶり・彩度・グレイン・周辺減光）。Perform の右の列の照明の下に出る</td><td><a href="#post">12.1</a></td></tr>
+    <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッドと 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。右クリックで「名前を変える」「LEDの色…」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">13.1</a></td></tr>
+    <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">13章</a></td></tr>
+    <tr><th>保管庫</th><td>全コンポーネントの全設定。グループごとに日本語名で並ぶ。検索欄あり</td><td><a href="#vault">14章</a></td></tr>
     <tr><th>Stats</th><td>フレームレート・CPU/GPU 時間・描画数・メモリ</td><td>—</td></tr>
     <tr><th>Log</th><td>操作や MIDI のログ</td><td>—</td></tr>
   </tbody>
@@ -287,7 +284,7 @@
     <tr><th rowspan="4">中央</th><td>− / BPM / +</td><td>BPM を 1 ずつ上げ下げする。数字は今有効な BPM</td></tr>
     <tr><td>TAP</td><td>タップテンポ（<kbd>Enter</kbd> も同じ。MIDI <code>Tempo.Tap</code>）</td></tr>
     <tr><td>拍の表示</td><td>4つの四角が拍に合わせて点く</td></tr>
-    <tr><td>一時停止 P</td><td>出力全体をその瞬間で止める／再生する（<kbd>P</kbd> も同じ）。拍・世界・カメラ・文字・図形がすべて止まり、再生でその時点から続く。コンソールは動く。スクリーンショット用</td></tr>
+    <tr><td>一時停止 P</td><td>出力全体をその瞬間で止める／再生する（<kbd>P</kbd> も同じ）。拍・世界・カメラ・文字がすべて止まり、再生でその時点から続く。コンソールは動く。スクリーンショット用</td></tr>
     <tr><th rowspan="5">右</th><td>Save</td><td>全設定を保存（<kbd>⌘</kbd> <kbd>S</kbd>）</td></tr>
     <tr><td>− 100% +</td><td>部品の大きさ（50〜200%、10%刻み）。数字を押すと100%に戻る。レイアウトの保存キーごとに覚える</td></tr>
     <tr><td>配置を保存</td><td>今のパネル配置を今のプリセットとして保存</td></tr>
@@ -414,12 +411,12 @@
 <div class="pagefoot"><a href="#p1">← PAGE 1　概要と画面</a><a href="#p3">PAGE 3　描くもの →</a></div>
 </section>
 <section class="page" id="p3">
-<div class="pagehead"><span class="pno">PAGE 3 / 4</span><h1 class="ptitle">描くもの</h1><div class="psub">塗り・配置・図形・文字・照明・空気と光</div></div>
+<div class="pagehead"><span class="pno">PAGE 3 / 4</span><h1 class="ptitle">描くもの</h1><div class="psub">塗り・配置・文字・照明・空気と光</div></div>
 <h2 id="paint"><span class="no">07</span>塗り（層ごとの見た目）</h2>
 <p>世界の絵は、ぼかし・色調などの画面効果のあとで、画素ごとに3つの層に分けて描き直されます。層ごとに別々のエフェクトを持ちます。</p>
 <p>層を分けるために、世界の絵とは別に、画素ごとに「どの物体が写っているか」を表す番号（<b>ID</b>）をもう1枚、画面に映らない絵として描きます。車1台・魚1匹・木1本ごとに違う番号が付き、空・地面・草・道などには番号がありません（ID なし）。層の決まり方（7.1）、物体ごとの塗りの色（7.2）、輪郭を引く場所は、すべてこの ID で決まります。設定はエフェクトパネルの <b>背景</b>・<b>被写体</b>・<b>前面</b> の各タブにあります。</p>
 
-<figure class="fig"><svg viewBox="0 0 900 224" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="10" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="10" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="110" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">1　世界を描く</text><text x="110" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">画面効果まで（霧・ぼかし・色調）</text><line x1="202" y1="55" x2="224.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="230.0,55.0 222.0,51.0 222.0,59.0" fill="#111111"/><rect x="232" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="232" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="332" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">2　物体を見分ける</text><text x="332" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">どの物体の画素かの番号（ID）</text><line x1="424" y1="55" x2="446.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="452.0,55.0 444.0,51.0 444.0,59.0" fill="#111111"/><rect x="454" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="454" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="554" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">3　層を決める</text><text x="554" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">ID で 背景／被写体／前面</text><line x1="646" y1="55" x2="668.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="674.0,55.0 666.0,51.0 666.0,59.0" fill="#111111"/><rect x="676" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="676" y="20" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="776" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">4　色</text><text x="776" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">塗り・単色→モノクロ→段階</text><rect x="10" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="10" y="116" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="110" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">5　パターン</text><text x="110" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">マスの中心の色で形を描く</text><line x1="202" y1="151" x2="224.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="230.0,151.0 222.0,147.0 222.0,155.0" fill="#111111"/><rect x="232" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="232" y="116" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="332" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">6　輪郭</text><text x="332" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">ID の境目に線</text><line x1="424" y1="151" x2="446.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="452.0,151.0 444.0,147.0 444.0,155.0" fill="#111111"/><rect x="454" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="454" y="116" width="6" height="70" fill="#03AF7A" stroke="#03AF7A" stroke-width="1" rx="0"/><text x="554" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">7　コマ落とし</text><text x="554" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">更新しないコマは前の絵を使う</text><line x1="646" y1="151" x2="668.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="674.0,151.0 666.0,147.0 666.0,155.0" fill="#111111"/><rect x="676" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="676" y="116" width="6" height="70" fill="#F6AA00" stroke="#F6AA00" stroke-width="1" rx="0"/><text x="776" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">8　図形を重ねる</text><text x="776" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">配置の画素以外に</text><path d="M771,90 L771,103 L105,103 L105,116" fill="none" stroke="#111111" stroke-width="1.5"/><polygon points="105,116 101,108 109,108" fill="#111111"/><text x="10" y="214" font-size="11.5" text-anchor="start" fill="#555" font-weight="400">青の手順（4〜6）は層ごとに、その層のタブの設定で行う。7 で保持するのは 6 までの完成した絵。図形は保持されない。</text></svg><figcaption><b>図5</b>塗りの処理の順番（1フレームの中）</figcaption><div class="fignote">塗りは画面効果（ポストプロセス）の後に、世界を撮るカメラだけにかかる。</div></figure>
+<figure class="fig"><svg viewBox="0 0 900 224" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><rect x="10" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="10" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="110" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">1　世界を描く</text><text x="110" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">画面効果まで（霧・ぼかし・色調）</text><line x1="202" y1="55" x2="224.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="230.0,55.0 222.0,51.0 222.0,59.0" fill="#111111"/><rect x="232" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="232" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="332" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">2　物体を見分ける</text><text x="332" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">どの物体の画素かの番号（ID）</text><line x1="424" y1="55" x2="446.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="452.0,55.0 444.0,51.0 444.0,59.0" fill="#111111"/><rect x="454" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="454" y="20" width="6" height="70" fill="#111111" stroke="#111111" stroke-width="1" rx="0"/><text x="554" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">3　層を決める</text><text x="554" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">ID で 背景／被写体／前面</text><line x1="646" y1="55" x2="668.0" y2="55.0" stroke="#111111" stroke-width="1.5"/><polygon points="674.0,55.0 666.0,51.0 666.0,59.0" fill="#111111"/><rect x="676" y="20" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="676" y="20" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="776" y="50" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">4　色</text><text x="776" y="72" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">塗り・単色→モノクロ→段階</text><rect x="10" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="10" y="116" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="110" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">5　パターン</text><text x="110" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">マスの中心の色で形を描く</text><line x1="202" y1="151" x2="224.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="230.0,151.0 222.0,147.0 222.0,155.0" fill="#111111"/><rect x="232" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="232" y="116" width="6" height="70" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="332" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">6　輪郭</text><text x="332" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">ID の境目に線</text><line x1="424" y1="151" x2="446.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="452.0,151.0 444.0,147.0 444.0,155.0" fill="#111111"/><rect x="454" y="116" width="190" height="70" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><rect x="454" y="116" width="6" height="70" fill="#03AF7A" stroke="#03AF7A" stroke-width="1" rx="0"/><text x="554" y="146" font-size="13.5" text-anchor="middle" fill="#111111" font-weight="700">7　コマ落とし</text><text x="554" y="168" font-size="10.5" text-anchor="middle" fill="#555" font-weight="400">更新しないコマは前の絵を使う</text><line x1="646" y1="151" x2="668.0" y2="151.0" stroke="#111111" stroke-width="1.5"/><polygon points="674.0,151.0 666.0,147.0 666.0,155.0" fill="#111111"/><text x="10" y="214" font-size="11.5" text-anchor="start" fill="#555" font-weight="400">青の手順（4〜6）は層ごとに、その層のタブの設定で行う。7 で保持するのは 6 までの完成した絵。</text></svg><figcaption><b>図5</b>塗りの処理の順番（1フレームの中）</figcaption><div class="fignote">塗りは画面効果（ポストプロセス）の後に、世界を撮るカメラだけにかかる。</div></figure>
 <h3 id="paint-layers">7.1 層の決まり方</h3>
 <table>
   <thead><tr><th style="width:12%">層</th><th>入る物</th><th style="width:30%">キーの接頭辞</th></tr></thead>
@@ -503,7 +500,7 @@
 
 <figure class="fig"><svg viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><text x="110" y="50" font-size="11.5" text-anchor="end" fill="#111111" font-weight="400">出力（30 fps）</text><text x="110" y="96" font-size="11.5" text-anchor="end" fill="#111111" font-weight="400">絵（3コマ）</text><rect x="120" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="137" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">1</text><rect x="158" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="175" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">2</text><rect x="196" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="213" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">3</text><rect x="234" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="251" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">4</text><rect x="272" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="289" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">5</text><rect x="310" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="327" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">6</text><rect x="348" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="365" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">7</text><rect x="386" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="403" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">8</text><rect x="424" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="441" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">9</text><rect x="462" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="479" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">10</text><rect x="500" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="517" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">11</text><rect x="538" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="555" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">12</text><rect x="576" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="593" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">13</text><rect x="614" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="631" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">14</text><rect x="652" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="669" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">15</text><rect x="690" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="707" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">16</text><rect x="728" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="745" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">17</text><rect x="766" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="783" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">18</text><rect x="804" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="821" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">19</text><rect x="842" y="34" width="34" height="24" fill="#fff" stroke="#111111" stroke-width="1" rx="0"/><text x="859" y="51" font-size="10" text-anchor="middle" fill="#555" font-weight="400">20</text><rect x="120" y="80" width="110" height="24" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="175.0" y="97" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">3 フレーム</text><rect x="234" y="80" width="110" height="24" fill="#4DC4FF" stroke="#4DC4FF" stroke-width="1" rx="0"/><text x="289.0" y="97" font-size="10.5" text-anchor="middle" fill="#111111" font-weight="700">3 フレーム</text><rect x="348" y="80" width="110" height="24" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="403.0" y="97" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">3 フレーム</text><rect x="462" y="80" width="110" height="24" fill="#4DC4FF" stroke="#4DC4FF" stroke-width="1" rx="0"/><text x="517.0" y="97" font-size="10.5" text-anchor="middle" fill="#111111" font-weight="700">3 フレーム</text><rect x="576" y="80" width="110" height="24" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="631.0" y="97" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">3 フレーム</text><rect x="690" y="80" width="110" height="24" fill="#4DC4FF" stroke="#4DC4FF" stroke-width="1" rx="0"/><text x="745.0" y="97" font-size="10.5" text-anchor="middle" fill="#111111" font-weight="700">3 フレーム</text><rect x="804" y="80" width="72" height="24" fill="#005AFF" stroke="#005AFF" stroke-width="1" rx="0"/><text x="840.0" y="97" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">2 フレーム</text></svg><figcaption><b>図10</b>コマ落とし「3コマ」のときの更新（3 フレームごと）</figcaption><div class="fignote">更新を 1/4拍・1/2拍・1拍にすると、拍に合わせて絵が切り替わる。</div></figure>
 <ul>
-  <li>止めておくのは、色・パターン・輪郭まで済んだ絵と、どこが被写体・前面だったか（マスク）。図形は止めた絵の上に毎フレーム描くので、止まらない。</li>
+  <li>止めておくのは、色・パターン・輪郭まで済んだ絵と、どこが被写体・前面だったか（マスク）。文字は止めた絵の上に毎フレーム描くので、止まらない。</li>
   <li>コマ数の更新は出力のフレーム数で数える（3コマなら 30 fps で 1 秒に 10 回）。拍の更新は BPM の拍で数える。</li>
   <li>出力の大きさが変わったときと、コマ落としを全部オフにしたときは、止めた絵を捨てて次のフレームで取り直す。</li>
 </ul>
@@ -621,9 +618,8 @@
     <tr><th rowspan="2">光</th><td>持っている間の光</td><td><code>Held Light</code></td><td class="num">0–2</td><td class="num">1</td><td>持っているあいだ、カメラの左上に固定した光の強さ（太陽・空・時刻は使わない）</td></tr>
     <tr><td>世界の光へ移る</td><td><code>Drop Light Beats</code></td><td class="num">0–8 拍</td><td class="num">1</td><td>落としてから、世界の光へ移りきるまで（0 で落とした瞬間に世界の光）</td></tr>
     <tr><th>落とす</th><td>重力</td><td><code>Drop Gravity</code></td><td class="num">1–40 m/s²</td><td class="num">9.81</td><td>落ちる速さ</td></tr>
-    <tr><th rowspan="3">落として戻す</th><td>周期（拍）</td><td><code>Cycle Beats</code></td><td class="num">0–32 拍</td><td class="num">0（オフ）</td><td><a href="#cycle">8.7</a></td></tr>
-    <tr><td>落ちる拍</td><td><code>Cycle Fall Beats</code></td><td class="num">1–32 拍</td><td class="num">2</td><td>周期の終わりの何拍で落とすか（周期を超えない）</td></tr>
-    <tr><td>戻るまで（拍）</td><td><code>Cycle Back Beats</code></td><td class="num">1–32 拍</td><td class="num">4</td><td>落ち始めから何拍で戻るか</td></tr>
+    <tr><th rowspan="2">落として戻す</th><td>周期（拍）</td><td><code>Cycle Beats</code></td><td class="num">0–32 拍</td><td class="num">0（オフ）</td><td><a href="#cycle">8.7</a></td></tr>
+    <tr><td>落ち始める拍</td><td><code>Cycle Drop Beat</code></td><td class="num">1–31 拍</td><td class="num">6</td><td>周期の頭から何拍目で落とすか（周期 − 1 まで）。次の周期の頭で戻る</td></tr>
   </tbody>
 </table>
 
@@ -643,7 +639,7 @@
 <h3>8.5 描き方</h3>
 <ul>
   <li>毎フレーム、カメラの前方 40 m を中心に、カメラの向きで並べます。位置と大きさは見えている場所のままで、奥行きだけをカメラのすぐ前の薄い範囲に詰めて描くので、地面の下に入った部分も木の向こうの物も、世界の上に見えます（物どうしの前後は保つ）。霧はその距離のぶんかかります。持っているあいだは、カメラの画角（ショット・ズーム）にかかわらず画角 55°（Walk）のレンズで描くので、ショットを切り替えても配置はまったく同じ画に映ります（マッチカット）。落とすと同じ場所の世界の物になり、そこからは地面や木と前後します。Around に切り替えても配置の見た目の大きさは変わりません（カメラが同じ大きさに見える所まで離れます）。</li>
-  <li>ショット Around のあいだは、カットした瞬間の位置で世界に置かれ、重ね描きもしません。</li>
+  <li>ショット Around のあいだは、カットした瞬間の位置で世界に置かれます。重ね描きは続くので、建物などの向こうにあっても隠れません（レンズはカメラのもの）。</li>
   <li>持っているあいだは、太陽・空・時刻の光を使わず、カメラの左上に固定した光（<code>持っている間の光</code>）で塗ります。画面上の陰影の向きはいつも同じです。スポットライトは当たります。</li>
   <li>配置した物は塗りの「前面」の層です。</li>
 </ul>
@@ -668,26 +664,9 @@
 </div>
 
 <h3 id="cycle">8.7 落として戻す</h3>
-<p>周期（<code>Cycle Beats</code>）を 0 以外にすると、配置が出ているあいだ、周期ごとに自動で「落とす」（8.6）と「戻る」を繰り返します。拍の 0 から数えた周期の終わりの <code>落ちる拍</code> に入ると、物を落とします（パッドの「落とす」と同じ落ち方）。落ち始めから <code>戻るまで</code> の拍がたつと、落とした物を片付け、元の並べ方を、新しく混ぜ直した物（seed が変わる）で、小さい所から大きくなるように出します（約1拍）。落とすときは配置が出ている必要があり、出ていなければ次の周期まで何もしません。戻るのを待っているあいだは周期の判定を止めます。0 に戻すとオフです。</p>
+<p>周期（<code>Cycle Beats</code>）を 0 以外にすると、配置が出ているあいだ、周期ごとに自動で「落とす」（8.6）と「戻る」を繰り返します。拍の 0 から数えた周期の頭から <code>落ち始める拍</code> の拍目で、物を落とします（パッドの「落とす」と同じ落ち方）。次の周期の頭で、元の並べ方を、新しく混ぜ直した物（seed が変わる）で、小さい所から大きくなるように出します（約1拍）。落ちた物は片付けずに残り、パッドの「落とす」と同じく、見えなくなるか地面に刺さると消えます（たまりすぎると古い物から消えます）。例：周期 8・落ち始める拍 6 なら、6拍目で落ち、2拍空いて、次の周期の頭で戻ります。落とすときは配置が出ている必要があり、出ていなければ次の周期まで何もしません。戻るのを待っているあいだは周期の判定を止めます。0 に戻すとオフです。</p>
 
-<h2 id="shapes"><span class="no">09</span>図形</h2>
-<p>ShapeSynth の図形を、世界の上・配置の下に重ねます。塗りのエフェクトは図形にはかかりません。</p>
-<table>
-  <thead><tr><th style="width:18%">部品</th><th style="width:30%">キー・MIDI</th><th>動作</th></tr></thead>
-  <tbody>
-    <tr><th>図形を出す</th><td><code>World Shapes Visible</code>（初期 オン）／ <code>World.Shapes.Visible</code></td><td>図形の層を出す・消す</td></tr>
-    <tr><th>1 Column Rise</th><td><code>World.Shapes.1</code></td><td rowspan="4">押すたびに、その図形が1回出る。録音中のルーパーがあれば記録される。図形は保存済みの ShapeSynth プリセット（Mono/457・Mono/451・Motion/493・Motion/496）</td></tr>
-    <tr><th>2 Band Wipe</th><td><code>World.Shapes.2</code></td></tr>
-    <tr><th>3 Anticipate</th><td><code>World.Shapes.3</code></td></tr>
-    <tr><th>4 Pose</th><td><code>World.Shapes.4</code></td></tr>
-    <tr><th>Loop 1〜4</th><td><code>ShapeSynth.Looper.&lt;n&gt;.Cycle</code></td><td>押すたびに「録音 → 再生 → 止めて消す」。表示は ○ 押すと録音 ／ ● 録音中 ／ ▶ 再生中（回数・拍数）</td></tr>
-    <tr><th>×</th><td><code>ShapeSynth.Looper.&lt;n&gt;.Clear</code></td><td>そのルーパーを消す</td></tr>
-  </tbody>
-</table>
-<p>ルーパーは BPM に合わせ、小節にそろいます（起動時に BPM 同期をオンにする）。プリセットとルーパーの細かい設定は、保管庫「図形」の「ShapeSynthのプリセットとルーパー」にあります。</p>
-
-<figure class="fig"><svg viewBox="0 0 800 222" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><circle cx="120" cy="70" r="34" fill="#fff" stroke="#8a8a8a" stroke-width="3"/><text x="120" y="79" font-size="24" text-anchor="middle" fill="#8a8a8a" font-weight="700">○</text><text x="120" y="128" font-size="13" text-anchor="middle" fill="#111111" font-weight="700">押すと録音</text><line x1="158" y1="70" x2="356.0" y2="70.0" stroke="#111111" stroke-width="1.5"/><polygon points="362.0,70.0 354.0,66.0 354.0,74.0" fill="#111111"/><text x="260" y="60" font-size="11.5" text-anchor="middle" fill="#555" font-weight="400">押す</text><circle cx="400" cy="70" r="34" fill="#fff" stroke="#FF4B00" stroke-width="3"/><text x="400" y="79" font-size="24" text-anchor="middle" fill="#FF4B00" font-weight="700">●</text><text x="400" y="128" font-size="13" text-anchor="middle" fill="#111111" font-weight="700">録音中</text><line x1="438" y1="70" x2="636.0" y2="70.0" stroke="#111111" stroke-width="1.5"/><polygon points="642.0,70.0 634.0,66.0 634.0,74.0" fill="#111111"/><text x="540" y="60" font-size="11.5" text-anchor="middle" fill="#555" font-weight="400">押す</text><circle cx="680" cy="70" r="34" fill="#fff" stroke="#03AF7A" stroke-width="3"/><text x="680" y="79" font-size="24" text-anchor="middle" fill="#03AF7A" font-weight="700">▶</text><text x="680" y="128" font-size="13" text-anchor="middle" fill="#111111" font-weight="700">再生中</text><path d="M680,140 C640,200 160,200 122,146" fill="none" stroke="#111111" stroke-width="1.5"/><polygon points="120,138 115,150 127,147" fill="#111111"/><text x="400" y="212" font-size="11.5" text-anchor="middle" fill="#555" font-weight="400">押す（止めて消す）。× はいつでも消す</text></svg><figcaption><b>図14</b>ルーパーの状態（Loop 1〜4 のボタン）</figcaption></figure>
-<h2 id="text"><span class="no">10</span>文字</h2>
+<h2 id="text"><span class="no">09</span>文字</h2>
 <p>Type Layout のパターンを画面の一番上に重ねます。</p>
 <table>
   <thead><tr><th style="width:18%">部品</th><th style="width:30%">キー・MIDI</th><th>動作</th></tr></thead>
@@ -723,10 +702,10 @@
   </tbody>
 </table>
 <p>ここに出る8つ以外のパターンは、起動時にオフになり、パネルにも出ません。</p>
-<h2 id="lights"><span class="no">11</span>照明と時刻</h2>
-<p>画面の上の端に横向きのバーを固定し、最大8灯の灯（バーンドア付きの灯体）を吊ります。バーはどのショットでも画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離に置き、レンズの画角に合わせて大きさを変えます）。灯は画面の横軸を中心に首を振り、向き 90 でカメラを真っすぐ向きます。下や奥を向いているときは、スポットライトとして世界を照らし（光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません）、カメラのほうを向くと、光はカメラの前の「スクリーン面」で切れて世界には届かなくなり、光がスクリーン面を横切る所に丸（11.5）が画面の下から上がってきます。世界の中の照明と、演者を照らす照明が行き来するためのものです。上から見下ろすショット（Canopy・Orbit）と Around のあいだは、スポットライトはオンでも消え、暗転もかかりません（灯・光の筋・丸とも）。<br>バーは灯の数にかかわらず画面の幅いっぱいに渡します。バーと灯体はいつも世界のどの物より手前（カメラのすぐ前の薄い奥行き、配置よりも手前）に描かれ、塗りのエフェクト（パターン・塗り・輪郭）はかからず、コマ落としの被写体や図形にも覆われません。灯体はグレー（世界の粘土の色をグレーに寄せたもの）です。灯体を描くかどうかは「灯体」（<code>Show Rig</code>）1つで、スポットライトのバー・灯もムービングビームの灯体もまとめて出し入れします。</p>
-<h3>11.1 設定（照明の編集パネル）</h3>
-<p>照明は「照明」パネル（演奏）と「照明の編集」パネルの2つに分かれます。照明パネルでプリセットを選び（<a href="#light-presets">11.7</a>）、照明の編集パネルで細かい設定とプリセットの保存をします。Light レイアウト（<kbd>F4</kbd>）は、左に Program と照明、右に照明の編集を並べます。</p>
+<h2 id="lights"><span class="no">10</span>照明と時刻</h2>
+<p>画面の上の端に横向きのバーを固定し、最大8灯の灯（バーンドア付きの灯体）を吊ります。バーはどのショットでも画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離に置き、レンズの画角に合わせて大きさを変えます）。灯は画面の横軸を中心に首を振り、向き 90 でカメラを真っすぐ向きます。下や奥を向いているときは、スポットライトとして世界を照らし（光は世界の全シェーダーに足され、光の筋は霧の中に描かれます。影はできません）、カメラのほうを向くと、光はカメラの前の「スクリーン面」で切れて世界には届かなくなり、光がスクリーン面を横切る所に丸（10.5）が画面の下から上がってきます。世界の中の照明と、演者を照らす照明が行き来するためのものです。上から見下ろすショット（Canopy・Orbit）と Around のあいだは、スポットライトはオンでも消え、暗転もかかりません（灯・光の筋・丸とも）。<br>バーは灯の数にかかわらず画面の幅いっぱいに渡します。バーと灯体はいつも世界のどの物より手前（カメラのすぐ前の薄い奥行き、配置よりも手前）に描かれ、塗りのエフェクト（パターン・塗り・輪郭）はかからず、コマ落としの被写体にも覆われません。灯体はグレー（世界の粘土の色をグレーに寄せたもの）です。灯体を描くかどうかは「灯体」（<code>Show Rig</code>）1つで、スポットライトのバー・灯もムービングビームの灯体もまとめて出し入れします。</p>
+<h3>10.1 設定（照明の編集パネル）</h3>
+<p>照明は「照明」パネル（演奏）と「照明の編集」パネルの2つに分かれます。照明パネルでプリセットを選び（<a href="#light-presets">10.7</a>）、照明の編集パネルで細かい設定とプリセットの保存をします。Light レイアウト（<kbd>F4</kbd>）は、左に Program と照明、右に照明の編集を並べます。</p>
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:13%">表示名</th><th style="width:18%">キー（<code>World Spotlights </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -739,13 +718,13 @@
     <tr><td>スリットの数</td><td><code>Shape Slits</code></td><td class="num">2–10</td><td class="num">4</td><td>スリットの帯の数</td></tr>
     <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
     <tr><td>形の回転</td><td><code>Gobo Spin</code></td><td class="num">−2–2</td><td class="num">0</td><td>形が光の軸のまわりに回る（ゴボローテーション）。1小節（4拍）に回る回数。拍の時計ではなく、時間 × BPM でなめらかに回る（タップや小節の補正で止まったり急いだりしない）。マイナスで逆回り。世界に当たる形と客席側の丸が同じ角度で回る。速さを変えても角度は飛ばない</td></tr>
-    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>11.3</td></tr>
+    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>10.3</td></tr>
     <tr><th rowspan="5">光</th><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td></td></tr>
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
     <tr><td>広がり</td><td><code>Angle</code></td><td class="num">2–80 度</td><td class="num">20</td><td>円錐の角度</td></tr>
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–5</td><td class="num">1</td><td>0 で筋を描かない</td></tr>
     <tr><td>暗転</td><td><code>Dim</code></td><td class="num">0–1</td><td class="num">0.6</td><td>オンのあいだ、空・霧・環境光・太陽をこの割合だけ落とす</td></tr>
-    <tr><th>縦振り・横振り・明るさ</th><td colspan="5">それぞれエフェクト（11.2）。キーは <code>Tilt FX </code>・<code>Pan FX </code>・<code>Dimmer FX </code> の後に 11.2 のキー</td></tr>
+    <tr><th>縦振り・横振り・明るさ</th><td colspan="5">それぞれエフェクト（10.2）。キーは <code>Tilt FX </code>・<code>Pan FX </code>・<code>Dimmer FX </code> の後に 10.2 のキー</td></tr>
     <tr><th rowspan="6">吊り</th><td>灯体</td><td><code>Show Rig</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>オフでバー・灯とムービングビームの灯体を描かない（光と丸はそのまま）。MIDI <code>World.Spotlights.Fixtures</code>。ムービングビームには灯体だけの設定はない</td></tr>
     <tr><td>バーの幅</td><td><code>Bar Width</code></td><td class="num">0.1–1</td><td class="num">0.75</td><td>両端の灯の間隔、画面の幅に対して（バー自体はいつも画面いっぱい）</td></tr>
     <tr><td>灯の大きさ</td><td><code>Lamp Size</code></td><td class="num">0.03–0.3</td><td class="num">0.0672</td><td>灯体の大きさ、画面の高さに対して</td></tr>
@@ -755,7 +734,7 @@
     <tr><th>パッド</th><td colspan="5">「次の縦振り」（<code>World.Spotlights.Next Move</code>）・「次の明るさ」（<code>World.Spotlights.Next Flash</code>）：押すたびにそのエフェクトの波形を次へ（なし → サイン → 矩形 → ノコギリ → 往復 → ランダム → なし）</td></tr>
   </tbody>
 </table>
-<h3>11.2 エフェクト（縦振り・横振り・明るさ）</h3>
+<h3>10.2 エフェクト（縦振り・横振り・明るさ）</h3>
 <p>照明卓のエフェクトと同じ考え方で、拍に合わせた波を灯ごとに位相をずらして掛けます。縦振りは向き（度）に、横振りは横の向き（度）に足し、明るさは灯の明るさを下げます（振れ幅 1 で、波の底で消える）。</p>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:16%">キー</th><th class="num" style="width:22%">範囲</th><th class="num" style="width:17%">初期値（縦・横／明るさ）</th><th>内容</th></tr></thead>
@@ -768,9 +747,9 @@
     <tr><th>ウィング</th><td><code>Wings</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>左右対称にし、両端から同時に進む</td></tr>
   </tbody>
 </table>
-<h3>11.3 色（<code>World Spotlights Color Order</code>）</h3>
+<h3>10.3 色（<code>World Spotlights Color Order</code>）</h3>
 <p>灯の色は塗りのパレット（今選んでいるパレット）から取ります。左の灯から、パレットの1色目・2色目…と順に割り当て、色の数を越えたら1色目に戻ります。「拍で回す」では、拍ごとに割り当てが1色ずつずれます。灯体のレンズはこの色で、明るさに合わせて光ります。</p>
-<h3>11.4 光の当たり方</h3>
+<h3>10.4 光の当たり方</h3>
 <table>
   <tbody>
     <tr><th style="width:18%">円錐</th><td>「広がり」が円錐の全角。中心から半角の 60% までは最も明るく、そこから縁へなめらかに暗くなる</td></tr>
@@ -792,7 +771,7 @@
       ドット・リング・スリット・木漏れ日は、縁を硬くし、光の筋も同じ形で抜く（ドット・スリット・木漏れ日は筋が細い光の束になる）。客席側の丸も同じ形で描く</td></tr>
   </tbody>
 </table>
-<h3>11.5 客席を向いた灯の丸</h3>
+<h3>10.5 客席を向いた灯の丸</h3>
 <p>灯の光の軸がスクリーン面を横切る所に、その灯の丸を「光の丸」のレイヤー（文字のすぐ下、世界の上）に p5.Unite で描きます。位置はその点の画面上の位置、大きさはそこでの円錐の太さ（レンズからの距離 × 広がり）で、どちらも計算で決まります。灯がカメラへ向くにつれて丸は画面の下から上がってきて、向き 90 で灯の位置に重なります。色は灯の色、濃さは「最大の濃さ」× 明るさのエフェクトで、形は灯の形（四角・ドット・リングなど）に合わせ、画面での灯体の向きに回します。最大の濃さが 1 未満のあいだは丸を加算で重ね（重なった所は明るくなり、下の絵も透けて見える）、1 では上に塗ります。</p>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー（<code>World Light Circles </code>の後）</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
@@ -802,7 +781,7 @@
     <tr><th>縁のぼかし</th><td><code>Softness</code></td><td class="num">0–12 px</td><td class="num">3</td><td>丸の縁をほんの少しぼかす（1080 の高さでの px、ほかの大きさでは比例）。中は均一な塗りのまま</td></tr>
   </tbody>
 </table>
-<h3 id="beams">11.6 ムービングビーム</h3>
+<h3 id="beams">10.6 ムービングビーム</h3>
 <p>画面の上の奥に、小さく暗い灯体を横一列に吊り、細く硬い光の筋（ビーム）を霧の中へ下に投げます。灯体は画面の同じ位置に見えます（カメラから <code>奥行き</code> の距離、画面の上から <code>高さ</code>）。灯体は暗い粘土の色で、世界の物と同じ奥行きに描くので、手前の物に隠れ、塗りのエフェクトもかかります。灯体の出し入れはスポットライトの「灯体」（<code>World Spotlights Show Rig</code>）と共通です。スポットライトの後ろの灯として扱い、世界を少しだけ照らし、光の筋が霧の中に見えます。形はスポットライトの形にかかわらず丸です。<code>向き</code> がプラスでカメラへ向くと、光はスクリーン面で切れ、小さな丸が光の丸のレイヤーに出ます。丸はスポットライトと同じく画面の下から上がってきて、その分だけ世界の光と筋が弱まります。上から見下ろすショットと Around では消えます。暗転はスポットライトがオンのときだけかかります。</p>
 <table>
   <thead><tr><th style="width:10%">グループ</th><th style="width:15%">表示名</th><th style="width:18%">キー（<code>World Moving Beams </code>の後）</th><th class="num" style="width:12%">範囲</th><th class="num" style="width:9%">初期値</th><th>内容</th></tr></thead>
@@ -816,7 +795,7 @@
     <tr><td>広がり</td><td><code>Angle</code></td><td class="num">0.5–20</td><td class="num">3</td><td>ビームの太さ（度）</td></tr>
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–10</td><td class="num">3</td><td>霧の中の筋の明るさ</td></tr>
     <tr><td>世界への光</td><td><code>Strength</code></td><td class="num">0–10</td><td class="num">1</td><td>当たった所を照らす強さ（弱め）</td></tr>
-    <tr><th>エフェクト</th><td colspan="5">「縦振り」（<code>Tilt FX</code>、向きを動かす）・「横振り」（<code>Lean FX</code>、傾きを動かす）・「明るさ」（<code>Dimmer FX</code>）。中身はスポットライトのエフェクト（11.2）と同じで、値は別に持つ</td></tr>
+    <tr><th>エフェクト</th><td colspan="5">「縦振り」（<code>Tilt FX</code>、向きを動かす）・「横振り」（<code>Lean FX</code>、傾きを動かす）・「明るさ」（<code>Dimmer FX</code>）。中身はスポットライトのエフェクト（10.2）と同じで、値は別に持つ</td></tr>
     <tr><th rowspan="5">置き場所</th><td>並びの幅</td><td><code>Width</code></td><td class="num">0–1</td><td class="num">0.8</td><td>画面の幅に対して</td></tr>
     <tr><td>高さ</td><td><code>Height</code></td><td class="num">0–0.5</td><td class="num">0.12</td><td>画面の上から、画面の高さに対して（大きいほど下に吊る）</td></tr>
     <tr><td>奥行き</td><td><code>Depth</code></td><td class="num">2–60</td><td class="num">14</td><td>カメラからの距離（m）</td></tr>
@@ -826,8 +805,8 @@
   </tbody>
 </table>
 
-<h3 id="light-presets">11.7 プリセット（キュー）</h3>
-<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。13.2 を参照）。</p>
+<h3 id="light-presets">10.7 プリセット（キュー）</h3>
+<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、スポットライトとビームのオン/オフ、向き・パン（ビームは傾き）・扇、スポットライトの形とその数値・形の回転、縦振り・横振り・明るさのエフェクトです。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。12.2 を参照）。</p>
 <table>
   <thead><tr><th style="width:15%">パネル</th><th>内容</th></tr></thead>
   <tbody>
@@ -837,7 +816,7 @@
 </table>
 <p>フェードでは、数値はなめらかに（始めと終わりをゆるやかに）移り、形・波形・オンオフなどの選択はフェードの始めに切り替わります。最初の8つのプリセットと「次」にパッドがあります。入っている例：「奥をゆっくり」「客席へドット」「ビーム交差」「回るスリット」。</p>
 
-<h3>11.8 時刻</h3>
+<h3>10.8 時刻</h3>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -845,7 +824,7 @@
     <tr><th>周回</th><td><code>Arbor Time Cycle</code></td><td class="num">オフ・16・32・64・128拍</td><td class="num">オフ</td><td>その拍数で1日が回る（太陽が1周し、光芒の傾きもついて回る）。物やカメラの速さは変わらない</td></tr>
   </tbody>
 </table>
-<figure class="fig"><svg viewBox="0 0 900 86" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><defs><linearGradient id="g10" x1="0" x2="1"><stop offset="0" stop-color="#EAE7E2"/><stop offset=".25" stop-color="#F6AA00"/><stop offset=".5" stop-color="#0D1530"/><stop offset=".75" stop-color="#C7C7C2"/><stop offset="1" stop-color="#EAE7E2"/></linearGradient></defs><rect x="40" y="20" width="820" height="30" fill="url(#g10)" stroke="#111111" stroke-width="1" rx="0"/><line x1="40" y1="50" x2="40" y2="58" stroke="#111111"/><text x="40" y="74" font-size="11.4" text-anchor="start" fill="#111111" font-weight="400">0 昼</text><line x1="245.0" y1="50" x2="245.0" y2="58" stroke="#111111"/><text x="245.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.25 夕方</text><line x1="450.0" y1="50" x2="450.0" y2="58" stroke="#111111"/><text x="450.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.5 夜</text><line x1="655.0" y1="50" x2="655.0" y2="58" stroke="#111111"/><text x="655.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.75 霧</text><line x1="860" y1="50" x2="860" y2="58" stroke="#111111"/><text x="860" y="74" font-size="11.4" text-anchor="end" fill="#111111" font-weight="400">1（= 0）</text></svg><figcaption><b>図15</b>時刻（Arbor Time Of Day）</figcaption><div class="fignote">「周回」をオンにすると、その拍数でこの帯を左から右へ回り続ける。</div></figure>
+<figure class="fig"><svg viewBox="0 0 900 86" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><defs><linearGradient id="g10" x1="0" x2="1"><stop offset="0" stop-color="#EAE7E2"/><stop offset=".25" stop-color="#F6AA00"/><stop offset=".5" stop-color="#0D1530"/><stop offset=".75" stop-color="#C7C7C2"/><stop offset="1" stop-color="#EAE7E2"/></linearGradient></defs><rect x="40" y="20" width="820" height="30" fill="url(#g10)" stroke="#111111" stroke-width="1" rx="0"/><line x1="40" y1="50" x2="40" y2="58" stroke="#111111"/><text x="40" y="74" font-size="11.4" text-anchor="start" fill="#111111" font-weight="400">0 昼</text><line x1="245.0" y1="50" x2="245.0" y2="58" stroke="#111111"/><text x="245.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.25 夕方</text><line x1="450.0" y1="50" x2="450.0" y2="58" stroke="#111111"/><text x="450.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.5 夜</text><line x1="655.0" y1="50" x2="655.0" y2="58" stroke="#111111"/><text x="655.0" y="74" font-size="11.4" text-anchor="middle" fill="#111111" font-weight="400">0.75 霧</text><line x1="860" y1="50" x2="860" y2="58" stroke="#111111"/><text x="860" y="74" font-size="11.4" text-anchor="end" fill="#111111" font-weight="400">1（= 0）</text></svg><figcaption><b>図14</b>時刻（Arbor Time Of Day）</figcaption><div class="fignote">「周回」をオンにすると、その拍数でこの帯を左から右へ回り続ける。</div></figure>
 <table>
   <thead><tr><th class="num" style="width:12%">時刻</th><th style="width:16%">名前</th><th style="width:24%">空（天頂・地平・地面）</th><th class="num" style="width:13%">太陽の強さ</th><th class="num" style="width:13%">太陽の高さ</th><th class="num">霧の濃さ</th></tr></thead>
   <tbody>
@@ -857,10 +836,10 @@
 </table>
 <p>隣りあう2つの間はなめらかに混ざり（環境光の色も同じ）、太陽の向きは1日で 360° 回ります。時刻が変えるのはシェーダーに渡す値だけで、世界ごとに記録される見た目は変わりません。</p>
 
-<h2 id="air"><span class="no">12</span>空気と光</h2>
+<h2 id="air"><span class="no">11</span>空気と光</h2>
 <p>世界の空気と光の描き方です。本番中はあまり触らない設定で、保管庫の「空気と光」にあります（表示名は保管庫の英語の名前）。「世界ごと」の値は世界ごとに記録されます（5章）。</p>
-<h3>12.1 空と霧（保管庫「空・霧・光・時刻」）</h3>
-<figure class="fig"><svg viewBox="0 0 900 232" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D0D0E"/><stop offset=".48" stop-color="#C7C7C2"/><stop offset=".52" stop-color="#C7C7C2"/><stop offset="1" stop-color="#333"/></linearGradient><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#C7C7C2" stop-opacity=".95"/></linearGradient></defs><rect x="30" y="20" width="120" height="180" fill="url(#gs)" stroke="#111111" stroke-width="1" rx="0"/><line x1="150" y1="30" x2="166" y2="30" stroke="#111111"/><text x="170" y="34" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">天頂 Zenith</text><line x1="150" y1="110" x2="166" y2="110" stroke="#111111"/><text x="170" y="114" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">地平 Horizon</text><line x1="150" y1="190" x2="166" y2="190" stroke="#111111"/><text x="170" y="194" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">地面 Ground</text><text x="30" y="222" font-size="11" text-anchor="start" fill="#555" font-weight="400">空のグラデーション（Forest の初期）</text><rect x="330" y="20" width="540" height="180" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="360" y="140" width="22" height="30" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="432" y="136" width="22" height="34" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="504" y="132" width="22" height="38" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="576" y="128" width="22" height="42" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="648" y="124" width="22" height="46" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="720" y="120" width="22" height="50" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="792" y="116" width="22" height="54" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="330" y="20" width="540" height="180" fill="url(#gf)" stroke="none" stroke-width="1" rx="0"/><line x1="330" y1="200" x2="870" y2="200" stroke="#111111"/><text x="340" y="40" font-size="11" text-anchor="start" fill="#111111" font-weight="400">近い</text><text x="860" y="40" font-size="11" text-anchor="end" fill="#111111" font-weight="400">遠い：霧の色（地平の色）に溶ける</text><text x="330" y="222" font-size="11" text-anchor="start" fill="#555" font-weight="400">霧：距離が遠いほど、低いほど濃い（濃さ Density・高さの減衰 Height Falloff・基準の高さ Base Height）</text></svg><figcaption><b>図16</b>空と霧</figcaption><div class="fignote">霧が全部かかったところの物は描かずに飛ばす（Cull、初期 オン）。霧のオンオフは「Fade Beats」（初期 4 拍）かけて移る。</div></figure>
+<h3>11.1 空と霧（保管庫「空・霧・光・時刻」）</h3>
+<figure class="fig"><svg viewBox="0 0 900 232" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D0D0E"/><stop offset=".48" stop-color="#C7C7C2"/><stop offset=".52" stop-color="#C7C7C2"/><stop offset="1" stop-color="#333"/></linearGradient><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#C7C7C2" stop-opacity=".95"/></linearGradient></defs><rect x="30" y="20" width="120" height="180" fill="url(#gs)" stroke="#111111" stroke-width="1" rx="0"/><line x1="150" y1="30" x2="166" y2="30" stroke="#111111"/><text x="170" y="34" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">天頂 Zenith</text><line x1="150" y1="110" x2="166" y2="110" stroke="#111111"/><text x="170" y="114" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">地平 Horizon</text><line x1="150" y1="190" x2="166" y2="190" stroke="#111111"/><text x="170" y="194" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">地面 Ground</text><text x="30" y="222" font-size="11" text-anchor="start" fill="#555" font-weight="400">空のグラデーション（Forest の初期）</text><rect x="330" y="20" width="540" height="180" fill="#fff" stroke="#d6d6d6" stroke-width="1" rx="0"/><rect x="360" y="140" width="22" height="30" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="432" y="136" width="22" height="34" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="504" y="132" width="22" height="38" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="576" y="128" width="22" height="42" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="648" y="124" width="22" height="46" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="720" y="120" width="22" height="50" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="792" y="116" width="22" height="54" fill="#555" stroke="#555" stroke-width="1" rx="0"/><rect x="330" y="20" width="540" height="180" fill="url(#gf)" stroke="none" stroke-width="1" rx="0"/><line x1="330" y1="200" x2="870" y2="200" stroke="#111111"/><text x="340" y="40" font-size="11" text-anchor="start" fill="#111111" font-weight="400">近い</text><text x="860" y="40" font-size="11" text-anchor="end" fill="#111111" font-weight="400">遠い：霧の色（地平の色）に溶ける</text><text x="330" y="222" font-size="11" text-anchor="start" fill="#555" font-weight="400">霧：距離が遠いほど、低いほど濃い（濃さ Density・高さの減衰 Height Falloff・基準の高さ Base Height）</text></svg><figcaption><b>図15</b>空と霧</figcaption><div class="fignote">霧が全部かかったところの物は描かずに飛ばす（Cull、初期 オン）。霧のオンオフは「Fade Beats」（初期 4 拍）かけて移る。</div></figure>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -879,7 +858,7 @@
     <tr><th>Cull</th><td><code>Arbor Fog Cull</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>霧に完全に隠れる物（99.9% 以上）は描かない。空がオフのときは効かない</td></tr>
   </tbody>
 </table>
-<h3>12.2 光（保管庫「空・霧・光・時刻」）</h3>
+<h3>11.2 光（保管庫「空・霧・光・時刻」）</h3>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -889,7 +868,7 @@
     <tr><th>Yaw ／ Pitch</th><td><code>Arbor Light Yaw ／ Arbor Light Pitch</code></td><td class="num">−180–180 ／ 0–90°</td><td class="num">世界ごと</td><td>太陽の向きと高さ。光芒と塵の明るさもこの向きに従う</td></tr>
   </tbody>
 </table>
-<h3>12.3 光芒（保管庫「光芒」）</h3>
+<h3>11.3 光芒（保管庫「光芒」）</h3>
 <p>照明パネルの「光芒」グループに、光芒（オンオフ）・強さ（<code>Intensity</code>）・数（<code>Count</code>）・上のぼかし（<code>Top Fade</code>）を出します。柱は太陽の方へ傾き、高さで上の方から消えていきます。太陽が低い（高さ約12°以下、夕方など）と柱は消え、約27°で元の明るさに戻ります。</p>
 <p>太陽の向きに傾いた光の柱を、カメラを囲む箱の中に立てて加算で描きます。柱はそれぞれ自分の周期で現れては消え、流れる筋が入ります。太陽の方を向くほど明るく見え、霧が濃いと遠くの柱は霧に沈みます。</p>
 <table>
@@ -909,7 +888,7 @@
     <tr><th>Top Fade</th><td><code>Arbor Rays Top Fade</code></td><td class="num">0–1</td><td class="num">0.35</td><td>柱の高さのこの割合から上を消していく（上端が見えないように）</td></tr>
   </tbody>
 </table>
-<h3>12.4 塵（保管庫「塵」）</h3>
+<h3>11.4 塵（保管庫「塵」）</h3>
 <p>カメラを囲む箱の中に、光る小さな粒を浮かべて加算で描きます。粒はゆっくり漂って渦を巻き、向きが変わるときにきらめきます。ピントから外れた粒は大きく柔らかい円になり、そのぶん暗くなります。</p>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
@@ -924,7 +903,7 @@
     <tr><th>Drift</th><td><code>Arbor Dust Drift</code></td><td class="num">0–5</td><td class="num">1</td><td>漂う速さ</td></tr>
   </tbody>
 </table>
-<h3>12.5 色調（保管庫「色調」）</h3>
+<h3>11.5 色調（保管庫「色調」）</h3>
 <p>世界の物・空・湖の色を、各シェーダーの最後で整えます（画面全体のポストプロセスではありません。光芒・塵・光の筋にはかかりません）。順番は 彩度 → コントラスト → 黒の持ち上げ → 影と明部の色味 です。色味は明るさを変えずに色相だけを寄せます。</p>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
@@ -937,8 +916,8 @@
     <tr><th>Highlights ／ Strength</th><td><code>Arbor Grade Highlights ／ Highlight Strength</code></td><td class="num">色 ／ 0–1.5</td><td class="num">赤み ／ 0.15</td><td>明るいところの色味</td></tr>
   </tbody>
 </table>
-<h3>12.6 ピント（保管庫「ピント」）</h3>
-<figure class="fig"><svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><line x1="40" y1="90" x2="860" y2="90" stroke="#111111"/><circle cx="40" cy="90" r="7" fill="#111111"/><text x="40" y="116" font-size="11" text-anchor="middle" fill="#111111" font-weight="400">カメラ</text><line x1="220" y1="50" x2="220" y2="130" stroke="#005AFF" stroke-width="3"/><text x="220" y="42" font-size="11.5" text-anchor="middle" fill="#005AFF" font-weight="700">近い距離 10 m</text><line x1="760" y1="50" x2="760" y2="130" stroke="#F6AA00" stroke-width="3"/><text x="760" y="42" font-size="11.5" text-anchor="middle" fill="#F6AA00" font-weight="700">遠い距離 40 m</text><path d="M220,120 C400,150 580,150 760,120" fill="none" stroke="#111111" stroke-width="1.5"/><line x1="706" y1="138" x2="754.2" y2="123.7" stroke="#111111" stroke-width="1.5"/><polygon points="760.0,122.0 751.2,120.4 753.5,128.1" fill="#111111"/><text x="490" y="162" font-size="11.5" text-anchor="middle" fill="#111111" font-weight="400">ピント送り（Rack）：送りの拍（初期 2 拍）かけて、なめらかに移る</text></svg><figcaption><b>図17</b>ピント送り</figcaption><div class="fignote">被写界深度（Bokeh）。F値 1.4・焦点距離 150 mm が初期値で、F値が小さいほどぼける。塵はピントから外れると大きく柔らかい円になる。</div></figure>
+<h3>11.6 ピント（保管庫「ピント」）</h3>
+<figure class="fig"><svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><line x1="40" y1="90" x2="860" y2="90" stroke="#111111"/><circle cx="40" cy="90" r="7" fill="#111111"/><text x="40" y="116" font-size="11" text-anchor="middle" fill="#111111" font-weight="400">カメラ</text><line x1="220" y1="50" x2="220" y2="130" stroke="#005AFF" stroke-width="3"/><text x="220" y="42" font-size="11.5" text-anchor="middle" fill="#005AFF" font-weight="700">近い距離 10 m</text><line x1="760" y1="50" x2="760" y2="130" stroke="#F6AA00" stroke-width="3"/><text x="760" y="42" font-size="11.5" text-anchor="middle" fill="#F6AA00" font-weight="700">遠い距離 40 m</text><path d="M220,120 C400,150 580,150 760,120" fill="none" stroke="#111111" stroke-width="1.5"/><line x1="706" y1="138" x2="754.2" y2="123.7" stroke="#111111" stroke-width="1.5"/><polygon points="760.0,122.0 751.2,120.4 753.5,128.1" fill="#111111"/><text x="490" y="162" font-size="11.5" text-anchor="middle" fill="#111111" font-weight="400">ピント送り（Rack）：送りの拍（初期 2 拍）かけて、なめらかに移る</text></svg><figcaption><b>図16</b>ピント送り</figcaption><div class="fignote">被写界深度（Bokeh）。F値 1.4・焦点距離 150 mm が初期値で、F値が小さいほどぼける。塵はピントから外れると大きく柔らかい円になる。</div></figure>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -951,7 +930,7 @@
     <tr><th>Focal Length</th><td><code>Arbor Focus Focal Length</code></td><td class="num">10–300 mm</td><td class="num">150</td><td>焦点距離</td></tr>
   </tbody>
 </table>
-<h3>12.7 湖の水（保管庫「湖」）</h3>
+<h3>11.7 湖の水（保管庫「湖」）</h3>
 <p>Under the Lake の世界で、湖底・魚などと水面を描きます。水面は波打つ円盤で、斜めから見るほど空を映し、太陽のきらめきが入ります。水中では、深いほど・遠いほど水の色に濁ります。湖底と生き物には揺れる光の網（コースティクス）が映ります。魚・岩・石・水草は被写体の「海」に入り、湖底・泡・水面は背景です。</p>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
@@ -969,17 +948,17 @@
 </section>
 <section class="page" id="p4">
 <div class="pagehead"><span class="pno">PAGE 4 / 4</span><h1 class="ptitle">設定と割り当て</h1><div class="psub">テンポ・MIDI・保管庫・付録</div></div>
-<h2 id="tempo"><span class="no">13</span>テンポ・フレームレート・出力</h2>
+<h2 id="tempo"><span class="no">12</span>テンポ・フレームレート・出力</h2>
 <table>
   <thead><tr><th style="width:16%">項目</th><th style="width:26%">キー</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>BPM</th><td>タイトルバー</td><td>− / + で 1 ずつ。<b>TAP</b>・<kbd>Enter</kbd>・<code>Tempo.Tap</code> でタップテンポ（直近の Tap Count 回の平均。2 秒あくと数え直し、50 ms 以内に重なった入力は1回に数える）。2回目のタップから新しいテンポがすぐ効き、最後のタップを拍の頭として、次の拍の頭で揃うように1拍のあいだだけ拍の進みを速めるか遅らせる（0.5〜1.5 倍。拍は戻らない）。世界の拍・配置・照明・ルーパー・カメラのループはすべてこの拍で進む</td></tr>
     <tr><th>フレームレート固定</th><td><code>Show Frame Rate Fixed</code>（初期 オン）</td><td>固定中は VSync オフ</td></tr>
     <tr><th>フレームレート</th><td><code>Show Frame Rate</code>（24・30・60、初期 30）</td><td>ステータスバーに「今のfps / 目標」</td></tr>
-    <tr><th>出力</th><td>保管庫「テンポと出力」</td><td>出力（Output Texture）・Syphon・Spout・レイヤー。出力の補正は <a href="#post">13.1</a></td></tr>
+    <tr><th>出力</th><td>保管庫「テンポと出力」</td><td>出力（Output Texture）・Syphon・Spout・レイヤー。出力の補正は <a href="#post">12.1</a></td></tr>
   </tbody>
 </table>
-<h3 id="post">13.1 出力補正</h3>
+<h3 id="post">12.1 出力補正</h3>
 <p>出力（Syphon ／ Spout とコンソールの Program）の絵に、最後に補正をかけます。会場のプロジェクターの色・明るさ・黒の浮きを合わせるためのもので、あわせてフィルムのような質感（にじみ・粒・周辺の暗さ）も足せます。出力用のカメラに付いた <code>Output Post Effects</code> が、そのフレームのカメラがすべて描き終わったあとに、出力の絵をその場で直します。補正は「出力補正」パネル（Perform の右の列、照明の下）に出ます。値は PrefsGUI で保存されます（プリセットはありません）。</p>
 <p>いちばん上の「出力補正」のスイッチ（<code>Output Post On</code>、初期値 オフ、MIDI <code>Output.Post.On</code>）が全体のオンオフです。オフのあいだは何も処理せず、負荷もかかりません。「すべて戻す」で全部の値を初期値に戻します（全体のスイッチと MIDI の割り当ては変えません）。各グループは畳める見出しで、中に「オン」（グループごとのオンオフ。初期値はすべてオン）と、そのグループの値だけを初期値に戻す「戻す」があります。かける順番は次の通りです。</p>
 <table>
@@ -1034,7 +1013,7 @@
   </tbody>
 </table>
 <p>初期値は何もかけない値なので、オンにしただけでは絵は変わりません。プロジェクターを合わせるときは、プロジェクター補正のグループだけを動かします。保存の名前は <code>Output Post …</code> です。</p>
-<h3 id="prefs">13.2 設定の保存先</h3>
+<h3 id="prefs">12.2 設定の保存先</h3>
 <p>設定（PrefsGUI の値。エフェクト・配置・照明・出力補正・MIDI の割り当て・コンソールのレイアウトなど）は、Mac でも Windows でも <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/Prefs/Prefs.json</code> に保存し、Git に残します。照明のプリセット（<code>LightPresets.json</code>）も同じフォルダの上にあります。保存先は Scene の <code>Common/Prefs Path</code> にある <code>PrefsPathStreamingAssets</code> で決まります。</p>
 <ul>
   <li>Editor で設定して保存し、コミットしてからビルドします。ビルドのときにアプリの中へコピーされ、アプリはそれを読んで始まります。</li>
@@ -1042,17 +1021,17 @@
   <li>Editor とアプリはもう同じファイルを使わないので、同時に動かしても互いの保存を上書きしません。</li>
 </ul>
 
-<h2 id="midi"><span class="no">14</span>MIDI 割り当て一覧</h2>
+<h2 id="midi"><span class="no">13</span>MIDI 割り当て一覧</h2>
 <p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。APC mini mk2（または MPD218）パネルのパッド・フェーダーの名前・つまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。割り当ては機材ごとに別々に保存され、APC と MPD218 に同じ操作を置くこともできます。</p>
-<h3 id="midi-apc">14.1 APC mini mk2（本番の機材）</h3>
+<h3 id="midi-apc">13.1 APC mini mk2（本番の機材）</h3>
 <table>
   <thead><tr><th style="width:20%">部分</th><th>働き</th></tr></thead>
   <tbody>
     <tr><th>サイドボタン（右の8個）</th><td>ページ P1〜P8 の切り替え。今のページのボタンが点く。パネルの P1〜P8 も同じ働きで、実機でページを替えるとパネルも追いかける</td></tr>
-    <tr><th>パッド（8×8）</th><td>ページごとに別々に割り当てる。割り当てたパッドは、その操作の色に近い固定の色で LED が点く。オンの間（今の世界・今のショット・静止・オンのスイッチ・出ている文字のパターン）と押している間は 100%、ほかは 25% の明るさ。押すたびに働くボタンは押している間だけ 100%。色はパッドの右クリック「LEDの色…」で 白・赤・オレンジ・黄・黄緑・緑・水色・青・紫・ピンク から選べ（「操作の色」で戻る）、Save で保存される。パネルではパッド番号を左上から 1〜64 と数える（例：P2 Pad 1）</td></tr>
+    <tr><th>パッド（8×8）</th><td>ページごとに別々に割り当てる。割り当てたパッドは、その操作の色に近い固定の色で LED が点く。オンの間（今の世界・今のショット・静止・オンのスイッチ・出ている文字のパターン）と押している間は 100%、ほかは 25% の明るさ。押すたびに働くボタンは押している間だけ 100%。色はパッドの右クリック「LEDの色…」で 白・赤・オレンジ・黄・黄緑・緑・水色・青・紫・ピンク から選べ（「操作の色」で戻る）、Save で保存される。パネルのパッドは実機と同じ向きに並び（実機の音の 0〜7 の行がパネルのいちばん上）、パッド番号はパネルの左上から 1〜64 と数える（例：P2 Pad 1）</td></tr>
     <tr><th>フェーダー（9本）</th><td>F1〜F8 と Master。ページごとに別々に割り当てる。Learn はパネルのフェーダーの名前を右クリック。パネルのフェーダーを動かすと実機を動かしたのと同じに働く</td></tr>
     <tr><th>トラックボタン（下の8個）</th><td>その列のフェーダーモードのオンオフ（オンで点く）。モードは パネルの各フェーダーの下で ミュート（値を 0 に）／ランダム（拍ごとに 0 か最大のどちらか）を選ぶ。モードの選択は Save で保存される</td></tr>
-    <tr><th>接続</th><td>パネルの見出しに「入力」「LED」の 接続中／未接続。抜いて挿し直すと自動でつながり、LED も送り直す。つないだ・外れたは Log に残る</td></tr>
+    <tr><th>接続</th><td>パネルの見出しに「入力」「LED」の 接続中／未接続。抜いて挿し直すと自動でつながり、LED も送り直す。つないだ・外れたは Log に残る。Play を止める（アプリを閉じる）と、閉じる前にパッドとボタンの LED をすべて消す</td></tr>
   </tbody>
 </table>
 <table>
@@ -1085,10 +1064,6 @@
     <tr><td><code>World.Arrangement.Flip</code></td><td>ひっくり返す</td></tr>
     <tr><td><code>World.Arrangement.Drop</code></td><td>落とす</td></tr>
     <tr><td><code>World.Arrangement.Clear Dropped</code></td><td>片付ける</td></tr>
-    <tr><th rowspan="4">図形</th><td><code>World.Shapes.1</code>〜<code>.4</code></td><td>図形を1回出す</td></tr>
-    <tr><td><code>World.Shapes.Visible</code></td><td>図形を出す</td></tr>
-    <tr><td><code>ShapeSynth.Looper.&lt;1-4&gt;.Cycle</code></td><td>ルーパー：録音 → 再生 → 消す</td></tr>
-    <tr><td><code>ShapeSynth.Looper.&lt;1-4&gt;.Clear</code></td><td>ルーパーを消す</td></tr>
     <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code></td><td>パターンを押す</td></tr>
     <tr><td><code>Text.Next</code></td><td>次だけ</td></tr>
     <tr><td><code>Text.Off</code></td><td>全部オフ</td></tr>
@@ -1107,18 +1082,17 @@
     <tr><td><code>World.Arbor.Gust</code> ／ <code>ReseedTrees</code> ／ <code>ReseedLayout</code></td><td>突風 ／ 木を作り直す ／ 並びを作り直す</td></tr>
     <tr><th>空気と光</th><td><code>World.Arbor.Fog</code> ／ <code>Sky</code> ／ <code>Focus</code> ／ <code>Rack</code> ／ <code>Dust</code> ／ <code>Rays</code> ／ <code>Grade</code></td><td>各オンオフ</td></tr>
     <tr><th>テンポ</th><td><code>Tempo.Tap</code></td><td>タップテンポ</td></tr>
-    <tr><th>出力補正</th><td><code>Output.Post.On</code></td><td>出力補正の全体のオンオフ（<a href="#post">13.1</a>）</td></tr>
+    <tr><th>出力補正</th><td><code>Output.Post.On</code></td><td>出力補正の全体のオンオフ（<a href="#post">12.1</a>）</td></tr>
   </tbody>
 </table>
 <p>スライダーやラジオ（並べ方・ズームなど）も、Learn でつまみやパッドに割り当てられます。コンソールが自分で持つもの（<code>Tempo.Tap</code>・<code>Text.*</code>・<code>Lights.*</code> など）は、保存される割り当ての名前の前に <code>2612.Console.</code> が付きます（Learn の画面では付きません）。</p>
 
-<h2 id="vault"><span class="no">15</span>保管庫の分類</h2>
+<h2 id="vault"><span class="no">14</span>保管庫の分類</h2>
 <p>保管庫（<span class="tag line">Tune</span> の右）には、Scene の全コンポーネントの設定が、次のグループと日本語名で並びます。検索欄（<kbd>⌘</kbd> <kbd>F</kbd>）では、日本語名・コンポーネント名・設定名で絞り込めます。</p>
 <table>
   <thead><tr><th style="width:11%">グループ</th><th>並ぶもの（日本語名 ← コンポーネント名）</th></tr></thead>
   <tbody>
     <tr><th>世界</th><td>世界の切り替え ← World Zones ／ 配置 ← World Arrangement ／ 街 ← Skyline City ／ 街の車 ← Skyline Traffic ／ 湖 ← Lake ／ 森の木 ← Arbor Forest ／ 森の草 ← Arbor Grass ／ 森の動物 ← Arbor Fauna ／ 森の道 ← Arbor Path ／ 風 ← Arbor Wind</td></tr>
-    <tr><th>図形</th><td>図形 ← World Shapes ／ ShapeSynthのプリセットとルーパー ← Performance</td></tr>
     <tr><th>空気と光</th><td>空・霧・光・時刻 ← Arbor Atmosphere ／ スポットライト ← World Spotlights ／ ムービングビーム ← World Moving Beams ／ 客席を向いた灯の丸 ← World Light Circles ／ 光芒 ← Arbor God Rays ／ 塵 ← Arbor Dust ／ 色調 ← Arbor Grade ／ ピント ← Arbor Focus</td></tr>
     <tr><th>塗り</th><td>塗り・パレット・コマ ← Arbor Look ／ 被写体の種類 ← Arbor Subjects</td></tr>
     <tr><th>カメラ</th><td>カメラ ← Arbor Camera</td></tr>
@@ -1128,8 +1102,8 @@
   </tbody>
 </table>
 
-<h2 id="appendix"><span class="no">16</span>付録</h2>
-<h3>16.1 物体の ID と層</h3>
+<h2 id="appendix"><span class="no">15</span>付録</h2>
+<h3>15.1 物体の ID と層</h3>
 <p>塗りの層は、画素に描かれた物体の ID で決まります。</p>
 <table>
   <thead><tr><th class="num" style="width:15%">ID</th><th>物体</th><th style="width:12%">層</th></tr></thead>
@@ -1145,18 +1119,17 @@
     <tr><td class="num">64000–65535</td><td>落として着地した物</td><td>被写体（常に）</td></tr>
   </tbody>
 </table>
-<h3>16.2 設定キーの決まり</h3>
+<h3>15.2 設定キーの決まり</h3>
 <ul>
   <li>世界のコンポーネントの設定キーは、保存時に <code>World.</code> が前に付きます。本書では付かない形で書いています。</li>
   <li>森（Arbor）由来の部品は、設定キー・MIDI id・保管庫の名前が <code>Arbor</code> のままです（保存した設定と割り当てを保つため）。</li>
   <li>世界の時計を止める仕組み（<code>WorldClock</code> の静止）は、今はどこからも使われていません。カメラの <b>静止</b> はカメラだけを止めます。</li>
 </ul>
-<h3>16.3 Scene の作り直し（開発者向け）</h3>
+<h3>15.3 Scene の作り直し（開発者向け）</h3>
 <table>
   <thead><tr><th style="width:44%">メニュー</th><th>内容</th></tr></thead>
   <tbody>
     <tr><td><code>Krab/Shows/2612/Update Show Console And Layers</code></td><td>公演 Scene の Console とレイヤーを今の形にする（レイアウトのプリセットもここで入る）</td></tr>
-    <tr><td><code>Krab/Shows/2612/Add World Shapes</code></td><td>図形の層を加える（作り直す）</td></tr>
     <tr><td><code>Krab/Shows/2612/Update World Arrangement</code></td><td>古い Scene に配置と照明（スポットライト・ムービングビーム）を加える</td></tr>
     <tr><td><code>Krab/Shows/2612/Add World Light Circles</code></td><td>客席を向いた灯の丸のレイヤーを加える（作り直す）</td></tr>
     <tr><td><code>Krab/Shows/2612/Update World Lake</code> ／ <code>Update World Sample Cutout</code> ／ <code>Separate Worlds</code></td><td>古い Scene を今の形にする：銭湯と海を湖に置き換える ／ 検証 Scene の切り抜きを今の塗りにする ／ 街から湖の空き地を外す</td></tr>

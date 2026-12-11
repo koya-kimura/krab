@@ -2,15 +2,15 @@
 
 LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用にコピーし、1つの地続きの世界にしたものです。銭湯は外し、海は街の真ん中の湖（Lake）に作り直しました。このVJ専用なので、Modulesには昇格しません。元のLabs（Arbor・Sento・Skyline）は2026-12-09に削除しました。
 
-状態：**本番用（12/12）**。街・湖の中・森の3つの世界と切り替え（霧のホワイトアウトで移る）、カメラ、層ごとの塗りパターン・コマ落とし（下の「Look」）、配置、図形、照明（スポットライト・ムービングビーム・客席を向いた灯の丸・プリセット）。本番はビルドしたアプリで動かす。
+状態：**本番用（12/12）**。街・湖の中・森の3つの世界と切り替え（霧のホワイトアウトで移る）、カメラ、層ごとの塗りパターン・コマ落とし（下の「Look」）、配置、照明（スポットライト・ムービングビーム・客席を向いた灯の丸・プリセット）。本番はビルドしたアプリで動かす。
 
 操作する人向けの仕様書（何を押すと何が起きるか、設定の場所と初期値、MIDI一覧）は `Docs/Spec/ShowSpec.html`。仕様を変えたら同じ作業の中で更新する。
 
 ## 試す
 
-1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayout・ShapeSynthのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
+1. 本番は `2612_shirt-meets-lausbub.unity`（TypeLayoutのレイヤーの奥に世界）、世界だけを試すときは `Samples/World.unity` を開いてPlayする。最初は街から始まる。Stats パネルがフレームレート・CPU / GPU時間・描画数・メモリを出す（Graphyの代わり）。本番Sceneに設定ウインドウ（SettingsWindow）はない：モジュールのレイヤー（Performance・Image Layer・Type Layout）の設定も保管庫に出る。
 2. 画面はConsole（`Modules/Console`）。右上（またはF1〜F4）で4つのレイアウトを切り替える。
-   - Perform（F1）：本番。Program・Worlds・Camera・エフェクト・配置・APC mini mk2・文字・図形・照明。
+   - Perform（F1）：本番。Program・Worlds・Camera・エフェクト・配置・APC mini mk2・文字・照明。
    - Light（F4）：照明。Program・照明（演奏）と、照明の編集（すべての設定とプリセットの保存）。
    - Bind（F2）：MIDIの割り当て。APC mini mk2（とMPD218）のパッド・つまみを右クリック→Learn→画面の部品を押す。
    - Tune（F3）：保管庫。全コンポーネントの全設定。検索欄で名前やコンポーネント名から絞り込む。
@@ -46,23 +46,23 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **並べ方**：ラジオ1つ。`オフ` のほかは `ArrangementSamplers` の `IArrangementSampler`（`一点`（真ん中に1つだけ、流れでゆっくり回る）・`一列`・`円`・`格子`）。サンプラーは数・広さ・間隔（1つの長さ）・流れの進み（`Flow`、1で並び1周分）・基準の大きさ・画面の幅から、中心からの位置と向きを並びの順に返す。新しい並べ方はサンプラーを1つ足して `All` に入れる（保存された番号が長い一覧のものでオフにする）。
 - **流れ**：`流れ`（周／16拍、マイナスで逆向き）で、並べ方ごとに物自身が動く。円は周回、一列はベルトのように横へ流れて反対の端から入り直す（列が画面より長ければ画面の外から入って外へ抜ける）、格子は行ごとに左右交互にスライド、一点はゆっくり回る。速さを変えても位置は飛ばない（拍の差分で進める）。流れの速さは数によらず物1つの動く速さで決まり（一列・格子は24個のときの速さに合わせる）、`大きさ` でも変わらない。物の大きさは種類によらず、一番長い辺が `大きさ` × 4m にそろう（魚もビルも同じ）。
 - **ひっくり返す**（`WorldArrangement.Flip.cs`）：パッドの `ひっくり返す`（MIDI `World.Arrangement.Flip`）で、配置全体が画面の横の軸で4拍かけて上下逆さになり、もう一度押すと戻る。以前の `動き方`・`全体の回転`・`ゆれ`・`カメラからの距離` の設定はなくした。
-- **落として戻す**（`WorldArrangement.Cycle.cs`）：`周期（拍）`（`Cycle Beats`、0でオフ）ごとに、周期の終わりの `落ちる拍`（`Cycle Fall Beats`、初期2）に入ると `Drop` と同じに落とし、落ち始めから `戻るまで（拍）`（`Cycle Back Beats`、初期4）たつと、落とした物を片付けて元の並べ方を新しいseedで出し、1拍かけて小さい所から大きくなる（`AppearScale`）。拍の0から数えるので、周期は拍の格子に合う。
+- **落として戻す**（`WorldArrangement.Cycle.cs`）：`周期（拍）`（`Cycle Beats`、0でオフ）ごとに、周期の頭から `落ち始める拍`（`Cycle Drop Beat`、初期6）の拍目で `Drop` と同じに落とし、次の周期の頭で元の並べ方を新しいseedで出し、1拍かけて小さい所から大きくなる（`AppearScale`）。落ちた物は片付けずに残す（`Drop` と同じく、見えなくなるか刺さると消える）。拍の0から数えるので、周期は拍の格子に合う。
 - **残像**（`WorldArrangement.Trail.cs`）：`残像`（0〜8個）と `残像の間隔`（1/16〜1拍）で、物ごとに少し前の位置へ同じ物を不透明に残す（3Dの軌跡）。配置自身の枠で覚えるので、カメラではなく流れ・動き方・ひっくり返すの跡になる。種類ごとのid（400）を越えないよう、残像の総数は `400 − 数` までで、多いときは古いほうから出ない。
 - **向き**：`水平`（カメラの前に寝かせる）・`正面`（並びの面を起こして画面と平行にする。円なら画面の縁を回る）。
 - **もの**：`車`（バスも）・`魚`・`小物`（岩・水草・桶・箱）・`木`（幹と葉）・`動物`（止まった姿）・`ビル`（箱ごと、`大きさ` 1で一番長い辺14m）・`まぜる`。どれも元のシェーダーで描くので見た目はそのまま。IDは種類にかかわらず `WorldCutoutIds.Arranged`（60000）からの帯（車・小物・魚など・ビル・木・動物の順に400ずつ）で、`WorldLayerEffects` は配置した物を必ず被写体の層として塗る。複製は木と動物は `ArborForest.Copies`・`ArborFauna.Copies`、ほかは `ArrangementCopies.cs`。各シェーダーに、四元数で回すバッファとIDのずらしを足した。
 - 元の物（街の車・湖の魚・森の動物など）は消さずにそのまま動く。
 - **置く場所**：毎フレーム、カメラの位置から前方40mを中心にし（持っているあいだは `OverlayClip` でクリップ座標のxyを `tan(画角/2)/tan(27.5°)` 倍し、どのショット・ズームでも画角55°のレンズで描く。`_ArrangementLens.x` が持っているレンズの割合で、落とすと `世界の光へ移る` 拍で一定の速さで0になる）、カメラの向きで並べる。CinemachineのBrainがカメラを動かした後（`CinemachineCore.CameraUpdatedEvent`）に置いて描く。
-- **落とす**（`WorldArrangement.Drop.cs`）：`落とす`（MIDI `World.Arrangement.Drop`）で、そのとき並んでいる物がその場で世界の物になって真下に落ち、配置はオフになる（もう一度出すと新しいseedで別の物が出る）。落ちるのは物理（物ごとに大きさの箱、少し弾み、物どうしもぶつかって積み重なる）で、`重力`（m/s²）で速さが変わる。地面は高さ0、湖が出ているときは湖底（`LakeLife.Bed`）。落ちているあいだは前面の層（id `WorldCutoutIds.Falling` 62400〜）、地面か着地した物に触れたところで被写体の層（`WorldCutoutIds.Dropped` 64000〜）になる。前面の層は60000〜63999で、図形の層は前面だけをよける。着地した物は、カメラの視錐台から外れたら消える（世界を切り替えるとカメラが移るので消える）。落ちているあいだは、画面の外に出ても着地するまで残る。一度に249個まで（超えると古いものから）。`片付ける`（`World.Arrangement.Clear Dropped`）で全部消す。世界の静止中は宙で止まる。
+- **落とす**（`WorldArrangement.Drop.cs`）：`落とす`（MIDI `World.Arrangement.Drop`）で、そのとき並んでいる物がその場で世界の物になって真下に落ち、配置はオフになる（もう一度出すと新しいseedで別の物が出る）。落ちるのは物理（物ごとに大きさの箱、少し弾み、物どうしもぶつかって積み重なる）で、`重力`（m/s²）で速さが変わる。地面は高さ0、湖が出ているときは湖底（`LakeLife.Bed`）。落ちているあいだは前面の層（id `WorldCutoutIds.Falling` 62400〜）、地面か着地した物に触れたところで被写体の層（`WorldCutoutIds.Dropped` 64000〜）になる。前面の層は60000〜63999。着地した物は、カメラの視錐台から外れたら消える（世界を切り替えるとカメラが移るので消える）。落ちているあいだは、画面の外に出ても着地するまで残る。一度に249個まで（超えると古いものから）。`片付ける`（`World.Arrangement.Clear Dropped`）で全部消す。世界の静止中は宙で止まる。
 - **光と描き方**（`Shaders/WorldOverlay.hlsl`、`WorldArrangement.DropLook.cs`）：持っているあいだは、各シェーダーの `OverlayClip` で、配置の一番手前から一番奥までの奥行きをカメラのnear面の1.2〜2.5倍の薄い範囲に詰め込み（`_ArrangementLook.zw`、カメラの投影行列から求めるz/wの一次変換）、世界の上に重ねた層にする（地面の下や木の向こうでも見える。物どうしの前後は保つ）。位置と大きさは本当の場所のままで、霧もその距離のぶん。落とすと詰め込みをやめ、同じ場所の世界の物になる。持っているあいだは太陽・空・時刻の光を使わず、カメラの左上に固定した光（`持っている間の光`）で塗る。落とすと `世界の光へ移る`（拍）のあいだに世界の光へ移る（落としたときから数え、組ごとの値なので、移る途中で次を落とすと前の組も持っている光に戻る）。スポットライトはどちらでも当たる。落とす瞬間に地面（または湖底）に刺さっている物は落とさず、その場で1拍かけてディザで消える。木の複製は風を止める（風は世界の場所で決まるので、カメラと一緒に動くと毎フレーム揺れるため）。
 - **動き**：`全体の回転`（度／拍）、`ころがり`（1つずつ自分の軸で、度／拍）、`ゆれ`（上下）、`大きさ`（倍、0.05〜3倍。`広さ` は0.2〜40m）。`拍ごとに並べ方` で、N拍ごとにランダムな別の並べ方へ一度に変わる。`seed` は、ものの混ざり方・種類・色・ころがりの軸・散らばりの乱数を変える。
-- **カメラ**：配置専用のカメラはない。`WorldCameraRig` に配置を外から回って撮るショット `Around` がある（`IWorldCameraSubject`、スクリプトで動かす1台のCinemachineカメラ）。このショットのあいだ、配置はカットした瞬間の位置で世界に置かれ（重ね描きもしない）、回転・ゆれは続く。ほかのショットに戻るとまたカメラに固定される。配置がオフのときは世界の中心（`World Focus`）を撮る。
+- **カメラ**：配置専用のカメラはない。`WorldCameraRig` に配置を外から回って撮るショット `Around` がある（`IWorldCameraSubject`、スクリプトで動かす1台のCinemachineカメラ）。このショットのあいだ、配置はカットした瞬間の位置で世界に置かれ、ころがりは続く。重ね描き（奥行きをカメラのすぐ前に詰める）は続けるので、建物の向こうでも隠れない（レンズはカメラのもの）。ほかのショットに戻るとまたカメラに固定される。配置がオフのときは世界の中心（`World Focus`）を撮る。
 - コンソールは `配置` パネル（Perform・Bindのレイアウトに入れた。`落として戻す` のグループもある）。MIDIは `World.Arrangement.Shuffle`（seed）、`On`（オフと直前の並べ方を行き来）・`Next`（次の並べ方）。古いSceneは `Krab/Shows/2612/Update World Arrangement` で加える（公演Sceneと `Samples/World.unity` は加えてある）。
 
 ## 照明（World Spotlights）
 
 `WorldSpotlights`（Worldカメラ）：ライブのスポットライト。画面の上の端に固定したバーに最大8灯を吊り（カメラから `奥行き` の距離、画角に合わせて画面上の大きさを保つ）、各灯は画面の横軸のまわりに首を振る（`向き` 0 真下・90 カメラを真っすぐ・マイナスで奥、`横の向き`・`扇`）。下や奥を向くと世界を照らし、カメラへ向くと光はカメラの前の `スクリーン面` で切れ、光の軸がその面を横切る所に、そこでの円錐の太さの丸が文字のすぐ下の「Light Circles」レイヤーに出る（`WorldLightCircles`。画面の下から上がってくる）。丸が画面の下の端から上がってきた割合だけ（左右・上へのはみ出しは数えない）、その灯の世界への光と筋が弱まる。世界の中の照明と、演者を照らす照明を行き来させるためのもの。上から見下ろすショットと Around では消える（`WorldCameraRig.HidesHungLights`）。
 
-- **灯体**（`WorldSpotlights.Rig.cs`）：バー（数にかかわらず画面の幅いっぱい）・ヨーク・灯体・レンズ（灯の色で光る）・4枚のバーンドアを `Skyline/Shaders/SkylinePiece.shader` の粘土の部品で描く。色は世界の粘土の色をグレーに寄せる。奥行きは `WorldOverlay.hlsl` の `OverlayClip`（`_ArrangementLook` の z・w）でニアのすぐ先の薄い層（ニアの 1.02〜1.18 倍、配置の 1.2〜2.5 倍より手前）に押し込み、世界のどの物より手前に出す。カットアウトの id は全部品 `WorldCutoutIds.Rig`（65535）で、`WorldLayerEffects.shader` は塗りをかけず（層マスク 0.5）、コマ落としの被写体・図形の下にもしない。`灯体`（`Show Rig`、MIDI `World.Spotlights.Fixtures`）で、バー・灯とムービングビームの灯体をまとめて消せる。
+- **灯体**（`WorldSpotlights.Rig.cs`）：バー（数にかかわらず画面の幅いっぱい）・ヨーク・灯体・レンズ（灯の色で光る）・4枚のバーンドアを `Skyline/Shaders/SkylinePiece.shader` の粘土の部品で描く。色は世界の粘土の色をグレーに寄せる。奥行きは `WorldOverlay.hlsl` の `OverlayClip`（`_ArrangementLook` の z・w）でニアのすぐ先の薄い層（ニアの 1.02〜1.18 倍、配置の 1.2〜2.5 倍より手前）に押し込み、世界のどの物より手前に出す。カットアウトの id は全部品 `WorldCutoutIds.Rig`（65535）で、`WorldLayerEffects.shader` は塗りをかけず（層マスク 0.5）、コマ落としの被写体の下にもしない。`灯体`（`Show Rig`、MIDI `World.Spotlights.Fixtures`）で、バー・灯とムービングビームの灯体をまとめて消せる。
 - **光**：世界の全シェーダー（街のビル・車・湖の生き物・木・草・動物・配置した物、地面）が `Shaders/WorldSpot.hlsl` の `WorldSpotLight` で足す（グローバルの配列 `_WorldLightPositions` など、`WorldAtmosphere.hlsl` から読み込む）。円錐の中心ほど明るく、`届く距離` で弱まる。スクリーン面より手前は `WorldSpotBeyondScreen`（`_WorldSpotScreen`）で切る。影はない。
 - **光の筋**：`Shaders/WorldSpotBeams.shader` が1灯に1つの円錐を加算で描く（面がカメラを向くところほど明るく、縁・先・霧の中で薄れる）。`光の筋` で強さ。スクリーン面より手前は描かない。
 - **暗転**：オンのあいだ、空・霧・環境光・太陽・光芒（`WorldGodRays`）を `暗転` の割合だけ落とす（`WorldAtmosphere` と `WorldGodRays` が `Dim` を読む。保存されている見た目の値は変えない）。光芒を落とさないと、暗い中でスポットライトの筋に見える。
@@ -75,15 +75,6 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **ムービングビーム**（`WorldMovingBeams.cs`・`.Settings.cs`、Worldカメラ）：画面の上の奥に小さく暗い灯体を横一列に吊り（カメラから `奥行き`、画面の上から `高さ` の同じ位置）、細い光の筋を下へ投げる。`向き` 0 真下・90 カメラ・マイナスで世界の奥、`傾き`・`扇` で画面の中の左右。エフェクトは縦振り（向き）・横振り（傾き）・明るさで、スポットライトとは別の値。ビームはスポットライトの後ろの灯として `WorldSpotlights` が毎フレーム `Hang` を呼び、`SetLight`（`WorldSpotlights.Lights.cs`）で同じ配列に入る（形にかかわらず丸、硬い筋、丸はスポットと同じく画面の下から上がってくる）。光は全部で16まで（`WORLD_SPOT_MAX`）。グローバル配列は最初に設定した長さに固定されるので、8 から 16 に増やしたときに名前を `_WorldLight*`（Positions・Directions・Colors・Rights）に変えた。筋の色と長さは灯ごとに `_WorldSpotBeamColors`。灯体は `SkylinePiece` の暗い粘土で世界と同じ奥行きに描く（カットアウトidなし）。出し入れはスポットライトの `灯体`（`Show Rig`）と共通で、ビーム自身の灯体の設定はない。上から見下ろすショットと Around では消える。
 - **時刻**（`WorldAtmosphere.Time.cs`）：`時刻` 0が世界の見た目そのまま（昼）、0.25夕方・0.5夜・0.75霧で、その間はなめらかにつながる。空の3色・環境光の色・太陽の強さと高さ・霧の濃さが変わり、太陽は1日で1周する。`周回`（オフ・16・32・64・128拍で1日）で、物やカメラは普通の速さのまま時刻だけが早回しで回る。変わるのはシェーダーに渡す値だけで、世界ごとに保存される見た目は変えない。
 - コンソールは `照明` パネル（演奏：プリセット・オンオフ・暗転）と `照明の編集` パネル（スポットライト・ムービングビーム・客席を向いた灯の丸・時刻のすべての設定。Lightレイアウトに入れた）。MIDIは `World.Spotlights.On`・`Fixtures`（灯体）・`Next Move`（次の縦振り）・`Next Flash`（次の明るさ）・`World.LightCircles.On`・`World.Beams.On`・`World.Beams.Next Move`・`Next Swing`（次の横振り）・`Next Flash`。古いSceneには `Krab/Shows/2612/Update World Arrangement` が配置と一緒に加える。
-
-## 図形（World Shapes）
-
-`World Shapes`（公演Sceneのルート）：ShapeSynthの図形を、配置と世界のあいだに重ねる。重なりは上から 文字 > 配置 > 図形 > 世界。
-
-- **描き方**：専用のカメラ（レイヤー30だけを見る。p5.Uniteはキャンバスの物体のレイヤーで描くため）に `ShapeSynthController`・`TargetCameraCanvas`・`ShapeSynthPerformance` を載せ、出力と同じ大きさのテクスチャに透明の背景で描く。Worldカメラより先に描き（depthが1小さい）、URPが要る深度つきのテクスチャから色だけのテクスチャへ写す。`WorldCutoutFillPass` が塗り・コマ落としのあとに、そのテクスチャを世界に重ねる（シェーダーの `WorldShapes` パス）。配置した物（id 60000〜）の画素には重ねないので、配置は図形より前に見える。世界の塗りエフェクトは図形にはかからない。
-- **図形**：保存済みのShapeSynthプリセットから4つ（`Column Rise`・`Band Wipe`・`Anticipate`・`Pose`、ids は `WorldSceneBuilder.Shapes.cs`）。押すたびに1回出る。MIDIは `World.Shapes.1`〜`4`。
-- **ルーパー**：ShapeSynthのルーパーの1〜4（BPMに合わせる）。押すと録音、もう一度で再生、もう一度で止めて消す。`×` で消す。MIDIは `ShapeSynth.Looper.<n>.Cycle` / `Clear`。
-- コンソールは `図形` パネル（`図形を出す`、4つの図形、4つのルーパー。Perform・Bindのレイアウトに入れた）。プリセットとルーパーの細かい設定は保管庫の「図形」。Sceneには `Krab/Shows/2612/Add World Shapes` で加える（作り直す）。
 
 ## カリング
 
@@ -123,7 +114,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 - **コマ落とし**：fpsは `ShowFrameRate` の固定（30）のまま、絵の更新だけを 2・3・4・5・6・8・12コマに1回か、1/4拍・1/2拍・1拍ごとに減らす。塗りのエフェクトの1つで、背景と被写体の層それぞれの `コマ落とし` でオンにする（両方なら全体。前面は被写体と一緒に止まるので、前面のタブにはない）。`更新` は両方で共通（キーは `Arbor Look Frames Speed`、MIDIは `World.Arbor.Look Background Frames` などのオンオフ、`World.Arbor.Frames Next` で次の更新、`Frames Off` で両方オフ）。背景を止めると、止めた絵に前の被写体が残り、今の被写体が上に乗る。被写体を止めると、今の被写体の場所は背景の層に `塗り` があれば背景の地の色、なければ今の絵のまま見える。
 - パスは `WorldCutoutFillPass`（IDを描く → 見た目と層のマスク → コマ落としの合成）。シェーダーは `WorldLayerEffects.shader`（パス0が見た目、パス1がコマ落とし）。設定キーは `Arbor Look …`、MIDIは `World.Arbor.Look Background Paint` など、コマ落としは `World.Arbor.Frames Next` / `Frames Off`。残像・引き伸ばし・被写体の割合は廃止した。
 - それまでの静（時間を止めて切り抜きをずらす）は外した。`WorldClock` は残っていて、世界の動き（動物・車・風・草・塵・湖・光芒・カメラ・霧の拍）は今も `WorldClock` を読む（止める仕組みはない）。
-- コンソールのPerformは「エフェクト」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「図形」、「照明」（Lightレイアウトには「照明の編集」もある）、「出力補正」（Performの右の列の照明の下。出力カメラの `OutputPostEffects`（Common）の設定で、プロジェクター補正とフィルムの質感。MIDIは `Output.Post.On`。`Update Show Console And Layers` がコンポーネントとシェーダーも加える）。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.13`（`WorldSceneBuilder.Show.ConsoleLayoutKey`）。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F4 Perform・Bind・Tune・Light、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、`P` 一時停止・再生（`Time.timeScale` を 0 にして拍・世界・カメラ・文字・図形をその瞬間で止める。タイトルバーの `一時停止 P` も同じ）、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
+- コンソールのPerformは「エフェクト」（タブは背景・被写体・前面・パレット）、「文字」（文字を出すか、Type Layoutの8つのパターンのチップ、`ソロ`・`次だけ`・`全部オフ`、文言のリストと表示のしかた。パッドは `Text.<パターン名>`・`Text.Next`・`Text.Off`）、「配置」、「照明」（Lightレイアウトには「照明の編集」もある）、「出力補正」（Performの右の列の照明の下。出力カメラの `OutputPostEffects`（Common）の設定で、プロジェクター補正とフィルムの質感。MIDIは `Output.Post.On`。`Update Show Console And Layers` がコンポーネントとシェーダーも加える）。世界の切り替え・白飛び・霧・世界を出すかはWorldsパネル、ズーム・揺れ・静止・ロールはCameraパネルにある。それ以外の設定は保管庫にあり、世界・空気と光・塗り・カメラ・文字・テンポと出力・MIDIのグループごとに日本語の名前で並ぶ（`ConsoleSettingsPanels.SetDirectory`）。レイアウトの保存キーは `2612.14`（`WorldSceneBuilder.Show.ConsoleLayoutKey`）。タイトルバーの `配置を保存` で、今のパネルの配置と大きさを今のプリセット（Perform など）として保存し、プリセットを押すとそれに戻る（View ▾ の `保存した配置を消す` で元のプリセットに戻す）。キーは ⌘S 設定の保存、F1〜F4 Perform・Bind・Tune・Light、`D` プログラムだけを全面に（`Preview` プリセット。もう一度で戻る）、Enter タップテンポ、`P` 一時停止・再生（`Time.timeScale` を 0 にして拍・世界・カメラ・文字をその瞬間で止める。タイトルバーの `一時停止 P` も同じ）、Esc カラーホイールのウインドウを閉じる、⌘F 保管庫の検索欄へ（保管庫が出ていなければTune）。`−`・`+` で部品の大きさを変え（数字を押すと100%、⌘ = / ⌘ - / ⌘ 0 でも）、レイアウトの保存キーごとに覚える。古いSceneは `Krab/Shows/2612/Update Show Console And Layers`（公演Scene。Sceneに残った `World Shapes` のオブジェクトも消す）と `Krab/Shows/2612/Update World Sample Cutout`（`Samples/World.unity`）で今の形にする。
 - 「次の〜」は、本番で使うものだけ画面にボタンを置く（Cameraの `次のショット`、エフェクトの `次の更新`・`次の地の色`、照明の `次`）。ほかのMIDI id（`World.Zones.Next`・`World.Arbor.Look Background Pattern` など）はパッド用に残っている。乱数を変えるボタンは `seed`（`色 seed`）。
 - 世界のコンポーネントのMIDIパッドは `WorldMidiActions` でまとめて登録・解除する（押したときだけ動き、トグルは今の値を反転）。
 
@@ -136,7 +127,7 @@ LabsのSkyline（街）・Sento（の海）・Arbor（森）をこの公演用�
 | `Scripts/` | 世界の切り替え（`WorldZones`）、時計、カリング、MIDIパッド、設定キーの接頭辞（`WorldPrefsScope`） |
 | `Scripts/Cameras/` | カメラリグ（`WorldCameraRig`）、撮る対象（`IWorldStage`・`IWorldCameraSubject`）、被写界深度（`WorldFocus`） |
 | `Scripts/Atmosphere/` | 空・霧・光（`WorldAtmosphere`）、チリ、光の筋、色調整、スポットライト（`WorldSpotlights`）・ムービングビーム（`WorldMovingBeams`）とそのエフェクト（`WorldLightEffect`） |
-| `Scripts/Shapes/` | 図形の層（`WorldShapes`）、客席を向いた灯の丸（`WorldLightCircles`） |
+| `Scripts/Shapes/` | 客席を向いた灯の丸（`WorldLightCircles`） |
 | `Scripts/Cutout/` | 被写体の層（`WorldCutoutFill`）と、層ごとの塗りパターン・コマ落とし（`WorldLayerEffects`） |
 | `Shaders/` | 上のシェーダーと、各世界のシェーダーが読む霧・光（`WorldAtmosphere.hlsl`） |
 | `Settings/` | 被写界深度のVolume Profile（`WorldVolume.asset`） |
