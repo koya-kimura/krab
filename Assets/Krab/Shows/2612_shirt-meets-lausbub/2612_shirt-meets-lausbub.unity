@@ -606,11 +606,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 338852353}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f45fdd78baa00824fa0bd95ff0bf37bd, type: 3}
+  m_Script: {fileID: 11500000, guid: 08e67a98883f44779bd27663727c4465, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: PrefsGUI::PrefsGUI.Kvs.PrefsKvsPathCustom
-  platform: 12
-  _path: '%dataPath%/../../%productName%Prefs'
+  m_EditorClassIdentifier: Krab.Common::Krab.Common.Views.PrefsPathStreamingAssets
+  _folder: Krab/ShirtMeetsLausbub/Prefs
 --- !u!1 &362332711
 GameObject:
   m_ObjectHideFlags: 0

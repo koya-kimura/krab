@@ -58,6 +58,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
         // Below any other UI Document of the Scene.
         private const int ConsoleSortingOrder = -10;
+        // Under StreamingAssets, beside the light presets.
+        private const string PrefsFolder = "Krab/ShirtMeetsLausbub/Prefs";
         private const string PostEffectsShaderPath =
             "Assets/Krab/Common/Runtime/Output/PostEffects/OutputPostEffects.shader";
 
@@ -125,7 +127,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
         }
 
         // PrefsGUI finds where settings are saved from a PrefsKvsPathCustom in the Scene, which sits on the settings
-        // window prefab: copy it to a GameObject of its own before the settings window goes.
+        // window prefab: put a GameObject of its own in its place before the settings window goes, saving under
+        // StreamingAssets.
         private static void KeepPrefsPath(GameObject[] roots)
         {
             var source = roots.SelectMany(root => root.GetComponentsInChildren<PrefsKvsPathCustom>(true))
@@ -134,7 +137,26 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
 
             var holder = new GameObject("Prefs Path");
             holder.transform.SetParent(source.transform.root == source.transform ? null : source.transform.root, false);
-            EditorUtility.CopySerialized(source, holder.AddComponent<PrefsKvsPathCustom>());
+            holder.AddComponent<PrefsPathStreamingAssets>().Folder = PrefsFolder;
+        }
+
+        // The show's settings saved under StreamingAssets (kept in Git, in the build) in place of PrefsKvsPathCustom,
+        // the only path PrefsGUI then finds.
+        private static void UsePrefsInStreamingAssets(GameObject[] roots)
+        {
+            foreach (var custom in roots.SelectMany(root => root.GetComponentsInChildren<PrefsKvsPathCustom>(true))
+                         .ToList())
+            {
+                var holder = custom.gameObject;
+                UnityEngine.Object.DestroyImmediate(custom);
+                if (!holder.GetComponent<PrefsPathStreamingAssets>()) holder.AddComponent<PrefsPathStreamingAssets>();
+            }
+
+            foreach (var path in roots.SelectMany(root => root.GetComponentsInChildren<PrefsPathStreamingAssets>(true)))
+            {
+                path.Folder = PrefsFolder;
+                EditorUtility.SetDirty(path);
+            }
         }
 
         // Appended behind the existing layers, front to back.
@@ -213,6 +235,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Editor
                 UnusedLayers);
             UpdateCutout(roots);
             AddPostEffects(roots);
+            UsePrefsInStreamingAssets(roots);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save Scene.");
