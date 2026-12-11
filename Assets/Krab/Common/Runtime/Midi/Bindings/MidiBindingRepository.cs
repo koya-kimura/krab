@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Krab.Common.Midi.Core;
+using Krab.Common.Midi.Devices.ApcMiniMk2;
 using PrefsGUI;
 using UnityEngine;
 
@@ -19,7 +20,8 @@ namespace Krab.Common.Midi.Bindings
             var number = entry.Number.Get();
             if (type < 0 || number < 0) return null;
 
-            return new MidiControl((MidiMessageType)type, entry.Channel.Get(), number, device);
+            var control = new MidiControl((MidiMessageType)type, entry.Channel.Get(), number, device);
+            return device == MidiDeviceKind.ApcMiniMk2 ? ApcMiniMk2.Normalize(control) : control;
         }
 
         public PrefsColor GetLedColor(string paramId, Color defaultColor)

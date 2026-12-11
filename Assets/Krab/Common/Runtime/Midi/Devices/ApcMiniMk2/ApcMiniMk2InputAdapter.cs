@@ -92,8 +92,8 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
 
         private void PublishFader(int index)
         {
-            var control = new MidiControl(MidiMessageType.ControlChange, CurrentPage,
-                ApcMiniMk2.FaderCcFirst + index);
+            // Faders are bound once, not per page: the same control on every page.
+            var control = ApcMiniMk2.CreateFaderControl(ApcMiniMk2.GlobalPage, index);
             _bindingManager.Receive(new MidiMessage(control, _faderModes.GetValue(index), false, false));
         }
 
@@ -123,7 +123,8 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
 
             CurrentPage = page;
             PageChanged?.Invoke(page);
-            PublishAllFaders();
+            // Faders do not change with the page, so their values are not republished here: doing so would
+            // snap values adjusted on screen back to the physical fader positions on every page turn.
         }
     }
 }

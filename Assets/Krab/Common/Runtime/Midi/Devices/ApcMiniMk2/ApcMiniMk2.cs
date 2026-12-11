@@ -47,14 +47,27 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             return new MidiControl(MidiMessageType.Note, page, GetPadNote(x, y));
         }
 
-        /// <summary>The logical key of a fader on a page (faders are bound per page, like the pads).</summary>
+        /// <summary>
+        /// The logical key of a fader. Faders are bound once, not per page (unlike the pads), so the page
+        /// argument is ignored and the key is global; it stays in the signature for the callers that have a
+        /// page at hand.
+        /// </summary>
         public static MidiControl CreateFaderControl(int page, int index)
         {
-            if (page < 0 || page >= PageCount) throw new ArgumentOutOfRangeException(nameof(page));
             ValidateFaderIndex(index);
 
-            return new MidiControl(MidiMessageType.ControlChange, page, FaderCcFirst + index);
+            return new MidiControl(MidiMessageType.ControlChange, GlobalPage, FaderCcFirst + index);
         }
+
+        /// <summary>
+        /// The control as bindings know it now: a fader saved on a page (before the faders were shared by every page)
+        /// is the fader of every page.
+        /// </summary>
+        public static MidiControl Normalize(MidiControl control) =>
+            control.Type == MidiMessageType.ControlChange && control.Number >= FaderCcFirst &&
+            control.Number <= FaderCcLast && control.Page != GlobalPage
+                ? new MidiControl(MidiMessageType.ControlChange, GlobalPage, control.Number, control.Device)
+                : control;
 
         /// <summary>A control's place on the device, for people: pads are counted from 1, from the top left.</summary>
         public static string Describe(MidiControl control)
@@ -73,7 +86,8 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
                      control.Number >= FaderCcFirst && control.Number <= FaderCcLast)
             {
                 var index = control.Number - FaderCcFirst;
-                return index == MasterFaderIndex ? $"P{page} Master" : $"P{page} Fader {index + 1}";
+                // Faders are not per page, so no page in their name.
+                return index == MasterFaderIndex ? "Master" : $"Fader {index + 1}";
             }
 
             return $"P{page} {control.Type} {control.Number}";

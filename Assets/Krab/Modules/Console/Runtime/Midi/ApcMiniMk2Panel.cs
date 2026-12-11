@@ -11,9 +11,10 @@ using UnityEngine.UIElements;
 namespace Krab.Console.Midi
 {
     /// <summary>
-    /// The APC mini mk2 as on the desk: the 8×8 pads of the page its side buttons chose, and its 9 faders. Pads and
-    /// faders are bound per page. It follows the hardware's page; the page buttons here turn it as the side buttons
-    /// do. Under each channel fader its track button (the fader mode on/off, lit while on) and the mode it switches
+    /// The APC mini mk2 as on the desk: the 8×8 pads of the page its side buttons chose, and its 9 faders. Pads are
+    /// bound per page; the faders are bound once, the same on every page. It follows the hardware's page; the page
+    /// buttons here turn it as the side buttons do. Under each channel fader its track button (the fader mode
+    /// on/off, lit while on) and the mode it switches
     /// to. Right-click a pad or a fader's name to rename it, learn it (then click the UI it should play) or clear it.
     /// </summary>
     public sealed class ApcMiniMk2Panel : IConsolePanel
