@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.6（2026-12-11）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>1e29f8b</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.7（2026-12-11）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>21e862c</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -732,7 +732,7 @@
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
     <tr><th>時刻</th><td><code>Arbor Time Of Day</code></td><td class="num">0–1</td><td class="num">0</td><td>0 昼（世界の見た目そのまま）・0.25 夕方・0.5 夜・0.75 霧。間はなめらかにつながり、太陽は1日で1周する</td></tr>
-    <tr><th>周回</th><td><code>Arbor Time Cycle</code></td><td class="num">オフ・2・4・8・16・32拍</td><td class="num">オフ</td><td>その拍数で1日が回る。物やカメラの速さは変わらない</td></tr>
+    <tr><th>周回</th><td><code>Arbor Time Cycle</code></td><td class="num">オフ・16・32・64・128拍</td><td class="num">オフ</td><td>その拍数で1日が回る（太陽が1周し、光芒の傾きもついて回る）。物やカメラの速さは変わらない</td></tr>
   </tbody>
 </table>
 <figure class="fig"><svg viewBox="0 0 900 86" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Hiragino Sans, Noto Sans JP, sans-serif"><defs><linearGradient id="g10" x1="0" x2="1"><stop offset="0" stop-color="#EAE7E2"/><stop offset=".25" stop-color="#F6AA00"/><stop offset=".5" stop-color="#0D1530"/><stop offset=".75" stop-color="#C7C7C2"/><stop offset="1" stop-color="#EAE7E2"/></linearGradient></defs><rect x="40" y="20" width="820" height="30" fill="url(#g10)" stroke="#111111" stroke-width="1" rx="0"/><line x1="40" y1="50" x2="40" y2="58" stroke="#111111"/><text x="40" y="74" font-size="11.5" text-anchor="start" fill="#111111" font-weight="400">0 昼</text><line x1="245.0" y1="50" x2="245.0" y2="58" stroke="#111111"/><text x="245.0" y="74" font-size="11.5" text-anchor="middle" fill="#111111" font-weight="400">0.25 夕方</text><line x1="450.0" y1="50" x2="450.0" y2="58" stroke="#111111"/><text x="450.0" y="74" font-size="11.5" text-anchor="middle" fill="#111111" font-weight="400">0.5 夜</text><line x1="655.0" y1="50" x2="655.0" y2="58" stroke="#111111"/><text x="655.0" y="74" font-size="11.5" text-anchor="middle" fill="#111111" font-weight="400">0.75 霧</text><line x1="860" y1="50" x2="860" y2="58" stroke="#111111"/><text x="860" y="74" font-size="11.5" text-anchor="end" fill="#111111" font-weight="400">1（= 0）</text></svg><figcaption><b>図19</b>時刻（Arbor Time Of Day）</figcaption><div class="fignote">「周回」をオンにすると、その拍数でこの帯を左から右へ回り続ける。</div></figure>
@@ -780,6 +780,7 @@
   </tbody>
 </table>
 <h3>12.3 光芒（保管庫「光芒」）</h3>
+<p>照明パネルの「光芒」グループに、光芒（オンオフ）・強さ（<code>Intensity</code>）・数（<code>Count</code>）・上のぼかし（<code>Top Fade</code>）を出します。柱は太陽の方へ傾き、高さで上の方から消えていきます。太陽が低い（高さ約12°以下、夕方など）と柱は消え、約27°で元の明るさに戻ります。</p>
 <p>太陽の向きに傾いた光の柱を、カメラを囲む箱の中に立てて加算で描きます。柱はそれぞれ自分の周期で現れては消え、流れる筋が入ります。太陽の方を向くほど明るく見え、霧が濃いと遠くの柱は霧に沈みます。</p>
 <table>
   <thead><tr><th style="width:17%">表示名</th><th style="width:27%">キー</th><th class="num" style="width:13%">範囲</th><th class="num" style="width:11%">初期値</th><th>内容</th></tr></thead>
@@ -795,6 +796,7 @@
     <tr><th>Cycle</th><td><code>Arbor Rays Cycle</code></td><td class="num">0–1</td><td class="num">0.15</td><td>現れては消える速さ</td></tr>
     <tr><th>Streaks</th><td><code>Arbor Rays Streaks</code></td><td class="num">0–1</td><td class="num">0.6</td><td>筋の強さ</td></tr>
     <tr><th>Color</th><td><code>Arbor Rays Color</code></td><td class="num">色</td><td class="num">淡い黄</td><td>太陽の色に掛ける</td></tr>
+    <tr><th>Top Fade</th><td><code>Arbor Rays Top Fade</code></td><td class="num">0–1</td><td class="num">0.35</td><td>柱の高さのこの割合から上を消していく（上端が見えないように）</td></tr>
   </tbody>
 </table>
 <h3>12.4 塵（保管庫「塵」）</h3>
