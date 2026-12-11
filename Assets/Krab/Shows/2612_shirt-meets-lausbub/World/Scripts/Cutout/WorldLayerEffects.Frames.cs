@@ -29,16 +29,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
     }
 
     // Held frames (コマ落とし), an effect of the background and the subject layers (the front held with the subjects):
-    // the show keeps its fixed frame rate, and those layers are renewed fewer times a second, or once a beat, at one
-    // rate for both. 12 from 30 renews every 3, then 2 frames.
+    // the show keeps its fixed frame rate, and those layers are renewed once every so many frames, or so many times a
+    // beat, at one rate for both.
     public sealed partial class WorldLayerEffects
     {
         private const float FallbackBeatsPerSecond = 2f;
-        private const float FallbackFrameRate = 30f;
 
-        // Rates (frames a second; negative: renewals a beat).
-        private static readonly float[] Rates = { 15f, 12f, 10f, 7.5f, -4f, -2f, -1f };
-        private static readonly string[] RateNames = { "15", "12", "10", "7.5", "1/4拍", "1/2拍", "1拍" };
+        // Rates (positive: each picture held this many frames; negative: renewals a beat).
+        private static readonly float[] Rates = { 2f, 3f, 4f, 5f, 6f, 8f, 12f, -4f, -2f, -1f };
+        private static readonly string[] RateNames =
+            { "2コマ", "3コマ", "4コマ", "5コマ", "6コマ", "8コマ", "12コマ", "1/4拍", "1/2拍", "1拍" };
 
         private readonly PrefsInt _rate = new("Arbor Look Frames Speed", 1);
 
@@ -77,10 +77,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
 
             double position;
             if (rate > 0f)
-            {
-                var frameRate = Application.targetFrameRate > 0 ? Application.targetFrameRate : FallbackFrameRate;
-                position = Time.frameCount * (double)rate / frameRate;
-            }
+                position = Time.frameCount / (double)rate;
             else
             {
                 position = (_bpmManager?.Beat ?? Time.timeAsDouble * FallbackBeatsPerSecond) * -rate;

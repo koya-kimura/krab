@@ -242,7 +242,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             var sampler = ArrangementSamplers.All[Layout - 1];
             var alongDepth = ArrangementSamplers.AlongDepth(sampler);
             sampler
-                .Sample(new ArrangementShape(count, Mathf.Max(1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
+                .Sample(new ArrangementShape(count, Mathf.Max(0.1f, _radius.Get()), _spacing, _seed, (float)_flowDone,
                     Mathf.Max(1f, _distance.Get()), FrameWidth()), _poses);
 
             var beats = (float)beat;
