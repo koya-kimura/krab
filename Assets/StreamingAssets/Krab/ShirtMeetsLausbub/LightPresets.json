@@ -198,6 +198,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -399,206 +523,129 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
-                }
-            ]
-        },
-        {
-            "name": "中央から波",
-            "values": [
+                },
                 {
-                    "key": "World Spotlights On",
+                    "key": "World Spotlights Color Order",
                     "value": 1.0
                 },
                 {
-                    "key": "World Spotlights Tilt",
-                    "value": 20.0
+                    "key": "World Spotlights Count",
+                    "value": 7.0
                 },
                 {
-                    "key": "World Spotlights Pan",
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
                     "value": 0.0
                 },
                 {
-                    "key": "World Spotlights Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Shape Aspect",
-                    "value": 3.0
-                },
-                {
-                    "key": "World Spotlights Shape Slits",
-                    "value": 5.0
-                },
-                {
-                    "key": "World Spotlights Shape Dots",
-                    "value": 8.0
-                },
-                {
-                    "key": "World Spotlights Gobo Spin",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Tilt FX Form",
+                    "key": "World Spotlights Show Rig",
                     "value": 1.0
                 },
                 {
-                    "key": "World Spotlights Tilt FX Period",
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
                     "value": 3.0
                 },
                 {
-                    "key": "World Spotlights Tilt FX Size",
-                    "value": 25.0
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
                 },
                 {
-                    "key": "World Spotlights Tilt FX Phase",
-                    "value": 180.0
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
                 },
                 {
-                    "key": "World Spotlights Tilt FX Order",
-                    "value": 2.0
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
                 },
                 {
-                    "key": "World Spotlights Tilt FX Wings",
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
                     "value": 0.0
                 },
                 {
-                    "key": "World Spotlights Pan FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Pan FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Spotlights Dimmer FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams On",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Fan",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Tilt FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Lean FX Wings",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Form",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Period",
-                    "value": 4.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Size",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Phase",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Order",
-                    "value": 0.0
-                },
-                {
-                    "key": "World Moving Beams Dimmer FX Wings",
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -801,6 +848,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -1001,6 +1172,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -1203,6 +1498,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -1403,6 +1822,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -1605,6 +2148,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -1805,6 +2472,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -2007,6 +2798,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -2207,6 +3122,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -2409,6 +3448,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -2609,6 +3772,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]
@@ -2811,6 +4098,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -3012,6 +4423,130 @@
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
                     "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
+                    "value": 0.0
                 }
             ]
         },
@@ -3212,6 +4747,130 @@
                 },
                 {
                     "key": "World Moving Beams Dimmer FX Wings",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Color Order",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Count",
+                    "value": 7.0
+                },
+                {
+                    "key": "World Spotlights Strength",
+                    "value": 1.876085877418518
+                },
+                {
+                    "key": "World Spotlights Angle",
+                    "value": 21.330631256103517
+                },
+                {
+                    "key": "World Spotlights Beam",
+                    "value": 0.4661264419555664
+                },
+                {
+                    "key": "World Spotlights Dim",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Spotlights Show Rig",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Spotlights Bar Width",
+                    "value": 0.75
+                },
+                {
+                    "key": "World Spotlights Lamp Size",
+                    "value": 0.06719999760389328
+                },
+                {
+                    "key": "World Spotlights Depth",
+                    "value": 6.0
+                },
+                {
+                    "key": "World Spotlights Screen",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Spotlights Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Moving Beams Color Order",
+                    "value": 0.0
+                },
+                {
+                    "key": "World Moving Beams Count",
+                    "value": 4.0
+                },
+                {
+                    "key": "World Moving Beams Angle",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Beam",
+                    "value": 3.0
+                },
+                {
+                    "key": "World Moving Beams Strength",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Moving Beams Width",
+                    "value": 0.800000011920929
+                },
+                {
+                    "key": "World Moving Beams Height",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "key": "World Moving Beams Depth",
+                    "value": 14.0
+                },
+                {
+                    "key": "World Moving Beams Lamp Size",
+                    "value": 0.02500000037252903
+                },
+                {
+                    "key": "World Moving Beams Reach",
+                    "value": 60.0
+                },
+                {
+                    "key": "World Light Circles On",
+                    "value": 1.0
+                },
+                {
+                    "key": "World Light Circles Max Opacity",
+                    "value": 0.3543718159198761
+                },
+                {
+                    "key": "World Light Circles Softness",
+                    "value": 1.396641731262207
+                },
+                {
+                    "key": "Arbor Rays",
+                    "value": 1.0
+                },
+                {
+                    "key": "Arbor Rays Intensity",
+                    "value": 1.514204502105713
+                },
+                {
+                    "key": "Arbor Rays Count",
+                    "value": 57.0
+                },
+                {
+                    "key": "Arbor Rays Top Fade",
+                    "value": 0.32954543828964236
+                },
+                {
+                    "key": "Arbor Time Of Day",
+                    "value": 0.0
+                },
+                {
+                    "key": "Arbor Time Cycle",
                     "value": 0.0
                 }
             ]

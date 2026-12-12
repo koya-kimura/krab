@@ -226,7 +226,7 @@
         },
         {
             "key": "BPM",
-            "value": "{\"value\":120.0}"
+            "value": "{\"value\":130.8738250732422}"
         },
         {
             "key": "TapCount",
@@ -21102,7 +21102,7 @@
         },
         {
             "key": "World.Arbor Rays",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Rays.Type",
@@ -21274,11 +21274,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Paint.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Paint.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":9}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Paint.Mpd218.Type",
@@ -21370,11 +21370,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Pattern.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Pattern.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":8}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Pattern.Mpd218.Type",
@@ -21402,11 +21402,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Paint.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Paint.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Paint.Mpd218.Type",
@@ -21466,11 +21466,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Outline.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Outline.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":2}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Outline.Mpd218.Type",
@@ -21498,11 +21498,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Pattern.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Pattern.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Pattern.Mpd218.Type",
@@ -21774,11 +21774,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.0.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.0.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":48}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.0.Mpd218.Type",
@@ -21790,11 +21790,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.1.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.1.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":49}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.1.Mpd218.Type",
@@ -21806,11 +21806,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.2.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.2.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":50}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.2.Mpd218.Type",
@@ -21822,11 +21822,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":40}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.3.Mpd218.Type",
@@ -21838,11 +21838,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.4.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.4.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":41}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.4.Mpd218.Type",
@@ -21854,11 +21854,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.5.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.5.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":42}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Camera.Shot.5.Mpd218.Type",
@@ -21986,11 +21986,11 @@
         },
         {
             "key": "World.Arbor Fog Density",
-            "value": "{\"value\":0.012000000104308129}"
+            "value": "{\"value\":0.014999999664723874}"
         },
         {
             "key": "World.Arbor Fog Height Falloff",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":0.03999999910593033}"
         },
         {
             "key": "World.Arbor Fog Base Height",
@@ -22006,19 +22006,19 @@
         },
         {
             "key": "World.Arbor Sky Zenith",
-            "value": "{\"r\":0.30588236451148989,\"g\":0.47843137383461,\"b\":0.32156863808631899,\"a\":1.0}"
+            "value": "{\"r\":0.05098039284348488,\"g\":0.05098039284348488,\"b\":0.054901961237192157,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Horizon",
-            "value": "{\"r\":0.1411764770746231,\"g\":0.2666666805744171,\"b\":0.18039216101169587,\"a\":1.0}"
+            "value": "{\"r\":0.7803921699523926,\"g\":0.7803921699523926,\"b\":0.7607843279838562,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Ground",
-            "value": "{\"r\":0.03921568766236305,\"g\":0.10196078568696976,\"b\":0.062745101749897,\"a\":1.0}"
+            "value": "{\"r\":0.20000000298023225,\"g\":0.20000000298023225,\"b\":0.20000000298023225,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Ground Plane",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "World.Arbor Ground Mottling Scale",
@@ -22030,7 +22030,7 @@
         },
         {
             "key": "World.Arbor Sky Mottling",
-            "value": "{\"value\":0.07999999821186066}"
+            "value": "{\"value\":0.11999999731779099}"
         },
         {
             "key": "World.Arbor Sky Mottling Scale",
@@ -22046,27 +22046,27 @@
         },
         {
             "key": "World.Arbor Ambient",
-            "value": "{\"value\":1.2000000476837159}"
-        },
-        {
-            "key": "World.Arbor Ambient Color",
-            "value": "{\"r\":0.5607843399047852,\"g\":0.7686274647712708,\"b\":0.6039215922355652,\"a\":1.0}"
-        },
-        {
-            "key": "World.Arbor Key Light",
             "value": "{\"value\":0.5}"
         },
         {
+            "key": "World.Arbor Ambient Color",
+            "value": "{\"r\":1.0,\"g\":0.9490196108818054,\"b\":0.8509804010391235,\"a\":1.0}"
+        },
+        {
+            "key": "World.Arbor Key Light",
+            "value": "{\"value\":0.800000011920929}"
+        },
+        {
             "key": "World.Arbor Light Yaw",
-            "value": "{\"value\":150.0}"
+            "value": "{\"value\":30.0}"
         },
         {
             "key": "World.Arbor Light Pitch",
-            "value": "{\"value\":70.0}"
+            "value": "{\"value\":40.0}"
         },
         {
             "key": "World.Arbor Camera Shot",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.Arbor Camera Blend Seconds",
@@ -22098,15 +22098,15 @@
         },
         {
             "key": "World.Arbor Camera Loop Beats",
-            "value": "{\"value\":160.0}"
+            "value": "{\"value\":1700.0}"
         },
         {
             "key": "World.Arbor Camera Orbit Distance",
-            "value": "{\"value\":0.8999999761581421}"
+            "value": "{\"value\":1.149999976158142}"
         },
         {
             "key": "World.Arbor Camera Orbit Elevation",
-            "value": "{\"value\":5.0}"
+            "value": "{\"value\":12.0}"
         },
         {
             "key": "World.Arbor Camera Orbit Degrees Per Beat",
@@ -22370,7 +22370,7 @@
         },
         {
             "key": "World.Arbor Grade",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "World.Arbor Grade Shadows",
@@ -22538,7 +22538,7 @@
         },
         {
             "key": "Arbor Look Subjects Paint",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "Arbor Look Subjects Ink",
@@ -23314,19 +23314,19 @@
         },
         {
             "key": "World.World Arrangement Layout",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":2}"
         },
         {
             "key": "World.World Arrangement Count",
-            "value": "{\"value\":14}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World.World Arrangement Radius",
-            "value": "{\"value\":2.0}"
+            "value": "{\"value\":0.20000000298023225}"
         },
         {
             "key": "World.World Arrangement Size",
-            "value": "{\"value\":0.45056819915771487}"
+            "value": "{\"value\":0.05000000074505806}"
         },
         {
             "key": "World.World Arrangement Distance",
@@ -23370,7 +23370,7 @@
         },
         {
             "key": "World.World Spotlights Angle",
-            "value": "{\"value\":74.85118865966797}"
+            "value": "{\"value\":21.330631256103517}"
         },
         {
             "key": "World.World Spotlights Beam",
@@ -23378,7 +23378,7 @@
         },
         {
             "key": "World.World Spotlights Dim",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Spotlights Speed",
@@ -23402,7 +23402,7 @@
         },
         {
             "key": "World.World Zone",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World.World Zone Fade Beats",
@@ -23754,7 +23754,7 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Paint.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Paint.LedColor",
@@ -23922,7 +23922,7 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Outline.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Outline.LedColor",
@@ -23934,7 +23934,7 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Paint.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Subjects Paint.LedColor",
@@ -27678,11 +27678,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Count.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Count.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":52}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Count.Mpd218.Type",
@@ -27694,11 +27694,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Radius.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Radius.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":51}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Radius.Mpd218.Type",
@@ -27710,11 +27710,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Size.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Size.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":50}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Size.Mpd218.Type",
@@ -27814,11 +27814,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Trail.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Trail.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":48}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Trail.Channel",
@@ -27902,11 +27902,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Spotlights Dim.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Spotlights Dim.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":55}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Spotlights Dim.Channel",
@@ -28562,7 +28562,7 @@
         },
         {
             "key": "World.Arbor Camera Auto Beats",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.Arbor Camera Switch",
@@ -28570,7 +28570,7 @@
         },
         {
             "key": "World.Arbor Camera Auto Mode",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.Arbor Look Frames Target",
@@ -28578,7 +28578,7 @@
         },
         {
             "key": "World.World Arrangement Objects",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World.World Arrangement Facing",
@@ -28590,7 +28590,7 @@
         },
         {
             "key": "World.World Arrangement Trail Step",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World.World Spotlights Move",
@@ -28706,11 +28706,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Pattern.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Pattern.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":12}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Pattern.Mpd218.Type",
@@ -28722,11 +28722,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Paint.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Paint.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":13}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Paint.Mpd218.Type",
@@ -28770,11 +28770,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Posterize.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Posterize.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":15}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Posterize.Mpd218.Type",
@@ -28786,11 +28786,11 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Outline.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Outline.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":14}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Outline.Mpd218.Type",
@@ -28926,15 +28926,15 @@
         },
         {
             "key": "Arbor Look Front Pattern On",
-            "value": "{\"value\":true}"
-        },
-        {
-            "key": "Arbor Look Front Paint",
             "value": "{\"value\":false}"
         },
         {
-            "key": "Arbor Look Front Ink",
+            "key": "Arbor Look Front Paint",
             "value": "{\"value\":true}"
+        },
+        {
+            "key": "Arbor Look Front Ink",
+            "value": "{\"value\":false}"
         },
         {
             "key": "Arbor Look Front Mono",
@@ -28946,11 +28946,11 @@
         },
         {
             "key": "Arbor Look Front Outline",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "Arbor Look Front Cell",
-            "value": "{\"value\":22.170461654663087}"
+            "value": "{\"value\":4.0}"
         },
         {
             "key": "Arbor Look Front Halftone",
@@ -29070,7 +29070,7 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Outline.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Outline.LedColor",
@@ -29082,7 +29082,7 @@
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Paint.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Front Paint.LedColor",
@@ -29306,11 +29306,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Arbor Look Front Cell.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Midi.Binding.2612.Console.Arbor Look Front Cell.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":53}"
         },
         {
             "key": "Midi.Binding.2612.Console.Arbor Look Front Cell.Mpd218.Type",
@@ -29426,7 +29426,7 @@
         },
         {
             "key": "World.World Spotlights Shape",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World.World Spotlights Near",
@@ -29526,11 +29526,11 @@
         },
         {
             "key": "World.World Spotlights Tilt",
-            "value": "{\"value\":54.46439743041992}"
+            "value": "{\"value\":56.03937911987305}"
         },
         {
             "key": "World Spotlights Tilt FX Form",
-            "value": "{\"value\":6}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World Spotlights Tilt FX Size",
@@ -29546,7 +29546,7 @@
         },
         {
             "key": "World Spotlights Pan FX Form",
-            "value": "{\"value\":6}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World Spotlights Pan FX Size",
@@ -29554,11 +29554,11 @@
         },
         {
             "key": "World Spotlights Dimmer FX Form",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":7}"
         },
         {
             "key": "World.World Spotlights Show Rig",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "World.World Light Circles On",
@@ -29602,7 +29602,7 @@
         },
         {
             "key": "World Spotlights Dimmer FX Size",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":1.0}"
         },
         {
             "key": "World Spotlights Dimmer FX Phase",
@@ -29870,23 +29870,23 @@
         },
         {
             "key": "World Spotlights Tilt FX Period",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Spotlights Tilt FX Order",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World Spotlights Pan FX Period",
-            "value": "{\"value\":3}"
-        },
-        {
-            "key": "World Spotlights Pan FX Order",
             "value": "{\"value\":4}"
         },
         {
+            "key": "World Spotlights Pan FX Order",
+            "value": "{\"value\":0}"
+        },
+        {
             "key": "World Spotlights Dimmer FX Period",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World Spotlights Dimmer FX Order",
@@ -29898,11 +29898,11 @@
         },
         {
             "key": "World.World Spotlights Shape Aspect",
-            "value": "{\"value\":7.446728229522705}"
+            "value": "{\"value\":3.0920677185058595}"
         },
         {
             "key": "World.World Spotlights Shape Slits",
-            "value": "{\"value\":5}"
+            "value": "{\"value\":6}"
         },
         {
             "key": "World.World Spotlights Shape Dots",
@@ -29910,7 +29910,7 @@
         },
         {
             "key": "World.World Spotlights Gobo Spin",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":0.25}"
         },
         {
             "key": "World.World Light Circles Softness",
@@ -29990,7 +29990,7 @@
         },
         {
             "key": "World.World Moving Beams Fan",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":20.0}"
         },
         {
             "key": "World.World Moving Beams Count",
@@ -30034,11 +30034,11 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Size",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":0.6000000238418579}"
         },
         {
             "key": "World Moving Beams Dimmer FX Phase",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":180.0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Wings",
@@ -30718,11 +30718,11 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Form",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World Moving Beams Dimmer FX Period",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":3}"
         },
         {
             "key": "World Moving Beams Dimmer FX Order",
@@ -31970,11 +31970,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.0.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.0.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":24}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.0.Channel",
@@ -32010,11 +32010,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.2.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.2.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":25}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.2.Channel",
@@ -32030,11 +32030,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":26}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.3.Channel",
@@ -32050,11 +32050,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.4.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.4.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":27}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.4.Channel",
@@ -32070,15 +32070,15 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.0.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.0.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":16}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.0.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.0.Mpd218.Type",
@@ -32090,15 +32090,15 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.1.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.1.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":17}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.1.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.1.Mpd218.Type",
@@ -32130,15 +32130,15 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":18}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.3.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.3.Mpd218.Type",
@@ -32190,15 +32190,15 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.6.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.6.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":19}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.6.Channel",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.6.Mpd218.Type",
@@ -35730,11 +35730,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.5.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.5.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":33}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.5.Mpd218.Type",
@@ -35762,11 +35762,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.0.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.0.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":43}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.0.Mpd218.Type",
@@ -35778,11 +35778,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.1.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.1.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":34}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.1.Mpd218.Type",
@@ -37418,11 +37418,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":51}"
         },
         {
             "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Mpd218.Type",
@@ -37450,11 +37450,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Credits.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Credits.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":7}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Credits.Mpd218.Type",
@@ -37466,11 +37466,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Logo Mode.Type",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":-1}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Logo Mode.Number",
-            "value": "{\"value\":44}"
+            "value": "{\"value\":-1}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Logo Mode.Mpd218.Type",
@@ -37563,6 +37563,958 @@
         {
             "key": "Midi.Binding.2612.Console.Text.Logo Mode.LedChoice",
             "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.Show Light Presets",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.Show Light Presets Edit",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.Show Palette Line",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.Show Text Patterns",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.Show Text Words",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.エフェクト|Arbor Look Background Pattern On|パターン",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.エフェクト|Arbor Look Front Pattern On|パターン",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.エフェクト|Arbor Look Subjects Pattern On|パターン",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.コマ落とし|Arbor Look Frames Speed|更新",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パターン|Arbor Look Background Pattern Kind|種類",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パターン|Arbor Look Front Pattern Kind|種類",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パターン|Arbor Look Subjects Pattern Kind|種類",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パッド（押すたびに）|World.Arbor.Look Front Ground|次の地の色",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パッド（押すたびに）|World.Arbor.Look Palette|次のパレット",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パッド（押すたびに）|World.Arrangement.On|オン・オフ",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パッド（押すたびに）|World.Spotlights.Next Move|次の動き",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.パッド（押すたびに）|World.Spotlights.Next Move|次の縦振り",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ポスタリゼーション|Arbor Look Background Posterize Levels|段階",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ポスタリゼーション|Arbor Look Front Posterize Levels|段階",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ムービングビーム|World Moving Beams On|ビーム",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ロール|Arbor Camera Roll|ロール（度／拍）",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.丸（照明の位置）|World Light Dots On|丸",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.光|World Arrangement Held Light|持っている間の光",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.光|World Spotlights Count|数",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.光芒|Arbor Rays|光芒",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.切り替え|Arbor Camera Switch|切り替え",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.切り替え|World Zone Fade Beats|フェード（拍、0でカット）",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.動き|World Arrangement Flow|流れ",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.動き|World Arrangement Motion|動き方",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.動き|World Spotlights Speed|速さ",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.吊り|World Spotlights Show Rig|バーと灯",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.吊り|World Spotlights Show Rig|灯体（スポット・ビーム）",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.客席を向いた灯（円）|World Light Circles On|円",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.形|World Arrangement Count|数",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.拍ごとに|Arbor Camera Auto Beats|間隔",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.明るさ|World Spotlights Dimmer FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.時刻|Arbor Time Of Day|時刻",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.構図|Arbor Camera Zoom|ズーム",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.横振り|World Spotlights Pan FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.残像|World Arrangement Trail|残像",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.照明|World Spotlights On|スポットライト",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.縦振り|World Spotlights Tilt FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.落として戻す|World Arrangement Cycle Beats|周期（拍）",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.落とす|World.Arrangement.Drop|落とす",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.表示|Layers Type Layout Visible|文字を出す",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.見え方|Arbor Fog Density|霧",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.輪郭|Arbor Look Background Outline Width|太さ",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Krab.Console.Fold2.輪郭|Arbor Look Front Outline Width|太さ",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.配置|World Arrangement Layout|並べ方",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Layout.2612.15",
+            "value": "{\"value\":\"1;program:1.4,lights:1.6|1.8;lightsEdit:1\"}"
+        },
+        {
+            "key": "Krab.Console.Layout.2612.15.Preset.Perform",
+            "value": "{\"value\":\"1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.284,arrangement:1.816|1;apc:2.069,text:0.231,lights:1.112,post:0.671,memo:0.417\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Big Letter",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Columns",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Diagonal",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Dial",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Letter Grid",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Logo Mode",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Orbit",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Ticker",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Wave",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Layout.0",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Layout.1",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Zones.Zone.0",
+            "value": "{\"value\":\"Worlds\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Zones.Zone.1",
+            "value": "{\"value\":\"Worlds\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Zones.Zone.2",
+            "value": "{\"value\":\"Worlds\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Zones.Zone.3",
+            "value": "{\"value\":\"Worlds\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.CutoutTab",
+            "value": "{\"value\":\"対象\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.LayersTab",
+            "value": "{\"value\":\"被写体\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.LightsTab",
+            "value": "{\"value\":\"演奏\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.LookTab",
+            "value": "{\"value\":\"演出\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.PaintTab",
+            "value": "{\"value\":\"前面\"}"
+        },
+        {
+            "key": "Krab.Shows.2612.Console.Settings",
+            "value": "{\"value\":\"World Zones\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.0.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.0.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.0.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.0.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.1.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.1.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.1.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.1.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.2.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.2.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.2.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.2.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.3.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.3.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.3.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.3.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.4.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.4.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.4.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Background Ground.4.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.0.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.0.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.0.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.0.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.1.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.1.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.1.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.1.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.2.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.2.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.2.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.2.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.3.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.3.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.3.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.3.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.4.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.4.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.4.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Subjects Ground.4.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.0.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.0.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.0.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.0.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.1.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.1.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.1.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.1.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.2.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.2.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.2.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.2.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.3.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.3.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.3.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.3.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.4.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.4.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.4.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Ground.4.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.Number",
+            "value": "{\"value\":44}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.Number",
+            "value": "{\"value\":45}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.Number",
+            "value": "{\"value\":46}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Logo Mode.0",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Logo Mode.1",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Logo Mode.2",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.2.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Text.Credits",
+            "value": "{\"value\":\"文字 › パターン\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Trail",
+            "value": "{\"value\":\"配置 › 残像\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.0",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.1",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.2",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.2.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.3",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.4",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.4.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Camera.Shot.5",
+            "value": "{\"value\":\"Camera\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Shot.5.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Mode.3",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Mode.0",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.0.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Mode.1",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.1.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Beats.3",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.3.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Beats.5",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.5.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.5.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Layout.2",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.2.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Layout.3",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Layout.4",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Layout.4.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Objects.0",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Objects.1",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Objects.3",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Objects.6",
+            "value": "{\"value\":\"配置 › 配置\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Objects.6.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Count",
+            "value": "{\"value\":\"配置 › 形\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Count.Channel",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Size",
+            "value": "{\"value\":\"配置 › 形\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Size.Channel",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Arrangement Radius",
+            "value": "{\"value\":\"配置 › 形\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Arrangement Radius.Channel",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.Arbor Camera Auto Beats.0",
+            "value": "{\"value\":\"Camera › 拍ごとに\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.Number",
+            "value": "{\"value\":35}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Chains.2612.Console.",
+            "value": "{\"value\":\"0\\t0\\t0\\t35\\t2612.Console.World.Arbor Camera Auto Beats.3\\t2612.Console.World.Arbor Camera Auto Beats.0\\n\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.35.LedColor",
+            "value": "{\"r\":0.0,\"g\":1.0,\"b\":1.0,\"a\":1.0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Beats.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.World.World Spotlights Dim",
+            "value": "{\"value\":\"照明\"}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Background Pattern",
+            "value": "{\"value\":\"エフェクト › 背景 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Background Pattern.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Background Paint",
+            "value": "{\"value\":\"エフェクト › 背景 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Background Paint.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Subjects Pattern",
+            "value": "{\"value\":\"エフェクト › 被写体 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Subjects Pattern.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Subjects Paint",
+            "value": "{\"value\":\"エフェクト › 被写体 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Subjects Paint.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Subjects Outline",
+            "value": "{\"value\":\"エフェクト › 被写体 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Subjects Outline.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Front Pattern",
+            "value": "{\"value\":\"エフェクト › 前面 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Front Pattern.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Front Paint",
+            "value": "{\"value\":\"エフェクト › 前面 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Front Paint.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Front Outline",
+            "value": "{\"value\":\"エフェクト › 前面 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Front Outline.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Arbor.Look Front Posterize",
+            "value": "{\"value\":\"エフェクト › 前面 › エフェクト\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Look Front Posterize.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Arbor Look Front Cell",
+            "value": "{\"value\":\"エフェクト › 前面 › パターン\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Arbor Look Front Cell.Channel",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Layout.2612.15.Preset.Light",
+            "value": "{\"value\":\"1;program:1.4,lights:1.6|1.8;lightsEdit:1\"}"
         }
     ]
 }
