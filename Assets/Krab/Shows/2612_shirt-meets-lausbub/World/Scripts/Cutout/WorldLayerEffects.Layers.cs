@@ -34,6 +34,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         private readonly Vector4[] _layerCells = new Vector4[3];
         private readonly Vector4[] _layerColor = new Vector4[3];
         private readonly Vector4[] _layerLines = new Vector4[3];
+        private readonly int[] _grounds = new int[3];
 
         private IEnumerable<LayerLook> Layers
         {
@@ -48,10 +49,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         // Index 0 the background layer, 1 the subject layer, 2 the arrangement in front, as the shader reads them.
         private void ApplyLayers(int paletteCount)
         {
+            ResolveGrounds(paletteCount);
             var i = 0;
             foreach (var layer in Layers)
             {
-                layer.Write(paletteCount, out _layerPattern[i], out _layerCells[i], out _layerColor[i], out _layerLines[i]);
+                layer.Write(paletteCount, _grounds[i], out _layerPattern[i], out _layerCells[i], out _layerColor[i],
+                    out _layerLines[i]);
                 i++;
             }
 
@@ -59,6 +62,40 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             _material.SetVectorArray(LayerCellsId, _layerCells);
             _material.SetVectorArray(LayerColorId, _layerColor);
             _material.SetVectorArray(LayerLinesId, _layerLines);
+        }
+
+        // Each layer's ground, the painted ones never sharing a color: background, subjects, then front keep their
+        // choice in that order, and one that would repeat an earlier one takes the next free color of the palette
+        // (black counts as a color of its own). With fewer colors than painted layers, some must repeat.
+        private void ResolveGrounds(int paletteCount)
+        {
+            var count = Mathf.Max(1, paletteCount);
+            var i = 0;
+            foreach (var layer in Layers)
+            {
+                var ground = layer.GroundIndex(count);
+                if (layer.Paint.Get())
+                {
+                    for (var tries = 0; tries < count && Taken(ground, i); tries++)
+                        ground = ground == BlackGround ? 0 : (ground + 1) % count;
+                }
+
+                _grounds[i++] = ground;
+            }
+        }
+
+        // Whether a painted layer before index already has that ground.
+        private bool Taken(int ground, int index)
+        {
+            var i = 0;
+            foreach (var layer in Layers)
+            {
+                if (i >= index) return false;
+                if (layer.Paint.Get() && _grounds[i] == ground) return true;
+                i++;
+            }
+
+            return false;
         }
 
         // The keys of a layer ("Background", "Subjects", "Front") for the show console's tab. The front's frames are
@@ -176,11 +213,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                 }
             }
 
-            public void Write(int paletteCount, out Vector4 pattern, out Vector4 cells, out Vector4 color, out Vector4 lines)
+            // ground: this layer's, as ResolveGrounds made it apart from the others'.
+            public void Write(int paletteCount, int ground, out Vector4 pattern, out Vector4 cells, out Vector4 color,
+                out Vector4 lines)
             {
                 var count = Mathf.Max(1, paletteCount);
-                var paletteGround = Mathf.Abs(Ground.Get()) % count;
-                var ground = GroundIndex(count);
+                var paletteGround = ground == BlackGround ? Mathf.Abs(Ground.Get()) % count : ground;
                 var shader = PatternOn.Get() ? PatternShader[Kind] : Vector2.zero;
                 pattern = new Vector4(shader.x, shader.y, Mathf.Max(2f, Cell.Get()),
                     Mathf.Clamp(Width.Get(), 0.02f, 1f));
