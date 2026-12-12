@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.58（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>4650f72</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.60（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>05dfe0c</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -266,7 +266,7 @@
   <tbody>
     <tr><th>Program</th><td>出力（PGM）のプレビュー</td><td>—</td></tr>
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">5章</a></td></tr>
-    <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
+    <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>、構図（ズーム・揺れ）、切り替え、拍ごとに</td><td><a href="#camera">6章</a></td></tr>
     <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
     <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす・落として戻す</td><td><a href="#arrangement">8章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">9章</a></td></tr>
@@ -392,7 +392,6 @@
     <tr><th>別のショットへ</th><td>ランダムな別のショットへカット</td><td><code>World.Arbor.Camera.Shuffle</code></td></tr>
     <tr><th>ライトのショットへ</th><td>灯が出るショット（Walk・Low・Truck）のうち、今と別のショットへランダムに移る（ほかのショットからなら、この3つのどれかへ）。移り方は <code>切り替え</code> に従う</td><td><code>World.Arbor.Camera.Lit Shuffle</code></td></tr>
     <tr><th>時間を飛ばす</th><td>同じショットのまま、動きの 1/4〜3/4 先へ一度に飛ぶ</td><td><code>World.Arbor.Camera.Jump</code></td></tr>
-    <tr><th>ロールを戻す</th><td>ロールの角度を 0 に（速さはそのまま）</td><td><code>World.Arbor.Camera.Roll Reset</code></td></tr>
   </tbody>
 </table>
 <h3>設定</h3>
@@ -405,7 +404,6 @@
     <tr><th>なめらかの秒</th><td><code>Arbor Camera Blend Seconds</code></td><td class="num">0–8</td><td class="num">2</td><td>0 ならなめらかでもカット</td></tr>
     <tr><th>拍ごとに：間隔</th><td><code>Arbor Camera Auto Beats</code></td><td class="num">オフ・1・2・4・8・16・32拍</td><td class="num">オフ</td><td>拍0から数えた拍の頭で自動で変える。静止中は動かない</td></tr>
     <tr><th>拍ごとに：変えるもの</th><td><code>Arbor Camera Auto Mode</code></td><td class="num">ショット・時間・両方・ライト</td><td class="num">両方</td><td>両方は、カットか時間を飛ばすかを半々で選ぶ。ライトは、灯が出るショット（Walk・Low・Truck）の中だけで別のショットへ移る（ライトのショットへ と同じ）</td></tr>
-    <tr><th>ロール（度／拍）</th><td><code>Arbor Camera Roll</code></td><td class="num">−90–90</td><td class="num">0</td><td>画面を回し続ける速さ。角度は全ショット共通で、カットや世界の切り替えをまたいで続く。カメラの前の配置は画面と一緒に回るので、背景の世界だけが回って見える</td></tr>
     <tr><th>Dutch</th><td><code>Arbor Camera Dutch</code></td><td class="num">−45–45</td><td class="num">0</td><td>固定の傾き（ロールに足す）</td></tr>
     <tr><th>Height Offset</th><td><code>Arbor Camera Height Offset</code></td><td class="num">−5–60</td><td class="num">0</td><td>保管庫のみ</td></tr>
     <tr><th>Tilt Offset</th><td><code>Arbor Camera Tilt Offset</code></td><td class="num">−45–45</td><td class="num">0</td><td>− で上、+ で下。保管庫のみ</td></tr>
@@ -682,7 +680,7 @@
     <tr><th>全部オフ</th><td><code>Text.Off</code></td><td>全パターンをオフ</td></tr>
     <tr><th>次だけ</th><td><code>Text.Next</code></td><td>最後にオンだったパターンの次を、それだけオンにする</td></tr>
     <tr><th>パターンのチップ</th><td><code>Text.&lt;パターン名&gt;</code></td><td>オン・オフ（ソロ中はそれだけオン）。横に「オンの数 / 9」</td></tr>
-    <tr><th>並べるもの</th><td><code>TypeLayout Logo Mode</code>（初期 文字）、<code>Text.Logo Mode.0</code>〜<code>.2</code></td><td>文字・ロゴ・混ぜる。ロゴは1語をロゴ1つに置き換え、混ぜるは1語おきにロゴにする（1語目は文字）。Dial だけは1文字ずつ数える（ロゴは全部の文字がロゴ、混ぜるは1文字おき）。空白はそのまま残るので、文字どうしの間隔は今のまま、ロゴのところだけ間が広がる。ロゴは大文字の高さの真ん中にのる正方形で、左右にその辺の 0.3 ずつ空きを取り、文字と同じに回る。Credits は置き換えない。文字・ロゴ・混ぜる はそれぞれ別のボタンで、別々のパッドに割り当てられる（MIDI <code>Text.Logo Mode.0</code> 文字・<code>.1</code> ロゴ・<code>.2</code> 混ぜる。押すたびに替えたいときは「続けて覚える」で1つのパッドに並べる）。前の、押すたびに替わる <code>Text.Logo Mode</code> は割り当て済みのものだけ動く。ロゴの画像がないときは文字のまま。Save で保存</td></tr>
+    <tr><th>並べるもの</th><td><code>TypeLayout Logo Mode</code>（初期 文字）、<code>Text.Logo Mode.0</code>〜<code>.2</code></td><td>文字・ロゴ・混ぜる。ロゴは1語をロゴ1つに置き換え、混ぜるは語を全部残して1語ずつ後ろにロゴを足す（in ロゴ the ロゴ blue ロゴ shirt ロゴ）。Dial だけは1文字ずつ数える（ロゴは全部の文字がロゴ、混ぜるは1文字ずつ後ろにロゴ）。空白はそのまま残るので、文字どうしの間隔は今のまま、ロゴのところだけ間が広がる。ロゴは大文字の高さの真ん中にのる正方形で、左右にその辺の 0.3 ずつ空きを取り、文字と同じに回る。Credits は置き換えない。文字・ロゴ・混ぜる はそれぞれ別のボタンで、別々のパッドに割り当てられる（MIDI <code>Text.Logo Mode.0</code> 文字・<code>.1</code> ロゴ・<code>.2</code> 混ぜる。押すたびに替えたいときは「続けて覚える」で1つのパッドに並べる）。前の、押すたびに替わる <code>Text.Logo Mode</code> は割り当て済みのものだけ動く。ロゴの画像がないときは文字のまま。Save で保存</td></tr>
     <tr><th>ロゴの大きさ</th><td><code>TypeLayout Logo Size</code>（1〜6、初期 3.5）</td><td>ロゴの辺を大文字の高さに対して。ただし Ticker の行、Columns の列、Diagonal の線、Dial の隣どうしの間隔の 0.85 を超えない。Letter Grid はロゴの辺の 1.6 倍より升目が小さくならないよう行の数を減らす。Orbit は内の輪をロゴの辺の 1.3 倍（文字の大きさの 1.8 倍より小さくはしない）内側に置き、入らなければ外の輪だけ。Wave は制限なし。流れるパターンはロゴの幅に合わせて画面の外の余白を広げ、ロゴが画面の中で出たり消えたりしない。Big Letter はこの値の2倍（2 以上）で、画面の高さの 0.8 を超えない</td></tr>
   </tbody>
 </table>
@@ -817,7 +815,7 @@
 </table>
 
 <h3 id="light-presets">10.7 プリセット（キュー）</h3>
-<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、「照明の編集」パネルに出ている値です（スポットライト・ビームの向き・扇・形・色・数・強さ・広がり・光の筋・吊り（バーの幅・灯の大きさ・奥行きなど）、縦振り・横振り・明るさのエフェクト、円の濃さ・ぼかし、光芒、時刻）。プリセットを替えると、これらはすべてそのプリセットの値になり、前のプリセットの値は引き継がれません。「照明」パネルに出ているスポットライト・ビーム・灯体のオン/オフと暗転はプリセットに入らず、パネルや MIDI で操作したままになります（プリセットを替えても上書きされません）。押すたびに切り替える MIDI のボタン（次の縦振りなど）も入りません。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。12.2 を参照）。</p>
+<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、「照明の編集」パネルに出ている値です（スポットライト・ビームの向き・扇・形・色・数・強さ・広がり・光の筋・吊り（バーの幅・灯の大きさ・奥行きなど）、縦振り・横振り・明るさのエフェクト、円の濃さ・ぼかし、光芒、時刻）。プリセットを替えると、これらはすべてそのプリセットの値になり、前のプリセットの値は引き継がれません。「照明」パネルに出ている照明（スポットライトとビーム）・灯体のオン/オフと暗転はプリセットに入らず、パネルや MIDI で操作したままになります（プリセットを替えても上書きされません）。押すたびに切り替える MIDI のボタン（次の縦振りなど）も入りません。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。12.2 を参照）。</p>
 <table>
   <thead><tr><th style="width:15%">パネル</th><th>内容</th></tr></thead>
   <tbody>
@@ -827,7 +825,7 @@
 </table>
 <p>フェードでは、数値はなめらかに（始めと終わりをゆるやかに）移り、形・波形・オンオフなどの選択はフェードの始めに切り替わります。最初の8つのプリセットと「次」にパッドがあります。入っているもの（16個。並び順のとおり、最初の8つにパッドがあります）：</p>
 <p>「上から 白い丸」・「上から 扇の波」・「中央から波」・「スリット回転」・「チェイス 左→右」・「前に灯す チェイス」・「前に灯す＋ビーム」・「前に灯す 順番 外→中」・「スポット 順番」・「図形 回るリング列」・「図形 格子がずれる」・「図形 互い違いの四角」・「図形2 木漏れ日が漂う」・「図形2 ドットがせり上がる」・「照明」・「照明 2」。</p>
-<p>前の版で保存したプリセットに入っていなかった値（灯の数・強さ・暗転・吊り・円・光芒・時刻など）は、プリセットを最初に選んだときの値で全部のプリセットに埋めて保存します。そのあと、プリセットごとに直して「上書き」してください。円（客席を向いた灯の円）は灯体の根元として、「照明」パネルの「灯体」がオンのときに出ます（円だけのオン/オフはありません）。「照明」パネルの「照明をオフ」（MIDI <code>Lights.Off</code>）でスポットライトとビームを両方オフにします。</p>
+<p>前の版で保存したプリセットに入っていなかった値（灯の数・強さ・暗転・吊り・円・光芒・時刻など）は、プリセットを最初に選んだときの値で全部のプリセットに埋めて保存します。そのあと、プリセットごとに直して「上書き」してください。円（客席を向いた灯の円）は灯体の根元として、「照明」パネルの「灯体」がオンのときに出ます（円だけのオン/オフはありません）。「照明」パネルの「照明（スポットライトとビーム）」のトグル（MIDI <code>Lights.On</code>）で、スポットライトとビームを両方まとめて出し入れします。</p>
 
 <h3>10.8 時刻</h3>
 <table>
@@ -1087,7 +1085,6 @@
     <tr><td><code>World.Arbor.Camera.Lit Shuffle</code></td><td>ライトのショットへ（Walk・Low・Truck）</td></tr>
     <tr><td><code>World.Arbor.Camera.Jump</code></td><td>時間を飛ばす</td></tr>
     <tr><td><code>World.Arbor.Camera.Freeze</code></td><td>静止のオンオフ</td></tr>
-    <tr><td><code>World.Arbor.Camera.Roll Reset</code></td><td>ロールを戻す</td></tr>
     <tr><th rowspan="12">塗り</th><td><code>World.Arbor.Look &lt;層&gt; Pattern</code></td><td>パターンのオンオフ（層＝Background・Subjects・Front）</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Pattern Kind</code></td><td>次のパターンの種類</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Paint</code> ／ <code>Ink</code> ／ <code>Mono</code> ／ <code>Posterize</code> ／ <code>Outline</code> ／ <code>Quadtree</code></td><td>各エフェクトのオンオフ</td></tr>
@@ -1115,7 +1112,7 @@
     <tr><td><code>World.Spotlights.Fixtures</code></td><td>灯体（バー・灯・ビームの灯）を描くオンオフ</td></tr>
     <tr><td><code>World.Spotlights.Next Move</code></td><td>次の縦振り（縦振りの波形を次へ）</td></tr>
     <tr><td><code>World.Spotlights.Next Flash</code></td><td>次の明るさ（明るさの波形を次へ）</td></tr>
-    <tr><td><code>Lights.Off</code></td><td>照明をオフ（スポットライトとビームを両方オフにする。灯体はそのまま）</td></tr>
+    <tr><td><code>Lights.On</code></td><td>照明のオン/オフ（スポットライトとビームをまとめて出し入れする。灯体はそのまま）</td></tr>
     <tr><td><code>World.Beams.On</code></td><td>ムービングビームのオンオフ</td></tr>
     <tr><td><code>World.Beams.Next Move</code></td><td>ビームの次の縦振り</td></tr>
     <tr><td><code>World.Beams.Next Swing</code></td><td>ビームの次の横振り</td></tr>
