@@ -4,7 +4,7 @@ namespace Krab.TypeLayout.Core.Text
 {
     /// <summary>
     /// Puts the logo in place of words: <see cref="LogoMode.Logo"/> turns each word into one logo,
-    /// <see cref="LogoMode.Mix"/> every other word (the first stays a word), <see cref="LogoMode.Text"/> none. A word
+    /// <see cref="LogoMode.Mix"/> keeps every word and puts a logo after each (one space between), <see cref="LogoMode.Text"/> none. A word
     /// is a run of characters between white space; the white space stays, so the words keep their spacing. Done on
     /// the text before a pattern takes it apart, so the patterns that drop the spaces still see one logo per word.
     /// With <see cref="LogoUnit.Letter"/> each letter (cluster) counts instead of each word.
@@ -33,8 +33,8 @@ namespace Krab.TypeLayout.Core.Text
 
                 if (start >= 0)
                 {
-                    if (mode == LogoMode.Logo || word % 2 == 1) result.Append(Token);
-                    else result.Append(text, start, i - start);
+                    if (mode == LogoMode.Logo) result.Append(Token);
+                    else result.Append(text, start, i - start).Append(' ').Append(Token);
 
                     word++;
                     start = -1;
@@ -58,7 +58,8 @@ namespace Krab.TypeLayout.Core.Text
                     continue;
                 }
 
-                result.Append(mode == LogoMode.Logo || letter % 2 == 1 ? Token : cluster);
+                if (mode == LogoMode.Logo) result.Append(Token);
+                else result.Append(cluster).Append(Token);
                 letter++;
             }
 

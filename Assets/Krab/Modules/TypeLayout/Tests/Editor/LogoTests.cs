@@ -24,10 +24,10 @@ namespace Krab.TypeLayout.Tests.Editor
         }
 
         [Test]
-        public void MixModeTurnsEveryOtherWordIntoALogoStartingWithAWord()
+        public void MixModeKeepsEveryWordAndPutsALogoAfterEach()
         {
-            Assert.That(Substitute("in the blue shirt", LogoMode.Mix), Is.EqualTo("in # blue #"));
-            Assert.That(Substitute("one", LogoMode.Mix), Is.EqualTo("one"));
+            Assert.That(Substitute("in the blue shirt", LogoMode.Mix), Is.EqualTo("in # the # blue # shirt #"));
+            Assert.That(Substitute("one", LogoMode.Mix), Is.EqualTo("one #"));
             Assert.That(LogoWords.Apply(null, LogoMode.Mix), Is.EqualTo(string.Empty));
         }
 
@@ -37,7 +37,7 @@ namespace Krab.TypeLayout.Tests.Editor
             Assert.That(LogoWords.Apply("012 3", LogoMode.Logo, LogoUnit.Letter).Replace(LogoWords.Token, "#"),
                 Is.EqualTo("### #"));
             Assert.That(LogoWords.Apply("012 3", LogoMode.Mix, LogoUnit.Letter).Replace(LogoWords.Token, "#"),
-                Is.EqualTo("0#2 #"));
+                Is.EqualTo("0#1#2# 3#"));
             Assert.That(LogoWords.Apply("012", LogoMode.Text, LogoUnit.Letter), Is.EqualTo("012"));
         }
 
