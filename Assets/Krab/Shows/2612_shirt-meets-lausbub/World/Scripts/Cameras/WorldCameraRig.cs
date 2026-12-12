@@ -26,11 +26,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private const float BeatsPerBar = 4f;
         private const int ActivePriority = 10;
         private const int WalkShot = 0;
+        private const int AutoLitMode = 3;
 
         private static readonly string[] SwitchNames = { "カット", "なめらか" };
         private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
         private static readonly string[] AutoBeatNames = { "オフ", "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
-        private static readonly string[] AutoModeNames = { "ショット", "時間", "両方" };
+        // ライト: a shot with the hung lights (LitShot), another of them each time.
+        private static readonly string[] AutoModeNames = { "ショット", "時間", "両方", "ライト" };
 
         // Dolly shots first, in the order of the camera children; the last is the orbit.
         private static readonly ShotStyle[] Styles =
@@ -262,6 +264,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         /// <summary>Cuts to another shot, picked at random.</summary>
         public void Shuffle() => CutToRandomShot();
 
+        /// <summary>Cuts to another of the shots the hung lights show on (Walk, Low, Truck).</summary>
+        public void ShuffleLit() => CutToRandomLitShot();
+
         /// <summary>Jumps the shot to another point of its motion at once.</summary>
         public void Jump() => JumpTime();
 
@@ -290,6 +295,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                     ui.Button("次のショット", NextShot, MidiPrefix + "Next", "Camera Next Shot"),
                     ui.Button("静止", ToggleFreeze, MidiPrefix + "Freeze", "Camera Freeze"),
                     ui.Button("別のショットへ", CutToRandomShot, MidiPrefix + "Shuffle", "Camera Random Shot"),
+                    ui.Button("ライトのショットへ", CutToRandomLitShot, MidiPrefix + "Lit Shuffle",
+                        "Camera Random Lit Shot"),
                     ui.Button("時間を飛ばす", JumpTime, MidiPrefix + "Jump", "Camera Jump Time"),
                     ui.Button("ロールを戻す", ResetRoll, MidiPrefix + "Roll Reset", "Camera Roll Reset")),
                 ui.Section("構図"),
@@ -331,7 +338,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             if (_autoStep != long.MinValue && step != _autoStep)
             {
                 var mode = Mathf.Clamp(_autoMode.Get(), 0, AutoModeNames.Length - 1);
-                if (mode == 0 || (mode == 2 && _random.NextDouble() < 0.5)) CutToRandomShot();
+                if (mode == AutoLitMode) CutToRandomLitShot();
+                else if (mode == 0 || (mode == 2 && _random.NextDouble() < 0.5)) CutToRandomShot();
                 else JumpTime();
             }
 
@@ -352,6 +360,32 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             var index = _random.Next(ShotCount - 1);
             SelectShot(index >= ActiveShot ? index + 1 : index);
         }
+
+        // Another of the shots the hung lights show on (Walk, Low, Truck); from any other shot, one of them.
+        private void CutToRandomLitShot()
+        {
+            var active = ActiveShot;
+            var others = 0;
+            for (var i = 0; i < Styles.Length; i++)
+            {
+                if (LitShot(i) && i != active) others++;
+            }
+
+            if (others == 0) return;
+
+            var pick = _random.Next(others);
+            for (var i = 0; i < Styles.Length; i++)
+            {
+                if (!LitShot(i) || i == active) continue;
+                if (pick-- > 0) continue;
+
+                SelectShot(i);
+                return;
+            }
+        }
+
+        // A shot the hung lights show on (HidesHungLights is false there): a dolly shot that does not look down.
+        private static bool LitShot(int index) => index < Styles.Length && !Styles[index].FromAbove;
 
         // The active shot to another point of its own motion, a quarter to three quarters of the way round, at once.
         private void JumpTime()
@@ -388,6 +422,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             _midi.Add(MidiPrefix + "Next", NextShot);
             _midi.Add(MidiPrefix + "Freeze", ToggleFreeze);
             _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
+            _midi.Add(MidiPrefix + "Lit Shuffle", CutToRandomLitShot);
             _midi.Add(MidiPrefix + "Jump", JumpTime);
             _midi.Add(MidiPrefix + "Roll Reset", ResetRoll);
         }

@@ -34,6 +34,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private const float SpotBeamScale = 0.05f;
         // Meters around the camera the beams may reach, for culling.
         private const float BeamBounds = 600f;
+        // The lens the spots' circles are worked out with (Walk's, zoom aside), whatever the shot's lens: the circles
+        // turned to the audience are the same shapes on every shot with lights, cut or blended. Only the world's
+        // light and beams follow the shot's own lens.
+        private const float CircleFieldOfView = 55f;
 
         private static readonly int CountId = Shader.PropertyToID("_WorldSpotCount");
         private static readonly int PositionsId = Shader.PropertyToID("_WorldLightPositions");
@@ -59,6 +63,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         private readonly float[] _circleShares = new float[MaxAll];
         private readonly Vector2[] _circleCenters = new Vector2[MaxAll];
         private readonly float[] _circleSizes = new float[MaxAll];
+        private readonly Vector3[] _circleRights = new Vector3[MaxAll];
+        private readonly Vector3[] _circleUps = new Vector3[MaxAll];
         private readonly Vector3[] _pivots = new Vector3[MaxLights];
         private readonly Quaternion[] _heads = new Quaternion[MaxLights];
         private readonly Quaternion[] _yokes = new Quaternion[MaxLights];
@@ -198,6 +204,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>The light's cone across at the screen plane, against the picture's height.</summary>
         public float CircleSize(int index) => _circleSizes[index];
 
+        /// <summary>Across the head its circle is drawn for, before the shape's turn, in the camera's frame.</summary>
+        public Vector3 CircleRight(int index) => _circleRights[index];
+
+        /// <summary>Up the head its circle is drawn for, in the camera's frame.</summary>
+        public Vector3 CircleUp(int index) => _circleUps[index];
+
         /// <summary>Across the bar, -1 (left) to 1 (right) of the picture, for spot index of the spots' count.</summary>
         public float LightAcross(int index) =>
             _spotCount > 1 ? (index / (_spotCount - 1f) * 2f - 1f) * Mathf.Clamp01(_barWidth.Get()) : 0f;
@@ -234,7 +246,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         }
 
         // Hangs the heads along the bar at the top of the picture, turns them by the tilt, pan and their effects, and
-        // lights them by the brightness effect; where their light crosses the screen plane, their circles.
+        // lights them by the brightness effect; where their light crosses the screen plane, their circles. The circles
+        // are those of the same heads hung for CircleFieldOfView, so they do not change with the shot's lens.
         private void Hang(int count, double beat)
         {
             var step = (long)System.Math.Floor(beat);
@@ -243,23 +256,22 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var beam = _beam.Get() * SpotBeamScale;
             var reach = Mathf.Max(1f, _reach.Get());
             var view = _camera.transform;
+            var fieldOfView = _camera.fieldOfView;
             var spin = Spin();
 
             for (var i = 0; i < count; i++)
             {
                 var across = LightAcross(i);
-                var pivot = BarPoint(across, out var unit);
                 var tilt = _tilt.Get() + _tiltEffect.Value(beat, i, count, 1);
                 var pan = _pan.Get() + _fan.Get() * across + _panEffect.Value(beat, i, count, 2);
-                Aim(Quaternion.Inverse(view.rotation) * (pivot - view.position), tilt, ref pan, out var pitch);
-                // In the camera's frame: down, toward the camera as the pitch grows (the head's top turning with
-                // it), then the pan about the screen's vertical.
-                var down = new Vector3(0f, -Mathf.Cos(pitch), -Mathf.Sin(pitch));
-                var top = new Vector3(0f, -Mathf.Sin(pitch), Mathf.Cos(pitch));
-                var yoke = view.rotation * Quaternion.AngleAxis(pan, Vector3.up);
-                var head = yoke * Quaternion.LookRotation(down, top);
+                var pivot = BarPoint(across, fieldOfView, out var unit);
+                var head = Head(view, pivot, tilt, pan, out var yoke);
                 var direction = head * Vector3.forward;
                 var lens = pivot + direction * (unit * LensAhead);
+                var circlePivot = BarPoint(across, CircleFieldOfView, out var circleUnit);
+                var circleHead = Head(view, circlePivot, tilt, pan, out _);
+                var circleDirection = circleHead * Vector3.forward;
+                var circleLens = circlePivot + circleDirection * (circleUnit * LensAhead);
 
                 _pivots[i] = pivot;
                 _heads[i] = head;
@@ -268,7 +280,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 var rest = head * Vector3.right;
                 var right = Quaternion.AngleAxis(spin, direction) * rest;
                 SetLight(i, lens, direction, right, false, outer, reach, ColorOf(i, step), level, strength, beam,
-                    reach * 0.6f);
+                    reach * 0.6f, circleLens, circleDirection, circleHead * Vector3.right, CircleFieldOfView);
                 _restRights[i] = rest;
             }
         }
@@ -282,6 +294,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             var beats = Time.deltaTime * bpm / 60.0;
             _spin = (float)((_spin + beats / 4.0 * _goboSpin.Get() * 360.0) % 360.0);
             return _spin;
+        }
+
+        // A head hung at pivot, turned by the tilt and pan as Aim turns them; yoke: the turn by the pan alone. In the
+        // camera's frame the head points down, toward the camera as the pitch grows (its top turning with it), then
+        // the pan turns it about the screen's vertical.
+        private static Quaternion Head(Transform view, Vector3 pivot, float tilt, float pan, out Quaternion yoke)
+        {
+            Aim(Quaternion.Inverse(view.rotation) * (pivot - view.position), tilt, ref pan, out var pitch);
+            var down = new Vector3(0f, -Mathf.Cos(pitch), -Mathf.Sin(pitch));
+            var top = new Vector3(0f, -Mathf.Sin(pitch), Mathf.Cos(pitch));
+            yoke = view.rotation * Quaternion.AngleAxis(pan, Vector3.up);
+            return yoke * Quaternion.LookRotation(down, top);
         }
 
         // Turns a tilt into the head's pitch from straight down, toward the camera: 0 down, 90 straight at the camera
@@ -302,12 +326,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         }
 
         // A point on the bar (across -1 left to 1 right of the picture) where a head's pivot hangs, in the world: the
-        // same place on the screen whatever the lens, at the depth set. unit: the head's size in meters there.
-        private Vector3 BarPoint(float across, out float unit)
+        // same place on the screen whatever the lens (fieldOfView, degrees), at the depth set. unit: the head's size in
+        // meters there.
+        private Vector3 BarPoint(float across, float fieldOfView, out float unit)
         {
             var view = _camera.transform;
             var depth = Mathf.Max(0.5f, _depth.Get());
-            var halfHeight = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * depth;
+            var halfHeight = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) * depth;
             var halfWidth = halfHeight * _camera.aspect;
             unit = Mathf.Clamp(_lampSize.Get(), 0.01f, 0.5f) * halfHeight * 2f;
             var y = halfHeight - unit * BarDrop;
@@ -338,7 +363,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Dots,
             Ring,
             Slits,
-            Dappled
+            Dappled,
+            Lotus
         }
     }
 }

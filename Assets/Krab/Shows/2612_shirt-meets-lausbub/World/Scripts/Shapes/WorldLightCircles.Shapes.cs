@@ -16,6 +16,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         private const float SlitFrom = 0.16f;
         private const float SlitTo = 0.64f;
         private const int DappleSpots = 16;
+        // Lotus root: as WorldSpot.hlsl's WORLD_SPOT_LOTUS_*, the holes' radii at the middle of the shader's soft edge.
+        private const int LotusHoles = 7;
+        private const float LotusDistance = 0.6f;
+        private const float LotusRadius = 0.2f * 0.95f;
+        private const float LotusMiddle = 0.15f * 0.95f;
+        private const int LotusOuterSegments = 64;
+        private const int LotusHoleSegments = 24;
 
         // One light's shape around (x, y), radius: pixels for an edge width.
         private void DrawShape(int light, float x, float y, float radius, Color color)
@@ -58,6 +65,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                     case Shape.Dappled:
                         DrawDapple(light, r);
                         break;
+                    case Shape.Lotus:
+                        DrawLotus(r);
+                        break;
                     default:
                         _canvas.Circle(0f, 0f, 2f * r);
                         break;
@@ -74,16 +84,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         // angle there would speed up and slow down wherever the light is not square to the screen.
         private void Turn(int light)
         {
-            var view = Quaternion.Inverse(_lights.ViewCamera.transform.rotation);
-            var right = _lights.LightRestRight(light);
-            var up = Vector3.Cross(_lights.LightDirection(light), right);
-            var across = OnCanvas(view * right);
-            var along = OnCanvas(view * up);
+            var across = OnCanvas(_lights.CircleRight(light));
+            var along = OnCanvas(_lights.CircleUp(light));
             if (across.sqrMagnitude < 1e-6f) return;
 
             _canvas.Rotate(Mathf.Atan2(across.y, across.x));
             if (across.x * along.y - across.y * along.x < 0f) _canvas.Scale(1f, -1f);
-            if (_lights.LightRight(light) != right) _canvas.Rotate(_lights.ShapeTurn * Mathf.Deg2Rad);
+            if (_lights.LightRight(light) != _lights.LightRestRight(light))
+                _canvas.Rotate(_lights.ShapeTurn * Mathf.Deg2Rad);
         }
 
         // A direction in the camera's frame on the canvas (y down when it counts from the top).
@@ -140,6 +148,35 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
                 var distance = Mathf.Sqrt((float)random.NextDouble()) * 0.8f;
                 var size = Mathf.Lerp(0.12f, 0.38f, (float)random.NextDouble());
                 _canvas.Circle(Mathf.Cos(angle) * distance * r, Mathf.Sin(angle) * distance * r, size * r);
+            }
+        }
+
+        // A disc with holes on a circle (the first straight up the head) and one in the middle, cut as contours.
+        private void DrawLotus(float r)
+        {
+            _canvas.BeginShape();
+            AddCircle(0f, 0f, r, LotusOuterSegments);
+            for (var i = 0; i < LotusHoles; i++)
+            {
+                var angle = Mathf.PI * 0.5f + i * Mathf.PI * 2f / LotusHoles;
+                _canvas.BeginContour();
+                AddCircle(Mathf.Cos(angle) * LotusDistance * r, Mathf.Sin(angle) * LotusDistance * r, LotusRadius * r,
+                    LotusHoleSegments);
+                _canvas.EndContour();
+            }
+
+            _canvas.BeginContour();
+            AddCircle(0f, 0f, LotusMiddle * r, LotusHoleSegments);
+            _canvas.EndContour();
+            _canvas.EndShape(ShapeCloseMode.Close);
+        }
+
+        private void AddCircle(float x, float y, float radius, int segments)
+        {
+            for (var i = 0; i < segments; i++)
+            {
+                var angle = i * Mathf.PI * 2f / segments;
+                _canvas.Vertex(x + Mathf.Cos(angle) * radius, y + Mathf.Sin(angle) * radius);
             }
         }
 

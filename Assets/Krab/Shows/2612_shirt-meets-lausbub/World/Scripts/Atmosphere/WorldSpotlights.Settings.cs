@@ -17,7 +17,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         // In WorldSpot.hlsl's order (_WorldSpotShape).
         private static readonly string[] ShapeNames =
-            { "丸", "四角", "横長", "縦長", "ドット", "リング", "スリット", "木漏れ日" };
+            { "丸", "四角", "横長", "縦長", "ドット", "リング", "スリット", "木漏れ日", "れんこん" };
 
         private readonly PrefsBool _on = new(Key + "On", false);
         private readonly PrefsInt _count = new(Key + "Count", 4);

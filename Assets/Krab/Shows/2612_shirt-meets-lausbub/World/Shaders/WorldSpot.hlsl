@@ -14,6 +14,14 @@
 #define WORLD_SPOT_RING 5
 #define WORLD_SPOT_SLITS 6
 #define WORLD_SPOT_DAPPLED 7
+#define WORLD_SPOT_LOTUS 8
+
+// The lotus root (れんこん): holes on a circle round a smaller one in the middle, in edge widths. WorldLightCircles
+// draws the same holes.
+#define WORLD_SPOT_LOTUS_HOLES 7
+#define WORLD_SPOT_LOTUS_DISTANCE 0.6
+#define WORLD_SPOT_LOTUS_RADIUS 0.2
+#define WORLD_SPOT_LOTUS_MIDDLE 0.15
 
 float _WorldSpotCount;
 // xyz = where the light hangs, w = its reach (meters).
@@ -28,7 +36,7 @@ float4 _WorldSpotBeamColors[WORLD_SPOT_MAX];
 // the camera than the plane is cut (it shows as a circle on the layer above instead).
 float4 _WorldSpotScreen;
 // The shape the light is cut to (a gobo), the same for every light: 0 round, 1 square, 2 wide, 3 tall, 4 dots,
-// 5 ring, 6 slits, 7 dappled (as through leaves). Wide and tall are rectangles across and along the head.
+// 5 ring, 6 slits, 7 dappled (as through leaves), 8 lotus root (holes on a circle). Wide and tall are rectangles across and along the head.
 float _WorldSpotShape;
 // x = a wide or tall shape's long side over its short one, y = slits, z = dots across.
 float4 _WorldSpotShapeParams;
@@ -85,6 +93,17 @@ float WorldSpotDots(float2 p)
     return 1.0 - smoothstep(radius * 0.8, radius, length(p - center));
 }
 
+// Lit but for the lotus root's holes: the nearest of the holes on the circle (the first straight up the head) and the
+// one in the middle.
+float WorldSpotLotus(float2 p)
+{
+    float sector = 6.2831853 / WORLD_SPOT_LOTUS_HOLES;
+    float angle = round((atan2(p.y, p.x) - 1.5707963) / sector) * sector + 1.5707963;
+    float2 hole = float2(cos(angle), sin(angle)) * WORLD_SPOT_LOTUS_DISTANCE;
+    float d = min(length(p - hole) / WORLD_SPOT_LOTUS_RADIUS, length(p) / WORLD_SPOT_LOTUS_MIDDLE);
+    return smoothstep(0.9, 1.0, d);
+}
+
 // What is lit inside the outline at p (in edge widths: 1 is the cone's edge across the head), 1 lit; light: which
 // light, so each dapples differently.
 float WorldSpotPattern(float2 p, int light)
@@ -98,6 +117,7 @@ float WorldSpotPattern(float2 p, int light)
         return smoothstep(0.1, 0.22, s) * (1.0 - smoothstep(0.58, 0.7, s));
     }
 
+    if (shape == WORLD_SPOT_LOTUS) return WorldSpotLotus(p);
     if (shape == WORLD_SPOT_DAPPLED) return smoothstep(0.48, 0.62, WorldSpotNoise(p * 2.6 + light * 17.31));
     return 1;
 }
