@@ -21986,11 +21986,11 @@
         },
         {
             "key": "World.Arbor Fog Density",
-            "value": "{\"value\":0.014999999664723874}"
+            "value": "{\"value\":0.0012000000569969416}"
         },
         {
             "key": "World.Arbor Fog Height Falloff",
-            "value": "{\"value\":0.03999999910593033}"
+            "value": "{\"value\":0.00800000037997961}"
         },
         {
             "key": "World.Arbor Fog Base Height",
@@ -22006,15 +22006,15 @@
         },
         {
             "key": "World.Arbor Sky Zenith",
-            "value": "{\"r\":0.05098039284348488,\"g\":0.05098039284348488,\"b\":0.054901961237192157,\"a\":1.0}"
+            "value": "{\"r\":0.8392156958580017,\"g\":0.8274509906768799,\"b\":0.8039215803146362,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Horizon",
-            "value": "{\"r\":0.7803921699523926,\"g\":0.7803921699523926,\"b\":0.7607843279838562,\"a\":1.0}"
+            "value": "{\"r\":0.9176470637321472,\"g\":0.9058823585510254,\"b\":0.886274516582489,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Ground",
-            "value": "{\"r\":0.20000000298023225,\"g\":0.20000000298023225,\"b\":0.20000000298023225,\"a\":1.0}"
+            "value": "{\"r\":0.658823549747467,\"g\":0.6431372761726379,\"b\":0.6196078658103943,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Ground Plane",
@@ -22030,7 +22030,7 @@
         },
         {
             "key": "World.Arbor Sky Mottling",
-            "value": "{\"value\":0.11999999731779099}"
+            "value": "{\"value\":0.029999999329447748}"
         },
         {
             "key": "World.Arbor Sky Mottling Scale",
@@ -22046,27 +22046,27 @@
         },
         {
             "key": "World.Arbor Ambient",
-            "value": "{\"value\":0.5}"
+            "value": "{\"value\":0.8999999761581421}"
         },
         {
             "key": "World.Arbor Ambient Color",
-            "value": "{\"r\":1.0,\"g\":0.9490196108818054,\"b\":0.8509804010391235,\"a\":1.0}"
+            "value": "{\"r\":0.9490196108818054,\"g\":0.9333333373069763,\"b\":0.9098039269447327,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Key Light",
-            "value": "{\"value\":0.800000011920929}"
+            "value": "{\"value\":0.6000000238418579}"
         },
         {
             "key": "World.Arbor Light Yaw",
-            "value": "{\"value\":30.0}"
+            "value": "{\"value\":150.0}"
         },
         {
             "key": "World.Arbor Light Pitch",
-            "value": "{\"value\":40.0}"
+            "value": "{\"value\":50.0}"
         },
         {
             "key": "World.Arbor Camera Shot",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World.Arbor Camera Blend Seconds",
@@ -22098,11 +22098,11 @@
         },
         {
             "key": "World.Arbor Camera Loop Beats",
-            "value": "{\"value\":1700.0}"
+            "value": "{\"value\":320.0}"
         },
         {
             "key": "World.Arbor Camera Orbit Distance",
-            "value": "{\"value\":1.149999976158142}"
+            "value": "{\"value\":1.2999999523162842}"
         },
         {
             "key": "World.Arbor Camera Orbit Elevation",
@@ -22114,7 +22114,7 @@
         },
         {
             "key": "World.Arbor Dust",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "World.Arbor Dust Count",
@@ -22370,7 +22370,7 @@
         },
         {
             "key": "World.Arbor Grade",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "World.Arbor Grade Shadows",
@@ -22538,7 +22538,7 @@
         },
         {
             "key": "Arbor Look Subjects Paint",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "Arbor Look Subjects Ink",
@@ -23314,7 +23314,7 @@
         },
         {
             "key": "World.World Arrangement Layout",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Arrangement Count",
@@ -23322,11 +23322,11 @@
         },
         {
             "key": "World.World Arrangement Radius",
-            "value": "{\"value\":0.20000000298023225}"
+            "value": "{\"value\":10.0}"
         },
         {
             "key": "World.World Arrangement Size",
-            "value": "{\"value\":0.05000000074505806}"
+            "value": "{\"value\":1.0}"
         },
         {
             "key": "World.World Arrangement Distance",
@@ -23378,7 +23378,7 @@
         },
         {
             "key": "World.World Spotlights Dim",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":0.4000000059604645}"
         },
         {
             "key": "World.World Spotlights Speed",
@@ -23402,7 +23402,7 @@
         },
         {
             "key": "World.World Zone",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Zone Fade Beats",
@@ -24174,11 +24174,11 @@
         },
         {
             "key": "World.World Zone 0 Look",
-            "value": "{\"value\":\"Arbor Sky Zenith=#D6D3CDFF\\nArbor Sky Horizon=#EAE7E2FF\\nArbor Sky Ground=#A8A49EFF\\nArbor Sky Mottling=0.03\\nArbor Ground Plane=true\\nArbor Fog Density=0.0012\\nArbor Fog Height Falloff=0.008\\nArbor Ambient=0.9\\nArbor Ambient Color=#F2EEE8FF\\nArbor Key Light=0.6\\nArbor Light Pitch=50\\nArbor Light Yaw=150\\nArbor Grade=false\\nArbor Dust=false\\nArbor Focus=false\\nArbor Rays=false\\nArbor Camera Loop Beats=320\\nArbor Camera Orbit Distance=1.3\\nArbor Camera Orbit Elevation=12\\n\"}"
+            "value": "{\"value\":\"Arbor Sky Zenith=#D6D3CDFF\\nArbor Sky Horizon=#EAE7E2FF\\nArbor Sky Ground=#A8A49EFF\\nArbor Sky Mottling=0.03\\nArbor Ground Plane=true\\nArbor Fog Density=0.0012\\nArbor Fog Height Falloff=0.008\\nArbor Ambient=0.9\\nArbor Ambient Color=#F2EEE8FF\\nArbor Key Light=0.6\\nArbor Light Pitch=50\\nArbor Light Yaw=150\\nArbor Grade=false\\nArbor Dust=false\\nArbor Focus=false\\nArbor Rays=true\\nArbor Camera Loop Beats=320\\nArbor Camera Orbit Distance=1.3\\nArbor Camera Orbit Elevation=12\\n\"}"
         },
         {
             "key": "World.World Zone 1 Look",
-            "value": "{\"value\":\"Arbor Sky Zenith=#4E7A52FF\\nArbor Sky Horizon=#24442EFF\\nArbor Sky Ground=#0A1A10FF\\nArbor Sky Mottling=0.08\\nArbor Ground Plane=false\\nArbor Fog Density=0.012\\nArbor Fog Height Falloff=0\\nArbor Ambient=1.2\\nArbor Ambient Color=#8FC49AFF\\nArbor Key Light=0.5\\nArbor Light Pitch=70\\nArbor Light Yaw=150\\nArbor Grade=false\\nArbor Dust=true\\nArbor Focus=false\\nArbor Rays=false\\nArbor Camera Loop Beats=160\\nArbor Camera Orbit Distance=0.9\\nArbor Camera Orbit Elevation=5\\n\"}"
+            "value": "{\"value\":\"Arbor Sky Zenith=#4E7A52FF\\nArbor Sky Horizon=#24442EFF\\nArbor Sky Ground=#0A1A10FF\\nArbor Sky Mottling=0.08\\nArbor Ground Plane=false\\nArbor Fog Density=0.012\\nArbor Fog Height Falloff=0\\nArbor Ambient=1.2\\nArbor Ambient Color=#8FC49AFF\\nArbor Key Light=0.5\\nArbor Light Pitch=70\\nArbor Light Yaw=150\\nArbor Grade=false\\nArbor Dust=true\\nArbor Focus=false\\nArbor Rays=true\\nArbor Camera Loop Beats=160\\nArbor Camera Orbit Distance=0.9\\nArbor Camera Orbit Elevation=5\\n\"}"
         },
         {
             "key": "World.World Zone 2 Look",
@@ -28562,7 +28562,7 @@
         },
         {
             "key": "World.Arbor Camera Auto Beats",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":5}"
         },
         {
             "key": "World.Arbor Camera Switch",
@@ -28578,7 +28578,7 @@
         },
         {
             "key": "World.World Arrangement Objects",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Arrangement Facing",
@@ -28930,7 +28930,7 @@
         },
         {
             "key": "Arbor Look Front Paint",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "Arbor Look Front Ink",
@@ -29426,7 +29426,7 @@
         },
         {
             "key": "World.World Spotlights Shape",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Spotlights Near",
@@ -29526,15 +29526,15 @@
         },
         {
             "key": "World.World Spotlights Tilt",
-            "value": "{\"value\":56.03937911987305}"
+            "value": "{\"value\":10.0}"
         },
         {
             "key": "World Spotlights Tilt FX Form",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World Spotlights Tilt FX Size",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":52.06253433227539}"
         },
         {
             "key": "World.World Spotlights Pan",
@@ -29542,7 +29542,7 @@
         },
         {
             "key": "World.World Spotlights Fan",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":27.086593627929689}"
         },
         {
             "key": "World Spotlights Pan FX Form",
@@ -29554,7 +29554,7 @@
         },
         {
             "key": "World Spotlights Dimmer FX Form",
-            "value": "{\"value\":7}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Spotlights Show Rig",
@@ -29586,7 +29586,7 @@
         },
         {
             "key": "World Spotlights Tilt FX Phase",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":180.0}"
         },
         {
             "key": "World Spotlights Tilt FX Wings",
@@ -29602,7 +29602,7 @@
         },
         {
             "key": "World Spotlights Dimmer FX Size",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Spotlights Dimmer FX Phase",
@@ -29870,7 +29870,7 @@
         },
         {
             "key": "World Spotlights Tilt FX Period",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":5}"
         },
         {
             "key": "World Spotlights Tilt FX Order",
@@ -29886,11 +29886,11 @@
         },
         {
             "key": "World Spotlights Dimmer FX Period",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Spotlights Dimmer FX Order",
-            "value": "{\"value\":4}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World.World Moving Beams On",
@@ -29898,11 +29898,11 @@
         },
         {
             "key": "World.World Spotlights Shape Aspect",
-            "value": "{\"value\":3.0920677185058595}"
+            "value": "{\"value\":3.0}"
         },
         {
             "key": "World.World Spotlights Shape Slits",
-            "value": "{\"value\":6}"
+            "value": "{\"value\":5}"
         },
         {
             "key": "World.World Spotlights Shape Dots",
@@ -29910,7 +29910,7 @@
         },
         {
             "key": "World.World Spotlights Gobo Spin",
-            "value": "{\"value\":0.25}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Light Circles Softness",
@@ -29990,7 +29990,7 @@
         },
         {
             "key": "World.World Moving Beams Fan",
-            "value": "{\"value\":20.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.World Moving Beams Count",
@@ -30034,11 +30034,11 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Size",
-            "value": "{\"value\":0.6000000238418579}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Phase",
-            "value": "{\"value\":180.0}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Wings",
@@ -30490,11 +30490,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 1.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 1.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":36}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 1.Channel",
@@ -30510,11 +30510,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 2.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 2.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":37}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 2.Channel",
@@ -30530,11 +30530,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":38}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 3.Channel",
@@ -30550,11 +30550,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 4.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 4.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":39}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 4.Channel",
@@ -30570,11 +30570,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 5.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 5.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":28}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 5.Channel",
@@ -30590,11 +30590,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 6.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 6.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":29}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 6.Channel",
@@ -30610,11 +30610,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 7.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 7.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":30}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 7.Channel",
@@ -30630,11 +30630,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 8.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 8.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":31}"
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 8.Channel",
@@ -30718,11 +30718,11 @@
         },
         {
             "key": "World Moving Beams Dimmer FX Form",
-            "value": "{\"value\":1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "World Moving Beams Dimmer FX Period",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":4}"
         },
         {
             "key": "World Moving Beams Dimmer FX Order",
@@ -30738,7 +30738,7 @@
         },
         {
             "key": "Output Post Soft",
-            "value": "{\"value\":0.10000000149011612}"
+            "value": "{\"value\":0.04958648607134819}"
         },
         {
             "key": "Output Post Halation Threshold",
@@ -30750,7 +30750,7 @@
         },
         {
             "key": "Output Post Lift",
-            "value": "{\"value\":0.029999999329447748}"
+            "value": "{\"value\":0.012396621517837048}"
         },
         {
             "key": "Output Post Gain",
@@ -30766,7 +30766,7 @@
         },
         {
             "key": "Output Post Black G",
-            "value": "{\"value\":0.019999999552965165}"
+            "value": "{\"value\":0.04066115617752075}"
         },
         {
             "key": "Output Post Black B",
@@ -30798,7 +30798,7 @@
         },
         {
             "key": "Output Post Saturation",
-            "value": "{\"value\":0.85141921043396}"
+            "value": "{\"value\":1.6462807655334473}"
         },
         {
             "key": "Output Post Keep Red",
@@ -30810,7 +30810,7 @@
         },
         {
             "key": "Output Post Vignette",
-            "value": "{\"value\":0.15000000596046449}"
+            "value": "{\"value\":0.2628099322319031}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Look Background Black.Type",
@@ -30862,11 +30862,11 @@
         },
         {
             "key": "Midi.Binding.World.Spotlights.Fixtures.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Spotlights.Fixtures.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":23}"
         },
         {
             "key": "Midi.Binding.World.Spotlights.Fixtures.Mpd218.Type",
@@ -30898,7 +30898,7 @@
         },
         {
             "key": "Output Post Brightness",
-            "value": "{\"value\":0.004507506266236305}"
+            "value": "{\"value\":-0.06198345497250557}"
         },
         {
             "key": "Output Post Contrast",
@@ -30906,11 +30906,11 @@
         },
         {
             "key": "Output Post Projector Gamma",
-            "value": "{\"value\":1.0}"
+            "value": "{\"value\":1.0181816816329957}"
         },
         {
             "key": "Output Post Black Floor",
-            "value": "{\"value\":0.0}"
+            "value": "{\"value\":0.0029751062393188478}"
         },
         {
             "key": "Output Post Max Brightness",
@@ -30982,7 +30982,7 @@
         },
         {
             "key": "Output Post Tint Power",
-            "value": "{\"value\":2.0}"
+            "value": "{\"value\":1.1132222414016724}"
         },
         {
             "key": "Output Post Matrix 00",
@@ -37394,7 +37394,7 @@
         },
         {
             "key": "TypeLayout Logo Mode",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":2}"
         },
         {
             "key": "TypeLayout Logo Size",
@@ -37642,7 +37642,7 @@
         },
         {
             "key": "Krab.Console.Fold2.ムービングビーム|World Moving Beams On|ビーム",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "Krab.Console.Fold2.ロール|Arbor Camera Roll|ロール（度／拍）",
@@ -37762,11 +37762,11 @@
         },
         {
             "key": "Krab.Console.Layout.2612.15",
-            "value": "{\"value\":\"1;program:1.4,lights:1.6|1.8;lightsEdit:1\"}"
+            "value": "{\"value\":\"1.3;program:1.656,worlds:0.905,camera:0.939|0.889;paint:1.284,arrangement:1.816|1.111;apc:2.069,text:0.231,lights:0.611,post:1.215,memo:0.374\"}"
         },
         {
             "key": "Krab.Console.Layout.2612.15.Preset.Perform",
-            "value": "{\"value\":\"1.3;program:2.2,worlds:0.6,camera:0.7|1;paint:1.284,arrangement:1.816|1;apc:2.069,text:0.231,lights:1.112,post:0.671,memo:0.417\"}"
+            "value": "{\"value\":\"1.3;program:1.656,worlds:0.905,camera:0.939|0.889;paint:1.284,arrangement:1.816|1.111;apc:2.069,text:0.231,lights:0.611,post:1.215,memo:0.374\"}"
         },
         {
             "key": "Krab.Console.Midi.Place.2612.Console.Text.Big Letter",
@@ -38515,6 +38515,250 @@
         {
             "key": "Krab.Console.Layout.2612.15.Preset.Light",
             "value": "{\"value\":\"1;program:1.4,lights:1.6|1.8;lightsEdit:1\"}"
+        },
+        {
+            "key": "World.World Spotlights Gobo Angle",
+            "value": "{\"value\":0.0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Gobo Angle.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Gobo Angle.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Gobo Angle.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Gobo Angle.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Off.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Off.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Off.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Off.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Scale.2612.15",
+            "value": "{\"value\":1.3000000715255738}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.Number",
+            "value": "{\"value\":21}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ビームの縦振り|World Moving Beams Tilt FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ビームの横振り|World Moving Beams Lean FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Krab.Console.Fold2.ビームの明るさ|World Moving Beams Dimmer FX Form|波形",
+            "value": "{\"value\":1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.Number",
+            "value": "{\"value\":20}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset up rect.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset up rect.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset up rect.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset up rect.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset renkon.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset renkon.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset renkon.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset renkon.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset rects.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset rects.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset rects.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset rects.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 1",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 2",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 2.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 3",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 4",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 4.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 5",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 5.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 6",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 6.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 7",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 7.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset 8",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset 8.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset random circle",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset random circle.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.2612.Console.Lights.Preset vertical line",
+            "value": "{\"value\":\"照明 › プリセット\"}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Lights.Preset vertical line.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Midi.Place.World.Spotlights.Fixtures",
+            "value": "{\"value\":\"照明\"}"
+        },
+        {
+            "key": "Midi.Binding.World.Spotlights.Fixtures.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Krab.Console.Range.World.World Arrangement Count",
+            "value": "{\"value\":\"1;20\"}"
+        },
+        {
+            "key": "Krab.Console.Range.World.World Arrangement Radius",
+            "value": "{\"value\":\"10;30\"}"
+        },
+        {
+            "key": "Krab.Console.Range.World.World Arrangement Size",
+            "value": "{\"value\":\"1;3\"}"
+        },
+        {
+            "key": "Krab.Console.Range.World.World Spotlights Dim",
+            "value": "{\"value\":\"0.4;1\"}"
         }
     ]
 }
