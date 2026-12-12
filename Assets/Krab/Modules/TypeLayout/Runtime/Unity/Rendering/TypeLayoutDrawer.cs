@@ -10,7 +10,11 @@ using UnityEngine;
 
 namespace Krab.TypeLayout.Unity.Rendering
 {
-    /// <summary>Runs Core layouts and draws them with one font, optionally with guides. Reuses its buffers.</summary>
+    /// <summary>
+    /// Runs Core layouts and draws them with one font, optionally with guides. Reuses its buffers. The logo
+    /// (<see cref="LogoWords.Token"/> in a text) is measured as a square (<see cref="LogoGlyphMetrics"/>) and drawn as
+    /// <see cref="Logo"/> by the image renderer, where the glyphs are and turned as they are.
+    /// </summary>
     public sealed class TypeLayoutDrawer
     {
         // Live text edits create a new entry per keystroke; dropping the cache now and then bounds it.
@@ -22,20 +26,31 @@ namespace Krab.TypeLayout.Unity.Rendering
         private readonly UCanvas _canvas;
         private readonly FontFace _font;
         private readonly Dictionary<string, string[]> _clusters = new();
-        private readonly Dictionary<(string Text, double Size), FlowGlyph[]> _glyphs = new();
+        private readonly Dictionary<(string Text, double Size, double LogoScale), FlowGlyph[]> _glyphs = new();
         private readonly List<FlowItem> _flowItems = new();
         private readonly List<LayoutSlot> _slots = new();
         private readonly List<string> _texts = new();
         private readonly List<GlyphPlacement> _placements = new();
+        private readonly List<GlyphPlacement> _letters = new();
+        private readonly TypeLayoutImageRenderer _images;
 
-        public TypeLayoutDrawer(UCanvas canvas, FontFace font)
+        /// <param name="images">Draws the logos; without it they are left out.</param>
+        public TypeLayoutDrawer(UCanvas canvas, FontFace font, TypeLayoutImageRenderer images = null)
         {
             _canvas = canvas;
             _font = font;
-            Metrics = new UniteGlyphMetrics(canvas, font);
+            _images = images;
+            Metrics = new LogoGlyphMetrics(new UniteGlyphMetrics(canvas, font));
         }
 
-        public UniteGlyphMetrics Metrics { get; }
+        /// <summary>The font's metrics, with the logo measured as a square (its size is Metrics.Scale).</summary>
+        public LogoGlyphMetrics Metrics { get; }
+
+        /// <summary>The picture drawn for the logo; without it nothing is drawn there.</summary>
+        public Texture Logo { get; set; }
+
+        /// <summary>The camera the canvas draws on, for the logos.</summary>
+        public Camera Camera { get; set; }
 
         public bool ShowGuides { get; set; }
 
@@ -125,7 +140,8 @@ namespace Krab.TypeLayout.Unity.Rendering
 
         private FlowGlyph[] Glyphs(string text, IReadOnlyList<string> clusters, double size)
         {
-            if (_glyphs.TryGetValue((text, size), out var glyphs)) return glyphs;
+            var key = (text, size, Metrics.Scale);
+            if (_glyphs.TryGetValue(key, out var glyphs)) return glyphs;
 
             if (_glyphs.Count >= MaxCachedTexts) _glyphs.Clear();
 
@@ -133,15 +149,65 @@ namespace Krab.TypeLayout.Unity.Rendering
             for (var i = 0; i < clusters.Count; i++)
                 glyphs[i] = FlowGlyph.FromMeasure(Metrics.Measure(clusters[i]), size);
 
-            _glyphs.Add((text, size), glyphs);
+            _glyphs.Add(key, glyphs);
             return glyphs;
         }
 
         private void DrawPlaced(IReadOnlyList<LayoutSlot> slots, PlacementOptions placement, Color color)
         {
             GlyphPlacer.Place(slots, _texts, Metrics, placement, _placements);
-            UniteTextRenderer.Draw(_canvas, _font, _placements, color);
+            UniteTextRenderer.Draw(_canvas, _font, Letters(color), color);
             if (ShowGuides) UniteGuideRenderer.DrawAnchors(_canvas, _placements, AnchorGuideColor);
+        }
+
+        /// <summary>
+        /// An image this frame in rect (output pixels), keeping its proportions, tinted by color: for a pattern that
+        /// places a picture itself.
+        /// </summary>
+        public void DrawImage(Texture texture, Rect2 rect, Color color)
+        {
+            if (_images == null || !_canvas) return;
+
+            _images.Draw(Camera, _canvas.gameObject.layer, texture, rect.Center, rect.Width, rect.Height, 0, color);
+        }
+
+        // The placements without the logos, which are drawn here as pictures (the font has nothing for them).
+        private IReadOnlyList<GlyphPlacement> Letters(Color color)
+        {
+            var hasLogo = false;
+            foreach (var placement in _placements)
+            {
+                if (placement.Text != LogoWords.Token) continue;
+
+                hasLogo = true;
+                DrawLogo(placement, color);
+            }
+
+            if (!hasLogo) return _placements;
+
+            _letters.Clear();
+            foreach (var placement in _placements)
+            {
+                if (placement.Text != LogoWords.Token) _letters.Add(placement);
+            }
+
+            return _letters;
+        }
+
+        // The logo's square from the pen origin on the baseline, turned with the glyph as the canvas turns it.
+        private void DrawLogo(GlyphPlacement placement, Color color)
+        {
+            if (_images == null || !Logo || !_canvas) return;
+
+            var offset = Metrics.Center;
+            var radians = Angles.ToRadians(placement.RotationDegrees);
+            var cos = System.Math.Cos(radians);
+            var sin = System.Math.Sin(radians);
+            var x = (offset.X * cos - offset.Y * sin) * placement.Size;
+            var y = (offset.X * sin + offset.Y * cos) * placement.Size;
+            var center = new Point2(placement.Origin.X + x, placement.Origin.Y + y);
+            var side = Metrics.Side * placement.Size;
+            _images.Draw(Camera, _canvas.gameObject.layer, Logo, center, side, side, placement.RotationDegrees, color);
         }
     }
 }

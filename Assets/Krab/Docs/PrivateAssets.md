@@ -22,6 +22,7 @@
 | 画像ライブラリ | `Private/ImageLayer/Libraries/<ライブラリ名>/` |
 | そのライブラリのImageエントリ | `Private/ImageLayer/Presets/Images/<ライブラリ名>.json`（保存時に自動でこちらへ） |
 | TypeLayoutのフォント | `Private/TypeLayout/Fonts/<ファイル名>` |
+| 12/12公演のロゴ（白い線・透明な背景。受け取った黒いロゴから作った） | `Private/Shows/2612/logo-white.png`（`CreditsLogo` が読み、Type Layout のクレジットと、並べるもの のロゴに使う。なければロゴなし） |
 
 - 設定UIのLibraryには、公開と非公開のライブラリが一緒に並ぶ。同じ名前があれば非公開の方を使う。
 - Layoutプリセット（`Layouts.json`）は画像を含まないので、公開側に置いたまま共有する。

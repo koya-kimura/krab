@@ -48,6 +48,7 @@ namespace Krab.TypeLayout.Performance
         private readonly PrefsString _dateFormat = new("TypeLayout Words Date Format", DefaultDateFormat);
 
         private readonly Dictionary<string, string> _resolved = new();
+        private readonly Dictionary<(string Template, LogoMode Mode, LogoUnit Unit), string> _withLogos = new();
         private readonly List<string> _wordsSnapshot = new();
         private readonly Func<string, string> _resolveToken;
 
@@ -92,7 +93,11 @@ namespace Krab.TypeLayout.Performance
                 changed = true;
             }
 
-            if (changed) _resolved.Clear();
+            if (changed)
+            {
+                _resolved.Clear();
+                _withLogos.Clear();
+            }
         }
 
         /// <summary>The template with every token replaced by this frame's value.</summary>
@@ -104,6 +109,19 @@ namespace Krab.TypeLayout.Performance
             resolved = TextTemplate.Expand(template, _resolveToken);
             _resolved.Add(template, resolved);
             return resolved;
+        }
+
+        /// <summary>The template resolved, with its words turned into the logo as mode says (LogoWords).</summary>
+        public string Resolve(string template, LogoMode mode, LogoUnit unit = LogoUnit.Word)
+        {
+            if (mode == LogoMode.Text) return Resolve(template);
+
+            var key = (template ?? string.Empty, mode, unit);
+            if (_withLogos.TryGetValue(key, out var text)) return text;
+
+            text = LogoWords.Apply(Resolve(template), mode, unit);
+            _withLogos.Add(key, text);
+            return text;
         }
 
         /// <summary>The list of words and how {main} and {sub} are taken from it, for a show's own panel.</summary>

@@ -25,7 +25,7 @@ namespace Krab.TypeLayout.Performance
             {
                 ui.Row(
                     ui.Button("All Off", SetAllPatternsOff),
-                    ui.Label(() => $"{CountEnabled()} / {_patterns.Length} on")),
+                    ui.Label(() => $"{CountEnabled()} / {_patterns.Count} on")),
                 ui.Space()
             };
             foreach (var pattern in _patterns) elements.Add(pattern.CreateSettings(ui));
@@ -43,6 +43,8 @@ namespace Krab.TypeLayout.Performance
                 ui.Choice("Font", fonts, () => fonts.IndexOf(CurrentFontName()),
                     index => _fontName.Set(fonts[index])),
                 ui.Color(_color, "Color"),
+                ui.Choice(_logoMode, "並べるもの（ロゴは公演から渡されたときだけ）", LogoModeNames),
+                ui.Slider(_logoSize, "ロゴの大きさ（大文字の高さに対して）", MinLogoSize, MaxLogoSize),
                 ui.Slider(_margin, "Safe Area Margin", 0f, 300f),
                 ui.Toggle(_showGuides, "Guides"),
                 ui.Label("Guides: cyan = safe area, yellow = paths, magenta = glyph anchors."));

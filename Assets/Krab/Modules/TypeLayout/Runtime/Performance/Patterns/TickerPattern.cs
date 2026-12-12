@@ -1,3 +1,4 @@
+using System;
 using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Geometry;
@@ -41,7 +42,8 @@ namespace Krab.TypeLayout.Performance.Patterns
             var placement = new PlacementOptions(size);
             var rows = _rows.Get();
             var bounds = context.Frame.Bounds;
-            var overhang = Overhang(size);
+            FitLogo(context, size, area.Height / Math.Max(1, rows));
+            var overhang = Overhang(context, size);
             var spine = new LinePath(area.PointAt(Anchor.Top), area.PointAt(Anchor.Bottom));
             var centers = SlotDistributor.Distribute(spine, rows, SlotSpacing.Cells);
             for (var row = 0; row < rows; row++)

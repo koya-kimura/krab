@@ -35,6 +35,11 @@ CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI�
    - 回転：`FollowPath`（パスの向き）／`Upright`。`RotationOffsetDegrees` で各字を基準点まわりに回す。
    - `IGlyphMetrics` はサイズ1の値を返す。描画Adapterがフォントから実測し、テストでは固定値（`FakeMetrics`）を使う。
 
+### ロゴ（文字の代わりに画像を並べる）
+
+- `LogoWords.Apply(text, LogoMode)`：`Logo` は1語（空白で区切った並び）をロゴの1文字 `LogoWords.Token`（私用領域 U+E000、1クラスタ）に置き換え、`Mix` は1語おき（2語目、4語目…）を置き換える。空白は残す。パターンが文字を分ける前の文字列に掛けるので、空白を除いて1文字ずつ使うパターンでも1語が1ロゴになる。
+- `LogoGlyphMetrics`：フォントの `IGlyphMetrics` を包み、Token だけを正方形として測る。辺は大文字の高さ×`Scale`、中心は大文字の高さの真ん中、左右に辺の `Gap`（0.3）ずつ空きを足す。文字どうしの間隔はフォントのまま、ロゴのところだけ間が広がる。ロゴは文字より背が高いので、行間の狭い配置では上下の行と重なりうる。
+
 ### 動き
 
 - `TextPicker.Random(clusters, count, seed, step, results)`：(seed, スロット, ステップ) のハッシュ（SplitMix64）で各スロットの文字を選ぶ。同じ入力なら環境によらず同じ結果になり、スロットの結果は後続のスロット数に依存しない。ステップを変えると全スロットを選び直す。
@@ -48,6 +53,7 @@ CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI�
 - `TypeLayoutFont`：ファイル名で指定したフォントを `StreamingAssets/Private/TypeLayout/Fonts`（有料フォントなど、Git対象外）→ `Krab/TypeLayout/Fonts` の順に探し、Awakeで同期読み込みし、OnDestroyでアトラスを解放する。見つからなければ同梱のJostを使う。`Select` で別のファイルへ切り替え（古いフォントは破棄）、`ListFonts` で両フォルダのフォント名を列挙する。`TypeLayoutPerformance` はDisplayタブのFontで選んだ名前をPrefsに保存し、次のUpdateで切り替えて `TypeLayoutDrawer` を作り直す。デスクトップ向け（Android/WebGLでは非同期読み込みが必要）。
 - `UniteGlyphMetrics`：`IGlyphMetrics` の実装。1文字ごとに一度だけ実測してキャッシュする。単一文字の送り幅はフォントの値を直接読む（行幅の計測では末尾の空白が除かれるため）。字形の範囲は `TextBounds`、キャップハイトは "H" の字形の上端で測る。
 - `UniteTextRenderer`：`GlyphPlacement` ごとに Push → Translate → Rotate → 左・ベースライン揃えで描画 → Pop。
+- `TypeLayoutImageRenderer`：p5.Uniteは画像を描けないため、Cameraのニアクリップの少し奥に四角を置き、`Graphics.RenderMesh`（Canvasと同じレイヤー、`Resources/TypeLayoutImage.shader`）で描く。位置は出力のピクセル（Y下）、回転は字形と同じ向き。`TypeLayoutDrawer` は配置のうち Token をこれで `Logo` の画像として描き、残りを文字として描く。`DrawImage(texture, rect, color)` はパターンが自分で置く画像用。
 - `UniteGuideRenderer`：矩形・パス・基準点のガイド線（検証用）。`TypeLayoutDrawer` はCoreの配置を実行して1つのフォントで描く（バッファと計測キャッシュを再利用）。
 - 各レイヤーは自分のCamera（Overlay）に描く。同じCameraに複数のCanvasを載せると前後が決まらないため（[ImageLayerDesign.md](../../ImageLayer/Docs/ImageLayerDesign.md) の「レイヤーごとにCameraを分ける」）。
 
@@ -55,7 +61,7 @@ CoreとUnityの層は `Krab.Common` やShapeSynthを参照しない。BPM・DI�
 
 `Samples/TypeLayoutPerformance.unity` を開いてPlayする。設定UIの「TypeLayout」タブ → Performance → Type Layout から操作し、Saveボタン（⌘S）でPrefsに保存する。
 
-配置と動きはパターンごとにコードで書く（`Runtime/Performance/Patterns/`、17種類）。UIから変えられるのは各パターンのON/OFFとパラメータ（文字列・サイズ・速さなど）だけで、配置そのものは変えない。新しいパターンは `TypePattern` を継承し、`CreateParameters()` と `DrawPattern()` を書いて `TypeLayoutPerformance` の一覧に加える。速さはすべて拍基準で、BPM（`Common/Runtime/Timing`）に同期する。
+配置と動きはパターンごとにコードで書く（`Runtime/Performance/Patterns/`、17種類）。UIから変えられるのは各パターンのON/OFFとパラメータ（文字列・サイズ・速さなど）だけで、配置そのものは変えない。`TypeLayoutPerformance.Logo`（公演が渡す画像）があるとき、`LogoMode`（Prefs `TypeLayout Logo Mode`：文字・ロゴ・混ぜる）と `LogoSize`（`TypeLayout Logo Size`、1〜6、初期3.5）で、各パターンの `context.Text(...)` の語をロゴに置き換える（`context.TextByLetter(...)` は1文字ずつ。Dialが使う）。ロゴの大きさはパターンごとに `TypePattern.LogoScale(size)`（Big Letterは2倍、2以上）で決め、描く前に `FitLogo(context, size, room)` で行・列・隣との間隔の0.85に収める。Letter Gridはロゴの辺の1.6倍を升目の最小として行を減らし、Orbitは内の輪をロゴの辺の1.3倍内側に置く。流れるパターンは `Overhang(context, size)` でロゴの幅の分も画面の外へ伸ばす。`TypePattern.TakesLogo` をfalseにしたパターン（公演のCreditsなど）は置き換えない。新しいパターンは `TypePattern` を継承し、`CreateParameters()` と `DrawPattern()` を書いて `TypeLayoutPerformance` の一覧に加える。速さはすべて拍基準で、BPM（`Common/Runtime/Timing`）に同期する。
 
 | パターン | 配置と動き | パラメータ |
 |---|---|---|

@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Krab.Console.Unity;
+using Krab.Console.Core.Parameters;
 using Krab.Console.Unity.Controls;
+using Krab.Shows.ShirtMeetsLausbub.Performance.Credits;
+using Krab.TypeLayout.Core.Text;
 using Krab.TypeLayout.Performance;
 using PrefsGUI;
 using UnityEngine.UIElements;
@@ -18,16 +21,41 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private readonly List<(TypePattern Pattern, ToggleChip Chip)> _textChips = new();
         private readonly Dictionary<TypePattern, string> _textMidiIds = new();
         private TypeLayoutPerformance _type;
+        private CreditsPattern _credits;
+        private CreditsLogo _logo;
 
         // The patterns the show uses; the others stay off and out of the panel.
         private static readonly string[] ShownPatterns =
-            { "Ticker", "Columns", "Wave", "Orbit", "Letter Grid", "Diagonal", "Big Letter", "Dial" };
+        {
+            "Ticker", "Columns", "Wave", "Orbit", "Letter Grid", "Diagonal", "Big Letter", "Dial",
+            CreditsPattern.PatternName
+        };
 
         private List<TypePattern> _shownPatterns;
 
         private IReadOnlyList<TypePattern> Patterns => _type
             ? _shownPatterns ??= _type.Patterns.Where(pattern => ShownPatterns.Contains(pattern.Name)).ToList()
             : System.Array.Empty<TypePattern>();
+
+        // The show's own pattern, the credits, added to Type Layout's before the panel lists them; and the show's
+        // logo, which Type Layout lays out in the credits and in place of words.
+        private void AddCredits(TypeLayoutPerformance type)
+        {
+            if (!type || _credits != null) return;
+
+            _logo = new CreditsLogo();
+            type.Logo = _logo.Texture;
+            _credits = new CreditsPattern(type);
+            type.AddPattern(_credits);
+        }
+
+        private void DisposeCredits()
+        {
+            if (_type) _type.Logo = null;
+            _logo?.Dispose();
+            _logo = null;
+            _credits = null;
+        }
 
         // Patterns the show does not use, turned off in case they were saved on.
         private void HideOtherPatterns()
@@ -55,7 +83,20 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _midi.RegisterTrigger(TextMidiPrefix + "Next", "文字 次", ConsolePalette.Accent, NextTextAlone);
             _midi.RegisterTrigger(TextMidiPrefix + "Off", "文字 オフ", ConsolePalette.Accent, TextOff);
+            // Each of 文字 / ロゴ / 混ぜる on a pad of its own (a row of them on one pad goes round); the old pad that
+            // went round is kept for what was learned onto it.
+            for (var i = 0; i < TypeLayoutPerformance.LogoModeNames.Length; i++)
+            {
+                var mode = (LogoMode)i;
+                _midi.RegisterTrigger(LogoModeMidiId(i), "並べるもの " + TypeLayoutPerformance.LogoModeNames[i],
+                    ConsolePalette.Accent, () => _type.LogoMode = mode, isOn: () => _type && _type.LogoMode == mode);
+            }
+
+            _midi.RegisterTrigger(TextMidiPrefix + "Logo Mode", "文字 並べるもの（順に）", ConsolePalette.Accent,
+                NextLogoMode);
         }
+
+        private static string LogoModeMidiId(int mode) => TextMidiPrefix + "Logo Mode." + mode;
 
         private VisualElement CreateText()
         {
@@ -89,7 +130,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 chips.Add(chip);
             }
 
-            var root = ConsoleUi.Stack(ConsoleUi.Fold("パターン", "Show Text Patterns", head, ConsoleUi.Wrap(chips.ToArray())),
+            var root = ConsoleUi.Stack(
+                ConsoleUi.Fold("パターン", "Show Text Patterns", head, ConsoleUi.Wrap(chips.ToArray()), CreateLogo()),
                 ConsoleUi.Fold("文言", "Show Text Words", _type.Words.CreateListSettings(_ui)));
             root.schedule.Execute(() =>
             {
@@ -129,6 +171,45 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var next = (last + 1) % patterns.Count;
             for (var i = 0; i < patterns.Count; i++) patterns[i].Enabled = i == next;
+        }
+
+        // 並べるもの (words, a logo for each word, or every other word a logo) and the logo's size; Credits keeps its
+        // words. Each of 並べるもの is a button (and a pad) of its own.
+        private VisualElement CreateLogo()
+        {
+            var buttons = TypeLayoutPerformance.LogoModeNames.Select((name, index) =>
+            {
+                var mode = (LogoMode)index;
+                return ConsoleBind.Trigger(ConsoleUi.Button(name, () => _type.LogoMode = mode, "kc-button--small"),
+                    LogoModeMidiId(index));
+            }).ToArray();
+            var modes = ConsoleUi.Wrap(buttons);
+            modes.schedule.Execute(() =>
+            {
+                for (var i = 0; i < buttons.Length; i++) ConsoleUi.SetOn(buttons[i], (int)_type.LogoMode == i);
+            }).Every(200);
+
+            var size = new ConsoleParameter("Show Text Logo Size", "ロゴの大きさ", TypeLayoutPerformance.MinLogoSize,
+                TypeLayoutPerformance.MaxLogoSize, _type.LogoSize, format: value => $"{value:0.00}");
+            size.Changed += (parameter, source) =>
+            {
+                if (source != ParameterSource.Code) _type.LogoSize = (float)parameter.Value;
+            };
+            var fader = new Fader(size);
+            fader.schedule.Execute(() =>
+            {
+                if (System.Math.Abs(size.Value - _type.LogoSize) > 0.001) size.SetValue(_type.LogoSize, ParameterSource.Code);
+            }).Every(200);
+
+            return ConsoleUi.Stack(ConsoleUi.Field("並べるもの", modes), ConsoleUi.Field("ロゴの大きさ", fader));
+        }
+
+        // 文字 → ロゴ → 混ぜる → 文字.
+        private void NextLogoMode()
+        {
+            if (!_type) return;
+
+            _type.LogoMode = (LogoMode)(((int)_type.LogoMode + 1) % TypeLayoutPerformance.LogoModeNames.Length);
         }
 
         private void TextOff()

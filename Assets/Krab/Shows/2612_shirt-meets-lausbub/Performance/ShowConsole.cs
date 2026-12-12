@@ -29,6 +29,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         // The program alone on the whole screen; D puts it on and back.
         private const string PreviewPreset = "Preview";
         private const string ShuffleShotMidiId = "World.Arbor.Camera.Shuffle";
+        private const string ShuffleLitShotMidiId = "World.Arbor.Camera.Lit Shuffle";
         private const string NextShotMidiId = "World.Arbor.Camera.Next";
         private const string ShotMidiPrefix = "World.Arbor.Camera.Shot.";
         private const string JumpMidiId = "World.Arbor.Camera.Jump";
@@ -86,6 +87,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             Paused = false;
             if (_lightStage) LeaveLightStage();
             if (_output != null) _output.TextureChanged -= OnTextureChanged;
+            DisposeCredits();
         }
 
         [Inject]
@@ -99,6 +101,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _zones = zones;
             _effects = effects;
             _type = type;
+            AddCredits(type);
         }
 
         private void UpdateKeyboard()
@@ -124,7 +127,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             if (keyboard.f3Key.wasPressedThisFrame) ApplyLayout("Tune");
             if (keyboard.f4Key.wasPressedThisFrame) ApplyLayout("Light");
             if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) TapTempo();
-            if (keyboard.escapeKey.wasPressedThisFrame) ColorPopup.Close();
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                ColorPopup.Close();
+                PadEditor.Close();
+            }
             if (!modifier && keyboard.pKey.wasPressedThisFrame) Paused = !Paused;
             if (!modifier && keyboard.dKey.wasPressedThisFrame && _console) _console.TogglePreset(PreviewPreset, true);
             if (modifier && keyboard.fKey.wasPressedThisFrame) OpenVaultSearch();

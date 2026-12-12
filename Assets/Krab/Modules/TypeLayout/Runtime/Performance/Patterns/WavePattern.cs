@@ -44,7 +44,7 @@ namespace Krab.TypeLayout.Performance.Patterns
             // The ends lie past the frame, so glyphs dropped as the wave changes length are off screen.
             var bounds = context.Frame.Bounds;
             var size = context.Px(_size.Get());
-            var overhang = Overhang(size);
+            var overhang = Overhang(context, size);
             var left = bounds.Left - overhang;
             var width = bounds.Width + overhang * 2;
             var amplitude = context.Px(_amplitude.Get());

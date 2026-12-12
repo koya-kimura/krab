@@ -10,6 +10,12 @@ namespace Krab.TypeLayout.Performance.Patterns
 {
     public sealed class BigLetterPattern : TypePattern
     {
+        // The logo alone at the center reads small at the letters' size: twice the panel's size, at least 2.
+        private const double LogoGrowth = 2;
+        private const double MinLogoScale = 2;
+        // The most of the frame's height the logo takes.
+        private const double LogoMaxHeight = 0.8;
+
         private readonly PrefsString _text;
         private readonly PrefsFloat _size;
         private readonly PrefsFloat _beatsPerStep;
@@ -23,6 +29,8 @@ namespace Krab.TypeLayout.Performance.Patterns
             _beatsPerStep = new PrefsFloat(Key("Beats Per Step"), 1);
         }
 
+        public override double LogoScale(double size) => Math.Max(MinLogoScale, size * LogoGrowth);
+
         protected override VisualElement CreateParameters(ISettingsUi ui)
         {
             return ui.Column(
@@ -35,8 +43,10 @@ namespace Krab.TypeLayout.Performance.Patterns
         {
             _slot[0] = new LayoutSlot(context.Frame.Bounds.Center, 0);
             var step = BeatSteps.Step(context.Beats, Math.Max(0.25f, _beatsPerStep.Get()));
-            var placement = new PlacementOptions(context.Px(_size.Get()), HorizontalAnchor.InkCenter,
-                VerticalAnchor.InkCenter, RotationMode.Upright);
+            var size = context.Px(_size.Get());
+            FitLogo(context, size, context.Frame.Bounds.Height, LogoMaxHeight);
+            var placement = new PlacementOptions(size, HorizontalAnchor.InkCenter, VerticalAnchor.InkCenter,
+                RotationMode.Upright);
             context.Drawer.DrawSequence(_slot, Letters(context.Text(_text.Get())), (int)(step % int.MaxValue), placement,
                 context.Color);
         }

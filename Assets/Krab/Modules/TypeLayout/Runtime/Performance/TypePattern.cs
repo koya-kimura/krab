@@ -4,6 +4,7 @@ using Krab.Common.Views;
 using Krab.TypeLayout.Core.Geometry;
 using Krab.TypeLayout.Core.Paths;
 using Krab.TypeLayout.Core.Placement;
+using Krab.TypeLayout.Core.Text;
 using PrefsGUI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -18,6 +19,8 @@ namespace Krab.TypeLayout.Performance
     {
         // Characters per description line that fit the settings window.
         private const int DescriptionLineLength = 52;
+        // The share of a row or cell a logo may take, so logos next to each other keep apart.
+        private const double LogoRoomShare = 0.85;
 
         private readonly PrefsBool _enabled;
 
@@ -34,6 +37,15 @@ namespace Krab.TypeLayout.Performance
         public string Name { get; }
 
         public string Description { get; }
+
+        /// <summary>False for a pattern whose words stay words whatever the logo mode (such as credits).</summary>
+        public virtual bool TakesLogo => true;
+
+        /// <summary>
+        /// The logo's side against the capitals' height in this pattern, from the panel's size (as it is by default).
+        /// Set before each draw; <see cref="FitLogo"/> may then make it smaller.
+        /// </summary>
+        public virtual double LogoScale(double size) => size;
 
         public bool Enabled
         {
@@ -78,6 +90,17 @@ namespace Krab.TypeLayout.Performance
         protected static double Overhang(double size) => size * 2;
 
         /// <summary>
+        /// As <see cref="Overhang(double)"/>, and wider than a logo too (its room on both sides, turned), so a large
+        /// logo is not born or dropped on screen. Call after <see cref="FitLogo"/>.
+        /// </summary>
+        protected static double Overhang(in PatternContext context, double size) =>
+            Math.Max(Overhang(size), LogoSide(context, size) * 2.5);
+
+        /// <summary>The logo's side in output pixels at text size size, or 0 when the pattern lays out words.</summary>
+        protected static double LogoSide(in PatternContext context, double size) =>
+            context.LogoMode == LogoMode.Text ? 0 : context.Drawer.Metrics.Side * size;
+
+        /// <summary>
         /// Corner radius of the line through the middle of the glyphs, in output pixels: the smallest that keeps
         /// glyphs on the inside of a turn apart at the tightest tracking the turning patterns use.
         /// </summary>
@@ -94,6 +117,20 @@ namespace Krab.TypeLayout.Performance
             var middle = context.Drawer.Metrics.CapHeight * size / 2;
             RoundedCorners.Rect(edge.Inset(middle), CornerRadius(size), points);
             return new PolylinePath(points, closed: true);
+        }
+
+        /// <summary>
+        /// Keeps the logo inside room output pixels (the pitch of the pattern's rows, columns or cells) at text size
+        /// size, so logos side by side keep apart (they take share of it); it only ever gets smaller.
+        /// </summary>
+        protected static void FitLogo(in PatternContext context, double size, double room,
+            double share = LogoRoomShare)
+        {
+            var metrics = context.Drawer.Metrics;
+            var capHeight = metrics.CapHeight * size;
+            if (capHeight <= 0 || room <= 0) return;
+
+            metrics.Scale = Math.Min(metrics.Scale, room * share / capHeight);
         }
 
         protected string Key(string setting) => $"TypeLayout {Name} {setting}";

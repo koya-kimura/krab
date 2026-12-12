@@ -36,17 +36,20 @@ namespace Krab.TypeLayout.Performance.Patterns
 
         protected override void DrawPattern(in PatternContext context)
         {
-            var letters = Letters(_text.Get());
+            var letters = Letters(context.TextByLetter(_text.Get()));
             var count = context.Drawer.Clusters(letters).Count;
             if (count == 0) return;
 
             // Moving the start angle by one slot per step keeps every letter on an exact twelfth (or nth).
             var step = BeatSteps.Step(context.Beats, Math.Max(0.25f, _beatsPerStep.Get())) % count;
-            var circle = new ArcPath(context.Frame.Bounds.Center, context.Px(_radius.Get()), -90 + 360.0 * step / count,
-                360);
+            var radius = context.Px(_radius.Get());
+            var circle = new ArcPath(context.Frame.Bounds.Center, radius, -90 + 360.0 * step / count, 360);
             var slots = SlotDistributor.Distribute(circle, count, SlotSpacing.Ends);
-            var placement = new PlacementOptions(context.Px(_size.Get()), HorizontalAnchor.InkCenter,
-                VerticalAnchor.InkCenter, RotationMode.Upright);
+            // Neighbours are a chord apart.
+            var size = context.Px(_size.Get());
+            if (count > 1) FitLogo(context, size, 2 * radius * Math.Sin(Math.PI / count));
+            var placement = new PlacementOptions(size, HorizontalAnchor.InkCenter, VerticalAnchor.InkCenter,
+                RotationMode.Upright);
             context.Drawer.DrawSequence(slots, letters, 0, placement, context.Color);
         }
     }

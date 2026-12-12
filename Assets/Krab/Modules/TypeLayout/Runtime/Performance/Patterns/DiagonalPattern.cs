@@ -48,7 +48,8 @@ namespace Krab.TypeLayout.Performance.Patterns
             var size = context.Px(_size.Get());
             var scroll = BeatSteps.Scroll(context.Beats, context.Px(_speed.Get()));
             var lines = Math.Max(1, _lines.Get());
-            var overhang = Overhang(size);
+            FitLogo(context, size, 2 * reach / lines);
+            var overhang = Overhang(context, size);
             for (var line = 0; line < lines; line++)
             {
                 // Lines are evenly spaced across the frame's extent along the normal, then cut where they leave

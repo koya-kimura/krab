@@ -1,3 +1,4 @@
+using System;
 using Krab.Common.Views;
 using Krab.TypeLayout.Core.Distribution;
 using Krab.TypeLayout.Core.Geometry;
@@ -45,7 +46,8 @@ namespace Krab.TypeLayout.Performance.Patterns
             var axis = new LinePath(area.PointAt(Anchor.Left), area.PointAt(Anchor.Right));
             var centers = SlotDistributor.Distribute(axis, columns, SlotSpacing.Cells);
             var bounds = context.Frame.Bounds;
-            var overhang = Overhang(size);
+            FitLogo(context, size, area.Width / Math.Max(1, columns));
+            var overhang = Overhang(context, size);
             for (var column = 0; column < columns; column++)
             {
                 // Columns stay inside the safe area sideways but run past the frame vertically.

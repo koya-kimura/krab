@@ -12,6 +12,9 @@ namespace Krab.TypeLayout.Performance.Patterns
 {
     public sealed class LetterGridPattern : TypePattern
     {
+        // A cell at least this times the logo's side, so the logos keep apart however large.
+        private const double LogoCell = 1.6;
+
         private readonly PrefsString _letters;
         private readonly PrefsFloat _size;
         private readonly PrefsInt _rows;
@@ -45,7 +48,11 @@ namespace Krab.TypeLayout.Performance.Patterns
         {
             // Square-ish cells: the column count follows the output aspect ratio.
             var area = context.Frame.Bounds;
+            // Fewer rows for a large logo, so the logos keep their gaps (a cell LogoCell times the logo's side).
+            var size = context.Px(_size.Get());
+            var logoSide = LogoSide(context, size);
             var rows = Math.Max(1, _rows.Get());
+            if (logoSide > 0) rows = Math.Max(1, Math.Min(rows, (int)Math.Floor(area.Height / (logoSide * LogoCell))));
             var columns = Math.Max(1, (int)Math.Floor(rows * area.Width / area.Height));
             var key = (area, columns, rows);
             if (!key.Equals(_slotsKey) || _slots.Length == 0)
@@ -55,7 +62,8 @@ namespace Krab.TypeLayout.Performance.Patterns
             }
 
             var step = BeatSteps.Step(context.Beats, Math.Max(0.25f, _beatsPerChange.Get()));
-            var placement = new PlacementOptions(context.Px(_size.Get()), HorizontalAnchor.InkCenter,
+            FitLogo(context, size, Math.Min(area.Width / columns, area.Height / rows));
+            var placement = new PlacementOptions(size, HorizontalAnchor.InkCenter,
                 VerticalAnchor.CapCenter, RotationMode.Upright);
             context.Drawer.DrawRandom(_slots, Letters(context.Text(_letters.Get())), _seed.Get(), step,
                 placement, context.Color);
