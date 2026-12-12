@@ -87,7 +87,9 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeWater"
                 // Bright bands on the surface where the waves bunch the light, the same pattern as below.
                 float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z * 0.05;
 
-                float3 water = _SeaColor.rgb * 1.6 + caustics;
+                float lit = LakeLit();
+                glint *= lit;
+                float3 water = (_SeaColor.rgb * 1.6 + caustics) * lit;
                 float reflection = saturate(fresnel + (1.0 - _WaterParams.y) * 0.5);
                 float3 color = lerp(water, sky, reflection) + glint * light.color;
                 float alpha = saturate(lerp(1.0 - _WaterParams.y, 1.0, reflection) + glint);

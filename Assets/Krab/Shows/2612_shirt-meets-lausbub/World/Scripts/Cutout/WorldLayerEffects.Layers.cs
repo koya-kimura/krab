@@ -230,7 +230,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
                     ui.Slider(Levels, "ポスタリゼーション：段階", 2, 16),
                     ui.Slider(OutlineWidth, "輪郭：太さ（px）", 1f, 12f),
                     ui.Toggle(Black, "地の色を黒に（パレットによらず）", _midi + "Black", $"Look {_label} Black"),
-                    ui.Button("次の地の色", NextGround, _midi + "Ground", $"Look {_label} Ground"));
+                    ui.Choice(Ground, "地の色（パレットの何色目）", GroundNames));
             }
         }
     }

@@ -8,6 +8,13 @@ float4 _SeaColor;
 // x = water surface height, y = haze per meter of water, z = caustics strength, w = time.
 float4 _SeaParams;
 
+// How much of the light is left while the stage lights darken the world (暗転): 1 lit, 0 dark. The sea's own color
+// and the sun's glints and caustics go down with it, as the sky and the key light do.
+float LakeLit()
+{
+    return saturate(1.0 - _ArborLightParams.z);
+}
+
 // Bright, slowly moving lines of light, as the waves above focus the sun on what lies below. Two layers of warped
 // cells; 0..1.
 float LakeCaustics(float2 xz, float time)
@@ -58,7 +65,7 @@ float LakeWaterPath(float3 positionWS)
 float3 LakeUnderwater(float3 color, float3 positionWS)
 {
     float depth = max(_SeaParams.x - positionWS.y, 0.0);
-    float3 deep = _SeaColor.rgb * exp(-depth * 0.08);
+    float3 deep = _SeaColor.rgb * exp(-depth * 0.08) * LakeLit();
     color *= lerp(float3(1, 1, 1), float3(0.55, 0.8, 0.95), saturate(depth / 5.0));
     return lerp(color, deep, 1.0 - exp(-LakeWaterPath(positionWS) * _SeaParams.y));
 }

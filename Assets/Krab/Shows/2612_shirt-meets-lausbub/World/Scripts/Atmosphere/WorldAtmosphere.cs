@@ -114,7 +114,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             Shader.SetGlobalVector(FogParamsId,
                 new Vector4(_fogDensity.Get() * sky.Fog, _fogFalloff.Get(), _fogBaseHeight.Get(), _fogAmount));
             WorldCulling.FogCulling = _fogCull.Get() && _sky.Get();
-            Shader.SetGlobalVector(LightParamsId, new Vector4(_ambient.Get(), _keyLight.Get() * sky.Key * lit, 0f, 0f));
+            // z: how far the stage lights darken the world (0 none), for what has its own light (the sea's color).
+            Shader.SetGlobalVector(LightParamsId,
+                new Vector4(_ambient.Get(), _keyLight.Get() * sky.Key * lit, 1f - lit, 0f));
             Shader.SetGlobalColor(AmbientColorId, sky.Ambient);
             Shader.SetGlobalVector(GroundParamsId,
                 new Vector4(_groundPlane.Get() ? 1f : 0f, _groundMottlingScale.Get(), 0f, 0f));

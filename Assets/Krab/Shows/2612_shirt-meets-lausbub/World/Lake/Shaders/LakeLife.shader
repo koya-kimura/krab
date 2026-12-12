@@ -196,7 +196,7 @@ Shader "Hidden/Krab/Shows/ShirtMeetsLausbub/LakeLife"
 
                 // Sunlight focused by the waves, on whatever faces up.
                 float depth = max(_SeaParams.x - input.positionWS.y, 0.0);
-                float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z;
+                float caustics = LakeCaustics(input.positionWS.xz, _SeaParams.w) * _SeaParams.z * LakeLit();
                 color += caustics * saturate(normalWS.y * 0.7 + 0.3) * exp(-depth * 0.2) * GetMainLight().color *
                     input.color.rgb * OverlayWorld();
 
