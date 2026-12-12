@@ -133,8 +133,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             set => _shader = value;
         }
 
-        /// <summary>How much of the other light (sky, fog, ambient, sun) is taken away while the spots are on.</summary>
-        public float Dim => Shown ? Mathf.Clamp01(_dim.Get()) : 0f;
+        /// <summary>
+        /// How much of the other light (sky, fog, ambient, sun) is taken away: set apart from whether the lights are
+        /// on (turning them off leaves it dark), but none on the shots that hide the hung lights.
+        /// </summary>
+        public float Dim => _rig && _rig.HidesHungLights ? 0f : Mathf.Clamp01(_dim.Get());
 
         // On, and not on a shot from above or Around, where hanging lights look wrong: there they are gone,
         // darkening too.
