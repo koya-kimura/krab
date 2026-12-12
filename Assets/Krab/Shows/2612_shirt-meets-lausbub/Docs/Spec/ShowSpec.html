@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.71（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>5a8e15f</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.72（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>7ba4743</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -377,7 +377,7 @@
     <tr><td class="num">3</td><th>Truck</th><td>道に対して横を向いて進む</td><td class="num">4 m</td><td class="num">40°</td><td class="num">0.6</td></tr>
     <tr><td class="num">4</td><th>Canopy</th><td>高い所から見下ろす</td><td class="num">32 m</td><td class="num">50°</td><td class="num">0.5</td></tr>
     <tr><td class="num">5</td><th>Orbit</th><td>世界の外から中心を回る</td><td class="num">—</td><td class="num">45°</td><td class="num">1°/拍</td></tr>
-    <tr><td class="num">6</td><th>Around</th><td>配置が出ていれば、このショットに入った瞬間の位置で配置を世界に置き、まわりを回る（2°/拍。配置の見た目の大きさは Walk などと同じ）。配置がオフなら世界の中心を撮る。ほかのショットに戻ると、配置はまたカメラの前に付く</td><td class="num">—</td><td class="num">50°×ズーム</td><td class="num">—</td></tr>
+    <tr><td class="num">6</td><th>Around</th><td>配置が出ていれば、このショットに入った瞬間の配置の位置のまわりを回る（2°/拍）。配置（前影）はほかのショットと同じくカメラの前に固定したまま（画面の同じ位置に見え、世界が後ろで回る）。配置がオフなら世界の中心を撮る</td><td class="num">—</td><td class="num">50°×ズーム</td><td class="num">—</td></tr>
   </tbody>
 </table>
 <p>速さは「ループの拍数で道を何周するか」です。高さは世界ごとの倍率（湖の中は 0：道の高さのまま）と <code>Arbor Camera Height Offset</code> で変わります。</p>
