@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.60（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>05dfe0c</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.61（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>c308c17</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -402,7 +402,8 @@
     <tr><th>揺れ</th><td><code>Arbor Camera Noise</code></td><td class="num">0–3</td><td class="num">0.4</td><td>手ぶれ。静止中は 0</td></tr>
     <tr><th>切り替え</th><td><code>Arbor Camera Switch</code></td><td class="num">カット／なめらか</td><td class="num">カット</td><td>ショットの変わり方</td></tr>
     <tr><th>なめらかの秒</th><td><code>Arbor Camera Blend Seconds</code></td><td class="num">0–8</td><td class="num">2</td><td>0 ならなめらかでもカット</td></tr>
-    <tr><th>拍ごとに：間隔</th><td><code>Arbor Camera Auto Beats</code></td><td class="num">オフ・1・2・4・8・16・32拍</td><td class="num">オフ</td><td>拍0から数えた拍の頭で自動で変える。静止中は動かない</td></tr>
+    <tr><th>拍ごとに切り替える</th><td><code>Arbor Camera Auto On</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>オンの間、間隔ごとに自動で変える。間隔・変えるものとは別々に選べる（オフにしても間隔と変えるものは残る）。MIDI <code>World.Arbor.Camera.Auto</code>。静止中は動かない</td></tr>
+    <tr><th>拍ごとに：間隔</th><td><code>Arbor Camera Auto Every</code></td><td class="num">1・2・4・8・16・32拍</td><td class="num">4拍</td><td>拍0から数えた拍の頭で変える。前の <code>Arbor Camera Auto Beats</code>（オフ入り）の値は、最初に動いたときにオン/オフと間隔へ移す</td></tr>
     <tr><th>拍ごとに：変えるもの</th><td><code>Arbor Camera Auto Mode</code></td><td class="num">ショット・時間・両方・ライト</td><td class="num">両方</td><td>両方は、カットか時間を飛ばすかを半々で選ぶ。ライトは、灯が出るショット（Walk・Low・Truck）の中だけで別のショットへ移る（ライトのショットへ と同じ）</td></tr>
     <tr><th>Dutch</th><td><code>Arbor Camera Dutch</code></td><td class="num">−45–45</td><td class="num">0</td><td>固定の傾き（ロールに足す）</td></tr>
     <tr><th>Height Offset</th><td><code>Arbor Camera Height Offset</code></td><td class="num">−5–60</td><td class="num">0</td><td>保管庫のみ</td></tr>
