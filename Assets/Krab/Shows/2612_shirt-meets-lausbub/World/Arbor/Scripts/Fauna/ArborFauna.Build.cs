@@ -30,6 +30,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
             using var partBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, parts.Count,
                 ArborSpecies.Part.Stride);
             partBuffer.SetData(parts);
+            // Built again after a script reload in Play: let go of whatever is left first.
+            _vertexBuffer?.Release();
+            _motionBuffer?.Release();
             _vertexBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, parts.Count * VerticesPerPart,
                 VertexStride);
             _motionBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, motions.Length,

@@ -110,6 +110,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
         {
             if (!_material || !_on.Get()) return;
 
+            // A script reload in Play keeps the fields Unity serializes (the material, the layout version) but drops
+            // the GPU buffers: build the parts again and lay the animals out again, rather than dispatch with none.
+            if (_vertexBuffer == null || _motionBuffer == null) BuildMeshes();
+            if (_pathBuffer == null || _treeBuffer == null) _layoutVersion = -1;
+
             // The path and trees exist only after the forest has laid them out.
             if (_layoutVersion != _forest.LayoutVersion || _forest.Path == null) RefreshLayout();
             if (_layoutVersion < 0 || _pathBuffer == null) return;
@@ -208,7 +213,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arbor.Fauna
 
         private void Simulate(float deltaTime)
         {
-            if (_agentBuffer == null) return;
+            if (_agentBuffer == null || _motionBuffer == null || _treeBuffer == null || _pathBuffer == null) return;
 
             _compute.SetBuffer(_simulateKernel, AgentsId, _agentBuffer);
             _compute.SetBuffer(_simulateKernel, MotionsId, _motionBuffer);
