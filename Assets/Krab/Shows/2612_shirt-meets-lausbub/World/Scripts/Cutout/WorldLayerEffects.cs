@@ -96,7 +96,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         {
             var palette = CurrentPalette;
             var count = palette.Count;
-            for (var i = 0; i < PaletteSize; i++) _paletteColors[i] = i < count ? palette.Colors[i].Get().linear : Vector4.zero;
+            // The color seed deals the palette's colors out to its places anew, so the grounds, the ink and the
+            // objects all change with it (seed 0: the palette's own order).
+            for (var i = 0; i < PaletteSize; i++)
+                _paletteColors[i] = i < count ? palette.Colors[SeededPlace(i, count)].Get().linear : Vector4.zero;
             // Where the subjects were and are no longer (held frames), the background's ground color if it
             // is painted.
             var background = _background.Paint.Get() ? _background.GroundIndex(count) : -1;

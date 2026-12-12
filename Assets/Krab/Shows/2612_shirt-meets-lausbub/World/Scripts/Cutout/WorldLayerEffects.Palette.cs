@@ -33,8 +33,34 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
         // The plain background's color, as an index into the palette in use.
         private void NextPalette() => _palette.Set((Mathf.Abs(_palette.Get()) + 1) % _palettes.Length);
 
-        /// <summary>Gives each object another of the palette's colors.</summary>
+        private readonly int[] _seededOrder = new int[PaletteSize];
+        private int _seededFor = -1;
+        private int _seededCount = -1;
+
+        /// <summary>Deals the palette's colors out anew: to each object, and to the grounds and the ink too.</summary>
         public void ShuffleColors() => _colorSeed = (_colorSeed + 1) % 4096;
+
+        // Which of the palette's colors place i gets under the color seed: a shuffle, the same for a seed.
+        private int SeededPlace(int i, int count)
+        {
+            if (_seededFor != _colorSeed || _seededCount != count)
+            {
+                _seededFor = _colorSeed;
+                _seededCount = count;
+                for (var n = 0; n < count; n++) _seededOrder[n] = n;
+                if (_colorSeed != 0)
+                {
+                    var random = new System.Random(_colorSeed * 7919 + 17);
+                    for (var n = count - 1; n > 0; n--)
+                    {
+                        var k = random.Next(n + 1);
+                        (_seededOrder[n], _seededOrder[k]) = (_seededOrder[k], _seededOrder[n]);
+                    }
+                }
+            }
+
+            return _seededOrder[i];
+        }
 
         /// <summary>How many palettes there are.</summary>
         public int PaletteCount => _palettes.Length;
