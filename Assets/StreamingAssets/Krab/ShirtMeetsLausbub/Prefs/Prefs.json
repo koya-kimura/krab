@@ -21102,7 +21102,7 @@
         },
         {
             "key": "World.Arbor Rays",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "Midi.Binding.World.Arbor.Rays.Type",
@@ -21986,11 +21986,11 @@
         },
         {
             "key": "World.Arbor Fog Density",
-            "value": "{\"value\":0.014999999664723874}"
+            "value": "{\"value\":0.012000000104308129}"
         },
         {
             "key": "World.Arbor Fog Height Falloff",
-            "value": "{\"value\":0.03999999910593033}"
+            "value": "{\"value\":0.0}"
         },
         {
             "key": "World.Arbor Fog Base Height",
@@ -22006,19 +22006,19 @@
         },
         {
             "key": "World.Arbor Sky Zenith",
-            "value": "{\"r\":0.05098039284348488,\"g\":0.05098039284348488,\"b\":0.054901961237192157,\"a\":1.0}"
+            "value": "{\"r\":0.30588236451148989,\"g\":0.47843137383461,\"b\":0.32156863808631899,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Horizon",
-            "value": "{\"r\":0.7803921699523926,\"g\":0.7803921699523926,\"b\":0.7607843279838562,\"a\":1.0}"
+            "value": "{\"r\":0.1411764770746231,\"g\":0.2666666805744171,\"b\":0.18039216101169587,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Sky Ground",
-            "value": "{\"r\":0.20000000298023225,\"g\":0.20000000298023225,\"b\":0.20000000298023225,\"a\":1.0}"
+            "value": "{\"r\":0.03921568766236305,\"g\":0.10196078568696976,\"b\":0.062745101749897,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Ground Plane",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "World.Arbor Ground Mottling Scale",
@@ -22030,7 +22030,7 @@
         },
         {
             "key": "World.Arbor Sky Mottling",
-            "value": "{\"value\":0.11999999731779099}"
+            "value": "{\"value\":0.07999999821186066}"
         },
         {
             "key": "World.Arbor Sky Mottling Scale",
@@ -22046,27 +22046,27 @@
         },
         {
             "key": "World.Arbor Ambient",
-            "value": "{\"value\":0.5}"
+            "value": "{\"value\":1.2000000476837159}"
         },
         {
             "key": "World.Arbor Ambient Color",
-            "value": "{\"r\":1.0,\"g\":0.9490196108818054,\"b\":0.8509804010391235,\"a\":1.0}"
+            "value": "{\"r\":0.5607843399047852,\"g\":0.7686274647712708,\"b\":0.6039215922355652,\"a\":1.0}"
         },
         {
             "key": "World.Arbor Key Light",
-            "value": "{\"value\":0.800000011920929}"
+            "value": "{\"value\":0.5}"
         },
         {
             "key": "World.Arbor Light Yaw",
-            "value": "{\"value\":30.0}"
+            "value": "{\"value\":150.0}"
         },
         {
             "key": "World.Arbor Light Pitch",
-            "value": "{\"value\":40.0}"
+            "value": "{\"value\":70.0}"
         },
         {
             "key": "World.Arbor Camera Shot",
-            "value": "{\"value\":2}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World.Arbor Camera Blend Seconds",
@@ -22098,15 +22098,15 @@
         },
         {
             "key": "World.Arbor Camera Loop Beats",
-            "value": "{\"value\":1700.0}"
+            "value": "{\"value\":160.0}"
         },
         {
             "key": "World.Arbor Camera Orbit Distance",
-            "value": "{\"value\":1.149999976158142}"
+            "value": "{\"value\":0.8999999761581421}"
         },
         {
             "key": "World.Arbor Camera Orbit Elevation",
-            "value": "{\"value\":12.0}"
+            "value": "{\"value\":5.0}"
         },
         {
             "key": "World.Arbor Camera Orbit Degrees Per Beat",
@@ -22370,7 +22370,7 @@
         },
         {
             "key": "World.Arbor Grade",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "World.Arbor Grade Shadows",
@@ -22942,7 +22942,7 @@
         },
         {
             "key": "TypeLayout Ticker Enabled",
-            "value": "{\"value\":false}"
+            "value": "{\"value\":true}"
         },
         {
             "key": "TypeLayout Columns Enabled",
@@ -22970,7 +22970,7 @@
         },
         {
             "key": "TypeLayout Diagonal Enabled",
-            "value": "{\"value\":true}"
+            "value": "{\"value\":false}"
         },
         {
             "key": "TypeLayout Zigzag Enabled",
@@ -23314,7 +23314,7 @@
         },
         {
             "key": "World.World Arrangement Layout",
-            "value": "{\"value\":0}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World.World Arrangement Count",
@@ -23402,7 +23402,7 @@
         },
         {
             "key": "World.World Zone",
-            "value": "{\"value\":3}"
+            "value": "{\"value\":1}"
         },
         {
             "key": "World.World Zone Fade Beats",
@@ -28070,11 +28070,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Ticker.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Ticker.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":60}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Ticker.Channel",
@@ -28090,11 +28090,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Columns.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Columns.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":61}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Columns.Channel",
@@ -28126,11 +28126,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Wave.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Wave.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":62}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Wave.Channel",
@@ -28146,11 +28146,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Orbit.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Orbit.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":63}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Orbit.Channel",
@@ -28166,11 +28166,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Letter Grid.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Letter Grid.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":52}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Letter Grid.Channel",
@@ -28202,11 +28202,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Diagonal.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Diagonal.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":55}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Diagonal.Channel",
@@ -28238,11 +28238,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Big Letter.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Big Letter.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":53}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Big Letter.Channel",
@@ -28274,11 +28274,11 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Dial.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Dial.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":54}"
         },
         {
             "key": "Midi.Binding.2612.Console.Text.Dial.Channel",
@@ -28394,11 +28394,11 @@
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.0.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.0.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":56}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.0.Channel",
@@ -28414,11 +28414,11 @@
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.1.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.1.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":57}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.1.Channel",
@@ -28434,11 +28434,11 @@
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.2.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.2.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":58}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.2.Channel",
@@ -28454,11 +28454,11 @@
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.3.Type",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":0}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.3.Number",
-            "value": "{\"value\":-1}"
+            "value": "{\"value\":59}"
         },
         {
             "key": "Midi.Binding.World.Zones.Zone.3.Channel",
@@ -37358,6 +37358,210 @@
         },
         {
             "key": "Midi.Binding.2612.Console.Lights.Preset 照明 3.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "TypeLayout Credits Enabled",
+            "value": "{\"value\":false}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.LedColor",
+            "value": "{\"r\":0.0,\"g\":1.0,\"b\":1.0,\"a\":1.0}"
+        },
+        {
+            "key": "Midi.Binding.World.Arbor.Camera.Lit Shuffle.Mpd218.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "TypeLayout Logo Mode",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "TypeLayout Logo Size",
+            "value": "{\"value\":3.5}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Shape.8.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Shape.8.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Shape.8.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.World Spotlights Shape.8.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.World.Arbor Camera Auto Mode.3.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.TypeLayout Credits Enabled.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.TypeLayout Credits Enabled.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.TypeLayout Credits Enabled.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.TypeLayout Credits Enabled.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Credits.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.Type",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.Number",
+            "value": "{\"value\":44}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.Mpd218.Type",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.Mpd218.Number",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Chain.0.0.0.56.LedColor",
+            "value": "{\"r\":0.0,\"g\":1.0,\"b\":1.0,\"a\":1.0}"
+        },
+        {
+            "key": "Midi.Binding.World.Zones.Zone.0.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Zones.Zone.1.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Zones.Zone.2.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.World.Zones.Zone.3.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Ticker.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Columns.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Wave.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Orbit.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Letter Grid.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Big Letter.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Dial.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Diagonal.LedChoice",
+            "value": "{\"value\":-1}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.Channel",
+            "value": "{\"value\":0}"
+        },
+        {
+            "key": "Midi.Binding.2612.Console.Text.Logo Mode.LedChoice",
             "value": "{\"value\":-1}"
         }
     ]
