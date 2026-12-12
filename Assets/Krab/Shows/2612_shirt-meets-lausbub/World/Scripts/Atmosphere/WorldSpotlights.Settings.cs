@@ -107,7 +107,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             ? $"{Mathf.Clamp(_count.Get(), 1, MaxLights)}灯 ・ 向き {_tilt.Get():0}° ・ 縦振り {_tiltEffect.FormName} ・ 明るさ {_dimmerEffect.FormName}"
             : "オフ";
 
-        private bool IsOn => _on.Get();
+        private bool IsOn => _on.Get() && WorldLightsSwitch.IsOn;
 
         public VisualElement CreateSettings(ISettingsUi ui)
         {

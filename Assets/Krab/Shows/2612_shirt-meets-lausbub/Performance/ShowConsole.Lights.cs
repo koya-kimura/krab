@@ -17,9 +17,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private const string LightsMidiPrefix = "Lights.";
         private const int LightPresetPads = 8;
 
-        private const string SpotsOnKey = "World Spotlights On";
-        private const string BeamsOnKey = "World Moving Beams On";
-
         private static readonly (string Group, string[] Keys)[] LightsPlay =
         {
             (string.Empty, new[] { "World Spotlights Show Rig|灯体（根元の円も）", "World Spotlights Dim|暗転" })
@@ -40,7 +37,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 // Everything the 照明の編集 panel shows is the preset's own (MIDI ids there find no setting and are
                 // left out), with the effects' keys; but what the 照明 panel plays (on/off, rig, dim) stays global,
                 // so a preset never overrides what was played from it or from MIDI.
-                var global = new HashSet<string>(KeysOf(LightsPlay)) { SpotsOnKey, BeamsOnKey };
+                var global = new HashSet<string>(KeysOf(LightsPlay));
                 _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys)
                     .Concat(LightsEditLive.SelectMany(KeysOf)).Distinct().Where(key => !global.Contains(key)));
                 _lightPresets.Changed += RefillLightPresets;
@@ -75,19 +72,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 () => Presets.Next(LightFade));
         }
 
-        // The spotlights and beams together: on while either is, and set both (the rig stays as it is).
+        // The master switch: off hides the spotlights and beams, on shows them as the preset has them (its own
+        // spotlight and beam switches stay the preset's).
         private static bool LightsOn
         {
-            get => LightSwitch(SpotsOnKey)?.Get() == true || LightSwitch(BeamsOnKey)?.Get() == true;
-            set
-            {
-                LightSwitch(SpotsOnKey)?.Set(value);
-                LightSwitch(BeamsOnKey)?.Set(value);
-            }
+            get => WorldLightsSwitch.IsOn;
+            set => WorldLightsSwitch.IsOn = value;
         }
-
-        private static PrefsBool LightSwitch(string key) =>
-            PrefsParam.allDic.FirstOrDefault(pair => pair.Key == key || pair.Key.EndsWith("." + key)).Value as PrefsBool;
 
         // The preset of that name, wherever it is in the order now.
         private void ApplyNamed(string presetName)
