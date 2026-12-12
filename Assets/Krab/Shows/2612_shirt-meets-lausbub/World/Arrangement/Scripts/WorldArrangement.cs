@@ -67,6 +67,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
         private IBPMManager _bpmManager;
 
         private Pose _frame;
+        // Where a subject shot (Around) circles: where the arrangement was as the shot began. The arrangement itself
+        // stays held in front of the camera all the same.
+        private Pose _subject;
         private bool _hasFrame;
         private float _nearest;
         private float _farthest;
@@ -173,17 +176,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         /// <summary>
         /// Where the arrangement's middle is this frame and how it is turned, for the stage lights: held in front of
-        /// the given camera, or where it was left during a subject shot. False while it is off.
+        /// the given camera, on every shot. False while it is off.
         /// </summary>
         public bool TryGetStage(Transform view, out Pose stage)
         {
             stage = default;
             if (!IsOn || !enabled) return false;
 
-            var held = !_rig || !_rig.FilmsSubject;
-            stage = held || !_hasFrame
-                ? new Pose(view.position + view.forward * Ahead, view.rotation)
-                : _frame;
+            stage = new Pose(view.position + view.forward * Ahead, view.rotation);
             return true;
         }
 
@@ -194,7 +194,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
 
         /// <summary>Where the arranged objects are this frame (world space); empty while the arrangement is off.</summary>
         public IReadOnlyList<Vector3> Positions => _drawn ? _positions : System.Array.Empty<Vector3>();
-        public Vector3 SubjectCenter => _frame.position;
+        public Vector3 SubjectCenter => _subject.position;
 
         /// <summary>
         /// How far Around's camera is to stand out, given as a reach: it stands (reach * 1.5 + 6) away, which is
@@ -243,19 +243,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Arrangement
             _drawn = IsOn;
             if (!_drawn) return;
 
-            // Held by the camera, or left where it was while a subject shot films it.
+            // Held by the camera on every shot, Around too (the 前影 stays put on the screen); a subject shot circles
+            // the place where it was as the shot began.
             var view = _camera.transform;
             var held = !_rig || !_rig.FilmsSubject;
-            if (held || !_hasFrame)
-            {
-                _frame = new Pose(view.position + view.forward * Ahead, view.rotation);
-                _hasFrame = true;
-            }
+            _frame = new Pose(view.position + view.forward * Ahead, view.rotation);
+            if (held || !_hasFrame) _subject = _frame;
+            _hasFrame = true;
 
-            // Drawn over the world either way: left in the world for a subject shot (Around), buildings between the
-            // camera and them would hide them otherwise. Only held, through the held lens.
+            // Drawn over the world, through the held lens.
             Arrange(CurrentBeat(), view);
-            Draw(OverlayDepth(), held ? 1f : 0f);
+            Draw(OverlayDepth(), 1f);
         }
 
         // The straight map of clip depth that takes the copies' depths (nearest to farthest, a whole length of room
