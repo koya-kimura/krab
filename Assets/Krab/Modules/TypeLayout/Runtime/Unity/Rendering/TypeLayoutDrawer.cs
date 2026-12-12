@@ -102,6 +102,7 @@ namespace Krab.TypeLayout.Unity.Rendering
         public void DrawFlow(ILayoutPath path, string text, FlowOptions flow, PlacementOptions placement, Color color)
         {
             DrawPathGuide(path);
+            text = SeparateRepeats(text, flow);
             var clusters = Clusters(text);
             if (clusters.Count == 0) return;
 
@@ -115,6 +116,15 @@ namespace Krab.TypeLayout.Unity.Rendering
             }
 
             DrawPlaced(_slots, placement, color);
+        }
+
+        // Text that repeats along the path ends with a space, so one copy's last word and the next one's first do not
+        // run together ("shirt in" rather than "shirtin").
+        private static string SeparateRepeats(string text, FlowOptions flow)
+        {
+            if (flow.Fill == FlowFill.None || string.IsNullOrEmpty(text) || char.IsWhiteSpace(text[text.Length - 1])) return text;
+
+            return text + " ";
         }
 
         /// <summary>A filled rectangle without outline, such as a highlight behind text.</summary>
