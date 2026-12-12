@@ -276,8 +276,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         public static (string Group, string[] Keys)[] CutLive => new[]
         {
             ("切り替え", new[] { "Arbor Camera Switch|切り替え", "Arbor Camera Blend Seconds|なめらかの秒" }),
-            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" }),
-            ("ロール", new[] { "Arbor Camera Roll|ロール（度／拍）" })
+            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
         };
 
         public VisualElement CreateSettings(ISettingsUi ui)

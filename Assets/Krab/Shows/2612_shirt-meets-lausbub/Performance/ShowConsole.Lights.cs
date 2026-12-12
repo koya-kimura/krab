@@ -17,13 +17,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private const string LightsMidiPrefix = "Lights.";
         private const int LightPresetPads = 8;
 
+        private const string SpotsOnKey = "World Spotlights On";
+        private const string BeamsOnKey = "World Moving Beams On";
+
         private static readonly (string Group, string[] Keys)[] LightsPlay =
         {
-            (string.Empty, new[]
-            {
-                "World Spotlights On|スポットライト", "World Moving Beams On|ビーム",
-                "World Spotlights Show Rig|灯体（根元の円も）", "World Spotlights Dim|暗転"
-            })
+            (string.Empty, new[] { "World Spotlights Show Rig|灯体（根元の円も）", "World Spotlights Dim|暗転" })
         };
 
         // Beats a preset takes to come in; 0 at once.
@@ -41,7 +40,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 // Everything the 照明の編集 panel shows is the preset's own (MIDI ids there find no setting and are
                 // left out), with the effects' keys; but what the 照明 panel plays (on/off, rig, dim) stays global,
                 // so a preset never overrides what was played from it or from MIDI.
-                var global = new HashSet<string>(KeysOf(LightsPlay));
+                var global = new HashSet<string>(KeysOf(LightsPlay)) { SpotsOnKey, BeamsOnKey };
                 _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys)
                     .Concat(LightsEditLive.SelectMany(KeysOf)).Distinct().Where(key => !global.Contains(key)));
                 _lightPresets.Changed += RefillLightPresets;
@@ -74,17 +73,21 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
                 () => Presets.Next(LightFade));
-            _midi.RegisterTrigger(LightsMidiPrefix + "Off", "照明 オフ", ConsolePalette.Accent, LightsOff);
         }
 
-        // Spotlights and beams both off (the rig stays as it is).
-        private static void LightsOff()
+        // The spotlights and beams together: on while either is, and set both (the rig stays as it is).
+        private static bool LightsOn
         {
-            foreach (var key in new[] { "World Spotlights On", "World Moving Beams On" })
-                if (PrefsParam.allDic.FirstOrDefault(pair => pair.Key == key || pair.Key.EndsWith("." + key))
-                        .Value is PrefsBool on)
-                    on.Set(false);
+            get => LightSwitch(SpotsOnKey)?.Get() == true || LightSwitch(BeamsOnKey)?.Get() == true;
+            set
+            {
+                LightSwitch(SpotsOnKey)?.Set(value);
+                LightSwitch(BeamsOnKey)?.Set(value);
+            }
         }
+
+        private static PrefsBool LightSwitch(string key) =>
+            PrefsParam.allDic.FirstOrDefault(pair => pair.Key == key || pair.Key.EndsWith("." + key)).Value as PrefsBool;
 
         // The preset of that name, wherever it is in the order now.
         private void ApplyNamed(string presetName)
@@ -102,10 +105,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateLightsPlay()
         {
             var head = ConsoleUi.Wrap(ConsoleBind.Trigger(
-                ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"),
-                ConsoleBind.Trigger(ConsoleUi.Button("照明をオフ", LightsOff, "kc-button--small"),
-                    LightsMidiPrefix + "Off"));
-            return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)),
+                ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"));
+            var lights = _ui.Toggle("照明（スポットライトとビーム）", () => LightsOn, value => LightsOn = value,
+                LightsMidiPrefix + "On", "照明 オン/オフ");
+            return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)), lights,
                 _settings.CreateLive(LightsPlay), _ui.Slider(_lightFade, "フェード（拍、0 ですぐ）", 0f, 16f));
         }
 

@@ -101,9 +101,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             freeze.ValueChanged += (_, value) => rig.Frozen = value;
             freeze.schedule.Execute(() => freeze.SetValueWithoutNotify(rig.Frozen)).Every(200);
             MarkTrigger(freeze, FreezeMidiId, "Camera Freeze", () => rig.Frozen, ConsolePalette.Accent);
-            var unroll = ConsoleUi.Button("ロールを戻す", rig.ResetRoll, "kc-button--small");
-            MarkTrigger(unroll, RollResetMidiId, "Camera Roll Reset");
-            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, next, shuffle, shuffleLit, jump, unroll),
+            return ConsoleUi.Stack(ConsoleUi.CardGrid(_shotCards.ToArray()), Pads(freeze, next, shuffle, shuffleLit, jump),
                 _settings.CreateLive(CameraSettings), _settings.CreateLive(WorldCameraRig.CutLive));
         }
 
