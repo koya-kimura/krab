@@ -19,7 +19,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
         private static readonly (string Group, string[] Keys)[] LightsPlay =
         {
-            (string.Empty, new[] { "World Spotlights Show Rig|灯体（根元の円も）", "World Spotlights Dim|暗転" })
+            (string.Empty, new[]
+            {
+                "World Spotlights Show Rig|灯体", "World Light Circles On|円", "World Spotlights Dim|暗転"
+            })
         };
 
         // Beats a preset takes to come in; 0 at once.
