@@ -31,7 +31,8 @@ namespace Krab.Common.Midi.Actions
 
     internal static class MidiLedColor
     {
-        public const float InactiveBrightness = 0.25f;
+        // Off: the APC mini mk2's darkest step (10%), so off reads clearly apart from on.
+        public const float InactiveBrightness = 0.10f;
 
         public static Color Dim(Color color, float brightness = InactiveBrightness)
         {

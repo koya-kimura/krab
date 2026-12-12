@@ -184,7 +184,7 @@ namespace Krab.Console.Midi
         }
 
         // The pads lit as the hardware's LEDs are: the colors and brightness it is sent (toggles and choices at 100%
-        // while on, 25% while off), dark where nothing is bound. A pad being learnt keeps the console's look.
+        // while on, 10% while off), dark where nothing is bound. A pad being learnt keeps the console's look.
         private void ShowLeds()
         {
             if (Page != _page) Refresh();
