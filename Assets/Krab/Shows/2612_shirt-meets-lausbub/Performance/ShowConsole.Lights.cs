@@ -106,8 +106,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             var head = ConsoleUi.Wrap(ConsoleBind.Trigger(
                 ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"));
-            var lights = _ui.Toggle("照明（スポットライトとビーム）", () => LightsOn, value => LightsOn = value,
-                LightsMidiPrefix + "On", "照明 オン/オフ");
+            // A chip registered as the console's own trigger, so Learn can take it (as 一時停止 is).
+            var lights = new ToggleChip("照明（スポットライトとビーム）", ConsolePalette.Accent, value: LightsOn);
+            lights.ValueChanged += (_, value) => LightsOn = value;
+            Learnable(lights, LightsMidiPrefix + "On", "照明 オン/オフ", () => LightsOn = !LightsOn, () => LightsOn);
+            lights.schedule.Execute(() => lights.SetValueWithoutNotify(LightsOn)).Every(200);
             return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)), lights,
                 _settings.CreateLive(LightsPlay), _ui.Slider(_lightFade, "フェード（拍、0 ですぐ）", 0f, 16f));
         }
