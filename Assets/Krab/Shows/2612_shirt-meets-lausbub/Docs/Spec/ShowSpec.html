@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.69（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>b9e80a9</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.70（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>880f4f9</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -728,7 +728,7 @@
     <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
     <tr><td>形の回転</td><td><code>Gobo Spin</code></td><td class="num">−2–2</td><td class="num">0</td><td>形が光の軸のまわりに回る（ゴボローテーション）。1小節（4拍）に回る回数。拍の時計ではなく、時間 × BPM でなめらかに回る（タップや小節の補正で止まったり急いだりしない）。マイナスで逆回り。世界に当たる形と客席側の丸が同じ角度で回る。速さを変えても角度は飛ばない</td></tr>
     <tr><td>形の角度（始め）</td><td><code>Gobo Angle</code></td><td class="num">−180–180°</td><td class="num">0</td><td>形の向き。回すときはこの角度から回り、形の回転が 0 のときはこの角度で止まる（回った分は残らない）。プリセットに入る</td></tr>
-    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>10.3</td></tr>
+    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す・白・単色</td><td class="num">順に</td><td>10.3</td></tr>
     <tr><th rowspan="5">光</th><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td></td></tr>
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
     <tr><td>広がり</td><td><code>Angle</code></td><td class="num">2–80 度</td><td class="num">20</td><td>円錐の角度</td></tr>
@@ -758,7 +758,7 @@
   </tbody>
 </table>
 <h3>10.3 色（<code>World Spotlights Color Order</code>）</h3>
-<p>灯の色は塗りのパレット（今選んでいるパレット）から取ります。左の灯から、パレットの1色目・2色目…と順に割り当て、色の数を越えたら1色目に戻ります。「拍で回す」では、拍ごとに割り当てが1色ずつずれます。灯体のレンズはこの色で、明るさに合わせて光ります。</p>
+<p>灯の色は塗りのパレット（今選んでいるパレット）から取ります。左の灯から、パレットの1色目・2色目…と順に割り当て、色の数を越えたら1色目に戻ります。「拍で回す」では、拍ごとに割り当てが1色ずつずれます。「白」では全部の灯が白になります。「単色」では全部の灯がパレットの1色になり、その色は色 seed で替わります（地の色と同じく、seed で混ぜ直した並びの1色目）。灯体のレンズはこの色で、明るさに合わせて光ります。</p>
 <h3>10.4 光の当たり方</h3>
 <table>
   <tbody>
@@ -800,7 +800,7 @@
     <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90</td><td class="num">0</td><td>0 で真下、90 でカメラを真っすぐ向く、マイナスで世界の奥へ向く</td></tr>
     <tr><td>傾き</td><td><code>Lean</code></td><td class="num">−60–60</td><td class="num">0</td><td>画面の中で左右に傾ける（プラスで右）</td></tr>
     <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45</td><td class="num">20</td><td>端のビームほど外へ傾ける。マイナスで内へ倒れて交差する</td></tr>
-    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す</td><td class="num">順に</td><td>塗りのパレットの色を順に。スポットライトより1つずらして始める</td></tr>
+    <tr><td>色</td><td><code>Color Order</code></td><td class="num">順に・拍で回す・白・単色</td><td class="num">順に</td><td>塗りのパレットの色を順に。スポットライトより1つずらして始める</td></tr>
     <tr><td>数</td><td><code>Count</code></td><td class="num">1–8</td><td class="num">4</td><td>並びの幅に等間隔</td></tr>
     <tr><td>広がり</td><td><code>Angle</code></td><td class="num">0.5–20</td><td class="num">3</td><td>ビームの太さ（度）</td></tr>
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–10</td><td class="num">3</td><td>霧の中の筋の明るさ</td></tr>
