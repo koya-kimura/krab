@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.40（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>1f37c26</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.51（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>45cef1a</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -264,15 +264,15 @@
     <tr><th>Program</th><td>出力（PGM）のプレビュー</td><td>—</td></tr>
     <tr><th>Worlds</th><td>世界のカード4枚（押すとフェードで移る。今の世界に LIVE）、<b>カットで次の世界へ</b>、切り替え（フェード・白飛び）、見え方（霧・世界を出す）</td><td><a href="#worlds">5章</a></td></tr>
     <tr><th>Camera</th><td>ショットのカード6枚、<b>静止</b>・<b>次のショット</b>・<b>別のショットへ</b>・<b>時間を飛ばす</b>・<b>ロールを戻す</b>、構図（ズーム・揺れ）、切り替え、拍ごとに、ロール</td><td><a href="#camera">6章</a></td></tr>
-    <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、次の地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
+    <tr><th>エフェクト</th><td>タブ：背景・被写体・前面（層ごとのエフェクトとそのパラメータ、コマ落としの更新・次の更新・オフ、地の色。前面のコマ落としは被写体と共通）、パレット（次のパレット・色 seed・全部オフ）</td><td><a href="#paint">7章</a></td></tr>
     <tr><th>配置</th><td>並べ方・もの・形・動き・残像・パッド（オン・オフ・次の並べ方・seed・ひっくり返す）・光・落とす・落として戻す</td><td><a href="#arrangement">8章</a></td></tr>
     <tr><th>文字</th><td>文字を出す、パターン（8種）、文言</td><td><a href="#text">9章</a></td></tr>
     <tr><th>照明</th><td>照明のプリセット（チップ・次）、スポットライト／ビーム／円／灯体のオンオフ、暗転、フェード。Perform・Bind にも出る</td><td><a href="#lights">10章</a></td></tr>
     <tr><th>照明の編集</th><td>プリセットの保存・上書き・名前・並べ替え・消す、スポットライト・ムービングビーム・客席を向いた灯（円）・光芒・時刻のすべての設定。Light レイアウト（<kbd>F4</kbd>）に出る</td><td><a href="#lights">10章</a></td></tr>
     <tr><th>メモ</th><td>自由に文字を打ち込める欄（1枠、複数行）。Save で設定と一緒に保存される（<code>Show Memo</code>）。Perform の右の列のいちばん下に出る</td><td></td></tr>
     <tr><th>出力補正</th><td>出力の最後にかける補正（プロジェクター補正・レンズ・ハレーション・トーン・色かぶり・彩度・グレイン・周辺減光）。Perform の右の列の照明の下に出る</td><td><a href="#post">12.1</a></td></tr>
-    <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッドと 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。右クリックで「名前を変える」「LEDの色…」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">13.1</a></td></tr>
-    <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。右クリックで「名前を変える」「Learn：次に押したUIを割り当てる」「割り当てを外す」</td><td><a href="#midi">13章</a></td></tr>
+    <tr><th>APC mini mk2</th><td>本番の機材。ページ P1〜P8（実機の右のサイドボタン）ごとに 8×8 のパッド（実機の LED と同じ色・明るさで塗る）と 9 本のフェーダー。フェーダーの下にトラックボタン（フェーダーモードのオンオフ）とモード。見出しに入力・LED の接続状態。パッドの右クリックで「編集…」「Learn」「続けて覚える」「割り当てを外す」。フェーダーの名前の右クリックで「名前を変える」「Learn」「割り当てを外す」</td><td><a href="#midi-apc">13.1</a></td></tr>
+    <tr><th>MPD218</th><td>初期のレイアウトには出ない（View ▾ から）。パッド（Pad A/B/C の3バンク×16）とつまみ、見出しに入力の接続状態。パッドの右クリックで「編集…」「Learn」「続けて覚える」「割り当てを外す」。つまみの右クリックで「名前を変える」「Learn」「割り当てを外す」</td><td><a href="#midi">13章</a></td></tr>
     <tr><th>保管庫</th><td>全コンポーネントの全設定。グループごとに日本語名で並ぶ。検索欄あり</td><td><a href="#vault">14章</a></td></tr>
     <tr><th>Stats</th><td>フレームレート・CPU/GPU 時間・描画数・メモリ</td><td>—</td></tr>
     <tr><th>Log</th><td>操作や MIDI のログ</td><td>—</td></tr>
@@ -387,6 +387,7 @@
     <tr><th>静止</th><td>カメラをその場で止める／動かす（押すたびに）。止めると道・周回・ロール・手ぶれ・拍ごとの切り替えも止まり、動かすと止めたところから続く。世界の中の動き（動物・車・配置の流れ・照明）は止まらない。保存はされない</td><td><code>World.Arbor.Camera.Freeze</code></td></tr>
     <tr><th>次のショット</th><td>一覧の次のショットへ（Around の次は Walk）</td><td><code>World.Arbor.Camera.Next</code></td></tr>
     <tr><th>別のショットへ</th><td>ランダムな別のショットへカット</td><td><code>World.Arbor.Camera.Shuffle</code></td></tr>
+    <tr><th>ライトのショットへ</th><td>灯が出るショット（Walk・Low・Truck）のうち、今と別のショットへランダムに移る（ほかのショットからなら、この3つのどれかへ）。移り方は <code>切り替え</code> に従う</td><td><code>World.Arbor.Camera.Lit Shuffle</code></td></tr>
     <tr><th>時間を飛ばす</th><td>同じショットのまま、動きの 1/4〜3/4 先へ一度に飛ぶ</td><td><code>World.Arbor.Camera.Jump</code></td></tr>
     <tr><th>ロールを戻す</th><td>ロールの角度を 0 に（速さはそのまま）</td><td><code>World.Arbor.Camera.Roll Reset</code></td></tr>
   </tbody>
@@ -400,7 +401,7 @@
     <tr><th>切り替え</th><td><code>Arbor Camera Switch</code></td><td class="num">カット／なめらか</td><td class="num">カット</td><td>ショットの変わり方</td></tr>
     <tr><th>なめらかの秒</th><td><code>Arbor Camera Blend Seconds</code></td><td class="num">0–8</td><td class="num">2</td><td>0 ならなめらかでもカット</td></tr>
     <tr><th>拍ごとに：間隔</th><td><code>Arbor Camera Auto Beats</code></td><td class="num">オフ・1・2・4・8・16・32拍</td><td class="num">オフ</td><td>拍0から数えた拍の頭で自動で変える。静止中は動かない</td></tr>
-    <tr><th>拍ごとに：変えるもの</th><td><code>Arbor Camera Auto Mode</code></td><td class="num">ショット・時間・両方</td><td class="num">両方</td><td>両方は、カットか時間を飛ばすかを半々で選ぶ</td></tr>
+    <tr><th>拍ごとに：変えるもの</th><td><code>Arbor Camera Auto Mode</code></td><td class="num">ショット・時間・両方・ライト</td><td class="num">両方</td><td>両方は、カットか時間を飛ばすかを半々で選ぶ。ライトは、灯が出るショット（Walk・Low・Truck）の中だけで別のショットへ移る（ライトのショットへ と同じ）</td></tr>
     <tr><th>ロール（度／拍）</th><td><code>Arbor Camera Roll</code></td><td class="num">−90–90</td><td class="num">0</td><td>画面を回し続ける速さ。角度は全ショット共通で、カットや世界の切り替えをまたいで続く。カメラの前の配置は画面と一緒に回るので、背景の世界だけが回って見える</td></tr>
     <tr><th>Dutch</th><td><code>Arbor Camera Dutch</code></td><td class="num">−45–45</td><td class="num">0</td><td>固定の傾き（ロールに足す）</td></tr>
     <tr><th>Height Offset</th><td><code>Arbor Camera Height Offset</code></td><td class="num">−5–60</td><td class="num">0</td><td>保管庫のみ</td></tr>
@@ -449,7 +450,7 @@
     <tr><td>四分木</td><td><code>Quadtree</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>明るさの差が大きいところ・物体の境目でマスを4つに分ける</td></tr>
     <tr><th>ポスタリゼーション</th><td>段階</td><td><code>Posterize Levels</code></td><td class="num">2–16</td><td class="num">4</td><td></td></tr>
     <tr><th>輪郭</th><td>太さ</td><td><code>Outline Width</code></td><td class="num">1–12 px</td><td class="num">2</td><td>色はパレットタブの「輪郭の色」</td></tr>
-    <tr><th>パッド</th><td>次の地の色</td><td><code>Ground</code></td><td class="num">パレットの番号</td><td class="num">背景 5番目、被写体・前面 4番目</td><td>押すたびにパレットの次の色へ。色数で折り返す。MIDI <code>World.Arbor.Look &lt;層&gt; Ground</code></td></tr>
+    <tr><th>地の色</th><td>地の色（パレットの何色目）</td><td><code>Ground</code></td><td class="num">1–5</td><td class="num">背景 5番目、被写体・前面 4番目</td><td>パレットの何色目を地にするか。1〜5 のボタンで、それぞれ別のパッドに割り当てられる。パレットの色数より大きいと折り返す。前の「次の地の色」のパッド（MIDI <code>World.Arbor.Look &lt;層&gt; Ground</code>、押すたびに次の色）は、割り当て済みのものだけ動く</td></tr>
   </tbody>
 </table>
 <div class="note">
@@ -677,7 +678,9 @@
     <tr><th>ソロ</th><td><code>Show Text Solo</code>（初期 オフ）</td><td>オンのとき、パターンを押すとそれだけがオンになる（同じものをもう一度押してもオフにならない）。オフのときは、押したパターンだけがオン・オフし、ほかはそのまま</td></tr>
     <tr><th>全部オフ</th><td><code>Text.Off</code></td><td>全パターンをオフ</td></tr>
     <tr><th>次だけ</th><td><code>Text.Next</code></td><td>最後にオンだったパターンの次を、それだけオンにする</td></tr>
-    <tr><th>パターンのチップ</th><td><code>Text.&lt;パターン名&gt;</code></td><td>オン・オフ（ソロ中はそれだけオン）。横に「オンの数 / 8」</td></tr>
+    <tr><th>パターンのチップ</th><td><code>Text.&lt;パターン名&gt;</code></td><td>オン・オフ（ソロ中はそれだけオン）。横に「オンの数 / 9」</td></tr>
+    <tr><th>並べるもの</th><td><code>TypeLayout Logo Mode</code>（初期 文字）、<code>Text.Logo Mode.0</code>〜<code>.2</code></td><td>文字・ロゴ・混ぜる。ロゴは1語をロゴ1つに置き換え、混ぜるは1語おきにロゴにする（1語目は文字）。Dial だけは1文字ずつ数える（ロゴは全部の文字がロゴ、混ぜるは1文字おき）。空白はそのまま残るので、文字どうしの間隔は今のまま、ロゴのところだけ間が広がる。ロゴは大文字の高さの真ん中にのる正方形で、左右にその辺の 0.3 ずつ空きを取り、文字と同じに回る。Credits は置き換えない。文字・ロゴ・混ぜる はそれぞれ別のボタンで、別々のパッドに割り当てられる（MIDI <code>Text.Logo Mode.0</code> 文字・<code>.1</code> ロゴ・<code>.2</code> 混ぜる。押すたびに替えたいときは「続けて覚える」で1つのパッドに並べる）。前の、押すたびに替わる <code>Text.Logo Mode</code> は割り当て済みのものだけ動く。ロゴの画像がないときは文字のまま。Save で保存</td></tr>
+    <tr><th>ロゴの大きさ</th><td><code>TypeLayout Logo Size</code>（1〜6、初期 3.5）</td><td>ロゴの辺を大文字の高さに対して。ただし Ticker の行、Columns の列、Diagonal の線、Dial の隣どうしの間隔の 0.85 を超えない。Letter Grid はロゴの辺の 1.6 倍より升目が小さくならないよう行の数を減らす。Orbit は内の輪をロゴの辺の 1.3 倍（文字の大きさの 1.8 倍より小さくはしない）内側に置き、入らなければ外の輪だけ。Wave は制限なし。流れるパターンはロゴの幅に合わせて画面の外の余白を広げ、ロゴが画面の中で出たり消えたりしない。Big Letter はこの値の2倍（2 以上）で、画面の高さの 0.8 を超えない</td></tr>
   </tbody>
 </table>
 <table>
@@ -691,6 +694,7 @@
     <tr><th>Diagonal</th><td>斜めの帯が画面を横切り、帯ごとに逆向きに流れる</td></tr>
     <tr><th>Big Letter</th><td>中央に大きな1文字。文言を1文字ずつ進む</td></tr>
     <tr><th>Dial</th><td>時計の文字盤のように円に並んだ文字が、1つずつ刻んで回る</td></tr>
+    <tr><th>Credits</th><td>公演のクレジット。画面の上半分に止まったまま出る。左上に1行で <code>in the blue shirt meets LAUSBUB</code>、その下に、題の幅の 42% から右端までの欄で「Date … 2026.12.12 SAT」「Venue … CLUB METRO, Kyoto」（左に項目、白い細い線、右寄せで中身）。文字の大きさは 1080 の高さで題 81px・欄 31px。右上にロゴ（高さ 240px 相当の正方形、文字の色で白く出る。並べるものにかかわらず文言は文字のまま）。題のいちばん高い文字の上をロゴの枠の上にそろえ、そこから少し（6px 相当）下げる。文言と配置はコードで決めていて、パネルからは変えない。ロゴの画像は非公開（<code>StreamingAssets/Private/Shows/2612/logo-white.png</code>）で、なければ文字だけ出る。公演側のパターン（<code>CreditsPattern</code>）を Type Layout に足している</td></tr>
   </tbody>
 </table>
 <h3>文言（文字パネルの「文言」）</h3>
@@ -716,7 +720,7 @@
     <tr><td>向き</td><td><code>Tilt</code></td><td class="num">−80–90 度</td><td class="num">−30</td><td>0 で真下、90 でカメラを真っすぐ向く（その間はなめらかに）。マイナスで世界の奥へ向く</td></tr>
     <tr><td>横の向き</td><td><code>Pan</code></td><td class="num">−60–60 度</td><td class="num">0</td><td>画面の縦軸のまわりに全灯を回す</td></tr>
     <tr><td>扇</td><td><code>Fan</code></td><td class="num">−45–45 度</td><td class="num">0</td><td>端の灯ほど外へ開く（マイナスで内へ）</td></tr>
-    <tr><td>形</td><td><code>Shape</code></td><td class="num">丸・四角・横長・縦長・ドット・リング・スリット・木漏れ日</td><td class="num">丸</td><td>光の断面・筋・客席側の丸の形（ゴボ）。全灯で同じ。<a href="#spot-shapes">形の一覧</a></td></tr>
+    <tr><td>形</td><td><code>Shape</code></td><td class="num">丸・四角・横長・縦長・ドット・リング・スリット・木漏れ日・れんこん</td><td class="num">丸</td><td>光の断面・筋・客席側の丸の形（ゴボ）。全灯で同じ。<a href="#spot-shapes">形の一覧</a></td></tr>
     <tr><td>縦横比</td><td><code>Shape Aspect</code></td><td class="num">1.5–8</td><td class="num">3</td><td>横長・縦長の長い辺 ÷ 短い辺</td></tr>
     <tr><td>スリットの数</td><td><code>Shape Slits</code></td><td class="num">2–10</td><td class="num">4</td><td>スリットの帯の数</td></tr>
     <tr><td>ドットの数</td><td><code>Shape Dots</code></td><td class="num">3–14</td><td class="num">7</td><td>ドットが灯の横に並ぶ数</td></tr>
@@ -726,7 +730,7 @@
     <tr><td>強さ</td><td><code>Strength</code></td><td class="num">0–20</td><td class="num">3</td><td></td></tr>
     <tr><td>広がり</td><td><code>Angle</code></td><td class="num">2–80 度</td><td class="num">20</td><td>円錐の角度</td></tr>
     <tr><td>光の筋</td><td><code>Beam</code></td><td class="num">0–5</td><td class="num">1</td><td>0 で筋を描かない</td></tr>
-    <tr><td>暗転</td><td><code>Dim</code></td><td class="num">0–1</td><td class="num">0.6</td><td>オンのあいだ、空・霧・環境光・太陽をこの割合だけ落とす</td></tr>
+    <tr><td>暗転</td><td><code>Dim</code></td><td class="num">0–1</td><td class="num">0.6</td><td>オンのあいだ、空・霧・環境光・太陽・湖の水の色をこの割合だけ落とす</td></tr>
     <tr><th>縦振り・横振り・明るさ</th><td colspan="5">それぞれエフェクト（10.2）。キーは <code>Tilt FX </code>・<code>Pan FX </code>・<code>Dimmer FX </code> の後に 10.2 のキー</td></tr>
     <tr><th rowspan="6">吊り</th><td>灯体</td><td><code>Show Rig</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>オフでバー・灯とムービングビームの灯体を描かない（光と丸はそのまま）。MIDI <code>World.Spotlights.Fixtures</code>。ムービングビームには灯体だけの設定はない</td></tr>
     <tr><td>バーの幅</td><td><code>Bar Width</code></td><td class="num">0.1–1</td><td class="num">0.75</td><td>両端の灯の間隔、画面の幅に対して（バー自体はいつも画面いっぱい）</td></tr>
@@ -760,7 +764,7 @@
     <tr><th>当たる物</th><td>世界の全シェーダー（街・湖・森・動物・配置・落とした物）に足される。地面には半分の強さ。面の向きで明るさが変わり、影はできない</td></tr>
     <tr><th>光の筋</th><td>灯ごとに円錐の形で、加算で描く。スクリーン面より手前は描かない。円錐の真ん中（カメラに向いた面）が最も明るく、灯の口元と先のほうで薄くなる。霧が濃いところでは最大 80% 薄くなる</td></tr>
     <tr><th>スクリーン面</th><td>光も光の筋も、スクリーン面より手前（カメラ側）では 0.25 m かけて消える。丸が画面の下の端から上がってきた割合だけ、その灯の世界への光と筋が弱まる（丸が下の端を越えきれば世界には届かない。そのあと左右や上へはみ出しても戻らない）</td></tr>
-    <tr><th>暗転</th><td>スポットライトがオンのあいだ、空の3色（霧の色もこれに従う）と太陽の強さ、光芒の強さに（1 − 暗転）を掛ける。明るさのエフェクトで消えている瞬間も暗転は続く</td></tr>
+    <tr><th>暗転</th><td>スポットライトがオンのあいだ、空の3色（霧の色もこれに従う）と太陽の強さ、光芒の強さ、湖の水の色（水面と水の中）・水面のきらめき・水の中の光の模様に（1 − 暗転）を掛ける。明るさのエフェクトで消えている瞬間も暗転は続く</td></tr>
     <tr id="spot-shapes"><th>形</th><td>灯の向きに沿った横（灯体の横）と縦で光を切り抜く。灯体と一緒に回る。
       <ul>
         <li>丸：円錐のまま</li>
@@ -770,12 +774,13 @@
         <li>リング：真ん中を抜いた輪</li>
         <li>スリット：灯体の横向きの帯を <code>スリットの数</code> 本</li>
         <li>木漏れ日：ノイズでまだらに抜けた形（灯ごとに違う）。客席側は灯ごとに決まった小さな丸の集まり</li>
+        <li>れんこん：円周上に7つの丸い穴（1つは灯体の真上）と、真ん中に小さな穴を1つ抜いた丸</li>
       </ul>
-      ドット・リング・スリット・木漏れ日は、縁を硬くし、光の筋も同じ形で抜く（ドット・スリット・木漏れ日は筋が細い光の束になる）。客席側の丸も同じ形で描く</td></tr>
+      ドット・リング・スリット・木漏れ日・れんこんは、縁を硬くし、光の筋も同じ形で抜く（ドット・スリット・木漏れ日・れんこんは筋が細い光の束になる）。客席側の丸も同じ形で描く</td></tr>
   </tbody>
 </table>
 <h3>10.5 客席を向いた灯の丸</h3>
-<p>灯の光の軸がスクリーン面を横切る所に、その灯の丸を「光の丸」のレイヤー（文字のすぐ下、世界の上）に p5.Unite で描きます。位置はその点の画面上の位置、大きさはそこでの円錐の太さ（レンズからの距離 × 広がり）で、どちらも計算で決まります。灯がカメラへ向くにつれて丸は画面の下から上がってきて、向き 90 で灯の位置に重なります。色は灯の色、濃さは「最大の濃さ」× 明るさのエフェクトで、形は灯の形（四角・ドット・リングなど）に合わせ、画面での灯体の向きに回します。最大の濃さが 1 未満のあいだは丸を加算で重ね（重なった所は明るくなり、下の絵も透けて見える）、1 では上に塗ります。</p>
+<p>灯の光の軸がスクリーン面を横切る所に、その灯の丸を「光の丸」のレイヤー（文字のすぐ下、世界の上）に p5.Unite で描きます。位置はその点の画面上の位置、大きさはそこでの円錐の太さ（レンズからの距離 × 広がり）で、どちらも計算で決まります。丸の計算は、ショットのレンズによらず決まった画角（55°、Walk の画角。ズームは入れない）で行うので、灯が出る Walk・Low・Truck のどれでも、カットでも なめらか の途中でも、同じ向き・明るさなら同じ位置・大きさ・形の丸になります。世界を照らす光と霧の中の光の筋はショットの画角どおりなので、丸が出始める境目では少し食い違うことがあります。灯がカメラへ向くにつれて丸は画面の下から上がってきて、向き 90 で灯の位置に重なります。色は灯の色、濃さは「最大の濃さ」× 明るさのエフェクトで、形は灯の形（四角・ドット・リングなど）に合わせ、画面での灯体の向きに回します。最大の濃さが 1 未満のあいだは丸を加算で重ね（重なった所は明るくなり、下の絵も透けて見える）、1 では上に塗ります。</p>
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー（<code>World Light Circles </code>の後）</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
@@ -1041,13 +1046,24 @@
 
 <h2 id="midi"><span class="no">13</span>MIDI 割り当て一覧</h2>
 <p>割り当ては <span class="tag line">Bind</span> レイアウトで行います。APC mini mk2（または MPD218）パネルのパッド・フェーダーの名前・つまみを右クリックし、「Learn：次に押したUIを割り当てる」を選んでから、割り当てたいボタンやスライダーを押します（取り消しはバナーの「取り消し」）。パッドは押したときだけ動き、オンオフの項目は押すたびに反転します。下の操作はすべて Console の画面にボタンかカードがあり、それを押して割り当てます。割り当ては機材ごとに別々に保存され、APC と MPD218 に同じ操作を置くこともできます。</p>
+<p>1つのパッドに複数の操作を並べることもできます。パッドの右クリック「続けて覚える：押すごとに順に切り替える」で、今の割り当ての後ろに操作を足せる。並べたパッドは押すごとに次の操作を実行する（2つならトグル、例 2拍 ⇄ オフ。3つ以上なら オフ → 2拍 → 8拍 → オフ…）。次は今オンになっている操作（選択肢なら今選んでいる項目）の次で、オンのものがなければ最初の操作（オンかどうかを持たないボタンだけの並びは、前に押した操作の次）。パネルのパッドの名前は共通の前置きのあとに並べ（例「拍ごとに：間隔 ▸2拍 / オフ」、▸ が今の操作）、LED は今の操作の色で、オンなら 100%。並びの順番・項目ごとの色・名前はパッドの右クリック「編集…」の小さなウインドウで変える（下の表）。1つずつ外して1つになれば普通の割り当てに戻る。「Learn」で別の操作を覚えさせるか「割り当てを外す」と並びは消える。並べた操作は、そのパッドからは並びとしてだけ動く（ほかのパッドへの割り当てはそのまま）。並びはパッドごとに保存される。パッドだけで、フェーダー・つまみには並べられない。並びの名前は、空なら自動の名前になる。</p>
+<table>
+  <thead><tr><th>編集ウインドウ</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><th>開き方・閉じ方</th><td>パッドの右クリック「編集…」。パッドの横に開き、× か Esc で閉じる（ほかのパッドを開くと入れ替わる）。押したり Learn したりすると、その場で中身が変わる</td></tr>
+    <tr><th>名前</th><td>並びは並びの名前（空なら「拍ごとに：間隔 ▸2拍 / オフ」のような自動の名前）。1つだけのパッドは、その操作の名前（ほかのパッドでも同じ名前になる。空なら元の名前）。Enter か欄の外を押すと決まる</td></tr>
+    <tr><th>並び</th><td>操作ごとに1枚のカード。上から押す順に番号が付き、今の操作のカードは枠が黄色く、名前に ▸。カードには操作の名前と、そのボタンが画面のどこにあるか（例「TEXT › パターン」。パネル › タブ › 見出し。Learn したときに覚える。前に Learn したものは画面に出ていれば見つけて覚え、出ていなければ「場所は Learn し直すと出る」）。▲▼ で順番、× で外す</td></tr>
+    <tr><th>色（APC mini mk2 だけ）</th><td>カードの下の 10 色の見本で、その操作が今のときのパッドの色を選ぶ。枠の付いた色が今の色（選んでいなければ、その操作の色にいちばん近い色）。オンの間は 100%、どれもオンでないときは 1 枚目の色で 25%。1つだけのパッドでは、その操作の LED の色（ほかのパッドでも同じ）。MPD218 は色がないので出さない</td></tr>
+    <tr><th>下のボタン</th><td>「＋ 続けて覚える」「割り当てを外す」</td></tr>
+  </tbody>
+</table>
 <h3 id="midi-apc">13.1 APC mini mk2（本番の機材）</h3>
 <table>
   <thead><tr><th style="width:20%">部分</th><th>働き</th></tr></thead>
   <tbody>
     <tr><th>サイドボタン（右の8個）</th><td>ページ P1〜P8 の切り替え。今のページのボタンが点く。パネルの P1〜P8 も同じ働きで、実機でページを替えるとパネルも追いかける</td></tr>
-    <tr><th>パッド（8×8）</th><td>ページごとに別々に割り当てる。割り当てたパッドは、その操作の色に近い固定の色で LED が点く。オンの間（今の世界・今のショット・静止・オンのスイッチ・出ている文字のパターン）と押している間は 100%、ほかは 25% の明るさ。押すたびに働くボタンは押している間だけ 100%。色はパッドの右クリック「LEDの色…」で 白・赤・オレンジ・黄・黄緑・緑・水色・青・紫・ピンク から選べ（「操作の色」で戻る）、Save で保存される。パネルのパッドは実機と同じ向きに並び（実機の音の 0〜7 の行がパネルのいちばん上）、パッド番号はパネルの左上から 1〜64 と数える（例：P2 Pad 1）</td></tr>
-    <tr><th>フェーダー（9本）</th><td>F1〜F8 と Master。ページによらず、どのページでも同じ割り当て（ページを替えても値は送り直さない。前にページごとに割り当てたものは、そのフェーダーの割り当てとして読む）。Learn はパネルのフェーダーの名前を右クリック。パネルのフェーダーを動かすと実機を動かしたのと同じに働く</td></tr>
+    <tr><th>パッド（8×8）</th><td>ページごとに別々に割り当てる。割り当てたパッドは、その操作の色に近い固定の色で LED が点く。オンの間（今の世界・今のショット・静止・オンのスイッチ・出ている文字のパターン）と押している間は 100%、ほかは 25% の明るさ。押すたびに働くボタンは押している間だけ 100%。色はパッドの右クリック「編集…」の色見本で 白・赤・オレンジ・黄・黄緑・緑・水色・青・紫・ピンク から選べ、Save で保存される。パネルのパッドは実機と同じ向きに並び（実機の音の 0〜7 の行がパネルのいちばん上）、パッド番号はパネルの左上から 1〜64 と数える（例：P2 Pad 1）。パネルのパッドは、実機の LED に今出ている色と明るさで塗られる（実機と同じ固定の色と明るさの段に丸めた色。実機をつないでいなくても、送るはずの色を出す）。割り当てのないパッドは消えて黒く見える。Learn を待っているパッドだけはオレンジのまま。押したときの一瞬の光りはパネルだけのもの</td></tr>
+    <tr><th>フェーダー（9本）</th><td>F1〜F8 と Master。ページによらず、どのページでも同じ割り当て（ページを替えても値は送り直さない。前にページごとに割り当てたものは、そのフェーダーの割り当てとして読む）。Learn はパネルのフェーダーの名前を右クリック。パネルのフェーダーの名前は2行までで切れ、全体はマウスを乗せると出る（名前の長さでフェーダーの位置がずれない）。パネルのフェーダーを動かすと実機を動かしたのと同じに働く</td></tr>
     <tr><th>トラックボタン（下の8個）</th><td>その列のフェーダーモードのオンオフ（オンで点く）。モードは パネルの各フェーダーの下で ミュート（値を 0 に）／ランダム（拍ごとに 0 か最大のどちらか）を選ぶ。モードの選択は Save で保存される</td></tr>
     <tr><th>接続</th><td>パネルの見出しに「入力」「LED」の 接続中／未接続。抜いて挿し直すと自動でつながり、LED も送り直す。つないだ・外れたは Log に残る。Play を止める（アプリを閉じる）と、閉じる前にパッドとボタンの LED をすべて消す</td></tr>
   </tbody>
@@ -1061,6 +1077,7 @@
     <tr><th rowspan="6">カメラ</th><td><code>World.Arbor.Camera.Shot.0</code>〜<code>.5</code></td><td>Walk・Low・Truck・Canopy・Orbit・Around</td></tr>
     <tr><td><code>World.Arbor.Camera.Next</code></td><td>次のショット</td></tr>
     <tr><td><code>World.Arbor.Camera.Shuffle</code></td><td>別のショットへ</td></tr>
+    <tr><td><code>World.Arbor.Camera.Lit Shuffle</code></td><td>ライトのショットへ（Walk・Low・Truck）</td></tr>
     <tr><td><code>World.Arbor.Camera.Jump</code></td><td>時間を飛ばす</td></tr>
     <tr><td><code>World.Arbor.Camera.Freeze</code></td><td>静止のオンオフ</td></tr>
     <tr><td><code>World.Arbor.Camera.Roll Reset</code></td><td>ロールを戻す</td></tr>
@@ -1068,7 +1085,7 @@
     <tr><td><code>World.Arbor.Look &lt;層&gt; Pattern Kind</code></td><td>次のパターンの種類</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Paint</code> ／ <code>Ink</code> ／ <code>Mono</code> ／ <code>Posterize</code> ／ <code>Outline</code> ／ <code>Quadtree</code></td><td>各エフェクトのオンオフ</td></tr>
     <tr><td><code>World.Arbor.Look Background Frames</code> ／ <code>Subjects Frames</code></td><td>コマ落としのオンオフ</td></tr>
-    <tr><td><code>World.Arbor.Look &lt;層&gt; Ground</code></td><td>地の色を次の色へ</td></tr>
+    <tr><td><code>World.Arbor.Look &lt;層&gt; Ground</code></td><td>地の色を次の色へ（画面のボタンはなく、割り当て済みのものだけ動く。画面では地の色の 1〜5 を1つずつ割り当てる）</td></tr>
     <tr><td><code>World.Arbor.Look &lt;層&gt; Black</code></td><td>地の色を黒にするオンオフ</td></tr>
     <tr><td><code>World.Arbor.Frames Next</code></td><td>コマ落としの次の更新</td></tr>
     <tr><td><code>World.Arbor.Frames Off</code></td><td>コマ落としを背景・被写体ともオフ</td></tr>
@@ -1082,7 +1099,7 @@
     <tr><td><code>World.Arrangement.Flip</code></td><td>ひっくり返す</td></tr>
     <tr><td><code>World.Arrangement.Drop</code></td><td>落とす</td></tr>
     <tr><td><code>World.Arrangement.Clear Dropped</code></td><td>片付ける</td></tr>
-    <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code></td><td>パターンを押す</td></tr>
+    <tr><th rowspan="3">文字</th><td><code>Text.Ticker</code> ／ <code>Text.Columns</code> ／ <code>Text.Wave</code> ／ <code>Text.Orbit</code> ／ <code>Text.Letter Grid</code> ／ <code>Text.Diagonal</code> ／ <code>Text.Big Letter</code> ／ <code>Text.Dial</code> ／ <code>Text.Credits</code> ／ <code>Text.Logo Mode.0</code> ／ <code>.1</code> ／ <code>.2</code>（並べるもの 文字・ロゴ・混ぜる）</td><td>パターンを押す</td></tr>
     <tr><td><code>Text.Next</code></td><td>次だけ</td></tr>
     <tr><td><code>Text.Off</code></td><td>全部オフ</td></tr>
     <tr><th rowspan="11">照明</th><td><code>Lights.Preset 1</code>〜<code>Lights.Preset 8</code></td><td>照明のプリセット1〜8へ（フェードで）</td></tr>
