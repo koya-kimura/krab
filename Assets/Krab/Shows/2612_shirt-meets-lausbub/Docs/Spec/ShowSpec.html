@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.70（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>880f4f9</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.71（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>5a8e15f</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -452,7 +452,7 @@
     <tr><td>四分木</td><td><code>Quadtree</code></td><td class="num">オン/オフ</td><td class="num">オフ</td><td>明るさの差が大きいところ・物体の境目でマスを4つに分ける</td></tr>
     <tr><th>ポスタリゼーション</th><td>段階</td><td><code>Posterize Levels</code></td><td class="num">2–16</td><td class="num">4</td><td></td></tr>
     <tr><th>輪郭</th><td>太さ</td><td><code>Outline Width</code></td><td class="num">1–12 px</td><td class="num">2</td><td>色はパレットタブの「輪郭の色」</td></tr>
-    <tr><th>地の色</th><td>地の色（パレットの何色目）</td><td><code>Ground</code></td><td class="num">1–5</td><td class="num">背景 5番目、被写体・前面 4番目</td><td>パレットの何色目を地にするか。1〜5 のボタンで、それぞれ別のパッドに割り当てられる。パレットの色数より大きいと折り返す。前の「次の地の色」のパッド（MIDI <code>World.Arbor.Look &lt;層&gt; Ground</code>、押すたびに次の色）は、割り当て済みのものだけ動く</td></tr>
+    <tr><th>地の色</th><td>地の色（パレットの何色目）</td><td><code>Ground</code></td><td class="num">1–5</td><td class="num">背景 5番目、被写体・前面 4番目</td><td>パレットの何色目を地にするか。塗りがオンの層どうし（背景・被写体・前面）は必ず違う色になる：背景・被写体・前面の順に選んだ色を取り、前の層と同じになるときは、パレットの次の空いている色にずらす（黒の地も1色と数える。パレットの色が層の数より少ないときだけ重なる）。1〜5 のボタンで、それぞれ別のパッドに割り当てられる。パレットの色数より大きいと折り返す。前の「次の地の色」のパッド（MIDI <code>World.Arbor.Look &lt;層&gt; Ground</code>、押すたびに次の色）は、割り当て済みのものだけ動く</td></tr>
   </tbody>
 </table>
 <div class="note">
