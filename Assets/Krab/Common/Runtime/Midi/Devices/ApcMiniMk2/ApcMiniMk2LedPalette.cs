@@ -48,14 +48,18 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             if (level < 0.02f) return (Brightness.Length - 1, 0);
 
             var hue = new Color(color.r / level, color.g / level, color.b / level);
-            var velocity = Entries[Nearest(hue)].Velocity;
-            var channel = 0;
-            for (var i = 1; i < Brightness.Length; i++)
-            {
-                if (Mathf.Abs(Brightness[i] - level) < Mathf.Abs(Brightness[channel] - level)) channel = i;
-            }
+            return (NearestBrightness(level), Entries[Nearest(hue)].Velocity);
+        }
 
-            return (channel, velocity);
+        /// <summary>The color a pad shows when asked for color (see ToNote): a palette color at a brightness, or black.</summary>
+        public static Color ToLitColor(Color color)
+        {
+            var level = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+            if (level < 0.02f) return Color.black;
+
+            var entry = Entries[Nearest(new Color(color.r / level, color.g / level, color.b / level))].Color;
+            var brightness = Brightness[NearestBrightness(level)];
+            return new Color(entry.r * brightness, entry.g * brightness, entry.b * brightness);
         }
 
         /// <summary>The entry nearest to color (by its hue, not its brightness).</summary>
@@ -74,6 +78,18 @@ namespace Krab.Common.Midi.Devices.ApcMiniMk2
             }
 
             return best;
+        }
+
+        // The channel whose brightness is nearest to level.
+        private static int NearestBrightness(float level)
+        {
+            var channel = 0;
+            for (var i = 1; i < Brightness.Length; i++)
+            {
+                if (Mathf.Abs(Brightness[i] - level) < Mathf.Abs(Brightness[channel] - level)) channel = i;
+            }
+
+            return channel;
         }
 
         private static float Sq(float value) => value * value;

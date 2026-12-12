@@ -15,11 +15,17 @@ namespace Krab.Console.Midi
     /// bound per page; the faders are bound once, the same on every page. It follows the hardware's page; the page
     /// buttons here turn it as the side buttons do. Under each channel fader its track button (the fader mode
     /// on/off, lit while on) and the mode it switches
-    /// to. Right-click a pad or a fader's name to rename it, learn it (then click the UI it should play) or clear it.
+    /// to. Each pad is filled as the hardware's LED is lit now (its color and brightness, dark where nothing is bound).
+    /// Right-click a pad or a fader's name to rename it, learn it (then click the UI it should play) or clear it.
     /// </summary>
     public sealed class ApcMiniMk2Panel : IConsolePanel
     {
         private const long PollMs = 100;
+        // Faster than the hardware's LEDs are sent (15 per second), so the pads keep up with them.
+        private const long LedPollMs = 33;
+        // Two lines of the small font: a fader's name is cut there (the whole name is its tooltip), so every column is
+        // as tall as the others and the faders stay in line however long the names bound to them are.
+        private const float FaderLabelHeight = 26f;
 
         private static readonly string[] ModeNames = { "ミュート", "ランダム" };
 
@@ -28,6 +34,7 @@ namespace Krab.Console.Midi
         private readonly Label[] _faderLabels = new Label[ApcMiniMk2.FaderCount];
         private readonly Button[] _trackButtons = new Button[ApcMiniMk2.ChannelFaderCount];
         private readonly Button[] _modeButtons = new Button[ApcMiniMk2.ChannelFaderCount];
+        private readonly Color?[] _lights = new Color?[ApcMiniMk2.GridSize * ApcMiniMk2.GridSize];
         private PadGrid _pads;
         private SegmentedControl _pages;
         private StatusItem _input;
@@ -79,6 +86,7 @@ namespace Krab.Console.Midi
             root.RegisterCallback<AttachToPanelEvent>(_ => Follow(true));
             root.RegisterCallback<DetachFromPanelEvent>(_ => Follow(false));
             root.schedule.Execute(Poll).Every(PollMs);
+            root.schedule.Execute(ShowLeds).Every(LedPollMs);
             Refresh();
             return root;
         }
@@ -99,6 +107,9 @@ namespace Krab.Console.Midi
             var label = ConsoleUi.Label(string.Empty, "kc-small");
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.unityTextAlign = TextAnchor.MiddleCenter;
+            label.style.height = FaderLabelHeight;
+            label.style.flexShrink = 0f;
+            label.style.overflow = Overflow.Hidden;
             label.RegisterCallback<PointerDownEvent>(evt =>
             {
                 if (evt.button != 1) return;
@@ -148,8 +159,6 @@ namespace Krab.Console.Midi
         // The hardware turns pages, moves faders and switches modes without the console; catch up here.
         private void Poll()
         {
-            if (Page != _page) Refresh();
-
             var surface = _midi.Apc;
             for (var index = 0; index < ApcMiniMk2.FaderCount; index++)
             {
@@ -166,6 +175,26 @@ namespace Krab.Console.Midi
             }
 
             SetStatus();
+        }
+
+        // The pads lit as the hardware's LEDs are: the colors and brightness it is sent (toggles and choices at 100%
+        // while on, 25% while off), dark where nothing is bound. A pad being learnt keeps the console's look.
+        private void ShowLeds()
+        {
+            if (Page != _page) Refresh();
+
+            var surface = _midi.Apc;
+            for (var index = 0; index < _pads.Count; index++)
+            {
+                var control = PadControl(index);
+                Color? light = surface == null || _midi.LearningControl == control
+                    ? null
+                    : ApcMiniMk2LedPalette.ToLitColor(surface.GetPadColor(control.Number));
+                if (_lights[index] == light) continue;
+
+                _lights[index] = light;
+                _pads[index].SetLight(light);
+            }
         }
 
         private void SetStatus()
@@ -198,6 +227,7 @@ namespace Krab.Console.Midi
                 var action = _midi.Find(control);
                 var name = index == ApcMiniMk2.MasterFaderIndex ? "M" : $"F{index + 1}";
                 _faderLabels[index].text = action != null ? $"{name} {action.Label}" : name;
+                _faderLabels[index].tooltip = _faderLabels[index].text;
                 _faderLabels[index].EnableInClassList("kc-dim", action == null);
                 _faderLabels[index].EnableInClassList("kc-pad--learning", _midi.LearningControl == control);
             }
@@ -225,9 +255,20 @@ namespace Krab.Console.Midi
         private void OnPadContext(int index, Vector2 position)
         {
             var control = PadControl(index);
-            var action = _midi.Find(control);
-            ShowMenu(_pads[index], position, control, action,
-                text => _pads[index].BeginEdit(text, label => _midi.SetLabel(action, label)));
+            ShowPadMenu(_pads[index], position, control, _midi.Find(control) != null);
+        }
+
+        // A pad's name, colors and order are in its editor; Learn stays here for speed.
+        private void ShowPadMenu(VisualElement from, Vector2 position, MidiControl control, bool assigned)
+        {
+            ConsoleMenu.Show(from, position, new[]
+            {
+                new ConsoleMenu.Item("編集…（名前・色・並び）", () => PadEditor.Show(_midi, from, control), _midi.HasMidi),
+                new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
+                new ConsoleMenu.Item("続けて覚える：押すごとに順に切り替える", () => _midi.BeginLearn(control, true),
+                    _midi.HasMidi),
+                new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
+            });
         }
 
         private void ShowMenu(VisualElement from, Vector2 position, MidiControl control, ConsoleMidiAction action,
@@ -236,32 +277,11 @@ namespace Krab.Console.Midi
             var assigned = action != null;
             ConsoleMenu.Show(from, position, new[]
             {
-                new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label), assigned),
-                new ConsoleMenu.Item("LEDの色…", () => ShowColors(from, position, action), assigned && _midi.HasMidi),
+                new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label),
+                    assigned),
                 new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
                 new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
             });
-        }
-
-        // The fixed colors the APC mini mk2 lights well, and the action's own.
-        private void ShowColors(VisualElement from, Vector2 position, ConsoleMidiAction action)
-        {
-            var current = _midi.GetLedChoice(action);
-            var items = new List<ConsoleMenu.Item>
-            {
-                new(Mark(current < 0) + "操作の色", () => _midi.SetLedChoice(action, -1))
-            };
-            var entries = ApcMiniMk2LedPalette.Entries;
-            for (var i = 0; i < entries.Count; i++)
-            {
-                var choice = i;
-                items.Add(new ConsoleMenu.Item(Mark(current == i) + entries[i].Name,
-                    () => _midi.SetLedChoice(action, choice)));
-            }
-
-            ConsoleMenu.Show(from, position, items);
-
-            static string Mark(bool on) => on ? "✓ " : "　 ";
         }
 
         private void OnReceived(ConsoleMidiAction action)

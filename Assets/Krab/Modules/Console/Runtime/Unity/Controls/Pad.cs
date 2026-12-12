@@ -10,11 +10,14 @@ namespace Krab.Console.Unity.Controls
         public const string EmptyLabel = "未割り当て";
 
         private const long FlashMilliseconds = 90;
+        // Above this the label is drawn dark, to read on a brightly lit pad.
+        private const float BrightLuminance = 0.45f;
 
         private readonly Label _note;
         private readonly Label _label;
         private readonly VisualElement _bar;
         private Color _color = ConsolePalette.Faint;
+        private Color? _light;
         private bool _latched;
 
         public Pad(int index)
@@ -70,8 +73,17 @@ namespace Krab.Console.Unity.Controls
             schedule.Execute(() =>
             {
                 RemoveFromClassList("kc-pad--hit");
-                style.backgroundColor = StyleKeyword.Null;
+                ShowLight();
             }).StartingIn(FlashMilliseconds);
+        }
+
+        /// <summary>Fills the pad as its hardware LED is lit (black for dark); null for the console's own look.</summary>
+        public void SetLight(Color? light)
+        {
+            _light = light;
+            EnableInClassList("kc-pad--lit", light.HasValue);
+            EnableInClassList("kc-pad--lit-bright", light.HasValue && Luminance(light.Value) > BrightLuminance);
+            if (!ClassListContains("kc-pad--hit")) ShowLight();
         }
 
         /// <summary>Outlines the pad in its colour, for toggles that stay on.</summary>
@@ -85,6 +97,13 @@ namespace Krab.Console.Unity.Controls
 
         /// <summary>Replaces the label with a text field (see InlineEdit).</summary>
         public void BeginEdit(string text, Action<string> commit) => InlineEdit.Begin(_label, text, commit);
+
+        private static float Luminance(Color color) => 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
+
+        private void ShowLight()
+        {
+            style.backgroundColor = _light.HasValue ? new StyleColor(_light.Value) : new StyleColor(StyleKeyword.Null);
+        }
 
         private void OnPointerDown(PointerDownEvent evt)
         {

@@ -19,19 +19,27 @@ namespace Krab.Console.Midi
         private Label _bannerText;
         private bool _swallowClick;
 
+        private bool _appending;
+
         /// <summary>The pad or knob waiting for a UI element, while learning.</summary>
         public MidiControl? LearningControl { get; private set; }
 
-        /// <summary>Waits for the next click on a marked element (ConsoleBind) and binds the control to it.</summary>
-        public void BeginLearn(MidiControl control)
+        /// <summary>
+        /// Waits for the next click on a marked element (ConsoleBind) and binds the control to it. With append (pads
+        /// only) the element is added after what the pad plays, so it plays them in turn (AppendToChain).
+        /// </summary>
+        public void BeginLearn(MidiControl control, bool append = false)
         {
             if (_bindings == null || _learnRoot == null) return;
 
             LearningControl = control;
+            _appending = append && control.Type == MidiMessageType.Note;
             var pad = control.Type == MidiMessageType.Note;
             Shell()?.EnableInClassList(LearningTriggerClass, pad);
             Shell()?.EnableInClassList(LearningParameterClass, !pad);
-            ShowBanner(pad
+            ShowBanner(_appending
+                ? $"{Describe(control)} で続けて切り替えるボタン・カードを押す（押すごとに順に変わる）"
+                : pad
                 ? $"{Describe(control)} に割り当てるボタン・カードを押す"
                 : $"{Describe(control)} に割り当てるつまみ・フェーダーを押す");
             Changed?.Invoke();
@@ -42,6 +50,7 @@ namespace Krab.Console.Midi
             if (!LearningControl.HasValue) return;
 
             LearningControl = null;
+            _appending = false;
             _banner?.RemoveFromHierarchy();
             var shell = Shell();
             shell?.RemoveFromClassList(LearningClass);
@@ -92,7 +101,7 @@ namespace Krab.Console.Midi
                 return;
             }
 
-            if (!ConsoleBind.TryFind(target, out _, out var triggerId, out var parameter))
+            if (!ConsoleBind.TryFind(target, out var marked, out var triggerId, out var parameter))
             {
                 SetBannerText("ここは割り当てられない。光っている部品を押す（右クリックで取り消し）");
                 return;
@@ -102,6 +111,20 @@ namespace Krab.Console.Midi
             if (action == null)
             {
                 SetBannerText(problem);
+                return;
+            }
+
+            RememberPlace(action.Id, marked);
+            if (_appending)
+            {
+                if (!AppendToChain(control, action, out problem))
+                {
+                    SetBannerText(problem ?? "続けて覚えられない");
+                    return;
+                }
+
+                if (_console) _console.Log.Add("midi", $"{Describe(control)} ＋ {action.Label}");
+                CancelLearn();
                 return;
             }
 

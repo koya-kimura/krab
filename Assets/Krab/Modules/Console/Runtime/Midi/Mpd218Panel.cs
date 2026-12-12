@@ -157,9 +157,20 @@ namespace Krab.Console.Midi
         private void OnPadContext(int index, Vector2 position)
         {
             var control = Mpd218.CreateNoteControl(Mpd218.GetPadNote(_padBank, index));
-            var action = _midi.Find(control);
-            ShowMenu(_pads[index], position, control, action,
-                text => _pads[index].BeginEdit(text, label => _midi.SetLabel(action, label)));
+            ShowPadMenu(_pads[index], position, control, _midi.Find(control) != null);
+        }
+
+        // A pad's name and order are in its editor; Learn stays here for speed.
+        private void ShowPadMenu(VisualElement from, Vector2 position, MidiControl control, bool assigned)
+        {
+            ConsoleMenu.Show(from, position, new[]
+            {
+                new ConsoleMenu.Item("編集…（名前・並び）", () => PadEditor.Show(_midi, from, control), _midi.HasMidi),
+                new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
+                new ConsoleMenu.Item("続けて覚える：押すごとに順に切り替える", () => _midi.BeginLearn(control, true),
+                    _midi.HasMidi),
+                new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
+            });
         }
 
         private void ShowMenu(VisualElement from, Vector2 position, MidiControl control, ConsoleMidiAction action,
@@ -168,7 +179,8 @@ namespace Krab.Console.Midi
             var assigned = action != null;
             ConsoleMenu.Show(from, position, new[]
             {
-                new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label), assigned),
+                new ConsoleMenu.Item(assigned ? $"名前を変える（{action.Label}）" : "名前を変える", () => rename(action.Label),
+                    assigned),
                 new ConsoleMenu.Item("Learn：次に押したUIを割り当てる", () => _midi.BeginLearn(control), _midi.HasMidi),
                 new ConsoleMenu.Item("割り当てを外す", () => _midi.Unbind(control), assigned && _midi.HasMidi),
             });

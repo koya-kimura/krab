@@ -67,7 +67,13 @@ namespace Krab.Console.Midi
 
             _bindings.BindingChanged += OnBindingChanged;
             foreach (var action in _actions) Attach(action);
+            LoadChains();
             Changed?.Invoke();
+        }
+
+        private void Update()
+        {
+            if (_bindings != null && _attached) UpdateChains();
         }
 
         private void OnDestroy()
@@ -150,6 +156,7 @@ namespace Krab.Console.Midi
         {
             if (_bindings == null) return;
 
+            RememberLight(bindingId, isOn);
             var action = _actions.FirstOrDefault(candidate => candidate.Id == bindingId);
             _bindings.SetLedSource(bindingId, color ?? action?.Color ?? ConsolePalette.Foreground, isOn);
         }
@@ -243,6 +250,9 @@ namespace Krab.Console.Midi
         /// <summary>The color the action's pad shows: the picked LED color, or the action's own.</summary>
         public Color PadColor(ConsoleMidiAction action)
         {
+            // A row shows the color of its step now.
+            if (action.IsChain && ChainColor(action) is { } chainColor) return chainColor;
+
             var choice = GetLedChoice(action);
             var entries = ApcMiniMk2LedPalette.Entries;
             return choice >= 0 && choice < entries.Count ? entries[choice].Color : action.Color;
@@ -250,6 +260,10 @@ namespace Krab.Console.Midi
 
         public void SetLabel(ConsoleMidiAction action, string label)
         {
+            // A row is named by its triggers.
+            if (action == null || action.IsChain) return;
+
+            _chainsDirty = true;
             label = label?.Trim();
             if (string.IsNullOrEmpty(label) || label == action.DefaultLabel)
             {
@@ -271,6 +285,8 @@ namespace Krab.Console.Midi
         {
             if (_actions.Any(existing => existing.Id == action.Id))
                 throw new InvalidOperationException($"{nameof(ConsoleMidi)}: '{action.Id}' is already registered.");
+
+            _chainsDirty = true;
 
             var saved = PlayerPrefs.GetString(LabelPrefsPrefix + action.Id, null);
             if (!string.IsNullOrEmpty(saved)) action.Label = saved;
@@ -316,7 +332,8 @@ namespace Krab.Console.Midi
 
         private void Fire(ConsoleMidiAction action)
         {
-            if (_console) _console.Log.Add("midi", $"→ {action.Label}");
+            // A row logs the trigger it plays instead.
+            if (_console && !action.IsChain) _console.Log.Add("midi", $"→ {action.Label}");
             action.Press?.Invoke();
             Received?.Invoke(action);
         }

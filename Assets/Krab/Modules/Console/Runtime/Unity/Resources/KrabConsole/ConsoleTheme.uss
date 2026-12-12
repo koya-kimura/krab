@@ -390,6 +390,9 @@
 .kc-pad--hit { transition-duration: 0s; }
 .kc-root .kc-pad--hit Label { color: var(--kc-bg); }
 .kc-pad--latched { border-width: 2px; }
+/* Lit as the hardware LED: no fade, so it keeps up with the device. */
+.kc-pad--lit { transition-duration: 0s; }
+.kc-root .kc-pad--lit-bright Label { color: var(--kc-bg); }
 
 /* ===== Cards ===== */
 .kc-card-grid { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }

@@ -37,6 +37,9 @@ namespace Krab.Console.Midi
         /// <summary>True when the binding was registered on Common's MIDI by its owner; the console only shows it.</summary>
         public bool IsExternal { get; }
 
+        /// <summary>True for a pad that plays a row of triggers in turn (ConsoleMidi.AppendToChain); named by them.</summary>
+        public bool IsChain { get; internal set; }
+
         internal Action Press { get; }
     }
 }
