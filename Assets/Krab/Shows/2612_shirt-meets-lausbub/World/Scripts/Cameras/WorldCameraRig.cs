@@ -29,8 +29,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private const int AutoLitMode = 3;
 
         private static readonly string[] SwitchNames = { "カット", "なめらか" };
-        private static readonly int[] AutoBeats = { 0, 1, 2, 4, 8, 16, 32 };
-        private static readonly string[] AutoBeatNames = { "オフ", "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
+        private static readonly int[] AutoBeats = { 1, 2, 4, 8, 16, 32 };
+        private static readonly string[] AutoBeatNames = { "1拍", "2拍", "4拍", "8拍", "16拍", "32拍" };
         // ライト: a shot with the hung lights (LitShot), another of them each time.
         private static readonly string[] AutoModeNames = { "ショット", "時間", "両方", "ライト" };
 
@@ -60,6 +60,10 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         private readonly PrefsFloat _noise = new("Arbor Camera Noise", 0.4f);
         private readonly PrefsInt _switch = new("Arbor Camera Switch", 0);
         private readonly PrefsFloat _blendSeconds = new("Arbor Camera Blend Seconds", 2f);
+        // Whether the camera changes by itself, apart from how often (_autoEvery) and what (_autoMode).
+        private readonly PrefsBool _autoOn = new("Arbor Camera Auto On", false);
+        private readonly PrefsInt _autoEvery = new("Arbor Camera Auto Every", 2);
+        // Before: the interval with オフ first (0 off, 1 = 1拍 …); moved into the two above once, then left at 0.
         private readonly PrefsInt _autoBeats = new("Arbor Camera Auto Beats", 0);
         private readonly PrefsInt _autoMode = new("Arbor Camera Auto Mode", 2);
         private readonly PrefsFloat _orbitDistance = new("Arbor Camera Orbit Distance", 1.3f);
@@ -84,6 +88,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
 
         private void Start()
         {
+            MoveOldAuto();
             if (!_brain || _stage is not IWorldStage || _shots.Length != Styles.Length)
             {
                 Debug.LogError($"{nameof(WorldCameraRig)} requires a {nameof(CinemachineBrain)}, an " +
@@ -276,7 +281,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         public static (string Group, string[] Keys)[] CutLive => new[]
         {
             ("切り替え", new[] { "Arbor Camera Switch|切り替え", "Arbor Camera Blend Seconds|なめらかの秒" }),
-            ("拍ごとに", new[] { "Arbor Camera Auto Beats|間隔", "Arbor Camera Auto Mode|変えるもの" })
+            ("拍ごとに", new[]
+            {
+                "Arbor Camera Auto On|拍ごとに切り替える", "Arbor Camera Auto Every|間隔",
+                "Arbor Camera Auto Mode|変えるもの"
+            })
         };
 
         public VisualElement CreateSettings(ISettingsUi ui)
@@ -287,7 +296,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
                     SelectShot),
                 ui.Choice(_switch, "切り替え", SwitchNames),
                 ui.Slider(_blendSeconds, "なめらかの秒", 0f, 8f),
-                ui.Choice(_autoBeats, "拍ごとに：間隔", AutoBeats.Select((_, i) => AutoBeatNames[i]).ToArray()),
+                ui.Toggle(_autoOn, "拍ごとに切り替える", MidiPrefix + "Auto", "Camera Auto On / Off"),
+                ui.Choice(_autoEvery, "拍ごとに：間隔", AutoBeatNames),
                 ui.Choice(_autoMode, "拍ごとに：変えるもの（時間は同じショットのまま動きの別の時点へ）", AutoModeNames),
                 ui.Section("パッド（押すたびに）"),
                 ui.Row(
@@ -325,14 +335,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
         // On every N-th beat (counted from beat 0, so it lands on the grid), a cut, a jump or either.
         private void UpdateAuto(double beat)
         {
-            var index = Mathf.Clamp(_autoBeats.Get(), 0, AutoBeats.Length - 1);
-            var beats = AutoBeats[index];
-            if (beats <= 0)
+            if (!_autoOn.Get())
             {
                 _autoStep = long.MinValue;
                 return;
             }
 
+            var beats = AutoBeats[Mathf.Clamp(_autoEvery.Get(), 0, AutoBeats.Length - 1)];
             var step = (long)Math.Floor(beat / beats);
             if (_autoStep != long.MinValue && step != _autoStep)
             {
@@ -343,6 +352,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             }
 
             _autoStep = step;
+        }
+
+        // The old interval (オフ first) as on/off and an interval, once (also when a build brings an old one back).
+        private void MoveOldAuto()
+        {
+            var old = _autoBeats.Get();
+            if (old <= 0) return;
+
+            _autoOn.Set(true);
+            _autoEvery.Set(Mathf.Clamp(old - 1, 0, AutoBeats.Length - 1));
+            _autoBeats.Set(0);
         }
 
         private void SelectShot(int index)
@@ -423,6 +443,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cameras
             _midi.Add(MidiPrefix + "Shuffle", CutToRandomShot);
             _midi.Add(MidiPrefix + "Lit Shuffle", CutToRandomLitShot);
             _midi.Add(MidiPrefix + "Jump", JumpTime);
+            _midi.AddToggle(MidiPrefix + "Auto", () => _autoOn.Get(), value => _autoOn.Set(value));
             _midi.Add(MidiPrefix + "Roll Reset", ResetRoll);
         }
 
