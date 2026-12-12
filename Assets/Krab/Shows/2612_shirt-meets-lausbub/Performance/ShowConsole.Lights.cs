@@ -73,6 +73,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
                 () => Presets.Next(LightFade));
+            // The ones past the pads' count too, from the start (not only once their chips are drawn).
+            foreach (var presetName in Presets.Names.Skip(LightPresetPads)) NamedPresetTrigger(presetName);
         }
 
         // The master switch: off hides the spotlights and beams, on shows them as the preset has them (its own
@@ -81,6 +83,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             get => WorldLightsSwitch.IsOn;
             set => WorldLightsSwitch.IsOn = value;
+        }
+
+        // A preset past the numbered ones, by name (a learned pad keeps it when the order changes), lit while it is
+        // the current one as the numbered ones are: the MIDI id, registered once.
+        private string NamedPresetTrigger(string presetName)
+        {
+            var id = LightsMidiPrefix + "Preset " + presetName;
+            if (_midi && _ownTriggers.Add(id))
+                _midi.RegisterTrigger(id, "照明 " + presetName, ConsolePalette.Accent, () => ApplyNamed(presetName),
+                    isOn: () => Presets.Current >= 0 && Presets.Names[Presets.Current] == presetName);
+            return id;
         }
 
         // The preset of that name, wherever it is in the order now.
@@ -193,12 +206,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 };
                 if (i < LightPresetPads && _lightPresetMidiIds[i] != null) ConsoleBind.Trigger(chip, _lightPresetMidiIds[i]);
                 // Past the first ones, by name, so a learned pad keeps its preset when the order changes.
-                else if (i >= LightPresetPads)
-                {
-                    var presetName = names[i];
-                    Learnable(chip, LightsMidiPrefix + "Preset " + presetName, "照明 " + presetName,
-                        () => ApplyNamed(presetName));
-                }
+                else if (i >= LightPresetPads) ConsoleBind.Trigger(chip, NamedPresetTrigger(names[i]));
                 list.Add(chip);
             }
         }
