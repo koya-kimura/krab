@@ -131,6 +131,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             {
                 ColorPopup.Close();
                 PadEditor.Close();
+                RangePopup.Close();
             }
             if (!modifier && keyboard.pKey.wasPressedThisFrame) Paused = !Paused;
             if (!modifier && keyboard.dKey.wasPressedThisFrame && _console) _console.TogglePreset(PreviewPreset, true);

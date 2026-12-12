@@ -38,7 +38,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             {
                 if (_lightPresets != null) return _lightPresets;
 
-                _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys));
+                // Everything the 照明の編集 panel shows is the preset's own (MIDI ids there find no setting and are
+                // left out), with the effects' keys.
+                var shown = LightsEditLive.SelectMany(group => group.SelectMany(entry => entry.Keys))
+                    .Select(key => key.Split('|')[0]);
+                _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys)
+                    .Concat(shown).Distinct());
                 _lightPresets.Changed += RefillLightPresets;
                 return _lightPresets;
             }
@@ -112,10 +117,17 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             var presets = ConsoleUi.Fold("プリセット", "Show Light Presets Edit", ConsoleUi.Field("名前", name), save,
                 current, PresetList(true));
-            return ConsoleUi.Stack(presets, _settings.CreateLive(WorldSpotlights.Live),
-                _settings.CreateLive(WorldMovingBeams.Live), _settings.CreateLive(WorldLightCircles.Live),
-                _settings.CreateLive(WorldGodRays.Live), _settings.CreateLive(WorldAtmosphere.TimeLive));
+            var stack = ConsoleUi.Stack(presets);
+            foreach (var live in LightsEditLive) stack.Add(_settings.CreateLive(live));
+            return stack;
         }
+
+        // What 照明の編集 shows below its presets, all of it kept in each preset.
+        private static (string Group, string[] Keys)[][] LightsEditLive => new[]
+        {
+            WorldSpotlights.Live, WorldMovingBeams.Live, WorldLightCircles.Live, WorldGodRays.Live,
+            WorldAtmosphere.TimeLive
+        };
 
         // The presets as chips, the current one lit; pressing one moves the lights to it (at once while editing, so
         // what is saved over it starts from it).

@@ -23,6 +23,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private File _file = new();
         private float _progress = 1f;
         private float _beats;
+        private bool _filled;
 
         public LightPresets(IEnumerable<string> keys)
         {
@@ -47,6 +48,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             if (index < 0 || index >= Count) return;
 
+            FillMissing();
             Current = index;
             _fading.Clear();
             foreach (var value in _file.presets[index].values)
@@ -73,6 +75,28 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _beats = beats;
             _progress = _fading.Count > 0 ? 0f : 1f;
+        }
+
+        // Presets saved before a key was theirs get it as it is now, once, so every preset holds all of them and
+        // moving to one sets them all (none carried over from the last).
+        private void FillMissing()
+        {
+            if (_filled) return;
+
+            _filled = true;
+            var now = Capture();
+            var added = false;
+            foreach (var preset in _file.presets)
+            {
+                var keys = new HashSet<string>(preset.values.Select(value => value.key));
+                foreach (var value in now.Where(value => !keys.Contains(value.key)))
+                {
+                    preset.values.Add(new Value { key = value.key, value = value.value });
+                    added = true;
+                }
+            }
+
+            if (added) Save();
         }
 
         /// <summary>The preset after the current one (the first after none), over beats.</summary>

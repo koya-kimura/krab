@@ -290,10 +290,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         // is not used: it is pulled onto taps and bars, which made the turn surge and stall.
         private float Spin()
         {
+            // Not turning: back to the start angle, so a turn left over never tilts the shape.
+            if (Mathf.Approximately(_goboSpin.Get(), 0f)) _spin = 0f;
             var bpm = _bpmManager?.CurrentBpm ?? FallbackBpm;
             var beats = Time.deltaTime * bpm / 60.0;
             _spin = (float)((_spin + beats / 4.0 * _goboSpin.Get() * 360.0) % 360.0);
-            return _spin;
+            return _goboAngle.Get() + _spin;
         }
 
         // A head hung at pivot, turned by the tilt and pan as Aim turns them; yoke: the turn by the pan alone. In the

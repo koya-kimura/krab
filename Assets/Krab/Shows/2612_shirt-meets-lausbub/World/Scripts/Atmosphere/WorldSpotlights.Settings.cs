@@ -31,6 +31,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         // The shape turning about the beam (gobo rotation), turns a bar (4 beats), in time with the beat; below 0 the
         // other way.
         private readonly PrefsFloat _goboSpin = new(Key + "Gobo Spin", 0f);
+        // The shapes' turn (degrees) they start from, and stand at while they do not turn.
+        private readonly PrefsFloat _goboAngle = new(Key + "Gobo Angle", 0f);
         private readonly PrefsFloat _angle = new(Key + "Angle", 20f);
         private readonly PrefsFloat _strength = new(Key + "Strength", 3f);
         private readonly PrefsFloat _beam = new(Key + "Beam", 1f);
@@ -77,7 +79,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
             {
                 Key + "On|スポットライト", Key + "Tilt|向き（0 下・90 カメラ）", Key + "Pan|横の向き", Key + "Fan|扇",
                 Key + "Shape|形", Key + "Shape Aspect|縦横比（横長・縦長）", Key + "Shape Slits|スリットの数",
-                Key + "Shape Dots|ドットの数（横に）", Key + "Gobo Spin|形の回転（回／小節）", Key + "Color Order|色"
+                Key + "Shape Dots|ドットの数（横に）", Key + "Gobo Spin|形の回転（回／小節）", Key + "Gobo Angle|形の角度（始め）",
+                Key + "Color Order|色"
             }),
             ("光", new[]
             {
@@ -122,6 +125,7 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
                 ui.Slider(_slits, "スリットの数", 2, 10),
                 ui.Slider(_dots, "ドットの数（横に）", 3, 14),
                 ui.Slider(_goboSpin, "形の回転（回／小節、マイナスで逆）", -2f, 2f),
+                ui.Slider(_goboAngle, "形の角度（始め、度。回さないときはこの角度）", -180f, 180f),
                 ui.Choice(_colorOrder, "色（塗りのパレットから）", WorldLightEffect.ColorOrderNames),
                 ui.Slider(_count, "数", 1, MaxLights),
                 ui.Slider(_strength, "強さ", 0f, 20f),
