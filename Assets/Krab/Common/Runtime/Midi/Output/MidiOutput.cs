@@ -22,6 +22,9 @@ namespace Krab.Common.Midi.Output
         private volatile string _portName;
         private volatile string _lastError;
         private bool _lastPublishedConnection;
+        // Counts the ports opened, so a reconnect between two frames (off and on again) is still published.
+        private volatile int _opened;
+        private int _lastPublishedOpened;
 
         public bool IsConnected => _connected;
         public string PortName => _portName;
@@ -40,9 +43,13 @@ namespace Krab.Common.Midi.Output
         {
             StartWorkerIfStopped();
 
-            if (_lastPublishedConnection == _connected) return;
+            var opened = _opened;
+            if (_lastPublishedConnection == _connected && _lastPublishedOpened == opened) return;
 
+            // Reopened since the last frame: tell of the loss first, so the LEDs are all sent again.
+            if (_lastPublishedConnection && _connected && _lastPublishedOpened != opened) ConnectionChanged?.Invoke(false);
             _lastPublishedConnection = _connected;
+            _lastPublishedOpened = opened;
             ConnectionChanged?.Invoke(_connected);
         }
 
@@ -143,6 +150,8 @@ namespace Krab.Common.Midi.Output
         private void WorkerLoop(WorkerState state)
         {
             MidiOut port = null;
+            var portCount = -1;
+            var nextCheck = DateTime.UtcNow;
             try
             {
                 while (!state.IsStopped)
@@ -156,6 +165,9 @@ namespace Krab.Common.Midi.Output
                             port = OpenPort();
                             if (port != null)
                             {
+                                portCount = port.PortCount;
+                                nextCheck = DateTime.UtcNow.AddSeconds(Mathf.Max(0.5f, _reconnectInterval));
+                                _opened++;
                                 _connected = true;
                                 _lastError = null;
                             }
@@ -199,6 +211,21 @@ namespace Krab.Common.Midi.Output
                     }
 
                     if (state.StopsWhenSent && _queue.IsEmpty) break;
+
+                    // Unplugged and plugged in again: sending to the old port does not always fail, so the ports are
+                    // looked at now and then, and when they changed (or ours is gone) it is opened again.
+                    if (port != null && DateTime.UtcNow >= nextCheck)
+                    {
+                        nextCheck = DateTime.UtcNow.AddSeconds(Mathf.Max(0.5f, _reconnectInterval));
+                        if (PortsChanged(portCount))
+                        {
+                            _connected = false;
+                            _portName = null;
+                            port.Dispose();
+                            port = null;
+                            continue;
+                        }
+                    }
 
                     state.Wait(50);
                 }
@@ -249,6 +276,24 @@ namespace Krab.Common.Midi.Output
             {
                 port.Dispose();
                 throw;
+            }
+        }
+
+        // Whether the output ports differ in number from when ours opened, or ours is no longer among them. A new
+        // probe each time (as OpenPort makes a new port each try), so the list is the system's as it is now.
+        private bool PortsChanged(int portCount)
+        {
+            try
+            {
+                using var probe = MidiOut.Create(Api.Unspecified, "Krab Probe");
+                if (probe.IsInvalid) return false;
+
+                return probe.PortCount != portCount || FindPortIndex(probe, _portNameFilter ?? string.Empty) < 0;
+            }
+            catch (Exception error)
+            {
+                _lastError = error.Message;
+                return false;
             }
         }
 
