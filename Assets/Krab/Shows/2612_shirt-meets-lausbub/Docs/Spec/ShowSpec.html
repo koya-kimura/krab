@@ -164,8 +164,8 @@
   <table class="meta">
     <tbody>
       <tr><th>文書番号</th><td>KRAB-SHOW-2612-SPEC</td></tr>
-      <tr><th>版</th><td>1.56（2026-12-12）</td></tr>
-      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>cc2c95f</code> 時点のコード</td></tr>
+      <tr><th>版</th><td>1.58（2026-12-12）</td></tr>
+      <tr><th>基準</th><td>ブランチ <code>feature/2612_shirt-meets-lausbub</code> のコミット <code>4650f72</code> 時点のコード</td></tr>
       <tr><th>対象 Scene</th><td><code>Assets/Krab/Shows/2612_shirt-meets-lausbub/2612_shirt-meets-lausbub.unity</code></td></tr>
       <tr><th>用途</th><td>本番の操作中に参照する仕様書。何を押すと何が起きるか、どの設定がどこにあるかをまとめる</td></tr>
     </tbody>
@@ -788,7 +788,6 @@
 <table>
   <thead><tr><th style="width:15%">表示名</th><th style="width:26%">キー（<code>World Light Circles </code>の後）</th><th class="num" style="width:14%">範囲</th><th class="num" style="width:10%">初期値</th><th>内容</th></tr></thead>
   <tbody>
-    <tr><th>円</th><td><code>On</code></td><td class="num">オン/オフ</td><td class="num">オン</td><td>MIDI <code>World.LightCircles.On</code></td></tr>
     <tr><th>最大の濃さ</th><td><code>Max Opacity</code></td><td class="num">0–1</td><td class="num">0.6</td><td>1 未満で加算、1 で上に塗る</td></tr>
     <tr><th>縁のぼかし</th><td><code>Softness</code></td><td class="num">0–12 px</td><td class="num">3</td><td>丸の縁をほんの少しぼかす（1080 の高さでの px、ほかの大きさでは比例）。中は均一な塗りのまま</td></tr>
   </tbody>
@@ -818,7 +817,7 @@
 </table>
 
 <h3 id="light-presets">10.7 プリセット（キュー）</h3>
-<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、「照明の編集」パネルに出ている値すべてです（スポットライト・ビームのオン/オフ・向き・扇・形・色・数・強さ・広がり・光の筋・暗転・吊り（バーの幅・灯の大きさ・奥行きなど）、縦振り・横振り・明るさのエフェクト、円、光芒、時刻）。プリセットを替えると、これらはすべてそのプリセットの値になり、前のプリセットの値は引き継がれません。押すたびに切り替える MIDI のボタン（次の縦振りなど）だけは入りません。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。12.2 を参照）。</p>
+<p>照明の動きと形をまとめたものをプリセットとして保存し、演奏中に選びます（照明卓のキューにあたります）。プリセットに入るのは、「照明の編集」パネルに出ている値です（スポットライト・ビームの向き・扇・形・色・数・強さ・広がり・光の筋・吊り（バーの幅・灯の大きさ・奥行きなど）、縦振り・横振り・明るさのエフェクト、円の濃さ・ぼかし、光芒、時刻）。プリセットを替えると、これらはすべてそのプリセットの値になり、前のプリセットの値は引き継がれません。「照明」パネルに出ているスポットライト・ビーム・灯体のオン/オフと暗転はプリセットに入らず、パネルや MIDI で操作したままになります（プリセットを替えても上書きされません）。押すたびに切り替える MIDI のボタン（次の縦振りなど）も入りません。置き場所・数・強さ・広がり・暗転・色の決め方・丸の設定は入らず、パネルで決めたままになります。保存先は <code>Assets/StreamingAssets/Krab/ShirtMeetsLausbub/LightPresets.json</code> で、Git で管理します。本番はビルドしたアプリで動かすので、プリセットは Editor で作ってコミットしておきます。アプリの中で保存したものはアプリの中にだけ残り、次にビルドすると消えます（設定も同じです。12.2 を参照）。</p>
 <table>
   <thead><tr><th style="width:15%">パネル</th><th>内容</th></tr></thead>
   <tbody>
@@ -828,7 +827,7 @@
 </table>
 <p>フェードでは、数値はなめらかに（始めと終わりをゆるやかに）移り、形・波形・オンオフなどの選択はフェードの始めに切り替わります。最初の8つのプリセットと「次」にパッドがあります。入っているもの（16個。並び順のとおり、最初の8つにパッドがあります）：</p>
 <p>「上から 白い丸」・「上から 扇の波」・「中央から波」・「スリット回転」・「チェイス 左→右」・「前に灯す チェイス」・「前に灯す＋ビーム」・「前に灯す 順番 外→中」・「スポット 順番」・「図形 回るリング列」・「図形 格子がずれる」・「図形 互い違いの四角」・「図形2 木漏れ日が漂う」・「図形2 ドットがせり上がる」・「照明」・「照明 2」。</p>
-<p>前の版で保存したプリセットに入っていなかった値（灯の数・強さ・暗転・吊り・円・光芒・時刻など）は、プリセットを最初に選んだときの値で全部のプリセットに埋めて保存します。そのあと、プリセットごとに直して「上書き」してください。円（客席を向いた灯の円）が出るのは、そのプリセットで「円」がオンのときです。</p>
+<p>前の版で保存したプリセットに入っていなかった値（灯の数・強さ・暗転・吊り・円・光芒・時刻など）は、プリセットを最初に選んだときの値で全部のプリセットに埋めて保存します。そのあと、プリセットごとに直して「上書き」してください。円（客席を向いた灯の円）は灯体の根元として、「照明」パネルの「灯体」がオンのときに出ます（円だけのオン/オフはありません）。「照明」パネルの「照明をオフ」（MIDI <code>Lights.Off</code>）でスポットライトとビームを両方オフにします。</p>
 
 <h3>10.8 時刻</h3>
 <table>
@@ -1116,7 +1115,7 @@
     <tr><td><code>World.Spotlights.Fixtures</code></td><td>灯体（バー・灯・ビームの灯）を描くオンオフ</td></tr>
     <tr><td><code>World.Spotlights.Next Move</code></td><td>次の縦振り（縦振りの波形を次へ）</td></tr>
     <tr><td><code>World.Spotlights.Next Flash</code></td><td>次の明るさ（明るさの波形を次へ）</td></tr>
-    <tr><td><code>World.LightCircles.On</code></td><td>客席を向いた灯の丸のオンオフ</td></tr>
+    <tr><td><code>Lights.Off</code></td><td>照明をオフ（スポットライトとビームを両方オフにする。灯体はそのまま）</td></tr>
     <tr><td><code>World.Beams.On</code></td><td>ムービングビームのオンオフ</td></tr>
     <tr><td><code>World.Beams.Next Move</code></td><td>ビームの次の縦振り</td></tr>
     <tr><td><code>World.Beams.Next Swing</code></td><td>ビームの次の横振り</td></tr>
