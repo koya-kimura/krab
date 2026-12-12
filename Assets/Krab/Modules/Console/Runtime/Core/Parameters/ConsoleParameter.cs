@@ -23,11 +23,11 @@ namespace Krab.Console.Core.Parameters
 
             Id = id;
             Label = string.IsNullOrEmpty(label) ? id : label;
-            Min = min;
-            Max = max;
+            Min = BaseMin = min;
+            Max = BaseMax = max;
             Curve = curve;
             _format = format;
-            DefaultNormalized = double.IsNaN(defaultValue) ? 0 : ToNormalized(defaultValue);
+            DefaultValue = double.IsNaN(defaultValue) ? min : defaultValue;
             Normalized = DefaultNormalized;
         }
 
@@ -36,10 +36,16 @@ namespace Krab.Console.Core.Parameters
 
         public string Id { get; }
         public string Label { get; }
-        public double Min { get; }
-        public double Max { get; }
+        public double Min { get; private set; }
+        public double Max { get; private set; }
+
+        /// <summary>The range it was made with, before <see cref="SetRange"/>.</summary>
+        public double BaseMin { get; }
+
+        public double BaseMax { get; }
         public ParameterCurve Curve { get; }
-        public double DefaultNormalized { get; }
+        public double DefaultValue { get; }
+        public double DefaultNormalized => ToNormalized(DefaultValue);
         public double Normalized { get; private set; }
         public double Value => ToValue(Normalized);
         public string FormattedValue => Format(Value);
@@ -53,6 +59,28 @@ namespace Krab.Console.Core.Parameters
 
             Normalized = clamped;
             Changed?.Invoke(this, source);
+        }
+
+        /// <summary>True when the range can be min..max (max above min; above 0 on an exponential curve).</summary>
+        public bool CanHaveRange(double min, double max) =>
+            !double.IsNaN(min) && !double.IsNaN(max) && !double.IsInfinity(min) && !double.IsInfinity(max) &&
+            max > min && (Curve != ParameterCurve.Exponential || min > 0);
+
+        /// <summary>
+        /// Moves the ends of the range, the value staying where it is. A value outside the new range is brought to
+        /// its nearer end and reported with <paramref name="source"/> (so what it sets follows); otherwise only the
+        /// position changes, reported as Code.
+        /// </summary>
+        public void SetRange(double min, double max, ParameterSource source)
+        {
+            if (!CanHaveRange(min, max) || (min.Equals(Min) && max.Equals(Max))) return;
+
+            var value = Value;
+            Min = min;
+            Max = max;
+            var clamped = Math.Clamp(value, min, max);
+            Normalized = ToNormalized(clamped);
+            Changed?.Invoke(this, clamped.Equals(value) ? ParameterSource.Code : source);
         }
 
         public void SetValue(double value, ParameterSource source) => SetNormalized(ToNormalized(value), source);

@@ -31,6 +31,12 @@ namespace Krab.Console.Unity
             var separator = new VisualElement();
             separator.AddToClassList("kc-menu__separator");
             _viewMenu.Add(separator);
+            _viewMenu.Add(CreateMenuItem(ConsoleReorder.Editing ? "✓" : string.Empty,
+                "並べ替え・入れ替え（ドラッグで項目・カードを動かす、MIDIの割り当てを入れ替える）", () =>
+                {
+                    ConsoleReorder.SetEditing(!ConsoleReorder.Editing);
+                    CloseViewMenu();
+                }));
             _viewMenu.Add(CreateMenuItem(string.Empty, "Reset layout", ResetLayout));
             if (_presets.Count > 0)
                 _viewMenu.Add(CreateMenuItem(string.Empty, "保存した配置を消す（今のプリセット）", ForgetSavedPreset));

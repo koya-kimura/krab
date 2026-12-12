@@ -62,7 +62,7 @@ namespace Krab.Console.Unity.Controls
 
         /// <summary>
         /// A heading that folds what is under it (▾ open, ▸ closed). With a key it starts closed and whether it is
-        /// open is remembered (PlayerPrefs), so a panel built again keeps it; without one it is open.
+        /// open is remembered (ConsoleStore), so a panel built again keeps it; without one it is open.
         /// </summary>
         public static VisualElement Fold(string title, string key, params VisualElement[] children)
         {
@@ -80,10 +80,10 @@ namespace Krab.Console.Unity.Controls
             {
                 var open = body.style.display == DisplayStyle.None;
                 Set(open);
-                if (prefsKey != null) UnityEngine.PlayerPrefs.SetInt(prefsKey, open ? 1 : 0);
+                if (prefsKey != null) ConsoleStore.SetInt(prefsKey, open ? 1 : 0);
             });
             // Closed until opened (and remembered open).
-            Set(prefsKey == null || UnityEngine.PlayerPrefs.GetInt(prefsKey, 0) == 1);
+            Set(prefsKey == null || ConsoleStore.GetInt(prefsKey, 0) == 1);
             var fold = new VisualElement();
             fold.AddToClassList("kc-fold");
             fold.Add(header);
@@ -117,7 +117,9 @@ namespace Krab.Console.Unity.Controls
 
         public static VisualElement KnobRow(params Knob[] knobs) => Container("kc-knob-row", knobs);
 
-        public static VisualElement CardGrid(params SelectCard[] cards) => Container("kc-card-grid", cards);
+        /// <summary>Cards in a grid; their order can be changed by dragging while 並べ替え is on.</summary>
+        public static VisualElement CardGrid(params SelectCard[] cards) =>
+            ConsoleReorder.Enable(Container("kc-card-grid", cards));
 
         /// <summary>A large number with a small unit, e.g. 128.0 BPM.</summary>
         public static VisualElement Readout(out Label value, string unit = null)

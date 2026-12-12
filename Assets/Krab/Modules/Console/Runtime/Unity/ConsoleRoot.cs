@@ -12,7 +12,7 @@ namespace Krab.Console.Unity
     /// <summary>
     /// Builds the console screen (title bar, dock, status bar) on a UIDocument and gathers panels and bar items.
     /// Panels and bar items come from Register; the console does not search the scene.
-    /// The layout is restored from PlayerPrefs, else the first preset, else an automatic arrangement.
+    /// The layout is restored from ConsoleStore (the settings file), else the first preset, else an automatic arrangement.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed partial class ConsoleRoot : MonoBehaviour
@@ -83,7 +83,18 @@ namespace Krab.Console.Unity
         /// <summary>True while a text field has focus, so keyboard shortcuts can stay quiet.</summary>
         public bool IsTyping =>
             _document && _document.rootVisualElement?.focusController?.focusedElement is VisualElement focused &&
-            (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
+            InTextField(focused);
+
+        // Every text and number field (TextField, DoubleField, ...) has it.
+        private static bool InTextField(VisualElement element)
+        {
+            for (var ancestor = element; ancestor != null; ancestor = ancestor.parent)
+            {
+                if (ancestor is TextField || ancestor.ClassListContains("unity-base-text-field")) return true;
+            }
+
+            return false;
+        }
 
         /// <summary>Adds a panel. Registered after the screen is built, it is shown right away.</summary>
         public void Register(IConsolePanel panel)

@@ -4,7 +4,10 @@ using UnityEngine.UIElements;
 
 namespace Krab.Console.Unity.Controls
 {
-    /// <summary>A horizontal or vertical slider bound to a ConsoleParameter. Click or drag to set; double-click to reset.</summary>
+    /// <summary>
+    /// A horizontal or vertical slider bound to a ConsoleParameter. Click or drag to set; double-click to reset;
+    /// right-click for its range (<see cref="RangePopup"/>, kept by <see cref="ParameterRanges"/>).
+    /// </summary>
     public sealed class Fader : VisualElement
     {
         private readonly VisualElement _fill;
@@ -14,6 +17,7 @@ namespace Krab.Console.Unity.Controls
         public Fader(ConsoleParameter parameter, bool vertical = false, ConsoleAccent accent = ConsoleAccent.Accent)
         {
             Parameter = parameter;
+            ParameterRanges.Apply(parameter);
             _vertical = vertical;
             AddToClassList("kc-fader");
             if (vertical) AddToClassList("kc-fader--vertical");
@@ -66,6 +70,13 @@ namespace Krab.Console.Unity.Controls
 
         private void OnPointerDown(PointerDownEvent evt)
         {
+            if (evt.button == 1)
+            {
+                RangePopup.Show(this, Parameter);
+                evt.StopPropagation();
+                return;
+            }
+
             if (evt.button != 0) return;
 
             this.CapturePointer(evt.pointerId);

@@ -44,6 +44,13 @@ namespace Krab.Console.Midi
             _pads = new PadGrid(Mpd218.PadGridSize, Mpd218.PadGridSize) { HeightRatio = 0.48f };
             _pads.PadPressed += OnPadPressed;
             _pads.PadContextRequested += OnPadContext;
+            for (var index = 0; index < _pads.Count; index++)
+            {
+                var pad = index;
+                MidiSwapDrag.Attach(_midi, _pads[index], "mpd-pad",
+                    () => Mpd218.CreateNoteControl(Mpd218.GetPadNote(_padBank, pad)));
+            }
+
             _knobBanks = new SegmentedControl(Enumerable.Range(0, Mpd218.KnobBankCount)
                 .Select(bank => (bank.ToString(), $"Knob {bank + 1}")), _knobBank.ToString());
             _knobBanks.ValueChanged += value => SetKnobBank(int.Parse(value));
@@ -61,7 +68,7 @@ namespace Krab.Console.Midi
             _input = new StatusItem("入力");
             var status = ConsoleUi.Row(_input);
             status.style.marginBottom = 4;
-            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), hint);
+            var padHeader = ConsoleUi.Row(_padBanks, ConsoleUi.Spacer(), hint, SwapToggle.Create());
             padHeader.style.marginBottom = 4;
             var knobHeader = ConsoleUi.Row(_knobBanks);
             knobHeader.style.marginTop = 8;
@@ -110,6 +117,7 @@ namespace Krab.Console.Midi
                     : EmptyKnob(index);
                 knob.AddToClassList("kc-knob--compact");
                 knob.EnableInClassList("kc-knob--learning", _midi.LearningControl == control);
+                MidiSwapDrag.Attach(_midi, knob, "mpd-knob", () => control);
                 knob.RegisterCallback<PointerDownEvent>(evt =>
                 {
                     if (evt.button != 1) return;

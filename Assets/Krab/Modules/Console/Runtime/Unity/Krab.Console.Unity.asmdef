@@ -2,7 +2,8 @@
   "name": "Krab.Console.Unity",
   "rootNamespace": "Krab.Console.Unity",
   "references": [
-    "Krab.Console.Core"
+    "Krab.Console.Core",
+    "PrefsGUI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

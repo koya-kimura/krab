@@ -71,16 +71,16 @@ namespace Krab.Console.Unity
 
         /// <summary>
         /// Keeps the layout as it is now (panels, where, how large) as the preset it came from (else the first), so
-        /// that preset gives it back; written to disk at once. Settings are not saved.
+        /// that preset gives it back; written to disk at once (with the settings: they are kept in one file).
         /// </summary>
         public void SaveLayoutToPreset()
         {
             if (_dock == null || _presets.Count == 0) return;
 
             var name = _presets.Any(preset => preset.Name == _basePreset) ? _basePreset : _presets[0].Name;
-            PlayerPrefs.SetString(PresetPrefsKey(name), DockLayoutText.Format(_dock.Layout));
+            ConsoleStore.SetString(PresetPrefsKey(name), DockLayoutText.Format(_dock.Layout));
             SaveLayout();
-            PlayerPrefs.Save();
+            ConsoleStore.Save();
             OnLayoutEdited(name);
             Log.Add("ui", $"layout saved as {name}");
         }
@@ -91,15 +91,15 @@ namespace Krab.Console.Unity
             var name = _basePreset ?? (_presets.Count > 0 ? _presets[0].Name : null);
             if (name == null) return;
 
-            PlayerPrefs.DeleteKey(PresetPrefsKey(name));
-            PlayerPrefs.Save();
+            ConsoleStore.Delete(PresetPrefsKey(name));
+            ConsoleStore.Save();
             ApplyPreset(name);
         }
 
         private string PresetPrefsKey(string name) => LayoutPrefsPrefix + _layoutKey + ".Preset." + name;
 
         private bool TryPresetLayout(ConsoleLayoutPreset preset, out DockLayout layout) =>
-            DockLayoutText.TryParse(PlayerPrefs.GetString(PresetPrefsKey(preset.Name), null), out layout) ||
+            DockLayoutText.TryParse(ConsoleStore.GetString(PresetPrefsKey(preset.Name), null), out layout) ||
             DockLayoutText.TryParse(preset.Layout, out layout);
 
         public void ShowPanel(string id)
@@ -130,7 +130,7 @@ namespace Krab.Console.Unity
 
         private (DockLayout Layout, string Preset) LoadInitialLayout()
         {
-            var saved = PlayerPrefs.GetString(LayoutPrefsPrefix + _layoutKey, null);
+            var saved = ConsoleStore.GetString(LayoutPrefsPrefix + _layoutKey, null);
             if (DockLayoutText.TryParse(saved, out var layout))
             {
                 // A saved layout still equal to a preset lights that preset's button.
@@ -187,7 +187,7 @@ namespace Krab.Console.Unity
         {
             if (_dock == null) return;
 
-            PlayerPrefs.SetString(LayoutPrefsPrefix + _layoutKey, DockLayoutText.Format(_dock.Layout));
+            ConsoleStore.SetString(LayoutPrefsPrefix + _layoutKey, DockLayoutText.Format(_dock.Layout));
         }
     }
 }

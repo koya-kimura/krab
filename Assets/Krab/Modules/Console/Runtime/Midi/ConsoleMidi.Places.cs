@@ -19,7 +19,7 @@ namespace Krab.Console.Midi
         {
             if (string.IsNullOrEmpty(bindingId)) return string.Empty;
 
-            var saved = PlayerPrefs.GetString(PlacePrefsPrefix + bindingId, string.Empty);
+            var saved = ConsoleStore.GetString(PlacePrefsPrefix + bindingId, string.Empty);
             if (saved.Length > 0) return saved;
 
             // Learned before places were kept: look for the button on the screen now.
@@ -27,13 +27,13 @@ namespace Krab.Console.Midi
             if (marked == null) return string.Empty;
 
             RememberPlace(bindingId, marked);
-            return PlayerPrefs.GetString(PlacePrefsPrefix + bindingId, string.Empty);
+            return ConsoleStore.GetString(PlacePrefsPrefix + bindingId, string.Empty);
         }
 
         private void RememberPlace(string bindingId, VisualElement marked)
         {
             var place = DescribePlace(marked);
-            if (place.Length > 0) PlayerPrefs.SetString(PlacePrefsPrefix + bindingId, place);
+            if (place.Length > 0) ConsoleStore.SetString(PlacePrefsPrefix + bindingId, place);
         }
 
         // A marked button of the action on the screen: owner triggers are marked with their id as registered (no

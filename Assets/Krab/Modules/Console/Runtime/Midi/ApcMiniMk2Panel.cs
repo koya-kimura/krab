@@ -64,7 +64,7 @@ namespace Krab.Console.Midi
             hint.style.overflow = Overflow.Hidden;
             hint.style.textOverflow = TextOverflow.Ellipsis;
             hint.style.whiteSpace = WhiteSpace.NoWrap;
-            var status = ConsoleUi.Row(_input, _leds, ConsoleUi.Spacer(), hint);
+            var status = ConsoleUi.Row(_input, _leds, ConsoleUi.Spacer(), hint, SwapToggle.Create());
             status.style.marginBottom = 4;
 
             // The side buttons: one page each, as on the hardware.
@@ -77,6 +77,11 @@ namespace Krab.Console.Midi
             _pads = new PadGrid(ApcMiniMk2.GridSize, ApcMiniMk2.GridSize) { HeightRatio = 0.48f };
             _pads.PadPressed += OnPadPressed;
             _pads.PadContextRequested += OnPadContext;
+            for (var index = 0; index < _pads.Count; index++)
+            {
+                var pad = index;
+                MidiSwapDrag.Attach(_midi, _pads[index], "apc-pad", () => PadControl(pad));
+            }
 
             var faders = ConsoleUi.Row(Enumerable.Range(0, ApcMiniMk2.FaderCount).Select(CreateFader).ToArray());
             faders.style.marginTop = 8;
@@ -123,6 +128,7 @@ namespace Krab.Console.Midi
             _faderLabels[index] = label;
 
             var column = ConsoleUi.Stack(fader, label);
+            MidiSwapDrag.Attach(_midi, column, "apc-fader", () => ApcMiniMk2.CreateFaderControl(Page, index));
             column.style.flexGrow = 1f;
             column.style.flexBasis = 0f;
             column.style.minWidth = 0f;

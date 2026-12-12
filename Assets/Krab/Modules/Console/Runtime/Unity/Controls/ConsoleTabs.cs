@@ -8,7 +8,7 @@ namespace Krab.Console.Unity.Controls
 {
     /// <summary>
     /// Tabs inside a panel: a full-width row of buttons over the chosen page. Pages are built when first shown and
-    /// kept, so switching back is instant. The chosen tab is remembered in PlayerPrefs when a key is given.
+    /// kept, so switching back is instant. The chosen tab is remembered in ConsoleStore when a key is given.
     /// </summary>
     public sealed class ConsoleTabs : VisualElement
     {
@@ -35,7 +35,7 @@ namespace Krab.Console.Unity.Controls
         public ConsoleTabs Build()
         {
             Clear();
-            var saved = string.IsNullOrEmpty(_prefsKey) ? null : PlayerPrefs.GetString(_prefsKey, null);
+            var saved = string.IsNullOrEmpty(_prefsKey) ? null : ConsoleStore.GetString(_prefsKey, null);
             var first = _pages.Any(page => page.Title == saved) ? saved : _pages.FirstOrDefault().Title;
             _bar = new SegmentedControl(_pages.Select(page => (page.Title, page.Title)), first, true);
             _bar.AddToClassList("kc-tabs__bar");
@@ -61,7 +61,7 @@ namespace Krab.Console.Unity.Controls
             }
 
             _body.Add(page);
-            if (!string.IsNullOrEmpty(_prefsKey)) PlayerPrefs.SetString(_prefsKey, title);
+            if (!string.IsNullOrEmpty(_prefsKey)) ConsoleStore.SetString(_prefsKey, title);
         }
     }
 }

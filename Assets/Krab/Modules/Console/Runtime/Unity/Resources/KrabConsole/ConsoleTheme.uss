@@ -552,3 +552,12 @@
 .kc-tabs { flex-shrink: 0; }
 .kc-tabs__bar { margin-bottom: 8px; }
 .kc-tabs__body { flex-shrink: 0; }
+
+/* 並べ替え (ConsoleReorder): while on, each item that can be dragged is framed; the one being dragged is faint. */
+.kc-reorder--editing > * { border-left-width: 2px; border-left-color: var(--kc-accent); }
+.kc-reorder--editing > .kc-section { border-left-width: 0; }
+.kc-reorder__dragging { opacity: 0.45; }
+
+/* 入れ替え (MidiSwapDrag): the pad, fader or knob picked up, and the one it would trade with. */
+.kc-swap--source { opacity: 0.5; }
+.kc-swap--target { border-top-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-right-width: 2px; border-top-color: var(--kc-accent); border-bottom-color: var(--kc-accent); border-left-color: var(--kc-accent); border-right-color: var(--kc-accent); }

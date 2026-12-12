@@ -29,7 +29,7 @@ Coreの `DockLayout` が「列の並び・各列のパネル・重み・折り�
 
 - 操作は `Move`（`DockDropTarget.Insert(列, 位置)` / `NewColumn(列)`）、`Add`（パネルの少ない列へ）、`Remove`、`ResizeColumns` / `ResizePanels`、`ToggleCollapsed`。どの操作の後も、IDは重複せず、空の列は消える（全部空なら空の列を1つ残す）。
 - テキスト形式は `DockLayoutText`。`1.7;program:3,worlds:1.3|1;camera,mpd:2:c` のように、`|` で列、`列の重み;パネル,パネル`、パネルは `id[:重み][:c]`（`c` は折りたたみ）。
-- `ConsoleRoot` のプリセットはこの形式でInspectorに書く。最初の画面は、保存済みのレイアウト（`PlayerPrefs` の `Krab.Console.Layout.<Layout Key>`）、なければ最初のプリセット、それもなければ登録順に3列へ自動で並べる。
+- `ConsoleRoot` のプリセットはこの形式でInspectorに書く。最初の画面は、保存済みのレイアウト（`ConsoleStore`（Prefs.json）の `Krab.Console.Layout.<Layout Key>`）、なければ最初のプリセット、それもなければ登録順に3列へ自動で並べる。
 - レイアウトにあるが未登録のIDは表示せず、そのまま残す（後から登録されたら出る）。登録済みでレイアウトにないパネルは隠れた状態で、View メニューから出せる。
 
 ## パラメーター
@@ -62,14 +62,18 @@ midi.RegisterParameter(zoom, Mpd218.GetKnobCc(0, 0));
 - `ConsoleMidi` は `mpd` パネル（MPD218）を登録する。パッドのバンク（A–C）とつまみのバンク（1–3）を別々に切り替える（実機と同じ）。実機から届いたバンクへ表示が移る。
 - パッド・つまみを右クリックすると、メニュー（`ConsoleMenu`）が出る。
   - 名前を変える：その場で入力欄になる（Enterで確定、Escで取り消し、空にすると既定の名前）。
-  - パッドの右クリックは「編集…」「Learn」「続けて覚える」「割り当てを外す」。「編集…」は `PadEditor`（`FloatingWindow`、1つずつ）で、名前と、操作ごとのカード（番号・名前・画面の場所・▲▼・×、APCだけ10色の見本）を出す。画面の場所（パネル › タブ › 見出し）はLearnで押した部品から `ConsoleMidi.Places.cs` が読み、PlayerPrefs `Krab.Console.Midi.Place.<binding id>` に残す（なければ今の画面から探す）。1つだけのパッドでは名前と色はその操作のもの（`SetLabel`・`SetLedChoice`）。操作は `ConsoleMidi.PadEdit.cs`（`GetPadSteps`・`SetPadName`・`SetPadStepLed`・`MovePadStep`・`RemovePadStep`）。フェーダー・つまみの右クリックは名前・Learn・外すのまま。
+  - コンソールが覚えるもの（レイアウトとプリセット・大きさ・タブ・畳み・設定パネルの選択、MIDIのパッドの名前・並び・場所）は `ConsoleStore` を通してPrefsGUIの保存（Prefs.json）に入り、Saveで書かれる。ビルドにも入る。前にPlayerPrefsにあったものは、初めて読んだときにこちらへ移す。
+  - スライダー（`Fader`）の右クリックで `RangePopup`：最小・最大を変える（`ConsoleParameter.SetRange`。値が外に出れば端にしてUiとして知らせる）。範囲は `ParameterRanges` がパラメータidごとに `Krab.Console.Range.<id>` へ残し、Faderを作るときとつまみを登録するときに戻す。
+  - 入れ替え（`MidiSwapDrag`・`ConsoleMidi.SwapControls`）：並べ替えと同じモードの間、APC・MPD218パネルのパッド・フェーダー列・つまみを同じ種類の別のものへドラッグすると、2つの割り当てを入れ替える（並びは `ChainRow` ごと、1つの操作は1つの並びとして移す）。パネルの「入れ替え」ボタン（`SwapToggle`）でもオン・オフする。
+  - 並べ替え（`ConsoleReorder`）：Viewの「並べ替え」がオンの間、`Enable` した入れ物（設定の Column・Row・Fold、`ConsoleUi.CardGrid`）の子をドラッグで動かす。見出し（`kc-section`）をまたがない。順番はパネルid ごとに `Krab.Console.Order.<panel id>` へ項目の名前（設定の行は検索用の文字、ほかは name か最初の文字）の並びで残し、表示のたびに並べ直す。
+  - パッドの右クリックは「編集…」「Learn」「続けて覚える」「割り当てを外す」。「編集…」は `PadEditor`（`FloatingWindow`、1つずつ）で、名前と、操作ごとのカード（番号・名前・画面の場所・▲▼・×、APCだけ10色の見本）を出す。画面の場所（パネル › タブ › 見出し）はLearnで押した部品から `ConsoleMidi.Places.cs` が読み、`ConsoleStore` の `Krab.Console.Midi.Place.<binding id>` に残す（なければ今の画面から探す）。1つだけのパッドでは名前と色はその操作のもの（`SetLabel`・`SetLedChoice`）。操作は `ConsoleMidi.PadEdit.cs`（`GetPadSteps`・`SetPadName`・`SetPadStepLed`・`MovePadStep`・`RemovePadStep`）。フェーダー・つまみの右クリックは名前・Learn・外すのまま。
   - Learn：先にパッド・つまみを選び、次に画面のUIを押して割り当てる。パッドにはトリガーの印が付いたボタン・カード、つまみにはつまみ・フェーダーが光る。押したUIは動かない。右クリックかバナーの「取り消し」でやめる。
-  - 続けて覚える（パッドだけ、`BeginLearn(control, append: true)` → `AppendToChain`）：今の割り当ての後ろにトリガーを足し、押すごとに順に実行する並び（`ConsoleMidi.Chains.cs`）にする。並びはそのパッドの1つのOneShot（id `<Id Prefix>Chain.<機材>.<種類>.<ch>.<番号>`、`IsChain`）で、中のトリガーはコンソールのものなら `Press`、外のものはCommonのアクションへ押して離すメッセージを送る。次に実行するのは `SetLight` の isOn がtrueの操作の次（なければ最初、isOn を持つ操作がない並びは前に実行した操作の次）。名前は共通の前置き＋各操作の残り（今の操作に ▸）、LEDは今の操作の色。並びは項目ごとのLEDの色（APC mini mk2の固定色の番号、-1は操作の色）と自分の名前（空なら自動）を持ち、PlayerPrefs `Krab.Console.Midi.Chains.<Id Prefix>` に1行1パッド（タブ区切りで機材・種類・ch・番号、名前は先頭に \u0001、項目は id と \u0002 のあとに色）で保存し、Startで登録し直す（前の名前も色もない形式も読める）。パッドを別の操作に取られたら（Learn・割り当てを外す）次のUpdateで並びを消す。
+  - 続けて覚える（パッドだけ、`BeginLearn(control, append: true)` → `AppendToChain`）：今の割り当ての後ろにトリガーを足し、押すごとに順に実行する並び（`ConsoleMidi.Chains.cs`）にする。並びはそのパッドの1つのOneShot（id `<Id Prefix>Chain.<機材>.<種類>.<ch>.<番号>`、`IsChain`）で、中のトリガーはコンソールのものなら `Press`、外のものはCommonのアクションへ押して離すメッセージを送る。次に実行するのは `SetLight` の isOn がtrueの操作の次（なければ最初、isOn を持つ操作がない並びは前に実行した操作の次）。名前は共通の前置き＋各操作の残り（今の操作に ▸）、LEDは今の操作の色。並びは項目ごとのLEDの色（APC mini mk2の固定色の番号、-1は操作の色）と自分の名前（空なら自動）を持ち、`ConsoleStore`（Prefs.json）の `Krab.Console.Midi.Chains.<Id Prefix>` に1行1パッド（タブ区切りで機材・種類・ch・番号、名前は先頭に \u0001、項目は id と \u0002 のあとに色）で保存し、Startで登録し直す（前の名前も色もない形式も読める）。パッドを別の操作に取られたら（Learn・割り当てを外す）次のUpdateで並びを消す。
   - 割り当てを外す。
 - 画面のUIに印を付けるのは `ConsoleBind`。`Knob` と `Fader` は自分のパラメーターで自動で付く。ボタンやカードは `ConsoleBind.Trigger(element, "World.0")` で、`RegisterTrigger` したIDと結ぶ。
 - `ConsoleSettingsUi` のボタン・スイッチ・選択肢（1つずつ）は、MIDIのidを持たないものも `MarkOwnTrigger` で `<owner>.<名前>`（選択肢は `<キー>.<番号>`）のトリガーを作ってLearnできる。`ConsoleBind.Trigger` には登録したままのid（`_idPrefix` なし）を付ける（Learnが前に付けて探す）。
 - 登録していないパラメーターのつまみ・フェーダーもLearnできる（その場で登録する）。ただし割り当てを次の起動へ残すには、起動時に `RegisterParameter` しておく（Commonの保存は登録したときに読まれるため）。
-- ラベルは `PlayerPrefs` の `Krab.Console.Midi.Label.<ID>` に保存する。空にすると既定のラベルに戻る。
+- ラベルは `ConsoleStore`（Prefs.json）の `Krab.Console.Midi.Label.<ID>` に保存する。空にすると既定のラベルに戻る。
 - 画面のパッドは実機のノートとして `Mpd218InputAdapter` に流すので、Learn中に画面のパッドを押しても割り当てられる。MIDIがないSceneでは、そのノートを既定に持つトリガーを直接呼ぶ。
 - 入力欄を打っている間は `ConsoleRoot.IsTyping` がtrue。キーボードショートカットはこれを見て止める。
 

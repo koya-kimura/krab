@@ -24,11 +24,11 @@ namespace Krab.Console.Unity
         /// <summary>The parts' size over the panel settings' own (1 as they are).</summary>
         public float Scale
         {
-            get => PlayerPrefs.GetFloat(ScalePrefsPrefix + _layoutKey, _defaultScale);
+            get => ConsoleStore.GetFloat(ScalePrefsPrefix + _layoutKey, _defaultScale);
             set
             {
                 var scale = Mathf.Clamp(Mathf.Round(value / ScaleStep) * ScaleStep, MinScale, MaxScale);
-                PlayerPrefs.SetFloat(ScalePrefsPrefix + _layoutKey, scale);
+                ConsoleStore.SetFloat(ScalePrefsPrefix + _layoutKey, scale);
                 ApplyScale();
             }
         }

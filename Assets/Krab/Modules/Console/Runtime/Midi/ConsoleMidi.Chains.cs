@@ -12,8 +12,8 @@ namespace Krab.Console.Midi
     // moves on with each press. The row is an action of its own on the pad; the triggers in it keep their own
     // bindings elsewhere. Each press plays the trigger after the one that is on now (as its light says), the first
     // when none is; a row of plain buttons (no light) goes on from the one played last. Each step may have its own
-    // LED color, and the row a name of its own. Edited through ConsoleMidi.PadEdit.cs (PadEditor), saved in
-    // PlayerPrefs.
+    // LED color, and the row a name of its own. Edited through ConsoleMidi.PadEdit.cs (PadEditor), saved with the settings
+    // (ConsoleStore).
     public sealed partial class ConsoleMidi
     {
         private const string ChainIdPart = "Chain.";

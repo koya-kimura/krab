@@ -7,6 +7,7 @@ using Krab.Common.Midi.Devices.ApcMiniMk2;
 using Krab.Common.Midi.Devices.Mpd218;
 using Krab.Console.Core.Parameters;
 using Krab.Console.Unity;
+using Krab.Console.Unity.Controls;
 using UnityEngine;
 using UnitySimpleContainer;
 
@@ -167,6 +168,8 @@ namespace Krab.Console.Midi
         {
             if (parameter == null) throw new ArgumentNullException(nameof(parameter));
 
+            // A knob turns over the range set on the slider, even before the slider is shown.
+            ParameterRanges.Apply(parameter);
             var control = defaultCc.HasValue ? Mpd218.CreateCcControl(defaultCc.Value) : (MidiControl?)null;
             return Add(new ConsoleMidiAction(_idPrefix + parameter.Id, label ?? parameter.Label,
                 color ?? ConsolePalette.Accent, null, parameter, control));
@@ -267,12 +270,12 @@ namespace Krab.Console.Midi
             label = label?.Trim();
             if (string.IsNullOrEmpty(label) || label == action.DefaultLabel)
             {
-                PlayerPrefs.DeleteKey(LabelPrefsPrefix + action.Id);
+                ConsoleStore.Delete(LabelPrefsPrefix + action.Id);
                 action.Label = action.DefaultLabel;
             }
             else
             {
-                PlayerPrefs.SetString(LabelPrefsPrefix + action.Id, label);
+                ConsoleStore.SetString(LabelPrefsPrefix + action.Id, label);
                 action.Label = label;
             }
 
@@ -288,7 +291,7 @@ namespace Krab.Console.Midi
 
             _chainsDirty = true;
 
-            var saved = PlayerPrefs.GetString(LabelPrefsPrefix + action.Id, null);
+            var saved = ConsoleStore.GetString(LabelPrefsPrefix + action.Id, null);
             if (!string.IsNullOrEmpty(saved)) action.Label = saved;
             _actions.Add(action);
             if (_attached && _bindings != null) Attach(action);

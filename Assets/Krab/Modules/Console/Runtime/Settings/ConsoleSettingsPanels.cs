@@ -42,7 +42,7 @@ namespace Krab.Console.Settings
         /// </param>
         /// <param name="targets">The components to show, e.g. the <c>IEnumerable&lt;ISettingsTarget&gt;</c> the scene
         /// container injects.</param>
-        /// <param name="selectionKey">PlayerPrefs key remembering the chosen component.</param>
+        /// <param name="selectionKey">ConsoleStore key remembering the chosen component.</param>
         public ConsoleSettingsPanels(ConsoleSettingsUi ui, IEnumerable<ISettingsTarget> targets,
             IReadOnlyList<(string Group, string[] Keys)> live, string selectionKey)
         {
@@ -220,7 +220,7 @@ namespace Krab.Console.Settings
             var row = ConsoleUi.Row(list, right);
             row.style.alignItems = Align.FlexStart;
 
-            var saved = string.IsNullOrEmpty(_selectionKey) ? string.Empty : PlayerPrefs.GetString(_selectionKey, "");
+            var saved = string.IsNullOrEmpty(_selectionKey) ? string.Empty : ConsoleStore.GetString(_selectionKey, "");
             _selected = Mathf.Max(0, _entries.FindIndex(entry => entry.Title == saved));
             Show();
             var search = ConsoleUi.SearchField(Search, "検索（設定の名前・部品の名前）");
@@ -252,7 +252,7 @@ namespace Krab.Console.Settings
         private void Select(int index)
         {
             _selected = index;
-            if (!string.IsNullOrEmpty(_selectionKey)) PlayerPrefs.SetString(_selectionKey, _entries[index].Title);
+            if (!string.IsNullOrEmpty(_selectionKey)) ConsoleStore.SetString(_selectionKey, _entries[index].Title);
             Show();
         }
 

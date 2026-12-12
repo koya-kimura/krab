@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Krab.Common.Midi.Core;
+using Krab.Console.Unity;
 using UnityEngine;
 
 namespace Krab.Console.Midi
@@ -162,7 +163,7 @@ namespace Krab.Console.Midi
         // the steps (an id, then ColorMark and the color when one is picked).
         private void LoadChains()
         {
-            var text = PlayerPrefs.GetString(ChainPrefsPrefix + _idPrefix, string.Empty);
+            var text = ConsoleStore.GetString(ChainPrefsPrefix + _idPrefix, string.Empty);
             foreach (var line in text.Split('\n'))
             {
                 var parts = line.Split('\t');
@@ -213,7 +214,7 @@ namespace Krab.Console.Midi
                 builder.Append('\n');
             }
 
-            PlayerPrefs.SetString(ChainPrefsPrefix + _idPrefix, builder.ToString());
+            ConsoleStore.SetString(ChainPrefsPrefix + _idPrefix, builder.ToString());
         }
 
         // A name keeps to its field.

@@ -98,5 +98,54 @@ namespace Krab.Console.Tests.Editor
             Assert.Throws<ArgumentException>(() => new ConsoleParameter("p", "P", 0, 1, curve: ParameterCurve.Exponential));
             Assert.Throws<ArgumentException>(() => new ConsoleParameter(" ", "P"));
         }
+
+        [Test]
+        public void SetRangeKeepsValueInsideAndReportsAsCode()
+        {
+            var parameter = new ConsoleParameter("size", "Size", 0, 10, 4);
+            var sources = new List<ParameterSource>();
+            parameter.Changed += (_, source) => sources.Add(source);
+
+            parameter.SetRange(2, 6, ParameterSource.Ui);
+
+            Assert.That(parameter.Value, Is.EqualTo(4).Within(1e-9));
+            Assert.That(parameter.Normalized, Is.EqualTo(0.5).Within(1e-9));
+            Assert.That(parameter.BaseMin, Is.EqualTo(0));
+            Assert.That(parameter.BaseMax, Is.EqualTo(10));
+            Assert.That(sources, Is.EqualTo(new[] { ParameterSource.Code }));
+        }
+
+        [Test]
+        public void SetRangeBringsValueOutsideToNearerEndWithSource()
+        {
+            var parameter = new ConsoleParameter("size", "Size", 0, 10, 9);
+            var sources = new List<ParameterSource>();
+            parameter.Changed += (_, source) => sources.Add(source);
+
+            parameter.SetRange(0, 5, ParameterSource.Ui);
+
+            Assert.That(parameter.Value, Is.EqualTo(5).Within(1e-9));
+            Assert.That(sources, Is.EqualTo(new[] { ParameterSource.Ui }));
+            // The default keeps its value; Reset clamps it to the range.
+            parameter.Reset(ParameterSource.Ui);
+            Assert.That(parameter.Value, Is.EqualTo(5).Within(1e-9));
+        }
+
+        [Test]
+        public void SetRangeRefusesBadRanges()
+        {
+            var linear = new ConsoleParameter("a", "A", 0, 1, 0.5);
+            linear.SetRange(1, 1, ParameterSource.Ui);
+            linear.SetRange(2, 1, ParameterSource.Ui);
+            linear.SetRange(double.NaN, 1, ParameterSource.Ui);
+            Assert.That(linear.Min, Is.EqualTo(0));
+            Assert.That(linear.Max, Is.EqualTo(1));
+
+            var exponential = new ConsoleParameter("b", "B", 0.5, 4, curve: ParameterCurve.Exponential);
+            exponential.SetRange(0, 4, ParameterSource.Ui);
+            Assert.That(exponential.Min, Is.EqualTo(0.5));
+            exponential.SetRange(1, 8, ParameterSource.Ui);
+            Assert.That(exponential.Max, Is.EqualTo(8));
+        }
     }
 }

@@ -71,9 +71,10 @@ namespace Krab.Console.Settings
             if (body.userData is Button header) header.text = $"{(open ? "▾" : "▸")} {header.name}";
         }
 
-        public VisualElement Column(params VisualElement[] children) => ConsoleUi.Stack(children);
+        // Columns, rows and folds can be put in another order by dragging, while 並べ替え is on (ConsoleReorder).
+        public VisualElement Column(params VisualElement[] children) => ConsoleReorder.Enable(ConsoleUi.Stack(children));
 
-        public VisualElement Row(params VisualElement[] children) => ConsoleUi.Wrap(children);
+        public VisualElement Row(params VisualElement[] children) => ConsoleReorder.Enable(ConsoleUi.Wrap(children));
 
         public VisualElement Space() => new();
 
@@ -82,7 +83,7 @@ namespace Krab.Console.Settings
 
         public VisualElement Fold(Func<string> title, bool open, params VisualElement[] children)
         {
-            var body = ConsoleUi.Stack(children);
+            var body = ConsoleReorder.Enable(ConsoleUi.Stack(children));
             body.AddToClassList(FoldBodyClass);
             var header = ConsoleUi.Button(string.Empty, null, "kc-button--small");
             header.name = title();
