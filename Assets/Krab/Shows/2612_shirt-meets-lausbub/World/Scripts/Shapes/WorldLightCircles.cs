@@ -36,7 +36,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         [SerializeField, Tooltip("True when the canvas counts y down from the top.")]
         private bool _invertY = true;
 
-        private readonly PrefsBool _on = new(Key + "On", true);
         // The circles' most opacity (times each light's brightness); below 1 they are added, at 1 they cover.
         private readonly PrefsFloat _opacity = new(Key + "Max Opacity", 0.6f);
         private readonly WorldMidiActions _midi = new();
@@ -62,11 +61,6 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         private void Update()
         {
             if (_canvasCamera) _canvasCamera.enabled = false;
-        }
-
-        private void Start()
-        {
-            _midi.AddToggle(MidiPrefix + "On", () => _on.Get(), value => _on.Set(value));
         }
 
         private void OnEnable()
@@ -98,14 +92,13 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         {
             ("客席を向いた灯（円）", new[]
             {
-                Key + "On|円", Key + "Max Opacity|最大の濃さ（1 未満で加算）", Key + "Softness|縁のぼかし（px）"
+                Key + "Max Opacity|最大の濃さ（1 未満で加算）", Key + "Softness|縁のぼかし（px）"
             })
         };
 
         public VisualElement CreateSettings(ISettingsUi ui)
         {
             return ui.Column(
-                ui.Toggle(_on, "客席を向いた灯の円", MidiPrefix + "On", "Light Circles On / Off"),
                 ui.Slider(_opacity, "最大の濃さ（1 未満で加算、1 で上に塗る）", 0f, 1f),
                 ui.Slider(_softness, "縁のぼかし（px、1080 の高さで）", 0f, 12f));
         }
@@ -113,7 +106,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Shapes
         // From the spotlights' frame, after the camera moved and before the canvas captures it.
         private void Draw()
         {
-            if (!_on.Get() || !_canvas) return;
+            // The circles are the hung heads' fronts: shown with the rig.
+            if (!_lights || !_lights.ShowsRig || !_canvas) return;
 
             var opacity = Mathf.Clamp01(_opacity.Get());
             if (!AnyShown(opacity)) return;

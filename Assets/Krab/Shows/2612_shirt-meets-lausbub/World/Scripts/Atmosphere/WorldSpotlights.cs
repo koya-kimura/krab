@@ -149,6 +149,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         /// <summary>The camera the lights are seen from.</summary>
         public Camera ViewCamera => _camera;
 
+        /// <summary>Whether the rig (bar and heads) is drawn; the light circles show with it.</summary>
+        public bool ShowsRig => _showRig.Get();
+
         /// <summary>
         /// How many lights there are this frame: the spots, then the moving beams (WorldMovingBeams); 0 while both are
         /// off.

@@ -53,6 +53,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
             _fading.Clear();
             foreach (var value in _file.presets[index].values)
             {
+                // Keys a preset saved before they became global are left as they are.
+                if (!_keys.Contains(value.key)) continue;
+
                 var param = Find(value.key);
                 if (param == null) continue;
 

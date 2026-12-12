@@ -21,8 +21,8 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         {
             (string.Empty, new[]
             {
-                "World Spotlights On|スポットライト", "World Moving Beams On|ビーム", "World Light Circles On|円",
-                "World Spotlights Show Rig|灯体", "World Spotlights Dim|暗転"
+                "World Spotlights On|スポットライト", "World Moving Beams On|ビーム",
+                "World Spotlights Show Rig|灯体（根元の円も）", "World Spotlights Dim|暗転"
             })
         };
 
@@ -39,15 +39,18 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
                 if (_lightPresets != null) return _lightPresets;
 
                 // Everything the 照明の編集 panel shows is the preset's own (MIDI ids there find no setting and are
-                // left out), with the effects' keys.
-                var shown = LightsEditLive.SelectMany(group => group.SelectMany(entry => entry.Keys))
-                    .Select(key => key.Split('|')[0]);
+                // left out), with the effects' keys; but what the 照明 panel plays (on/off, rig, dim) stays global,
+                // so a preset never overrides what was played from it or from MIDI.
+                var global = new HashSet<string>(KeysOf(LightsPlay));
                 _lightPresets = new LightPresets(WorldSpotlights.PresetKeys.Concat(WorldMovingBeams.PresetKeys)
-                    .Concat(shown).Distinct());
+                    .Concat(LightsEditLive.SelectMany(KeysOf)).Distinct().Where(key => !global.Contains(key)));
                 _lightPresets.Changed += RefillLightPresets;
                 return _lightPresets;
             }
         }
+
+        private static IEnumerable<string> KeysOf((string Group, string[] Keys)[] live) =>
+            live.SelectMany(group => group.Keys).Select(key => key.Split('|')[0]);
 
         private float LightFade => Mathf.Max(0f, _lightFade.Get());
 
@@ -71,6 +74,16 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
 
             _midi.RegisterTrigger(LightsMidiPrefix + "Next", "照明 次", ConsolePalette.Accent,
                 () => Presets.Next(LightFade));
+            _midi.RegisterTrigger(LightsMidiPrefix + "Off", "照明 オフ", ConsolePalette.Accent, LightsOff);
+        }
+
+        // Spotlights and beams both off (the rig stays as it is).
+        private static void LightsOff()
+        {
+            foreach (var key in new[] { "World Spotlights On", "World Moving Beams On" })
+                if (PrefsParam.allDic.FirstOrDefault(pair => pair.Key == key || pair.Key.EndsWith("." + key))
+                        .Value is PrefsBool on)
+                    on.Set(false);
         }
 
         // The preset of that name, wherever it is in the order now.
@@ -89,7 +102,9 @@ namespace Krab.Shows.ShirtMeetsLausbub.Performance
         private VisualElement CreateLightsPlay()
         {
             var head = ConsoleUi.Wrap(ConsoleBind.Trigger(
-                ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"));
+                ConsoleUi.Button("次", () => Presets.Next(LightFade), "kc-button--small"), LightsMidiPrefix + "Next"),
+                ConsoleBind.Trigger(ConsoleUi.Button("照明をオフ", LightsOff, "kc-button--small"),
+                    LightsMidiPrefix + "Off"));
             return ConsoleUi.Stack(ConsoleUi.Fold("プリセット", "Show Light Presets", head, PresetList(false)),
                 _settings.CreateLive(LightsPlay), _ui.Slider(_lightFade, "フェード（拍、0 ですぐ）", 0f, 16f));
         }
