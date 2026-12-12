@@ -83,6 +83,14 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Cutout
             return colors;
         }
 
+        /// <summary>The color at place in the palette in use, as the color seed deals them out.</summary>
+        public Color SeededPaletteColor(int place)
+        {
+            var palette = CurrentPalette;
+            var count = Mathf.Max(1, palette.Count);
+            return palette.Colors[SeededPlace(Mathf.Clamp(place, 0, count - 1), count)].Get();
+        }
+
         public void SetPaletteColor(int palette, int index, Color color) =>
             _palettes[palette].Colors[Mathf.Clamp(index, 0, PaletteSize - 1)].Set(color);
 

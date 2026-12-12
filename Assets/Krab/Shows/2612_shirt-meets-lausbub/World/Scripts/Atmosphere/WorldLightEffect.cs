@@ -20,7 +20,11 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
         public static readonly string[] PeriodNames = { "1/4拍", "1/2拍", "1拍", "2拍", "4拍", "8拍" };
         public static readonly string[] OrderNames = { "左→右", "右→左", "中央→外", "外→中央", "ランダム" };
         // How the lights take the paint's palette: in turn, or moved on by the beat.
-        public static readonly string[] ColorOrderNames = { "順に", "拍で回す" };
+        // 白: every light white. 単色: every light one of the palette's colors, the one the color seed deals first.
+        public static readonly string[] ColorOrderNames = { "順に", "拍で回す", "白", "単色" };
+
+        private const int WhiteOrder = 2;
+        private const int OneColorOrder = 3;
 
         private static readonly double[] Periods = { 0.25, 0.5, 1, 2, 4, 8 };
 
@@ -53,11 +57,12 @@ namespace Krab.Shows.ShirtMeetsLausbub.World.Atmosphere
 
         /// <summary>
         /// The paint's palette in use, a color for each light in turn from first (moved on by the beat if
-        /// colorOrder is 1); white without it.
+        /// colorOrder is 1); all white (2), or all one palette color as the color seed picks it (3); white without it.
         /// </summary>
         public static Color PaletteColor(WorldLayerEffects effects, int colorOrder, int i, long beatStep)
         {
-            if (!effects) return Color.white;
+            if (colorOrder == WhiteOrder || !effects) return Color.white;
+            if (colorOrder == OneColorOrder) return effects.SeededPaletteColor(0);
 
             var colors = effects.PaletteColors(effects.SelectedPalette);
             if (colors.Length == 0) return Color.white;
