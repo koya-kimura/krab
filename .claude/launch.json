@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vj-ui-mock",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5177", "--bind", "127.0.0.1", "--directory", "Assets/Krab/Shows/2612_shirt-meets-lausbub/Docs/UIMock"],
+      "port": 5177
+    }
+  ]
+}
